@@ -64,7 +64,7 @@ const SKILLS = {
     const dec = cv.a > 0;
     return mc("hyperbolaGraph", L(`For ${eqStr(cv, "f(x)")}, each branch is…`, `Vir ${eqStr(cv, "f(x)")} is elke vlerkie…`),
       dec ? L("decreasing", "dalend") : L("increasing", "stygend"),
-      [dec ? L("increasing", "stygend") : L("decreasing", "dalend"), L("horizontal", "horisontaal"), L("a straight line", "'n reguit lyn")],
+      [dec ? L("increasing", "stygend") : L("decreasing", "dalend"), L("horizontal", "horisontaal"), L("a straight line", "'n reguitlyn")],
       { graph: g.spec,
         hint: L("a &gt; 0 → the branches sit top-right & bottom-left and each one decreases; a &lt; 0 → top-left & bottom-right, each increases.", "a &gt; 0 → die vlerkies sit regs bo & links onder en elkeen daal; a &lt; 0 → links bo & regs onder, elkeen styg."),
         answerLabel: L(`a = ${C(cv.a)} ${dec ? "&gt; 0 → decreasing" : "&lt; 0 → increasing"} on each branch.`, `a = ${C(cv.a)}, ${dec ? "dus a &gt; 0 → dalend" : "dus a &lt; 0 → stygend"} op elke vlerkie.`),
@@ -85,7 +85,7 @@ const SKILLS = {
     return mc("exponentialGraph", L(`Is <b>${eqStr(cv, "f(x)")}</b> growth or decay?`, `Is <b>${eqStr(cv, "f(x)")}</b> groei of verval?`),
       grows ? L("Growth (increasing — “taking off”)", "Groei (stygend: “styg op”)") : L("Decay (decreasing — “landing”)", "Verval (dalend: “land”)"),
       [grows ? L("Decay (decreasing — “landing”)", "Verval (dalend: “land”)") : L("Growth (increasing — “taking off”)", "Groei (stygend: “styg op”)"),
-       L("Neither — it’s a straight line", "Nie een nie: dis 'n reguit lyn"), L("It has a turning point", "Dit het 'n draaipunt")],
+       L("Neither — it’s a straight line", "Nie een nie: dis 'n reguitlyn"), L("It has a turning point", "Dit het 'n draaipunt")],
       { graph: g.spec,
         hint: L("Aeroplane idea: b &gt; 1 takes off (growth); 0 &lt; b &lt; 1 lands (decay).", "Vliegtuig-idee: b &gt; 1 styg op (groei); 0 &lt; b &lt; 1 land (verval)."),
         answerLabel: L(`b = ${C(cv.b)} → ${grows ? "growth" : "decay"}.`, `b = ${C(cv.b)} → ${grows ? "groei" : "verval"}.`),

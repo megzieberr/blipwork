@@ -302,7 +302,7 @@
       ]
     },
     "questfn7-together#28": {
-      "en": "her wording: real, rational, equal — only the turning point touches the axis",
+      "en": "the wording: real, rational, equal — only the turning point touches the axis",
       "kind": "string",
       "slots": [
         "solution.r"

@@ -38,7 +38,7 @@ const SKILLS = {
     const v = f(path[0]) * f(path[1]);
     return {
       type: "calc", concept: TREE, dp: 2,
-      prompt: L(`A biased coin has P(H) = <b>${dec(pH)}</b>. Using the tree, find <b>P(${path[0]}, ${path[1]})</b> — the path ${path}.`, `'n Sydige muntstuk het P(H) = <b>${dec(pH)}</b>. Gebruik die boom en vind <b>P(${path[0]}, ${path[1]})</b>: die pad ${path}.`),
+      prompt: L(`A biased coin has P(H) = <b>${dec(pH)}</b>. Using the tree, find <b>P(${path[0]}, ${path[1]})</b> — the path ${path}.`, `'n Onregverdige muntstuk het P(H) = <b>${dec(pH)}</b>. Gebruik die boom en vind <b>P(${path[0]}, ${path[1]})</b>: die pad ${path}.`),
       graph: coinTree(pH),
       expected: v,
       hint: L("Multiply the two branch probabilities ALONG the path.", "Vermenigvuldig die twee takwaarskynlikhede LANGS die pad."),
@@ -132,7 +132,7 @@ const SKILLS = {
     const pHH = pH * pH, pT = 1 - pH, pTT = pT * pT;
     return {
       type: "steps", concept: TREE,
-      prompt: L(`Two identical biased coins are tossed. It is found that <b>P(both heads) = ${dec(pHH)}</b>. Find <b>P(both tails)</b>.`, `Twee identiese sydige muntstukke word opgegooi. Daar word gevind dat <b>P(albei kop) = ${dec(pHH)}</b>. Vind <b>P(albei stert)</b>.`),
+      prompt: L(`Two identical biased coins are tossed. It is found that <b>P(both heads) = ${dec(pHH)}</b>. Find <b>P(both tails)</b>.`, `Twee identiese onregverdige muntstukke word opgegooi. Daar word gevind dat <b>P(albei kop) = ${dec(pHH)}</b>. Vind <b>P(albei stert)</b>.`),
       steps: [
         /* tol 0.001 — see exactlyOneHead's note: the 0.015 default would
            accept a neighbouring tenth/hundredth as correct */

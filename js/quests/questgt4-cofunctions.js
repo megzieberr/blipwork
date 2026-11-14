@@ -68,7 +68,7 @@ function coNumPlus() {
       mcStep(L("cos becomes…", "cos word…"), L("sin", "sin"), [L("cos", "cos")], H2),
       calcStep(L("Type the value.", "Tik die waarde in."), theta, H3),
     ],
-    hint: L("cos(90° + θ) is THE TRAP: 90° + θ has crossed into S, and cosine is not sine, so it's negative.", "cos(90° + θ) is DIE SLAGGAT: 90° + θ het oorgesteek na S, en cos is nie sin nie, dus is dit negatief."),
+    hint: L("cos(90° + θ) is THE TRAP: 90° + θ has crossed into S, and cosine is not sine, so it's negative.", "cos(90° + θ) is DIE Uitvangplek: 90° + θ het oorgesteek na S, en cos is nie sin nie, dus is dit negatief."),
     answerLabel: L(`cos ${angle}° = −sin ${theta}° — 90° + θ is quadrant S, cosine isn't sine, so it picks up the minus. (Contrast: sin ${angle}° = +cos ${theta}°.)`, `cos ${angle}° = −sin ${theta}°: 90° + θ is kwadrant S, cos is nie sin nie, dus kry dit die minus. (Vergelyk: sin ${angle}° = +cos ${theta}°.)`),
     solution: [
       { s: L("Sign: −", "Teken: −"), r: L("90° + θ is quadrant S — only sine stays positive, and cosine is not sine.", "90° + θ is kwadrant S: net sin bly positief, en cos is nie sin nie.") },
@@ -115,8 +115,8 @@ function coVarPlus() {
       mcStep(L("What's the sign?", "Wat is die teken?"), "−", ["+"], H1),
       mcStep(L("cos becomes…", "cos word…"), L("sin", "sin"), [L("cos", "cos")], H2),
     ],
-    hint: L("cos(90° + θ) = −sin θ — the single most useful trap in this chapter. 90 + θ crosses into S: only sine stays positive.", "cos(90° + θ) = −sin θ: die nuttigste slaggat in hierdie hoofstuk. 90 + θ steek oor na S: net sin bly positief."),
-    answerLabel: L(`cos(90° + ${letter}) = −sin ${letter} — THE TRAP: 90° + ${letter} is quadrant S, cosine isn't sine. (Contrast: sin(90° + ${letter}) = +cos ${letter}.)`, `cos(90° + ${letter}) = −sin ${letter}, DIE SLAGGAT: 90° + ${letter} is kwadrant S, cos is nie sin nie. (Vergelyk: sin(90° + ${letter}) = +cos ${letter}.)`),
+    hint: L("cos(90° + θ) = −sin θ — the single most useful trap in this chapter. 90 + θ crosses into S: only sine stays positive.", "cos(90° + θ) = −sin θ: die nuttigste uitvangplek in hierdie hoofstuk. 90 + θ steek oor na S: net sin bly positief."),
+    answerLabel: L(`cos(90° + ${letter}) = −sin ${letter} — THE TRAP: 90° + ${letter} is quadrant S, cosine isn't sine. (Contrast: sin(90° + ${letter}) = +cos ${letter}.)`, `cos(90° + ${letter}) = −sin ${letter}, DIE Uitvangplek: 90° + ${letter} is kwadrant S, cos is nie sin nie. (Vergelyk: sin(90° + ${letter}) = +cos ${letter}.)`),
     solution: [
       { s: L("Sign: −", "Teken: −"), r: L("90° + θ is quadrant S.", "90° + θ is kwadrant S.") },
       { s: L("Ratio: cos → sin", "Verhouding: cos → sin"), r: L("co-functions convert sin ↔ cos.", "ko-funksies skakel sin ↔ cos om.") },

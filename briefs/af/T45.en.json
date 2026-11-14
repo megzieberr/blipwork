@@ -36,7 +36,7 @@
       ]
     },
     "tgraph#4": {
-      "en": "\n      <p>Every graph is written as <b>y = a·sin b(x − p) + q</b> — cos and tan use the same form:</p>\n      <ul>\n        <li><b>a</b> — sets the amplitude: its <b>size</b> |a| is the height from the midline to a peak. A <b>negative a</b> flips the graph upside-down.</li>\n        <li><b>b</b> — squashes the graph sideways: a bigger b means more cycles (a shorter graph).</li>\n        <li><b>q</b> — slides the whole graph up (q &gt; 0) or down (q &lt; 0). The midline becomes y = q.</li>\n      </ul>\n      <div class=\"eg\">y = 2sin x is twice as tall as sin x; y = −sin x is sin x flipped; y = sin x + 3 sits 3 units higher.</div>",
+      "en": "\n      <p>Every graph is written as <b>y = a·sin b(x − p) + q</b> — cos and tan use the same form:</p>\n      <ul>\n        <li><b>a</b> — sets the amplitude: its <b>size</b> |a| is the height from the midline to a peak. A <b>negative a</b> flips the graph upside-down.</li>\n        <li><b>b</b> — squishes the graph sideways: a bigger b means more cycles (a shorter graph).</li>\n        <li><b>q</b> — slides the whole graph up (q &gt; 0) or down (q &lt; 0). The midline becomes y = q.</li>\n      </ul>\n      <div class=\"eg\">y = 2sin x is twice as tall as sin x; y = −sin x is sin x flipped; y = sin x + 3 sits 3 units higher.</div>",
       "kind": "template",
       "slots": [
         "body"

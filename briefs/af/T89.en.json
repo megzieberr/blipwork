@@ -1136,7 +1136,7 @@
       ]
     },
     "config#114": {
-      "en": "Reflect, stretch, squash and slide the graph.",
+      "en": "Reflect, stretch, squish and slide the graph.",
       "kind": "string",
       "slots": [
         "blurb"
@@ -1407,7 +1407,7 @@
       ]
     },
     "config#141": {
-      "en": "Linear, quadratic and geometric patterns — the difference pyramid and the general term.",
+      "en": "Linear, quadratic and geometric patterns — the Blueprint and the general term.",
       "kind": "string",
       "slots": [
         "blurb"
@@ -1467,7 +1467,7 @@
       ]
     },
     "config#147": {
-      "en": "The difference pyramid → a, b, c and Tₙ = an² + bn + c.",
+      "en": "The Blueprint → a, b, c and Tₙ = an² + bn + c.",
       "kind": "string",
       "slots": [
         "blurb"

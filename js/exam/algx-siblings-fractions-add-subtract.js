@@ -63,7 +63,7 @@ const q1 = {
       marks: 1,
       level: 1,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("3", "2x")} &nbsp;+&nbsp; ${sf("5", "3x")}<br><br>Write down the value of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("3", "2x")} &nbsp;+&nbsp; ${sf("5", "3x")}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("3", "2x")} &nbsp;+&nbsp; ${sf("5", "3x")}<br><br>Write down the value of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("3", "2x")} &nbsp;+&nbsp; ${sf("5", "3x")}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "Look at what is on the bottom of each fraction and ask what would make it zero. The 2 and the 3 can never be zero, so only one thing can.", af: "Kyk wat onder in elke breuk staan en vra wat dit nul sal maak. Die 2 en die 3 kan nooit nul wees nie, so net een ding kan.",
@@ -151,7 +151,7 @@ const q2 = {
         { type: "step", text: { en: `LCD = x²&nbsp;&nbsp;&nbsp;&nbsp;limits: &nbsp;x ≠ 0. &nbsp;Only the first term needs multiplying, by x: &nbsp;= ${sf("2x", "x²")} + ${sf("3", "x²")}`, af: `KGV = x²&nbsp;&nbsp;&nbsp;&nbsp;beperkings: &nbsp;x ≠ 0. &nbsp;Net die eerste term moet vermenigvuldig word, met x: &nbsp;= ${sf("2x", "x²")} + ${sf("3", "x²")}` }, ticks: ["ca"] },
         { type: "answer", text: { en: `∴&nbsp; ${sf("2x + 3", "x²")}&nbsp;&nbsp;&nbsp;(x ≠ 0)`, af: `∴&nbsp; ${sf("2x + 3", "x²")}&nbsp;&nbsp;&nbsp;(x ≠ 0)` }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "REMEMBER: 2x + 3 over x² does not simplify any further. You cannot cancel the x on top with an x on the bottom, because the + is not <b>caged</b> — the top is a sum, not a product.", af: "ONTHOU: 2x + 3 oor x² vereenvoudig nie verder nie. Jy kan nie die x bo met 'n x onder kanselleer nie, want die + is nie <b>vasgekeer</b> nie: die bokant is 'n som, nie 'n produk nie.",
+          en: "REMEMBER: 2x + 3 over x² does not simplify any further. You cannot cancel the x on top with an x on the bottom, because the + is not <b>caged</b> — the top is a sum, not a product.", af: "ONTHOU: 2x + 3 oor x² vereenvoudig nie verder nie. Jy kan nie die x bo met 'n x onder kanselleer nie, want die + is nie <b>gehok</b> nie: die bokant is 'n som, nie 'n produk nie.",
         } },
       ],
       esplain: {
@@ -179,7 +179,7 @@ const q3 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("4", "x − 3")} &nbsp;−&nbsp; ${sf("2", "x² − 9")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("4", "x − 3")} &nbsp;−&nbsp; ${sf("2", "x² − 9")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("4", "x − 3")} &nbsp;−&nbsp; ${sf("2", "x² − 9")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("4", "x − 3")} &nbsp;−&nbsp; ${sf("2", "x² − 9")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "The second denominator hides more than it shows. Factorise it before you decide what is forbidden.", af: "Die tweede noemer steek meer weg as wat dit wys. Faktoriseer dit voordat jy besluit wat verbode is.",
@@ -295,7 +295,7 @@ const q5 = {
       marks: 1,
       level: 1,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("x + 1", "x − 3")} &nbsp;+&nbsp; ${sf("2x", "3 − x")}<br><br>Write down the value of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x + 1", "x − 3")} &nbsp;+&nbsp; ${sf("2x", "3 − x")}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("x + 1", "x − 3")} &nbsp;+&nbsp; ${sf("2x", "3 − x")}<br><br>Write down the value of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x + 1", "x − 3")} &nbsp;+&nbsp; ${sf("2x", "3 − x")}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "The two denominators look different but they break at the same place. Set each of them equal to zero and see.", af: "Die twee noemers lyk verskillend, maar hulle breek by dieselfde plek. Stel elkeen gelyk aan nul en kyk.",
@@ -351,7 +351,7 @@ const q6 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("2", "x + 2")} &nbsp;+&nbsp; ${sf("3", "x − 2")} &nbsp;−&nbsp; ${sf("12", "x² − 4")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("2", "x + 2")} &nbsp;+&nbsp; ${sf("3", "x − 2")} &nbsp;−&nbsp; ${sf("12", "x² − 4")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("2", "x + 2")} &nbsp;+&nbsp; ${sf("3", "x − 2")} &nbsp;−&nbsp; ${sf("12", "x² − 4")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("2", "x + 2")} &nbsp;+&nbsp; ${sf("3", "x − 2")} &nbsp;−&nbsp; ${sf("12", "x² − 4")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "Three denominators to check, but factorise the third one first — you may find it is only repeating what the first two already told you.", af: "Drie noemers om na te gaan, maar faktoriseer eers die derde een: dalk vind jy dat dit net herhaal wat die eerste twee jou reeds vertel het.",
@@ -372,7 +372,7 @@ const q6 = {
         en: "Simplify the expression.", af: "Vereenvoudig die uitdrukking.",
       },
       hint: {
-        en: "The factorised third denominator IS the lowest common denominator. Work out what each of the first two fractions must be multiplied by to reach it, keep every numerator caged in a bracket, and watch the minus in front of the last one.", af: "Die gefaktoriseerde derde noemer IS die KGV. Werk uit waarmee elk van die eerste twee breuke vermenigvuldig moet word om dit te bereik, hou elke teller in 'n hakie vasgekeer, en let op die minus voor die laaste een.",
+        en: "The factorised third denominator IS the lowest common denominator. Work out what each of the first two fractions must be multiplied by to reach it, keep every numerator caged in a bracket, and watch the minus in front of the last one.", af: "Die gefaktoriseerde derde noemer IS die KGV. Werk uit waarmee elk van die eerste twee breuke vermenigvuldig moet word om dit te bereik, hou elke teller in 'n hakie gehok, en let op die minus voor die laaste een.",
       },
       memo: [
         { type: "step", text: { en: "LCD = (x + 2)(x − 2)&nbsp;&nbsp;&nbsp;&nbsp;limits: &nbsp;x ≠ −2, &nbsp;x ≠ 2", af: "KGV = (x + 2)(x − 2)&nbsp;&nbsp;&nbsp;&nbsp;beperkings: &nbsp;x ≠ −2, &nbsp;x ≠ 2" }, ticks: ["s/f"] },

@@ -72,7 +72,7 @@ export const SKILLS = {
   eqn: [
     { id: "quadratic-solving",    label: L("Solve quadratic equations", "Los kwadratiese vergelykings op") },
     { id: "fraction-equations",   label: L("Fraction equations with restrictions", "Breukvergelykings met beperkings") },
-    { id: "surd-equations",       label: L("Surd equations (check the false root)", "Vergelykings met wortelvorme (toets vir die vals wortel)") },
+    { id: "surd-equations",       label: L("Surd equations (check the false root)", "Vergelykings met wortelvorme (toets: watter antwoord lieg?)") },
     { id: "rational-exponents-k", label: L("Rational exponents & k-method", "Rasionale eksponente & k-metode") },
     /* SESSION H (2026-08-23, her afternoon extension): the tile that goes
        with the new eq9 drill round, "Two, one or no solution?". It sits
@@ -127,7 +127,7 @@ export const SKILLS = {
     { id: "special-sums",         label: L("Special Sums", "Spesiale Somme") },
     { id: "super-special-sums",   label: L("Super Special Sums", "Super Spesiale Somme") },
     { id: "identities",           label: L("Identities: prove", "Identiteite: bewys") },
-    { id: "identities-undefined", label: L("Identities: undefined values", "Identiteite: onbepaalde waardes") },
+    { id: "identities-undefined", label: L("Identities: undefined values", "Identiteite: ongedefinieerde waardes") },
     { id: "general-solution",     label: L("General solution", "Algemene oplossing") },
     { id: "level-4",              label: L("Level 4 ★ — the brave round", "Vlak 4 ★: die dapper rondte") },
   ],

@@ -48,7 +48,7 @@ const SKILLS = {
       solution: [
         { s: L("Test it with numbers you can work out: let a = 9 and b = 16", "Toets dit met getalle wat jy kan uitwerk: stel a = 9 en b = 16") },
         { s: L("√9 + √16 = 3 + 4 = 7, but √(9 + 16) = √25 = 5", "√9 + √16 = 3 + 4 = 7, maar √(9 + 16) = √25 = 5"), r: L("7 ≠ 5, so the statement is false", "7 ≠ 5, dus is die bewering onwaar") },
-        { s: L("Surds combine under one root for × and ÷ only, never for + or −", "Wortelvorme kom net by × en ÷ onder een wortel saam, nooit by + of − nie"), r: L("her BIG NO-NO — √a + √b just stays as it is", "haar GROOT NEE-NEE: √a + √b bly net soos dit is") },
+        { s: L("Surds combine under one root for × and ÷ only, never for + or −", "Wortelvorme kom net by × en ÷ onder een wortel saam, nooit by + of − nie"), r: L("the BIG NO-NO — √a + √b just stays as it is", "die GROOT NEE-NEE: √a + √b bly net soos dit is") },
       ] }),
 
   /* like surds add */
@@ -117,7 +117,7 @@ const SKILLS = {
       wrongs: [L("On the bottom (denominator)", "Onder (noemer)"), L("It disappears", "Dit verdwyn"), L("It stays inside", "Dit bly binne-in")],
       ans: L("Inside power → top; root index → bottom: ⁿ√(xᵃ) = x^(a/n).", "Binnemag → bo; wortelindeks → onder: ⁿ√(xᵃ) = x^(a/n)."),
       sol: [
-        { s: L("Her conversion hook: inside √ = top of the fraction; outside √ = bottom of the fraction", "Haar omskakeltruuk: binne √ = bo in die breuk; buite √ = onder in die breuk") },
+        { s: L("The trick: inside √ = top of the fraction; outside √ = bottom of the fraction", "Die trick: binne √ = bo in die breuk; buite √ = onder in die breuk") },
         { s: L("The a is written inside the root, so it goes on top", "Die a staan binne die wortel, dus gaan dit bo") },
         { s: L("∴ ⁿ√(xᵃ) = x^(a/n)", "∴ ⁿ√(xᵃ) = x^(a/n)"), r: L("check it on √(x²) = x^(2/2) = x", "toets dit op √(x²) = x^(2/2) = x") },
       ],
@@ -160,7 +160,7 @@ const SKILLS = {
       { q: L("What kind of value is <b>√(−4)</b> (an even root of a negative)?", "Watter soort waarde is <b>√(−4)</b> ('n ewe wortel van 'n negatiewe getal)?"), correct: L("Non-real", "Nie-reëel"), wrongs: [L("Positive", "Positief"), L("Negative", "Negatief"), L("Zero", "Nul")], ans: L("An even root of a negative number is non-real.", "'n Ewe wortel van 'n negatiewe getal is nie-reëel."),
         sol: [{ s: L("√(−4) asks: what number, squared, gives −4?", "√(−4) vra: watter getal, gekwadreer, gee −4?") },
               { s: L("2² = 4 and (−2)² = 4 — squaring kills the minus every time, so nothing real squares to a negative", "2² = 4 en (−2)² = 4: kwadrering vee die minus elke keer uit, dus gee geen reële getal gekwadreer 'n negatiewe getal nie") },
-              { s: L("∴ non-real", "∴ nie-reëel"), r: L("her word for this one: non-real, not “no solution”", "haar woord hiervoor: nie-reëel, nie “geen oplossing” nie") }] },
+              { s: L("∴ non-real", "∴ nie-reëel"), r: L("the word for this one: non-real, not “no solution”", "die woord hiervoor: nie-reëel, nie “geen oplossing” nie") }] },
       { q: L("What is <b>³√(−8)</b> (an odd root of a negative)?", "Wat is <b>³√(−8)</b> ('n onewe wortel van 'n negatiewe getal)?"), correct: L("−2 (real and negative)", "−2 (reëel en negatief)"), wrongs: [L("Non-real", "Nie-reëel"), "+2", "±2"], ans: L("An odd root of a negative is real and negative: ³√(−8) = −2.", "'n Onewe wortel van 'n negatiewe getal is reëel en negatief: ³√(−8) = −2."),
         sol: [{ s: L("³√(−8) asks: what number, cubed, gives −8?", "³√(−8) vra: watter getal, tot die derde mag verhef, gee −8?") },
               { s: "(−2)³ = (−2)(−2)(−2) = −8", r: L("an odd power keeps the minus, so an odd root is allowed to be negative", "'n onewe mag hou die minus, dus mag 'n onewe wortel negatief wees") },
@@ -178,13 +178,13 @@ const SKILLS = {
     const r = randInt(2, 12), k = r * r;
     const wrongs = shuffled([L(`x = ${r} only`, `net x = ${r}`), L(`x = −${r} only`, `net x = −${r}`), L(`x = ±√${r}`, `x = ±√${r}`), L("no real solution", "geen reële oplossing nie")]).slice(0, 3);
     const ans = pick([
-      L(`Taking the square root of both sides gives x = ±${r} (two answers).`, `Die vierkantswortel van albei kante gee x = ±${r} (twee antwoorde).`),
+      L(`Taking the square root of both sides gives x = ±${r} (two answers).`, `As jy 'n wortel oor albei kante sit, kry jy x = ±${r} (twee antwoorde).`),
       L(`x = ±${r} — an even root of a positive gives two answers.`, `x = ±${r}: 'n ewe wortel van 'n positiewe getal gee twee antwoorde.`),
     ]);
     return mc(SIGN, L(`Solve <b>x² = ${k}</b>.`, `Los <b>x² = ${k}</b> op.`), L(`x = ±${r}`, `x = ±${r}`), wrongs,
-      { hint: L("When you square-root both sides of an equation, remember the ± (both signs work).", "As jy die vierkantswortel van albei kante van 'n vergelyking trek, onthou die ± (albei tekens werk)."), answerLabel: ans,
+      { hint: L("When you square-root both sides of an equation, remember the ± (both signs work).", "As jy 'n wortel oor albei kante van 'n vergelyking sit, onthou die ± (albei tekens werk)."), answerLabel: ans,
         solution: [
-          { s: L(`x² = ${k}, so take the square root of BOTH sides`, `x² = ${k}, dus trek die vierkantswortel van ALBEI kante`) },
+          { s: L(`x² = ${k}, so take the square root of BOTH sides`, `x² = ${k}, dus sit 'n wortel oor ALBEI kante`) },
           { s: L(`x = ±√${k} = ±${r}`, `x = ±√${k} = ±${r}`), r: L("the ± appears the moment an even root is taken", "die ± verskyn sodra 'n ewe wortel getrek word") },
           { s: L(`Both really work: (${r})² = ${k} and (−${r})² = ${k}`, `Albei werk regtig: (${r})² = ${k} en (−${r})² = ${k}`), r: L("this is an equation, so it has two solutions", "dit is 'n vergelyking, dus het dit twee oplossings") },
         ] });

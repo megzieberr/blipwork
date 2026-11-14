@@ -114,7 +114,7 @@ const YN = [
       yes: false,
       ans: L(`No — a negative exponent means a reciprocal: ${upw(v, `-${n}`)} = 1/${upw(v, n)} (a positive value).`, `Nee: 'n negatiewe eksponent beteken 'n resiprook: ${upw(v, `-${n}`)} = 1/${upw(v, n)} ('n positiewe waarde).`),
       sol: [
-        { s: L("Depressed exponents: the minus flips the power under the line — it is not a minus sign out front", "Neerslagtige eksponente: die minus stuur die mag onder die streep; dit is nie 'n minusteken voorop nie") },
+        { s: L("Depressed exponents: the minus flips the power under the line — it is not a minus sign out front", "Depressiewe eksponente: die minus stuur die mag onder die streep; dit is nie 'n minusteken voorop nie") },
         { s: `${upw(v, `-${n}`)} = 1/${upw(v, n)}` },
         { s: L(`Try it with a number: 2⁻³ = 1/8, which is positive, not −8`, `Probeer dit met 'n getal: 2⁻³ = 1/8, en dit is positief, nie −8 nie`) },
       ],

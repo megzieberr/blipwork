@@ -226,7 +226,7 @@
       ]
     },
     "eqn-siblings-quadratic-solving#23": {
-      "en": "This question looks finished before it starts, and that is the trap. Brackets multiplied together only hand you the answers when the other side is zero, because zero is special: the only way to multiply two things and land on zero is for one of them to be zero already. Twelve is not special at all. So the brackets have to come apart again. Multiply them out, carry the twelve across so the right-hand side becomes zero, collect the middle terms, and only then factorise the new trinomial. The answers change completely along the way, which is the proof that the shortcut was never allowed. One of them is a fraction, and that is perfectly normal — she writes it as a stacked fraction rather than a decimal.",
+      "en": "This question looks finished before it starts, and that is the trap. Brackets multiplied together only hand you the answers when the other side is zero, because zero is special: the only way to multiply two things and land on zero is for one of them to be zero already. Twelve is not special at all. So the brackets have to come apart again. Multiply them out, carry the twelve across so the right-hand side becomes zero, collect the middle terms, and only then factorise the new trinomial. The answers change completely along the way, which is the proof that the shortcut was never allowed. One of them is a fraction, and that is perfectly normal — write it as a stacked fraction rather than a decimal.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -320,7 +320,7 @@
       ]
     },
     "eqn-siblings-quadratic-solving#32": {
-      "en": "The formula is the road for a trinomial that refuses to factorise, and it earns its marks on the written lines, not on the answer. So write the formula out even though you know it, then write the substitution line with every negative wearing its own brackets. That habit is what stops the sign errors: minus a minus seven is plus seven, and minus seven all squared is plus forty-nine. Under the root you get eighty-five, which is not a perfect square, so the roots are real and irrational. Keep the exact surd form on the line above, then write the rounded values underneath it — two decimals, with a comma, the way she marks it. Rounding early and then carrying the rounded number onward is where the second answer usually drifts.",
+      "en": "The formula is the road for a trinomial that refuses to factorise, and it earns its marks on the written lines, not on the answer. So write the formula out even though you know it, then write the substitution line with every negative wearing its own brackets. That habit is what stops the sign errors: minus a minus seven is plus seven, and minus seven all squared is plus forty-nine. Under the root you get eighty-five, which is not a perfect square, so the roots are real and irrational. Keep the exact surd form on the line above, then write the rounded values underneath it — two decimals, with a comma, the way it is marked. Rounding early and then carrying the rounded number onward is where the second answer usually drifts.",
       "kind": "string",
       "slots": [
         "exam.en"

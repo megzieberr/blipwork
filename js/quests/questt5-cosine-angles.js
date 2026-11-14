@@ -124,7 +124,7 @@ const SKILLS = {
       solution: [
         { s: L("The bottom is 2bc, and b and c are the two sides that MEET at Â", "Onder staan 2bc, en b en c is die twee sye wat by Â BYMEKAARKOM"), r: L("the arms of the angle", "die bene van die hoek") },
         { s: L("That leaves only one side unaccounted for — the one across from Â", "Dan bly net een sy oor: die een oorkant Â") },
-        { s: L("So a, the side opposite Â, is the one being subtracted on top", "Dus is a, die sy teenoor Â, die een wat bo afgetrek word"), r: L("same “friends” pairing as the sine rule", "dieselfde “vriende”-paring as die sinusreël") },
+        { s: L("So a, the side opposite Â, is the one being subtracted on top", "Dus is a, die sy teenoor Â, die een wat bo afgetrek word"), r: L("same “friends” pairing as the sine rule", "dieselfde “maatjies”-paring as die sinusreël") },
       ] }),
 };
 

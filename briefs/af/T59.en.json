@@ -307,7 +307,7 @@
       ]
     },
     "gtrig-siblings-identities-undefined#31": {
-      "en": "Only the bottom of a fraction can make it undefined, so the top is not your business here at all. Set 1 + cos x equal to zero, which gives cos x = −1. Now, cos is the x-value of the point on the circle, and the furthest left that point ever gets is −1, at exactly 180°. So there is only one answer in the whole interval. Her routine would run it as an ordinary general solution — ref.&nbsp;∠&nbsp;= 0°, second quadrant, x = 180° + k · 360° — and that gives the same single value inside [0°&nbsp;;&nbsp;360°]. Either road is fine; what matters is that you looked underneath and nowhere else. Part (b) is where the top finally matters, and where this answer comes back to bite.",
+      "en": "Only the bottom of a fraction can make it undefined, so the top is not your business here at all. Set 1 + cos x equal to zero, which gives cos x = −1. Now, cos is the x-value of the point on the circle, and the furthest left that point ever gets is −1, at exactly 180°. So there is only one answer in the whole interval. The usual routine would run it as an ordinary general solution — ref.&nbsp;∠&nbsp;= 0°, second quadrant, x = 180° + k · 360° — and that gives the same single value inside [0°&nbsp;;&nbsp;360°]. Either road is fine; what matters is that you looked underneath and nowhere else. Part (b) is where the top finally matters, and where this answer comes back to bite.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -477,7 +477,7 @@
       ]
     },
     "gtrig-siblings-identities-undefined#48": {
-      "en": "Treat the whole 3x as one unknown and do not divide anything until the general solution is written out. cos 3x = 1 means the point on the circle is as far right as it goes, which is 0° — so ref.&nbsp;∠&nbsp;= 0°, and the family is 3x = 0° + k · 360°. Now divide the WHOLE line by 3, every term of it, the way she writes it with the divisor under each piece: 3x over 3 is x, 0° over 3 is 0°, and k · 360° over 3 is k · 120°. So x = 0° + k · 120°. Feed in whole numbers: k = 0 gives 0°, k = 1 gives 120°, k = 2 gives 240° which is past the end of the interval. Two answers. The dividing-through step is the whole reason a 3x question is harder than an x question — the solutions are packed three times closer together, and forgetting to shrink the k term hides two thirds of them.",
+      "en": "Treat the whole 3x as one unknown and do not divide anything until the general solution is written out. cos 3x = 1 means the point on the circle is as far right as it goes, which is 0° — so ref.&nbsp;∠&nbsp;= 0°, and the family is 3x = 0° + k · 360°. Now divide the WHOLE line by 3, every term of it, with the divisor written under each piece: 3x over 3 is x, 0° over 3 is 0°, and k · 360° over 3 is k · 120°. So x = 0° + k · 120°. Feed in whole numbers: k = 0 gives 0°, k = 1 gives 120°, k = 2 gives 240° which is past the end of the interval. Two answers. The dividing-through step is the whole reason a 3x question is harder than an x question — the solutions are packed three times closer together, and forgetting to shrink the k term hides two thirds of them.",
       "kind": "string",
       "slots": [
         "exam.en"

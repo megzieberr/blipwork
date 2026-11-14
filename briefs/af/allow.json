@@ -1,4 +1,6 @@
 {
   "_note": "Her ruling 2026-10-17: her own August Afrikaans em-dashes in this file stay; new translations still avoid em-dashes.",
-  "wording:em-dash": ["js/exam/eqn-nature-of-roots.js"]
+  "wording:em-dash": ["js/exam/eqn-nature-of-roots.js"],
+  "_note2": "Her ruling G2 13 Nov 2026: '10%-pad' with the hyphen. The English twin keeps ${NB} (10% road, no break); the af twin has the hyphen instead, so one placeholder fewer. Inside a nowrap span, so it cannot break.",
+  "placeholders": ["questf11-meeting-day#4"]
 }

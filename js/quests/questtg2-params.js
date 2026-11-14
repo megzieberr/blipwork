@@ -33,8 +33,8 @@ const SKILLS = {
       L(`${a} times as tall (amplitude ${a})`, `${a} keer so hoog (amplitude ${a})`),
       [L(`${a} times as wide`, `${a} keer so wyd`), L(`shifted up ${a} units`, `${a} eenhede opgeskuif`), L("reflected in the x-axis", "in die x-as gereflekteer")],
       { graph: trigGraph(cv, { accent: ACC }).spec, layout: "grid2",
-        hint: L("a stretches the graph vertically — it sets the amplitude (the height to a peak).", "a rek die grafiek vertikaal: dit bepaal die amplitude (die hoogte tot 'n piek)."),
-        answerLabel: L(`a = ${a} stretches the height: amplitude ${a}.`, `a = ${a} rek die hoogte: amplitude ${a}.`) });
+        hint: L("a stretches the graph vertically — it sets the amplitude (the height to a peak).", "a trek die grafiek vertikaal uit: dit bepaal die amplitude (die hoogte tot 'n piek)."),
+        answerLabel: L(`a = ${a} stretches the height: amplitude ${a}.`, `a = ${a} trek die hoogte uit: amplitude ${a}.`) });
   },
 
   /* b → period / cycles */
@@ -43,8 +43,8 @@ const SKILLS = {
     const b = pick([2, 3]);
     const cv = { fn, a: 1, b, p: 0, q: 0 };
     return mc("trigParams", L(`${eqStr(cv)}<br>What does the <b>${b}</b> do?`, `${eqStr(cv)}<br>Wat doen die <b>${b}</b>?`),
-      L(`Squashes it sideways → ${b} cycles in 360° (shorter period)`, `Druk dit horisontaal saam → ${b} siklusse in 360° (korter periode)`),
-      [L("Stretches it wider (longer period)", "Rek dit wyer (langer periode)"), L(`Shifts it ${b} units up`, `Skuif dit ${b} eenhede op`), L(`Makes it ${b} times as tall`, `Maak dit ${b} keer so hoog`)],
+      L(`Squishes it sideways → ${b} cycles in 360° (shorter period)`, `Squish dit horisontaal → ${b} siklusse in 360° (korter periode)`),
+      [L("Stretches it wider (longer period)", "Trek dit wyer uit (langer periode)"), L(`Shifts it ${b} units up`, `Skuif dit ${b} eenhede op`), L(`Makes it ${b} times as tall`, `Maak dit ${b} keer so hoog`)],
       { graph: trigGraph(cv, { accent: ACC }).spec, layout: "grid2",
         hint: L("b changes the period: period = 360° ÷ b. A bigger b means more cycles squeezed into 360°.", "b verander die periode: periode = 360° ÷ b. 'n Groter b druk meer siklusse in 360° in."),
         answerLabel: L(`b = ${b} → ${b} cycles in 360° (period ${360 / b}°).`, `b = ${b} → ${b} siklusse in 360° (periode ${360 / b}°).`) });

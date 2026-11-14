@@ -122,7 +122,7 @@
       ]
     },
     "queses1-laws#11": {
-      "en": "her name for it: the product rule",
+      "en": "its name: the product rule",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -554,7 +554,7 @@
       ]
     },
     "queses1-laws#52": {
-      "en": "her words: anything to the zero is always one",
+      "en": "in words: anything to the zero is always one",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -1059,7 +1059,7 @@
       ]
     },
     "queses1-laws#100": {
-      "en": "Her conversion box: ⁿ√(xᵃ) = x^(a/n)",
+      "en": "The conversion box: ⁿ√(xᵃ) = x^(a/n)",
       "kind": "string",
       "slots": [
         "solution.s"
@@ -1173,7 +1173,7 @@
       ]
     },
     "queses1-laws#111": {
-      "en": "Her hook: inside √ = top of the fraction; outside √ = bottom of the fraction",
+      "en": "The trick: inside √ = top of the fraction; outside √ = bottom of the fraction",
       "kind": "string",
       "slots": [
         "solution.s"
@@ -1690,7 +1690,7 @@
       ]
     },
     "queses1-laws#161": {
-      "en": "the header on her laws page: these rules only apply when the bases are the same",
+      "en": "the header on the laws page: these rules only apply when the bases are the same",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -2962,7 +2962,7 @@
       ]
     },
     "queses3-method#23": {
-      "en": "First check what is between the terms: only × and ÷, so this is her “type 1: one term”",
+      "en": "First check what is between the terms: only × and ÷, so this is “type 1: one term”",
       "kind": "string",
       "slots": [
         "solution.s"
@@ -4481,7 +4481,7 @@
       ]
     },
     "queses4-divorce#74": {
-      "en": "her “diff in □'s”",
+      "en": "the “diff in □'s”",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -4916,7 +4916,7 @@
       ]
     },
     "queses5-surds#32": {
-      "en": "her BIG NO-NO — √a + √b just stays as it is",
+      "en": "the BIG NO-NO — √a + √b just stays as it is",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -5176,7 +5176,7 @@
       ]
     },
     "queses5-surds#58": {
-      "en": "Her conversion hook: inside √ = top of the fraction; outside √ = bottom of the fraction",
+      "en": "The trick: inside √ = top of the fraction; outside √ = bottom of the fraction",
       "kind": "string",
       "slots": [
         "solution.s"
@@ -5507,7 +5507,7 @@
       ]
     },
     "queses5-surds#89": {
-      "en": "her word for this one: non-real, not “no solution”",
+      "en": "the word for this one: non-real, not “no solution”",
       "kind": "string",
       "slots": [
         "solution.r"

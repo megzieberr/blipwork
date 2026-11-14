@@ -129,7 +129,7 @@ function undefinedQ(shapeIdxs) {
       fns: all.map(o => o.f),
       denKeys: shape.dens.map(d => d.key),
     },
-    prompt: afL(`For which values of ${L} is this undefined?<br><span class="q-eq">${shape.html}</span>`, `Vir watter waardes van ${L} is dit onbepaald?<br><span class="q-eq">${shape.html}</span>`),
+    prompt: afL(`For which values of ${L} is this undefined?<br><span class="q-eq">${shape.html}</span>`, `Vir watter waardes van ${L} is dit ongedefinieerd?<br><span class="q-eq">${shape.html}</span>`),
     steps: [
       mcMultiStep(afL("Which expressions must we look at? Tap every one, then Submit.", "Na watter uitdrukkings moet ons kyk? Klik op elkeen, dan op Submit."), labels, correctIdx, H_PICK),
       calcStep(afL("And each of those must be equated to…", "En elkeen daarvan moet gelykgestel word aan…"), 0, H_ZERO, { unit: "", allowNeg: true }),
@@ -139,7 +139,7 @@ function undefinedQ(shapeIdxs) {
     answerLabel: afL(`Denominators: ${shape.dens.map(d => d.label).join(", ")} — each one of them = 0.`, `Noemers: ${shape.dens.map(d => d.label).join(", ")}, elkeen daarvan = 0.`)
       + `<br><span class="muted small">${ROUTINE} <br>${shape.note}</span>`,
     solution: [
-      { s: afL(`Denominators: ${shape.dens.map(d => d.label).join(", ")}`, `Noemers: ${shape.dens.map(d => d.label).join(", ")}`), r: afL("undefined ↳ denominator = 0.", "onbepaald ↳ noemer = 0.") },
+      { s: afL(`Denominators: ${shape.dens.map(d => d.label).join(", ")}`, `Noemers: ${shape.dens.map(d => d.label).join(", ")}`), r: afL("undefined ↳ denominator = 0.", "ongedefinieerd ↳ noemer = 0.") },
       { s: shape.dens.map(d => `${d.label} = 0`).join(afL("  or  ", "  of  ")), r: afL("set each one to zero.", "stel elkeen gelyk aan nul.") },
       { s: `${fact.correct}`, r: afL("then solve each as an ordinary general solution.", "los dan elkeen op as 'n gewone algemene oplossing.") },
     ],

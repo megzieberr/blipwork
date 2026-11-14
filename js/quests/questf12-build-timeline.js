@@ -242,12 +242,12 @@ function coinStep(sc, x, first) {
 function downStep(sc) {
   const n = sc.n, reps = sc.pays.map(x => x.t);
   const why = t => (t === 0 ? L("Paid on day one, but straight to the shop: it never enters the account, so the loan’s timeline has no place for it.", "Op dag een betaal, maar reguit aan die winkel: dit kom nooit in die rekening nie, dus het die lening se tydlyn geen plek daarvoor nie.")
-    : L(`${T(t)} is ${whatAt(sc, t)}. The down payment is paid straight to the shop.`, `${T(t)} is ${whatAt(sc, t)}. Die aanbetaling word reguit aan die winkel betaal.`));
+    : L(`${T(t)} is ${whatAt(sc, t)}. The down payment is paid straight to the shop.`, `${T(t)} is ${whatAt(sc, t)}. Die voorafbetaling word reguit aan die winkel betaal.`));
   return {
     kind: "mc",
-    prompt: L(`${money(sc.down)} down payment: which T?`, `Die aanbetaling van ${money(sc.down)}: watter T?`),
+    prompt: L(`${money(sc.down)} down payment: which T?`, `Die voorafbetaling van ${money(sc.down)}: watter T?`),
     options: [...tOptions([0, ...take([reps, [n]], 2, [0])], -1, why), opt(NOWHERE, true)],
-    hint: L(`A down payment is paid straight to the shop: it never enters the account. It comes off the price: ${nw("loan = price − down payment")}.`, `'n Aanbetaling word reguit aan die winkel betaal: dit kom nooit in die rekening nie. Dit kom van die prys af: ${nw("lening = prys − aanbetaling")}.`),
+    hint: L(`A down payment is paid straight to the shop: it never enters the account. It comes off the price: ${nw("loan = price − down payment")}.`, `'n Voorafbetaling word reguit aan die winkel betaal: dit kom nooit in die rekening nie. Dit kom van die prys af: ${nw("lening = prys − voorafbetaling")}.`),
   };
 }
 
@@ -288,10 +288,10 @@ export function f12Card(sc) {
     two
       ? { s: L(`Road 1, T0 to ${T(c)}: ${paU(sc.roads[0].r)} compounded ${HOW[sc.roads[0].k]}. Road 2, ${T(c)} to ${T(n)}: ${paU(sc.roads[1].r)} compounded ${HOW[sc.roads[1].k]}.`, `Pad 1, T0 tot ${T(c)}: ${paU(sc.roads[0].r)} ${HOW[sc.roads[0].k]} saamgestel. Pad 2, ${T(c)} tot ${T(n)}: ${paU(sc.roads[1].r)} ${HOW[sc.roads[1].k]} saamgestel.`), r: L("each road one rate, in its own colour", "elke pad een koers, in sy eie kleur") }
       : { s: L(`One road, T0 to ${T(n)}: ${paU(sc.roads[0].r)} compounded ${HOW[sc.roads[0].k]}.`, `Een pad, T0 tot ${T(n)}: ${paU(sc.roads[0].r)} ${HOW[sc.roads[0].k]} saamgestel.`), r: L("one rate, one colour", "een koers, een kleur") },
-    { s: L(`${cap(jugWord)}, sits at ${T(sc.total.t)}${loan ? ", the day of the loan" : ", the end"}.`, `${cap(jugWord)}, staan by ${T(sc.total.t)}${loan ? ", die dag van die lening" : ", die einde"}.`), r: loan ? L("the bank hands over the full jug at the start; its day is the meeting day (the flag)", "die bank gee die volle beker aan die begin oor; sy dag is die ontmoetingsdag (die vlag)") : L("savings fill the jug coin by coin; its day is the meeting day (the flag)", "spaargeld vul die beker munt vir munt; sy dag is die ontmoetingsdag (die vlag)") },
+    { s: L(`${cap(jugWord)}, sits at ${T(sc.total.t)}${loan ? ", the day of the loan" : ", the end"}.`, `${cap(jugWord)}, staan by ${T(sc.total.t)}${loan ? ", die dag van die lening" : ", die einde"}.`), r: loan ? L("the bank hands over the full jug at the start; its day is the meeting day (the flag)", "die bank gee die volle beker aan die begin oor; sy dag is die braaidag (die vlag)") : L("savings fill the jug coin by coin; its day is the meeting day (the flag)", "spaargeld vul die beker munt vir munt; sy dag is die braaidag (die vlag)") },
     ...coins.map(coinLine),
   ];
-  if (sc.down != null) solution.push({ s: L(`The ${money(sc.down)} down payment: nowhere on the timeline.`, `Die aanbetaling van ${money(sc.down)}: nêrens op die tydlyn nie.`), r: L("paid straight to the shop, it never enters the account; it comes off the price", "reguit aan die winkel betaal, kom dit nooit in die rekening nie; dit kom van die prys af") });
+  if (sc.down != null) solution.push({ s: L(`The ${money(sc.down)} down payment: nowhere on the timeline.`, `Die voorafbetaling van ${money(sc.down)}: nêrens op die tydlyn nie.`), r: L("paid straight to the shop, it never enters the account; it comes off the price", "reguit aan die winkel betaal, kom dit nooit in die rekening nie; dit kom van die prys af") });
   solution.push({ s: REFRAIN });
   return {
     type: "steps", concept: CON,
@@ -299,7 +299,7 @@ export function f12Card(sc) {
     stepGraphPinned: true, collapseSteps: true,    // one timeline under the paragraph; answered steps fold to a line
     steps,
     hint: L("How far, where the rate changes, which rate on which road, where the jug goes, where each coin goes.", "Hoe ver, waar die koers verander, watter koers op watter pad, waar die beker gaan, waar elke munt gaan."),
-    answerLabel: L(`T0 to ${T(n)}; ${two ? `the rate changes at ${T(c)}` : "no rate change"}; ${jugWord}, at ${T(sc.total.t)}; ${coins.map(x => `${coinName(x)} at ${T(x.t)}`).join(", ")}${sc.down != null ? `; the ${money(sc.down)} down payment: nowhere` : ""}.`, `T0 tot ${T(n)}; ${two ? `die koers verander by ${T(c)}` : "geen koersverandering nie"}; ${jugWord}, by ${T(sc.total.t)}; ${coins.map(x => `${coinName(x)} by ${T(x.t)}`).join(", ")}${sc.down != null ? `; die aanbetaling van ${money(sc.down)}: nêrens` : ""}.`),
+    answerLabel: L(`T0 to ${T(n)}; ${two ? `the rate changes at ${T(c)}` : "no rate change"}; ${jugWord}, at ${T(sc.total.t)}; ${coins.map(x => `${coinName(x)} at ${T(x.t)}`).join(", ")}${sc.down != null ? `; the ${money(sc.down)} down payment: nowhere` : ""}.`, `T0 tot ${T(n)}; ${two ? `die koers verander by ${T(c)}` : "geen koersverandering nie"}; ${jugWord}, by ${T(sc.total.t)}; ${coins.map(x => `${coinName(x)} by ${T(x.t)}`).join(", ")}${sc.down != null ? `; die voorafbetaling van ${money(sc.down)}: nêrens` : ""}.`),
     solution,
   };
 }

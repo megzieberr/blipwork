@@ -9,8 +9,8 @@
    each one means → the one check that matters (a ratio means
    nothing without its angle).
    ============================================================ */
-import { mc, ynQ, pick, rightTriangleThetaSpec, circleFrame } from "./_gtrig.js";
-import { L } from "../lang.js";
+import { mc, ynQ, pick, rightTriangleThetaSpec, circleFrame, tatAssTable } from "./_gtrig.js";
+import { L, getLang } from "../lang.js";
 
 const CON = "gtrigIntro";
 
@@ -23,9 +23,9 @@ const WORD_FRAMES = [
 ];
 
 const SOHCAHTOA_FRAMES = [
-  L(`<div style="border-left:4px solid #3aa0ff;padding-left:10px"><b>SOH</b> — Sine · Opposite · Hypotenuse<br>sin θ = O/H</div>`, `<div style="border-left:4px solid #3aa0ff;padding-left:10px"><b>SOH</b>: sin · teenoorstaande (O) · skuinssy (H)<br>sin θ = O/H</div>`),
-  L(`<div style="border-left:4px solid #8b5cf6;padding-left:10px"><b>CAH</b> — Cosine · Adjacent · Hypotenuse<br>cos θ = A/H</div>`, `<div style="border-left:4px solid #8b5cf6;padding-left:10px"><b>CAH</b>: cos · aangrensende (A) · skuinssy (H)<br>cos θ = A/H</div>`),
-  L(`<div style="border-left:4px solid #22c55e;padding-left:10px"><b>TOA</b> — Tangent · Opposite · Adjacent<br>tan θ = O/A</div>`, `<div style="border-left:4px solid #22c55e;padding-left:10px"><b>TOA</b>: tan · teenoorstaande (O) · aangrensende (A)<br>tan θ = O/A</div>`),
+  `${getLang() === "af" ? tatAssTable() : ""}${L(`<div style="border-left:4px solid #3aa0ff;padding-left:10px"><b>SOH</b> — Sine · Opposite · Hypotenuse<br>sin θ = O/H</div>`, `<div style="border-left:4px solid #3aa0ff;padding-left:10px"><b>TAT-ASS</b>: sin · teenoorstaande (T) · skuinssy (S)<br>sin θ = T/S</div>`)}`,
+  L(`<div style="border-left:4px solid #8b5cf6;padding-left:10px"><b>CAH</b> — Cosine · Adjacent · Hypotenuse<br>cos θ = A/H</div>`, `<div style="border-left:4px solid #8b5cf6;padding-left:10px"><b>TAT-ASS</b>: cos · aangrensende (A) · skuinssy (S)<br>cos θ = A/S</div>`),
+  L(`<div style="border-left:4px solid #22c55e;padding-left:10px"><b>TOA</b> — Tangent · Opposite · Adjacent<br>tan θ = O/A</div>`, `<div style="border-left:4px solid #22c55e;padding-left:10px"><b>TAT-ASS</b>: tan · teenoorstaande (T) · aangrensende (A)<br>tan θ = T/A</div>`),
 ];
 
 const CIRCLE_DEGS = [20, 50, 75, 110];
@@ -44,8 +44,8 @@ const SKILLS = {
 
   /* A2 — ratios need a right triangle */
   rightTriangleOnly: () => ynQ(CON,
-    L("Trig ratios (SOHCAHTOA) can only be used with right triangles. True or false?", "Trig-verhoudings (SOHCAHTOA) kan net in reghoekige driehoeke gebruik word. Waar of onwaar?"), true,
-    { hint: L("The boxed rule from class: ratios can ONLY be used with right triangles.", "Die reël in die blokkie uit die klas: verhoudings kan NET in reghoekige driehoeke gebruik word."), answerLabel: L("True — SOHCAHTOA only works inside a right triangle.", "Waar: SOHCAHTOA werk net binne 'n reghoekige driehoek.") }),
+    L("Trig ratios (SOHCAHTOA) can only be used with right triangles. True or false?", "Trig-verhoudings (TAT-ASS) kan net in reghoekige driehoeke gebruik word. Waar of onwaar?"), true,
+    { hint: L("The boxed rule from class: ratios can ONLY be used with right triangles.", "Die reël in die blokkie uit die klas: verhoudings kan NET in reghoekige driehoeke gebruik word."), answerLabel: L("True — SOHCAHTOA only works inside a right triangle.", "Waar: TAT-ASS werk net binne 'n reghoekige driehoek.") }),
 
   /* A2 — O/A/H follow θ, tapped on a to-scale (unlabelled) triangle */
   tapSide: () => {
@@ -73,15 +73,15 @@ const SKILLS = {
   /* A3 — SOHCAHTOA cards, then pick the ratio (cycles sin/cos/tan) */
   sohcahtoa: () => {
     const items = {
-      sin: { ratio: L("O/H", "O/H"), wrongs: [L("A/H", "A/H"), L("O/A", "O/A"), L("H/A", "H/A")] },
-      cos: { ratio: L("A/H", "A/H"), wrongs: [L("O/H", "O/H"), L("O/A", "O/A"), L("H/A", "H/A")] },
-      tan: { ratio: L("O/A", "O/A"), wrongs: [L("O/H", "O/H"), L("A/H", "A/H"), L("H/A", "H/A")] },
+      sin: { ratio: L("O/H", "T/S"), wrongs: [L("A/H", "A/S"), L("O/A", "T/A"), L("H/A", "S/A")] },
+      cos: { ratio: L("A/H", "A/S"), wrongs: [L("O/H", "T/S"), L("O/A", "T/A"), L("H/A", "S/A")] },
+      tan: { ratio: L("O/A", "T/A"), wrongs: [L("O/H", "T/S"), L("A/H", "A/S"), L("H/A", "S/A")] },
     };
     const fn = pick([L("sin", "sin"), L("cos", "cos"), L("tan", "tan")]);
     const it = items[fn];
     return reveal(
       mc(CON, L(`${fn} θ = ?`, `${fn} θ = ?`), it.ratio, it.wrongs,
-        { hint: L("SOH · CAH · TOA — sine is O/H, cosine is A/H, tangent is O/A.", "SOH · CAH · TOA: sin is O/H, cos is A/H, tan is O/A."), answerLabel: L(`${fn} θ = ${it.ratio} (SOH-CAH-TOA).`, `${fn} θ = ${it.ratio} (SOH-CAH-TOA).`) }),
+        { hint: L("SOH · CAH · TOA — sine is O/H, cosine is A/H, tangent is O/A.", "TAT-ASS: sin is T/S, cos is A/S, tan is T/A."), answerLabel: L(`${fn} θ = ${it.ratio} (SOH-CAH-TOA).`, `${fn} θ = ${it.ratio} (TAT-ASS).`) }),
       SOHCAHTOA_FRAMES);
   },
 

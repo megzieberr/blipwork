@@ -56,7 +56,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#6": {
-      "en": "These three words describe three completely different things about the same wave, so it helps to say what each one means before you hunt for it. The period is how wide one whole wave is before the picture starts repeating — a plain sine takes 360°, and the 4 squashes four whole waves into that same space, so each one is only 90° wide. The amplitude is how far the wave swings away from its middle line, up or down. There is no number in front of the sin, so that swing is just 1. The range is the list of heights the graph actually reaches. The middle is at zero and the swing is 1, so the graph lives between −1 and 1 and never leaves. Notice that the 4 changed the period and left the other two alone — each letter has its own job.",
+      "en": "These three words describe three completely different things about the same wave, so it helps to say what each one means before you hunt for it. The period is how wide one whole wave is before the picture starts repeating — a plain sine takes 360°, and the 4 squishes four whole waves into that same space, so each one is only 90° wide. The amplitude is how far the wave swings away from its middle line, up or down. There is no number in front of the sin, so that swing is just 1. The range is the list of heights the graph actually reaches. The middle is at zero and the swing is 1, so the graph lives between −1 and 1 and never leaves. Notice that the 4 changed the period and left the other two alone — each letter has its own job.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -310,7 +310,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#31": {
-      "en": "When two numbers appear at once, name each one's direction before you calculate. The 5 is in front of the sin, so it works vertically — it stretches the wave to five times its height. The 3 is with the x, so it works horizontally — it squashes three whole waves into the space one used to take, which makes each wave 120° wide instead of 360°. Because the two numbers pull in different directions they never interfere with each other, and that is the good news: you can answer the period without even looking at the 5, and the amplitude without even looking at the 3. The range then comes free, because the midline has not moved: five above zero and five below.",
+      "en": "When two numbers appear at once, name each one's direction before you calculate. The 5 is in front of the sin, so it works vertically — it stretches the wave to five times its height. The 3 is with the x, so it works horizontally — it squishes three whole waves into the space one used to take, which makes each wave 120° wide instead of 360°. Because the two numbers pull in different directions they never interfere with each other, and that is the good news: you can answer the period without even looking at the 5, and the amplitude without even looking at the 3. The range then comes free, because the midline has not moved: five above zero and five below.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -380,7 +380,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#38": {
-      "en": "A fraction in front of the sin does the same job as a whole number, only the other way round. Multiplying every height by a half squashes the wave flat instead of stretching it tall, so the peak drops from 1 to a half and the trough rises from −1 to minus a half. The minus in front then flips that flattened wave upside down, which changes where the peaks and troughs sit along the x-axis but not how high or low they go. So the amplitude is a half and the range runs from minus a half to a half. Meanwhile the 2 is doing its own separate horizontal job, fitting two whole waves into 360° so that each one is 180° wide. Two numbers, two directions, no interference.",
+      "en": "A fraction in front of the sin does the same job as a whole number, only the other way round. Multiplying every height by a half squishes the wave flat instead of stretching it tall, so the peak drops from 1 to a half and the trough rises from −1 to minus a half. The minus in front then flips that flattened wave upside down, which changes where the peaks and troughs sit along the x-axis but not how high or low they go. So the amplitude is a half and the range runs from minus a half to a half. Meanwhile the 2 is doing its own separate horizontal job, fitting two whole waves into 360° so that each one is 180° wide. Two numbers, two directions, no interference.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -470,7 +470,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#47": {
-      "en": "A b smaller than 1 stretches the graph sideways instead of squashing it, and the arithmetic is the part to slow down on. Dividing by a half means asking how many halves fit into 360°, and the answer is 720 — twice as many, not half as many. So this cosine takes 720° to complete one single wave, which means on an ordinary 0° to 360° set of axes you would only see half of one wave. That is a genuinely useful thing to be able to picture. The minus in front does its usual flip, so instead of starting at its highest point on the y-axis this graph starts at its lowest, but the amplitude is still the positive number 2 and the heights it reaches are still everything from −2 to 2.",
+      "en": "A b smaller than 1 stretches the graph sideways instead of squishing it, and the arithmetic is the part to slow down on. Dividing by a half means asking how many halves fit into 360°, and the answer is 720 — twice as many, not half as many. So this cosine takes 720° to complete one single wave, which means on an ordinary 0° to 360° set of axes you would only see half of one wave. That is a genuinely useful thing to be able to picture. The minus in front does its usual flip, so instead of starting at its highest point on the y-axis this graph starts at its lowest, but the amplitude is still the positive number 2 and the heights it reaches are still everything from −2 to 2.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -490,7 +490,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#49": {
-      "en": "The minus flips it, and the 3 squashes it. Only one of those two changes an answer here — and remember which number a tangent's period starts from.",
+      "en": "The minus flips it, and the 3 squishes it. Only one of those two changes an answer here — and remember which number a tangent's period starts from.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -500,7 +500,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#50": {
-      "en": "Two numbers, and only one of them earns a mark. The 3 is with the x, so it squashes the graph sideways: a tangent already repeats every 180°, and three of them now fit into that space, so the period is 60°. The minus in front flips the picture upside down, which turns a branch that was climbing into a branch that is falling. That is a real change to the drawing, but it changes nothing you have been asked for. The amplitude is still nothing at all, because flipping a graph with no top and no bottom leaves it with no top and no bottom, and the range is still every real number, because flipping every height gives you back the same collection of heights.",
+      "en": "Two numbers, and only one of them earns a mark. The 3 is with the x, so it squishes the graph sideways: a tangent already repeats every 180°, and three of them now fit into that space, so the period is 60°. The minus in front flips the picture upside down, which turns a branch that was climbing into a branch that is falling. That is a real change to the drawing, but it changes nothing you have been asked for. The amplitude is still nothing at all, because flipping a graph with no top and no bottom leaves it with no top and no bottom, and the range is still every real number, because flipping every height gives you back the same collection of heights.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -591,7 +591,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#59": {
-      "en": "Period = 360° ÷ 1 = <b>360°</b> &nbsp;&nbsp;<i>(b = 1; the 135° is a sideways slide, not a squash)</i>",
+      "en": "Period = 360° ÷ 1 = <b>360°</b> &nbsp;&nbsp;<i>(b = 1; the 135° is a sideways slide, not a squish)</i>",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -651,7 +651,7 @@
       ]
     },
     "tgraph-siblings-period-amplitude-range#65": {
-      "en": "This is the tangent question written to catch you, and the bait is the half in front. On a sine or a cosine that half would be the amplitude, and writing a half here feels completely reasonable. But amplitude is defined as the distance from the midline to the highest point, and a tangent graph has no highest point, so there is no such distance to report — the honest answer stays no amplitude, not a half. What the half actually does is squash the branches closer to the vertical, which changes the picture but not the range: the graph still climbs to every possible height between one asymptote and the next. The 4 does the only work that earns a mark, cutting the tangent's 180° period down to 45°.",
+      "en": "This is the tangent question written to catch you, and the bait is the half in front. On a sine or a cosine that half would be the amplitude, and writing a half here feels completely reasonable. But amplitude is defined as the distance from the midline to the highest point, and a tangent graph has no highest point, so there is no such distance to report — the honest answer stays no amplitude, not a half. What the half actually does is squish the branches closer to the vertical, which changes the picture but not the range: the graph still climbs to every possible height between one asymptote and the next. The 4 does the only work that earns a mark, cutting the tangent's 180° period down to 45°.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -795,7 +795,7 @@
     },
     {
       "where": "tgraph-siblings-period-amplitude-range.js:166:9",
-      "text": "Period = 360° ÷ 1 = <b>360°</b> &nbsp;&nbsp;<i>(the 120° slides the graph, it does not squash it)</i>"
+      "text": "Period = 360° ÷ 1 = <b>360°</b> &nbsp;&nbsp;<i>(the 120° slides the graph, it does not squish it)</i>"
     },
     {
       "where": "tgraph-siblings-period-amplitude-range.js:168:9",

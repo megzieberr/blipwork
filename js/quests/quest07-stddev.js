@@ -19,7 +19,7 @@ function genMeaning() {
 
 function genCalcKey() {
   return mc("stddev",
-    L("The Var menu reads <span class=\"num\">1:n  2:x̄  3:σx  4:sx</span>. Which do you use for the <b>standard deviation</b>?", "Die Var-kieslys wys <span class=\"num\">1:n  2:x̄  3:σx  4:sx</span>. Watter een gebruik jy vir die <b>standaardafwyking</b>?"),
+    L("The Var menu reads <span class=\"num\">1:n  2:x̄  3:σx  4:sx</span>. Which do you use for the <b>standard deviation</b>?", "Die Var-menu wys <span class=\"num\">1:n  2:x̄  3:σx  4:sx</span>. Watter een gebruik jy vir die <b>standaardafwyking</b>?"),
     L("3 (σx)", "3 (σx)"), [L("4 (sx)", "4 (sx)"), L("2 (x̄)", "2 (x̄)"), L("1 (n)", "1 (n)")],
     { hint: L("Use the population standard deviation σx — option 3.", "Gebruik die populasie-standaardafwyking σx: opsie 3."), answerLabel: L("3 (σx) — the population standard deviation", "3 (σx): die populasie-standaardafwyking") });
 }

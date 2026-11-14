@@ -89,7 +89,7 @@ const SKILLS = {
   complementSum: () => mc(NOTE,
     L("For any event A and its complement A′, what is <b>P(A) + P(A′)</b>?", "Vir enige gebeurtenis A en sy komplement A′, wat is <b>P(A) + P(A′)</b>?"),
     "1", ["0", "0,5", "2"],
-    { hint: L("A and A′ together fill the whole sample space.", "A en A′ vul saam die hele uitkomsruimte."),
+    { hint: L("A and A′ together fill the whole sample space.", "A en A′ vul saam die hele steekproefruimte."),
       answerLabel: L("P(A) + P(A′) = 1 — together they cover everything.", "P(A) + P(A′) = 1: saam dek hulle alles.") }),
 
   vowelView: () => {

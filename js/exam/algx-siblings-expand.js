@@ -294,16 +294,16 @@ const q5 = {
       marks: 2,
       level: 3,
       prompt: {
-        en: "<em>No calculator.</em><br>Hence calculate the value of &nbsp;105 × 95 − 97².", af: "<em>Sonder 'n sakrekenaar.</em><br>Bereken gevolglik die waarde van &nbsp;105 × 95 − 97².",
+        en: "<em>No calculator.</em><br>Hence calculate the value of &nbsp;105 × 95 − 97².", af: "<em>Sonder 'n sakrekenaar.</em><br>Bereken vervolgens die waarde van &nbsp;105 × 95 − 97².",
       },
       hint: {
-        en: "The word “hence” means you are meant to use the answer to (a), not start again. Look at 105, 95 and 97 and ask what one number they are all sitting close to.", af: "Die woord “gevolglik” beteken jy moet die antwoord van (a) gebruik, nie van voor af begin nie. Kyk na 105, 95 en 97 en vra naby watter een getal hulle almal lê.",
+        en: "The word “hence” means you are meant to use the answer to (a), not start again. Look at 105, 95 and 97 and ask what one number they are all sitting close to.", af: "Die woord “vervolgens” beteken jy moet die antwoord van (a) gebruik, nie van voor af begin nie. Kyk na 105, 95 en 97 en vra naby watter een getal hulle almal lê.",
       },
       memo: [
         { type: "step", text: { en: "105 = 100 + 5, &nbsp;95 = 100 − 5&nbsp; and&nbsp; 97 = 100 − 3, &nbsp;so this is exactly the expression in (a) with x = 100.", af: "105 = 100 + 5, &nbsp;95 = 100 − 5&nbsp; en&nbsp; 97 = 100 − 3, &nbsp;dus is dit presies die uitdrukking in (a) met x = 100." }, ticks: ["s/f"] },
         { type: "answer", text: { en: "∴&nbsp; 6(100) − 34 = 600 − 34 = 566", af: "∴&nbsp; 6(100) − 34 = 600 − 34 = 566" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "WATCH OUT: “hence” is an instruction, not a suggestion. Multiplying 105 by 95 by hand may get you there, but it is not what the marks are for — and 97² by hand is exactly the kind of long multiplication this question is designed to let you skip.", af: "PASOP: “gevolglik” is 'n opdrag, nie 'n voorstel nie. As jy 105 met 95 met die hand vermenigvuldig, kom jy dalk daar, maar dit is nie waarvoor die punte is nie, en 97² met die hand is presies die soort lang vermenigvuldiging wat hierdie vraag jou wil laat oorslaan.",
+          en: "WATCH OUT: “hence” is an instruction, not a suggestion. Multiplying 105 by 95 by hand may get you there, but it is not what the marks are for — and 97² by hand is exactly the kind of long multiplication this question is designed to let you skip.", af: "PASOP: “vervolgens” is 'n opdrag, nie 'n voorstel nie. As jy 105 met 95 met die hand vermenigvuldig, kom jy dalk daar, maar dit is nie waarvoor die punte is nie, en 97² met die hand is presies die soort lang vermenigvuldiging wat hierdie vraag jou wil laat oorslaan.",
         } },
       ],
       esplain: {

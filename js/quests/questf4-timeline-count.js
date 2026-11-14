@@ -50,7 +50,7 @@ const SKILLS = {
     const a = randInt(0, 1), b = a + randInt(2, 4);
     return {
       type: "calc", concept: COUNT, dp: 0,
-      prompt: L(`An amount at <b>T${b}</b> is moved <b>back</b> to <b>T${a}</b>. How many periods does it move?`, `'n Bedrag by <b>T${b}</b> word <b>terug</b> geskuif na <b>T${a}</b>. Oor hoeveel periodes skuif dit?`),
+      prompt: L(`An amount at <b>T${b}</b> is moved <b>back</b> to <b>T${a}</b>. How many periods does it move?`, `'n Bedrag by <b>T${b}</b> word <b>agtertoe</b> geskuif na <b>T${a}</b>. Oor hoeveel periodes skuif dit?`),
       graph: tl(b, [{ t: b, role: "A" }, { t: a, role: "P" }], { from: b, to: a, dir: "back" }),
       expected: b - a,
       hint: L("Direction does not change the count — still count the gaps.", "Die rigting verander nie die telling nie: tel steeds die gapings."),
@@ -80,7 +80,7 @@ const SKILLS = {
   directionBackward: () => {
     const a = randInt(0, 1), b = a + randInt(2, 3);
     return mc(MOVE,
-      L(`To move the money from <b>T${b}</b> back to <b>T${a}</b>, do you…`, `Om die geld van <b>T${b}</b> terug na <b>T${a}</b> te skuif, moet jy…`),
+      L(`To move the money from <b>T${b}</b> back to <b>T${a}</b>, do you…`, `Om die geld van <b>T${b}</b> agtertoe na <b>T${a}</b> te skuif, moet jy…`),
       L("divide by (1 + i)", "deel deur (1 + i)"),
       [L("multiply by (1 + i)", "vermenigvuldig met (1 + i)"), L("add i each time", "elke keer i bytel"), L("leave it unchanged", "dit onveranderd laat")],
       { graph: tl(b, [{ t: b, role: "A" }, { t: a, label: "?", role: "P" }]),

@@ -24,7 +24,7 @@ export const CONCEPTS_FINANCE = {
         <li><b>Huurkoop</b> → enkelvoudige rente: <b>A = P(1 + i·n)</b></li>
         <li><b>Inflasie, bevolkingsgroei, spaargeld</b> → saamgesteld: <b>A = P(1 + i)ⁿ</b></li>
         <li><b>Reguitlyn-waardevermindering</b> → <b>A = P(1 − i·n)</b></li>
-        <li><b>Verminderde-saldo-waardevermindering</b> → <b>A = P(1 − i)ⁿ</b></li>
+        <li><b>Waardevermindering op die verminderde-saldo-metode</b> → <b>A = P(1 − i)ⁿ</b></li>
       </ul>
       <p><b>P</b> is die beginbedrag, <b>A</b> die eindbedrag. Deel 'n % deur 100 om i te kry (8% → 0,08).</p>`),
   },
@@ -52,12 +52,12 @@ export const CONCEPTS_FINANCE = {
       </ul>`, `
       <p>Waardevermindering is wanneer iets mettertyd waarde <b>verloor</b>.</p>
       <ul>
-        <li><b>Lineêr (reguitlyn):</b> <b>A = P(1 − i·n)</b>. Verloor elke jaar <b>dieselfde randbedrag</b>: sy grafiek is 'n <b>reguit lyn</b> wat afwaarts loop.</li>
-        <li><b>Verminderde saldo:</b> <b>A = P(1 − i)ⁿ</b>. Verloor elke jaar 'n vaste <b>persentasie van sy huidige</b> waarde: sy grafiek is 'n <b>kurwe</b> wat eers steil daal en dan platter word.</li>
+        <li><b>Lineêr (reguitlyn):</b> <b>A = P(1 − i·n)</b>. Verloor elke jaar <b>dieselfde randbedrag</b>: sy grafiek is 'n <b>reguitlyn</b> wat afwaarts loop.</li>
+        <li><b>Verminderde-saldo-metode:</b> <b>A = P(1 − i)ⁿ</b>. Verloor elke jaar 'n vaste <b>persentasie van sy huidige</b> waarde: sy grafiek is 'n <b>kurwe</b> wat eers steil daal en dan platter word.</li>
       </ul>`),
   },
   compounding: {
-    title: L("Different compounding periods", "Verskillende samestellingsperiodes"),
+    title: L("Different compounding periods", "Verskillende saamgestelde periodes"),
     body: L(`
       <p>If interest is added more than once a year, split the year up:</p>
       <ul>
@@ -92,7 +92,7 @@ export const CONCEPTS_FINANCE = {
         <li><b>Terug</b> (na 'n vroeëre datum) → <b>deel</b> deur (1 + i) een keer per periode → 'n <b>negatiewe</b> eksponent.</li>
       </ul>
       <div class="formula">waarde = bedrag × (1 + i)<sup>±periodes</sup></div>
-      <p>Tel die periodes tussen die twee <span class="nowrap">T‑punte</span>. Vorentoe T2 → T5 is 3 periodes (+3); terug T5 → T2 is 3 periodes (−3).</p>`),
+      <p>Tel die periodes tussen die twee <span class="nowrap">T‑punte</span>. Vorentoe T2 → T5 is 3 periodes (+3); agtertoe T5 → T2 is 3 periodes (−3).</p>`),
   },
   timelineCount: {
     title: L("Counting periods on a timeline", "Tel periodes op 'n tydlyn"),
@@ -106,7 +106,7 @@ export const CONCEPTS_FINANCE = {
       <p>Die aantal periodes is net hoeveel <b>gapings</b> jy tussen die twee <span class="nowrap">T‑punte</span> spring: tel die spasies, nie die kolletjies nie.</p>
       <ul>
         <li>T0 → T4 is <b>4</b> periodes.</li>
-        <li>T5 → T2 is <b>3</b> periodes (terugwaarts).</li>
+        <li>T5 → T2 is <b>3</b> periodes (agtertoe).</li>
       </ul>
       <p>Die <b>rigting</b> sê vir jou × of ÷: <span class="nowrap">later = ×</span>, <span class="nowrap">vroeër = ÷</span>.</p>`),
   },
@@ -150,7 +150,7 @@ export const CONCEPTS_FINANCE = {
         <li>'n <b>Nominale</b> koers word met 'n <b>samestellingsfrekwensie</b> aangegee (maandeliks, kwartaalliks, …).</li>
       </ul>
       <div class="formula">1 + i<sub>eff</sub> = (1 + <span class="sfrac"><span class="sf-n">i<sub>nom</sub></span><span class="sf-d">n</span></span>)ⁿ</div>
-      <p>Hier is n die aantal samestellingsperiodes <b>per jaar</b> (12 vir maandeliks).</p>`),
+      <p>Hier is n die aantal saamgestelde periodes <b>per jaar</b> (12 vir maandeliks).</p>`),
   },
   /* f8 "Which one is the total?" (the jug round, 2026-10-11; the 10 Oct
      tap-the-label card is in briefs/finance-2/ARCHIVE-f8-tap-label-2026-10-10.md).
@@ -174,7 +174,7 @@ export const CONCEPTS_FINANCE = {
   },
   /* f9 "Car or no car?" (2026-10-10). This round says only "the total". */
   carOrNoCar: {
-    title: L("Car or no car?", "Kar of geen kar?"),
+    title: L("Car or no car?", "Karretjie of geen karretjie?"),
     body: L(`
       <p>Every amount on a timeline is moved to <b>one</b> T, the <b>meeting day</b> (the flag on the line).</p>
       <p>A <b>car</b> is the bracket <b>(1 + i)<sup>n</sup></b> that moves an amount to the meeting day.</p>
@@ -187,21 +187,21 @@ export const CONCEPTS_FINANCE = {
       <div class="formula">exponent = ± years × k</div>
       <p>k is how many times a year the interest is added: <span class="nowrap">annually 1 ·</span> <span class="nowrap">half‑yearly 2 ·</span> <span class="nowrap">quarterly 4 ·</span> <span class="nowrap">monthly 12</span>.</p>
       <div class="eg"><span class="nowrap">8% p.a.</span> compounded quarterly until T4, then <span class="nowrap">10% p.a.</span> compounded monthly. <span class="nowrap">R5 000</span> at T2, meeting day T6: two cars, both forward: <span class="nowrap">5 000(1 + 0,08/4)<sup>2×4</sup></span> <span class="nowrap">(1 + 0,1/12)<sup>2×12</sup></span>.</div>
-      <div class="eg">Her last deposit, <span class="nowrap">R2 000</span>, is paid in on the same day as A, and the meeting day is that day: no car, it is just <span class="nowrap">2 000</span>.</div>
+      <div class="eg">The last deposit, <span class="nowrap">R2 000</span>, is paid in on the same day as A, and the meeting day is that day: no car, it is just <span class="nowrap">2 000</span>.</div>
       <p>A car only if it has to move. Already there? No car.</p>`, `
-      <p>Elke bedrag op 'n tydlyn word na <b>een</b> T geskuif, die <b>ontmoetingsdag</b> (die vlag op die lyn).</p>
-      <p>'n <b>Kar</b> is die hakie <b>(1 + i)<sup>n</sup></b> wat 'n bedrag na die ontmoetingsdag skuif.</p>
+      <p>Elke bedrag op 'n tydlyn word na <b>een</b> T geskuif, die <b>braaidag</b> (die vlag op die lyn).</p>
+      <p>'n <b>Karretjie</b> is die hakie <b>(1 + i)<sup>n</sup></b> wat 'n bedrag na die braaidag skuif.</p>
       <ul>
-        <li><b>Vorentoe</b>: die ontmoetingsdag is later, so <b>vermenigvuldig (×)</b>: 'n positiewe eksponent.</li>
-        <li><b>Trurat</b>: die ontmoetingsdag is vroeër, so <b>deel (÷)</b>: 'n negatiewe eksponent.</li>
-        <li>'n Bedrag wat <b>reeds op die ontmoetingsdag staan</b>, het <b>geen kar</b> nodig nie.</li>
-        <li>Elke <b>pad</b> is een koers, in een kleur. Waar die pad van kleur verander, verander die koers: 'n bedrag wat daar oorsteek, het <b>een kar per pad</b> nodig.</li>
+        <li><b>Vorentoe</b>: die braaidag is later, so <b>vermenigvuldig (×)</b>: 'n positiewe eksponent.</li>
+        <li><b>Reverse gear</b>: die braaidag is vroeër, so <b>deel (÷)</b>: 'n negatiewe eksponent.</li>
+        <li>'n Bedrag wat <b>reeds op die braaidag staan</b>, het <b>geen karretjie</b> nodig nie.</li>
+        <li>Elke <b>pad</b> is een koers, in een kleur. Waar die pad van kleur verander, verander die koers: 'n bedrag wat daar oorsteek, het <b>een karretjie per pad</b> nodig.</li>
       </ul>
       <div class="formula">eksponent = ± jare × k</div>
       <p>k is hoeveel keer per jaar die rente bygetel word: <span class="nowrap">jaarliks 1 ·</span> <span class="nowrap">halfjaarliks 2 ·</span> <span class="nowrap">kwartaalliks 4 ·</span> <span class="nowrap">maandeliks 12</span>.</p>
-      <div class="eg"><span class="nowrap">8% p.j.</span> kwartaalliks saamgestel tot T4, dan <span class="nowrap">10% p.j.</span> maandeliks saamgestel. <span class="nowrap">R5 000</span> by T2, ontmoetingsdag T6: twee karre, albei vorentoe: <span class="nowrap">5 000(1 + 0,08/4)<sup>2×4</sup></span> <span class="nowrap">(1 + 0,1/12)<sup>2×12</sup></span>.</div>
-      <div class="eg">Haar laaste deposito, <span class="nowrap">R2 000</span>, word op dieselfde dag as A inbetaal, en die ontmoetingsdag is daardie dag: geen kar nie, dit is net <span class="nowrap">2 000</span>.</div>
-      <p>'n Kar net as dit moet skuif. Reeds daar? Geen kar nie.</p>`),
+      <div class="eg"><span class="nowrap">8% p.j.</span> kwartaalliks saamgestel tot T4, dan <span class="nowrap">10% p.j.</span> maandeliks saamgestel. <span class="nowrap">R5 000</span> by T2, braaidag T6: twee karretjies, albei vorentoe: <span class="nowrap">5 000(1 + 0,08/4)<sup>2×4</sup></span> <span class="nowrap">(1 + 0,1/12)<sup>2×12</sup></span>.</div>
+      <div class="eg">Die laaste deposito, <span class="nowrap">R2 000</span>, word op dieselfde dag as A inbetaal, en die braaidag is daardie dag: geen karretjie nie, dit is net <span class="nowrap">2 000</span>.</div>
+      <p>'n Karretjie net as dit moet skuif. Reeds daar? Geen karretjie nie.</p>`),
   },
   /* f10 "In or out?" (2026-10-10; the TAUGHT form only since 2026-10-11, her
      play-test ruling: the total alone on the left, the payments on the right;
@@ -225,14 +225,14 @@ export const CONCEPTS_FINANCE = {
       <div class="eg">A loan paid back with <span class="nowrap">R8 000</span> at T1 and <span class="nowrap">R9 000</span> at T3, <span class="nowrap">12% p.a.</span> compounded monthly, meeting day T0: <span class="nowrap">P = 8 000(1 + 0,12/12)<sup>−12</sup></span> + <span class="nowrap">9 000(1 + 0,12/12)<sup>−36</sup></span></div>
       <p>Interest on a loan = paid back − borrowed.</p>
       <p>Saving: deposits plus, withdrawals minus, A alone on the left. A loan: repayments plus on the right, P alone on the left.</p>`, `
-      <p>Elke bedrag op die tydlyn ry in sy kar na die <b>ontmoetingsdag</b> ('n kar is die hakie <span class="nowrap">(1 + i)<sup>n</sup></span> wat 'n bedrag na die ontmoetingsdag skuif). Die ontmoetingsdag is die totaal se eie dag, so <b>die totaal staan alleen links</b>, sonder 'n kar. Elke ander bedrag gaan <b>regs</b>, met sy teken.</p>
+      <p>Elke bedrag op die tydlyn ry in sy karretjie na die <b>braaidag</b> ('n karretjie is die hakie <span class="nowrap">(1 + i)<sup>n</sup></span> wat 'n bedrag na die braaidag skuif). Die braaidag is die totaal se eie dag, so <b>die totaal staan alleen links</b>, sonder 'n karretjie. Elke ander bedrag gaan <b>regs</b>, met sy teken.</p>
       <ul>
         <li><b>Spaar:</b> die totaal is A, aan die einde. 'n <b>Deposito</b> gaan <b>IN</b>: <b>+</b> regs. 'n <b>Onttrekking</b> kom <b>UIT</b>: <b>−</b> regs. Op 'n tydlyn word 'n onttrekking as <span class="nowrap">−R2 000</span> geteken.</li>
-        <li><b>'n Lening:</b> die lening gaan ook in, maar dit is die totaal, P, by T0: dit staan alleen links. Elke <b>terugbetaling</b> gaan <b>+</b> regs, en ry in trurat terug na T0.</li>
-        <li>'n <b>Aanbetaling</b> kom nooit in die rekening nie: dit word reguit aan die verkoper betaal, so dit het geen plek in die vergelyking nie. Dit kom van die prys af: <span class="nowrap">lening = prys − aanbetaling</span>.</li>
+        <li><b>'n Lening:</b> die lening gaan ook in, maar dit is die totaal, P, by T0: dit staan alleen links. Elke <b>terugbetaling</b> gaan <b>+</b> regs, en ry in reverse gear terug na T0.</li>
+        <li>'n <b>Voorafbetaling</b> kom nooit in die rekening nie: dit word reguit aan die verkoper betaal, so dit het geen plek in die vergelyking nie. Dit kom van die prys af: <span class="nowrap">lening = prys − voorafbetaling</span>.</li>
       </ul>
-      <div class="eg">Spaar met 'n onttrekking: <span class="nowrap">R14 000</span> in by T0, <span class="nowrap">R2 000</span> uit by T3, <span class="nowrap">8% p.j.</span> kwartaalliks saamgestel, A by T5, die ontmoetingsdag: <span class="nowrap">A = 14 000(1 + 0,08/4)<sup>20</sup></span> − <span class="nowrap">2 000(1 + 0,08/4)<sup>8</sup></span></div>
-      <div class="eg">'n Lening terugbetaal met <span class="nowrap">R8 000</span> by T1 en <span class="nowrap">R9 000</span> by T3, <span class="nowrap">12% p.j.</span> maandeliks saamgestel, ontmoetingsdag T0: <span class="nowrap">P = 8 000(1 + 0,12/12)<sup>−12</sup></span> + <span class="nowrap">9 000(1 + 0,12/12)<sup>−36</sup></span></div>
+      <div class="eg">Spaar met 'n onttrekking: <span class="nowrap">R14 000</span> in by T0, <span class="nowrap">R2 000</span> uit by T3, <span class="nowrap">8% p.j.</span> kwartaalliks saamgestel, A by T5, die braaidag: <span class="nowrap">A = 14 000(1 + 0,08/4)<sup>20</sup></span> − <span class="nowrap">2 000(1 + 0,08/4)<sup>8</sup></span></div>
+      <div class="eg">'n Lening terugbetaal met <span class="nowrap">R8 000</span> by T1 en <span class="nowrap">R9 000</span> by T3, <span class="nowrap">12% p.j.</span> maandeliks saamgestel, braaidag T0: <span class="nowrap">P = 8 000(1 + 0,12/12)<sup>−12</sup></span> + <span class="nowrap">9 000(1 + 0,12/12)<sup>−36</sup></span></div>
       <p>Rente op 'n lening = terugbetaal − geleen.</p>
       <p>Spaar: deposito's plus, onttrekkings minus, A alleen links. 'n Lening: terugbetalings plus regs, P alleen links.</p>`),
   },
@@ -267,7 +267,7 @@ export const CONCEPTS_FINANCE = {
         <li><b>Klik 4: waar kom die beker?</b> Spaargeld: aan die einde, A. 'n Lening: by T0, P.</li>
         <li><b>Klik 5: waar kom elke munt?</b> “nou” is T0, “na <span class="nowrap">5 jaar</span>” is T5; 'n munt wat uitgaan, word as <span class="nowrap">−R2 000</span> geteken.</li>
       </ul>
-      <p>'n Aanbetaling kom nooit in die rekening nie: dit gaan reguit na die winkel, so dit het geen plek op die tydlyn nie.</p>
+      <p>'n Voorafbetaling kom nooit in die rekening nie: dit gaan reguit na die winkel, so dit het geen plek op die tydlyn nie.</p>
       <div class="eg">Brenda maak 'n spaarrekening oop. Sy deponeer <span class="nowrap">R5 500</span> nou en <span class="nowrap">R4 000</span> na <span class="nowrap">5 jaar</span>. Die rentekoers is <span class="nowrap">14% p.j.</span> halfjaarliks saamgestel vir die eerste <span class="nowrap">3 jaar</span>, dan <span class="nowrap">12% p.j.</span> maandeliks saamgestel. Hoeveel is na <span class="nowrap">7 jaar</span> in die rekening?</div>
       <p>Die vyf klikke: T7; T3; <span class="nowrap">14% p.j.</span>, dan <span class="nowrap">12% p.j.</span>; die beker, A, by T7; <span class="nowrap">R5 500</span> by T0 en <span class="nowrap">R4 000</span> by T5.</p>
       <div class="q-graph">${renderTimeline(BUILD_TIMELINE_EXAMPLE)}<div class="cap">T in jare</div></div>
@@ -298,15 +298,15 @@ export const CONCEPTS_FINANCE = {
       <p>A down payment never enters the loan: it comes off the price. <span class="nowrap">Price = loan + down payment</span>.</p>
       <p>Build the whole equation first. Type it once. Round once, at the end.</p>`, `
       <ul>
-        <li><b>Stap 1: kies die ontmoetingsdag.</b> Spaar: die dag van A, aan die einde. 'n Lening: T0, die dag van die lening.</li>
-        <li><b>Stap 2: gee elke bedrag sy kar</b> ('n kar is die hakie <span class="nowrap">(1 + i)<sup>n</sup></span> wat 'n bedrag na die ontmoetingsdag skuif). Vorentoe na 'n latere dag: 'n positiewe eksponent. Trurat na 'n vroeëre dag: 'n negatiewe eksponent. Een kar per pad. 'n Bedrag wat reeds op die ontmoetingsdag staan, kry <b>geen kar</b> nie.</li>
+        <li><b>Stap 1: kies die braaidag.</b> Spaar: die dag van A, aan die einde. 'n Lening: T0, die dag van die lening.</li>
+        <li><b>Stap 2: gee elke bedrag sy karretjie</b> ('n karretjie is die hakie <span class="nowrap">(1 + i)<sup>n</sup></span> wat 'n bedrag na die braaidag skuif). Vorentoe na 'n latere dag: 'n positiewe eksponent. Reverse gear na 'n vroeëre dag: 'n negatiewe eksponent. Een karretjie per pad. 'n Bedrag wat reeds op die braaidag staan, kry <b>geen karretjie</b> nie.</li>
         <li><b>Stap 3: skryf alles in EEN reël.</b> Die totaal alleen links (A vir spaar, die lening P vir 'n lening). Die paaiemente regs: 'n deposito of 'n terugbetaling plus, 'n onttrekking minus.</li>
         <li><b>Stap 4: tik dit een keer in, rond een keer af.</b> Los dit nooit in stappe op nie en rond nooit tussenin af nie: die antwoord tot <span class="nowrap">2 desimale plekke</span>, aan die einde.</li>
       </ul>
-      <div class="eg">Spaar: <span class="nowrap">R5 500</span> nou en <span class="nowrap">R4 000</span> by T5; <span class="nowrap">14% p.j.</span> halfjaarliks saamgestel vir <span class="nowrap">3 jaar</span>, dan <span class="nowrap">12% p.j.</span> maandeliks saamgestel; ontmoetingsdag T7: <span class="f13-eq"><span class="nowrap">A = 5 500(1 + 0,14/2)<sup>6</sup> (1 + 0,12/12)<sup>48</sup></span> + <span class="nowrap">4 000(1 + 0,12/12)<sup>24</sup></span></span>, so <span class="nowrap">A = R18 386,28</span>.</div>
-      <div class="eg">'n Lening afbetaal met <span class="nowrap">R5 000</span> by T4 en <span class="nowrap">R6 000</span> by T6; <span class="nowrap">16% p.j.</span> kwartaalliks saamgestel vir <span class="nowrap">4 jaar</span>, dan <span class="nowrap">14% p.j.</span> halfjaarliks saamgestel; ontmoetingsdag T0: <span class="f13-eq"><span class="nowrap">P = 5 000(1 + 0,16/4)<sup>−16</sup></span> + <span class="nowrap">6 000(1 + 0,14/2)<sup>−4</sup> (1 + 0,16/4)<sup>−16</sup></span></span>, so <span class="nowrap">P = R5 113,44</span>.</div>
+      <div class="eg">Spaar: <span class="nowrap">R5 500</span> nou en <span class="nowrap">R4 000</span> by T5; <span class="nowrap">14% p.j.</span> halfjaarliks saamgestel vir <span class="nowrap">3 jaar</span>, dan <span class="nowrap">12% p.j.</span> maandeliks saamgestel; braaidag T7: <span class="f13-eq"><span class="nowrap">A = 5 500(1 + 0,14/2)<sup>6</sup> (1 + 0,12/12)<sup>48</sup></span> + <span class="nowrap">4 000(1 + 0,12/12)<sup>24</sup></span></span>, so <span class="nowrap">A = R18 386,28</span>.</div>
+      <div class="eg">'n Lening afbetaal met <span class="nowrap">R5 000</span> by T4 en <span class="nowrap">R6 000</span> by T6; <span class="nowrap">16% p.j.</span> kwartaalliks saamgestel vir <span class="nowrap">4 jaar</span>, dan <span class="nowrap">14% p.j.</span> halfjaarliks saamgestel; braaidag T0: <span class="f13-eq"><span class="nowrap">P = 5 000(1 + 0,16/4)<sup>−16</sup></span> + <span class="nowrap">6 000(1 + 0,14/2)<sup>−4</sup> (1 + 0,16/4)<sup>−16</sup></span></span>, so <span class="nowrap">P = R5 113,44</span>.</div>
       <p>Is die totaal bekend en 'n paaiement die onbekende ('n deposito P nou, of x in die middel)? Skryf dieselfde een reël, die bekende totaal alleen links, en laat <b>SHIFT SOLVE</b> die onbekende vind.</p>
-      <p>'n Aanbetaling kom nooit in die lening nie: dit kom van die prys af. <span class="nowrap">Prys = lening + aanbetaling</span>.</p>
+      <p>'n Voorafbetaling kom nooit in die lening nie: dit kom van die prys af. <span class="nowrap">Prys = lening + voorafbetaling</span>.</p>
       <p>Bou eers die hele vergelyking. Tik dit een keer in. Rond een keer af, aan die einde.</p>`),
   },
 
@@ -316,7 +316,7 @@ export const CONCEPTS_FINANCE = {
      carry a LITERAL U+00A0 inside their .nowrap unit (f10 review 1: not the
      thin U+202F, never an entity); a sum is one unit with its "=" inside. */
   meetingDay: {
-    title: L("Pick the meeting day", "Kies die ontmoetingsdag"),
+    title: L("Pick the meeting day", "Kies die braaidag"),
     body: L(`
       <p>Any T can be the <b>meeting day</b>. Every amount drives there in its <b>car</b> (a car is the <span class="nowrap">(1 + i)<sup>n</sup></span> bracket that moves an amount to the meeting day), <b>the total too</b> when it is not already there. Count the cars for a day:</p>
       <ul>
@@ -331,18 +331,18 @@ export const CONCEPTS_FINANCE = {
       </ul>
       <div class="eg">Saving: <span class="nowrap">R5 000 at T1</span>, <span class="nowrap">R3 000 at T3</span>, <span class="nowrap">A at T6</span>; <span class="nowrap">8% p.a.</span> until T3, then <span class="nowrap">10% p.a.</span>, so the road changes colour at T3. Meet at T6: the <span class="nowrap">R5 000</span> crosses the change (<span class="nowrap">2 cars</span>), the <span class="nowrap">R3 000</span> needs <span class="nowrap">1 car</span>, A is already there: <span class="nowrap">2 + 1 + 0 = 3 cars</span>. Meet at T3: <span class="nowrap">1 + 0 + 1 = 2 cars</span>. T3 does both: an amount stands there, and the road changes colour there.</div>
       <p>The answer is the same wherever you meet; picking the day is only about typing less.</p>`, `
-      <p>Enige T kan die <b>ontmoetingsdag</b> wees. Elke bedrag ry daarheen in sy <b>kar</b> ('n kar is die hakie <span class="nowrap">(1 + i)<sup>n</sup></span> wat 'n bedrag na die ontmoetingsdag skuif), <b>die totaal ook</b> as dit nie reeds daar is nie. Tel die karre vir 'n dag:</p>
+      <p>Enige T kan die <b>braaidag</b> wees. Elke bedrag ry daarheen in sy <b>karretjie</b> ('n karretjie is die hakie <span class="nowrap">(1 + i)<sup>n</sup></span> wat 'n bedrag na die braaidag skuif), <b>die totaal ook</b> as dit nie reeds daar is nie. Tel die karretjies vir 'n dag:</p>
       <ul>
-        <li>'n Bedrag <b>wat reeds op die ontmoetingsdag staan</b>: <b>geen kar</b>.</li>
-        <li>'n Bedrag wat op <b>een kleur</b> pad bly: <b><span class="nowrap">1 kar</span></b>.</li>
-        <li>'n Bedrag wat <b>oor die kleurverandering gaan</b>: <b><span class="nowrap">2 karre</span></b>, een per pad.</li>
+        <li>'n Bedrag <b>wat reeds op die braaidag staan</b>: <b>geen karretjie</b>.</li>
+        <li>'n Bedrag wat op <b>een kleur</b> pad bly: <b><span class="nowrap">1 karretjie</span></b>.</li>
+        <li>'n Bedrag wat <b>oor die kleurverandering gaan</b>: <b><span class="nowrap">2 karretjies</span></b>, een per pad.</li>
       </ul>
-      <p><b>Twee duimreëls</b> vir die dag met die minste karre:</p>
+      <p><b>Twee rules of thumb</b> vir die dag met die minste karretjies:</p>
       <ul>
-        <li><b>Ontmoet waar iemand reeds staan.</b> Daardie bedrag het geen kar nodig nie.</li>
-        <li><b>Ontmoet waar die pad van kleur verander.</b> Dan gaan niemand oor die verandering nie, so niemand het twee karre nodig nie.</li>
+        <li><b>Ontmoet waar iemand reeds staan.</b> Daardie bedrag het geen karretjie nodig nie.</li>
+        <li><b>Ontmoet waar die pad van kleur verander.</b> Dan gaan niemand oor die verandering nie, so niemand het twee karretjies nodig nie.</li>
       </ul>
-      <div class="eg">Spaar: <span class="nowrap">R5 000 by T1</span>, <span class="nowrap">R3 000 by T3</span>, <span class="nowrap">A by T6</span>; <span class="nowrap">8% p.j.</span> tot T3, dan <span class="nowrap">10% p.j.</span>, so die pad verander van kleur by T3. Ontmoet by T6: die <span class="nowrap">R5 000</span> gaan oor die verandering (<span class="nowrap">2 karre</span>), die <span class="nowrap">R3 000</span> het <span class="nowrap">1 kar</span> nodig, A is reeds daar: <span class="nowrap">2 + 1 + 0 = 3 karre</span>. Ontmoet by T3: <span class="nowrap">1 + 0 + 1 = 2 karre</span>. T3 doen albei: 'n bedrag staan daar, en die pad verander daar van kleur.</div>
+      <div class="eg">Spaar: <span class="nowrap">R5 000 by T1</span>, <span class="nowrap">R3 000 by T3</span>, <span class="nowrap">A by T6</span>; <span class="nowrap">8% p.j.</span> tot T3, dan <span class="nowrap">10% p.j.</span>, so die pad verander van kleur by T3. Ontmoet by T6: die <span class="nowrap">R5 000</span> gaan oor die verandering (<span class="nowrap">2 karretjies</span>), die <span class="nowrap">R3 000</span> het <span class="nowrap">1 karretjie</span> nodig, A is reeds daar: <span class="nowrap">2 + 1 + 0 = 3 karretjies</span>. Ontmoet by T3: <span class="nowrap">1 + 0 + 1 = 2 karretjies</span>. T3 doen albei: 'n bedrag staan daar, en die pad verander daar van kleur.</div>
       <p>Die antwoord is dieselfde waar jy ook al ontmoet; om die dag te kies gaan net oor minder intik.</p>`),
   },
 

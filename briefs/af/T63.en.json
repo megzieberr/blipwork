@@ -246,7 +246,7 @@
       ]
     },
     "gtrig-siblings-special-sums#25": {
-      "en": "This one is given as a tan, and a tan hides an extra decision: tan θ is y over x, so the minus could belong to either the top or the bottom. That is exactly what the quadrant step settles. Tan is negative in II and IV. The interval from 90° to 270° allows II and III. Two ticks land on II, and in the second quadrant x is negative while y is positive — so y = 5 and x = −12, not the other way round. Then Pythagoras finds the hypotenuse: r² = (−12)² + 5², which is 169, so r = 13. Notice that r never takes a minus, because r is the radius and a radius is a length. Write the negative coordinate inside the square, the way she does, and you will not lose track of which one it was.",
+      "en": "This one is given as a tan, and a tan hides an extra decision: tan θ is y over x, so the minus could belong to either the top or the bottom. That is exactly what the quadrant step settles. Tan is negative in II and IV. The interval from 90° to 270° allows II and III. Two ticks land on II, and in the second quadrant x is negative while y is positive — so y = 5 and x = −12, not the other way round. Then Pythagoras finds the hypotenuse: r² = (−12)² + 5², which is 169, so r = 13. Notice that r never takes a minus, because r is the radius and a radius is a length. Write the negative coordinate inside the square, and you will not lose track of which one it was.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -436,7 +436,7 @@
       ]
     },
     "gtrig-siblings-special-sums#44": {
-      "en": "Three ratios, three pairs of numbers off the same sketch. sin θ is y over r, which is −3 over √13. cos θ is x over r, which is −2 over √13. tan θ is y over x, and two negatives divided give a positive, so it is 3 over 2. Then comes her one rule about surds: a special-sums answer gets rationalised, even though a special-angle value like 1 over √3 is left alone. Multiply top and bottom by √13 and −3 over √13 becomes −3√13 over 13. Last, use the wheel as a check. This is the third quadrant, T on All Strippers Take Cash, so tan should come out positive and the other two negative — and they do.",
+      "en": "Three ratios, three pairs of numbers off the same sketch. sin θ is y over r, which is −3 over √13. cos θ is x over r, which is −2 over √13. tan θ is y over x, and two negatives divided give a positive, so it is 3 over 2. Then comes the one rule about surds: a special-sums answer gets rationalised, even though a special-angle value like 1 over √3 is left alone. Multiply top and bottom by √13 and −3 over √13 becomes −3√13 over 13. Last, use the wheel as a check. This is the third quadrant, T on All Strippers Take Cash, so tan should come out positive and the other two negative — and they do.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -526,7 +526,7 @@
       ]
     },
     "gtrig-siblings-special-sums#53": {
-      "en": "Same five steps, bigger numbers. Step ①: divide by 25 to get cos θ on its own, giving −24 over 25. Step ②: tick the cross twice. Cosine is negative in II and III. The interval from 180° to 360° allows III and IV. The double tick lands on III. Step ③: sketch it bottom left, with x = −24 and r = 25. Step ④: Pythagoras, and write the negative coordinate inside the square the way she does — y² = 25² − (−24)² gives 49, so y is ±7, and the third quadrant picks the negative one. The ± line followed by a ∴ line is not decoration: it is where you show the marker that the quadrant, not the calculator, chose the sign.",
+      "en": "Same five steps, bigger numbers. Step ①: divide by 25 to get cos θ on its own, giving −24 over 25. Step ②: tick the cross twice. Cosine is negative in II and III. The interval from 180° to 360° allows III and IV. The double tick lands on III. Step ③: sketch it bottom left, with x = −24 and r = 25. Step ④: Pythagoras, and write the negative coordinate inside the square — y² = 25² − (−24)² gives 49, so y is ±7, and the third quadrant picks the negative one. The ± line followed by a ∴ line is not decoration: it is where you show the marker that the quadrant, not the calculator, chose the sign.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -736,7 +736,7 @@
       ]
     },
     "gtrig-siblings-special-sums#74": {
-      "en": "One reduction, then one read-off. And remember her rule about surds: a special-sums answer gets rationalised.",
+      "en": "One reduction, then one read-off. And remember the rule about surds: a special-sums answer gets rationalised.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -786,7 +786,7 @@
       ]
     },
     "gtrig-siblings-special-sums#79": {
-      "en": "Two moves. First the reduction: 180° − θ lands in S, where only sine is positive, and cosine is not sine, so it takes the minus and cos(180° − θ) = −cos θ. Second, read cos θ off the sketch: it is x over r, which is 4 over √17. Put them together and you have −4 over √17. Then rationalise, because that is what she does with a special-sums answer even though she leaves a special-angle value like 1 over √3 alone. Multiply top and bottom by √17 and you get −4√17 over 17. It looks bigger, but it is the same number with nothing awkward left underneath the line.",
+      "en": "Two moves. First the reduction: 180° − θ lands in S, where only sine is positive, and cosine is not sine, so it takes the minus and cos(180° − θ) = −cos θ. Second, read cos θ off the sketch: it is x over r, which is 4 over √17. Put them together and you have −4 over √17. Then rationalise, because that is what happens to a special-sums answer even though a special-angle value like 1 over √3 is left alone. Multiply top and bottom by √17 and you get −4√17 over 17. It looks bigger, but it is the same number with nothing awkward left underneath the line.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -856,7 +856,7 @@
       ]
     },
     "gtrig-siblings-special-sums#86": {
-      "en": "Do not reduce first here — look at the shape of the expression instead. 1 minus a sine squared is one of her masked identities read backwards, so 1 − sin²(180° + θ) becomes cos²(180° + θ) before any reduction happens at all. That single move saves you most of the work. Now reduce inside block brackets: 180° + θ is in T, so cosine turns negative and you have that bracket squared. Squaring kills the minus, so it is plain cos²θ. Finally read cos θ off the sketch, 4 over √17, and square it: 16 over 17. Notice the answer needed no rationalising, because squaring the √17 turned it into an ordinary 17 all by itself.",
+      "en": "Do not reduce first here — look at the shape of the expression instead. 1 minus a sine squared is one of the masked identities read backwards, so 1 − sin²(180° + θ) becomes cos²(180° + θ) before any reduction happens at all. That single move saves you most of the work. Now reduce inside block brackets: 180° + θ is in T, so cosine turns negative and you have that bracket squared. Squaring kills the minus, so it is plain cos²θ. Finally read cos θ off the sketch, 4 over √17, and square it: 16 over 17. Notice the answer needed no rationalising, because squaring the √17 turned it into an ordinary 17 all by itself.",
       "kind": "string",
       "slots": [
         "exam.en"

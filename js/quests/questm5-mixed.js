@@ -68,7 +68,7 @@ const SKILLS = {
       s.sa, wrongs(SA_WRONG[key], s.sa),
       { graph: FIG_SA[key](ACC), layout: "grid2",
         hint: L("Add every outside face. Curved sides unroll into rectangles; round ends are circles.", "Tel elke buitenste vlak op. Geboë sye rol oop in reghoeke; ronde ente is sirkels."),
-        answerLabel: L(`SA = ${s.sa}.`, `SA = ${s.sa}.`), solution: [{ s: L(`SA = ${s.sa}`, `SA = ${s.sa}`), r: s.name }] });
+        answerLabel: L(`SA = ${s.sa}.`, `BO = ${s.sa}.`), solution: [{ s: L(`SA = ${s.sa}`, `BO = ${s.sa}`), r: s.name }] });
   },
 
   /* open vs closed cylinder */
@@ -85,7 +85,7 @@ const SKILLS = {
       { graph: g, layout: "grid2",
         hint: L("Curved side 2πrh always; add πr² for each CLOSED end.", "Geboë sy 2πrh altyd; tel πr² by vir elke GESLOTE ent."),
         answerLabel: `${CYL_SA_LABEL[open]} → ${correct}.`,
-        solution: [{ s: L(`${CYL_SA_LABEL[open]} → SA = ${correct}`, `${CYL_SA_LABEL[open]} → SA = ${correct}`) }] });
+        solution: [{ s: L(`${CYL_SA_LABEL[open]} → SA = ${correct}`, `${CYL_SA_LABEL[open]} → BO = ${correct}`) }] });
   },
 
   /* scaling effect on volume (×k³) */

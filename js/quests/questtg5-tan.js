@@ -28,10 +28,10 @@ const SKILLS = {
 
   /* where the asymptotes come from */
   tanAsymWhere: () => {
-    return mc("tanGraph", L("y = tan x is undefined (has a vertical asymptote) wherever…", "y = tan x is onbepaald (het 'n vertikale asimptoot) oral waar…"),
+    return mc("tanGraph", L("y = tan x is undefined (has a vertical asymptote) wherever…", "y = tan x is ongedefinieerd (het 'n vertikale asimptoot) oral waar…"),
       L("cos x = 0", "cos x = 0"), [L("sin x = 0", "sin x = 0"), L("tan x = 0", "tan x = 0"), L("x = 0", "x = 0")],
       { graph: trigGraph({ fn: "tan", a: 1, b: 1, p: 0, q: 0 }, { accent: ACC }).spec,
-        hint: L("tan x = sin x ÷ cos x. A fraction is undefined when its denominator is 0.", "tan x = sin x ÷ cos x. 'n Breuk is onbepaald as sy noemer 0 is."),
+        hint: L("tan x = sin x ÷ cos x. A fraction is undefined when its denominator is 0.", "tan x = sin x ÷ cos x. 'n Breuk is ongedefinieerd as sy noemer 0 is."),
         answerLabel: L("Asymptotes occur where cos x = 0 (at 90°, 270°, …).", "Asimptote kom voor waar cos x = 0 (by 90°, 270°, …).") });
   },
 
@@ -49,7 +49,7 @@ const SKILLS = {
     const cv = tanCv();
     const aT = Math.abs(cv.a), qT = cv.q || 0, half = 90 / Math.abs(cv.b);
     return mc("trigRange", L(`${eqStr(cv)}<br>What is the <b>range</b>?`, `${eqStr(cv)}<br>Wat is die <b>waardeversameling</b>?`),
-      L("y ∈ ℝ", "y ∈ ℝ"), pick3(L("y ∈ ℝ", "y ∈ ℝ"), [intervalStr(qT - aT, qT + aT), L("y ∈ [−1 ; 1]", "y ∈ [−1 ; 1]"), L("undefined", "onbepaald"), L(`y ∈ (−${half}° ; ${half}°)`, `y ∈ (−${half}° ; ${half}°)`)]),
+      L("y ∈ ℝ", "y ∈ ℝ"), pick3(L("y ∈ ℝ", "y ∈ ℝ"), [intervalStr(qT - aT, qT + aT), L("y ∈ [−1 ; 1]", "y ∈ [−1 ; 1]"), L("undefined", "ongedefinieerd"), L(`y ∈ (−${half}° ; ${half}°)`, `y ∈ (−${half}° ; ${half}°)`)]),
       { graph: trigGraph(cv, { accent: ACC }).spec,
         hint: L("Tangent climbs without bound between its asymptotes, so it reaches every real value.", "Die tan-grafiek styg onbeperk tussen sy asimptote, dus bereik dit elke reële waarde."),
         answerLabel: L("Range: y ∈ ℝ (any a, b, p, q).", "Waardeversameling: y ∈ ℝ (enige a, b, p, q).") });
@@ -74,11 +74,11 @@ const SKILLS = {
   tanSteeperYesNo: () => {
     return {
       type: "yesno", concept: "tanAValue",
-      prompt: L("For a tan graph, does a <b>larger size</b> of a make the branches steeper?", "Maak 'n a met 'n <b>groter grootte</b> die takke van 'n tan-grafiek steiler?"),
+      prompt: L("For a tan graph, does a <b>larger size</b> of a make the branches steeper?", "Maak 'n a met 'n <b>groter grootte</b> die kurwes van 'n tan-grafiek steiler?"),
       yes: true,
-      hint: L("Tangent has no amplitude, but a still stretches it vertically — that makes each branch steeper.", "Die tan-grafiek het geen amplitude nie, maar a rek dit steeds vertikaal: dit maak elke tak steiler."),
+      hint: L("Tangent has no amplitude, but a still stretches it vertically — that makes each branch steeper.", "Die tan-grafiek het geen amplitude nie, maar a trek dit steeds vertikaal uit: dit maak elke kurwe steiler."),
       answerLabel: L("Yes — a bigger a makes a tan graph steeper (it has no amplitude, but a sets the steepness).", "Ja: 'n groter a maak 'n tan-grafiek steiler (dit het geen amplitude nie, maar a bepaal die steilheid)."),
-      solution: [{ s: L("a stretches tan vertically: larger a → steeper branches; smaller a → flatter.", "a rek tan vertikaal: groter a → steiler takke; kleiner a → platter.") }],
+      solution: [{ s: L("a stretches tan vertically: larger a → steeper branches; smaller a → flatter.", "a trek tan vertikaal uit: groter a → steiler kurwes; kleiner a → platter.") }],
     };
   },
 };

@@ -57,7 +57,7 @@
       ]
     },
     "gtrig-siblings-super-special-sums#6": {
-      "en": "A bare number cannot be read as a ratio, so the first move is to give it a bottom. She calls it the flamingo: stand the t on a 1. cos 57° = t becomes cos 57° = t over 1, and now it reads as adjacent over hypotenuse — so the side next to 57° is t and the hypotenuse is 1. Draw that triangle in the first quadrant with the 57° at the origin, and the only side left is the opposite one, which Pythagoras hands you: y² = 1² − t², so y = √(1 − t²). Because the triangle is in the first quadrant every side is positive, so there is no sign to argue about. Fill that third side in on your sketch — from here on, every part of the question is read off this one picture.",
+      "en": "A bare number cannot be read as a ratio, so the first move is to give it a bottom. It is called the flamingo: stand the t on a 1. cos 57° = t becomes cos 57° = t over 1, and now it reads as adjacent over hypotenuse — so the side next to 57° is t and the hypotenuse is 1. Draw that triangle in the first quadrant with the 57° at the origin, and the only side left is the opposite one, which Pythagoras hands you: y² = 1² − t², so y = √(1 − t²). Because the triangle is in the first quadrant every side is positive, so there is no sign to argue about. Fill that third side in on your sketch — from here on, every part of the question is read off this one picture.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -97,7 +97,7 @@
       ]
     },
     "gtrig-siblings-super-special-sums#10": {
-      "en": "Nothing new to work out — the sketch already carries all three sides. sin 57° is opposite over hypotenuse, and on this triangle that is √(1 − t²) over 1, which is just √(1 − t²). That is the whole point of drawing the triangle first: one sketch answers every part of the question. It also explains why she calls these super special sums rather than something harder sounding. The maths is the same maths as an ordinary special sum — draw, Pythagoras, read off — the only difference is that the sides are letters instead of numbers, so nothing ever turns into a decimal.",
+      "en": "Nothing new to work out — the sketch already carries all three sides. sin 57° is opposite over hypotenuse, and on this triangle that is √(1 − t²) over 1, which is just √(1 − t²). That is the whole point of drawing the triangle first: one sketch answers every part of the question. It also explains why these are called super special sums rather than something harder sounding. The maths is the same maths as an ordinary special sum — draw, Pythagoras, read off — the only difference is that the sides are letters instead of numbers, so nothing ever turns into a decimal.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -267,7 +267,7 @@
       ]
     },
     "gtrig-siblings-super-special-sums#27": {
-      "en": "401° is more than a full turn, so the first job is a rotation: take 360° off and you are back at 41°, the very angle your triangle is built on. She writes the subtraction above the angle, once per 360°, so the counting stays visible. cos 41° is then adjacent over hypotenuse, which on this sketch is √(1 − p²) over 1, or simply √(1 − p²). Two habits are doing the work here. One is dealing with the rotation before anything else — an angle bigger than 360°, or smaller than −90°, gets fixed first. The other is never rushing at the answer before the triangle has been drawn, because once it is drawn a question like this takes one line.",
+      "en": "401° is more than a full turn, so the first job is a rotation: take 360° off and you are back at 41°, the very angle your triangle is built on. Write the subtraction above the angle, once per 360°, so the counting stays visible. cos 41° is then adjacent over hypotenuse, which on this sketch is √(1 − p²) over 1, or simply √(1 − p²). Two habits are doing the work here. One is dealing with the rotation before anything else — an angle bigger than 360°, or smaller than −90°, gets fixed first. The other is never rushing at the answer before the triangle has been drawn, because once it is drawn a question like this takes one line.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -577,7 +577,7 @@
       ]
     },
     "gtrig-siblings-super-special-sums#58": {
-      "en": "This is her third template, and it is the one that catches people. cos 65° = 1 over k means adjacent over hypotenuse is 1 over k, so the side next to 65° is 1 and the HYPOTENUSE is k. That is the difference: here the letter sits on the hypotenuse, not on a leg. So Pythagoras takes the small square away from the big one in the other order: y² = k² − 1², giving y = √(k² − 1), not √(1 − k²). Getting that the wrong way round is the single most common mistake on this tile, and there is an easy check — the hypotenuse is always the longest side, so whatever sits under the square root has to be the bigger square minus the smaller one.",
+      "en": "This is the third template, and it is the one that catches people. cos 65° = 1 over k means adjacent over hypotenuse is 1 over k, so the side next to 65° is 1 and the HYPOTENUSE is k. That is the difference: here the letter sits on the hypotenuse, not on a leg. So Pythagoras takes the small square away from the big one in the other order: y² = k² − 1², giving y = √(k² − 1), not √(1 − k²). Getting that the wrong way round is the single most common mistake on this tile, and there is an easy check — the hypotenuse is always the longest side, so whatever sits under the square root has to be the bigger square minus the smaller one.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -747,7 +747,7 @@
       ]
     },
     "gtrig-siblings-super-special-sums#75": {
-      "en": "Flamingo again: sin 47° = d becomes d over 1, and sine is opposite over hypotenuse, so the side opposite 47° is d and the hypotenuse is 1. Pythagoras then gives the side next to 47°: x² = 1² − d², so x = √(1 − d²). Draw it, fill it in, and stop — every part that follows is read off this one picture. It really is worth taking the extra thirty seconds to draw it properly and label all three sides, because otherwise each later part sends you back to first principles. Her own instruction on the page is exactly that: re-draw with the third side filled in, then use the sketch to answer the questions.",
+      "en": "Flamingo again: sin 47° = d becomes d over 1, and sine is opposite over hypotenuse, so the side opposite 47° is d and the hypotenuse is 1. Pythagoras then gives the side next to 47°: x² = 1² − d², so x = √(1 − d²). Draw it, fill it in, and stop — every part that follows is read off this one picture. It really is worth taking the extra thirty seconds to draw it properly and label all three sides, because otherwise each later part sends you back to first principles. The instruction on the page is exactly that: re-draw with the third side filled in, then use the sketch to answer the questions.",
       "kind": "string",
       "slots": [
         "exam.en"

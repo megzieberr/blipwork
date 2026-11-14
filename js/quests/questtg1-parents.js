@@ -49,12 +49,12 @@ const SKILLS = {
   parentAmplitude: () => {
     const fn = pick([L("sin", "sin"), L("cos", "cos"), L("tan", "tan")]);
     const A = amplitudeOf(parent(fn));
-    const correct = A == null ? L("undefined", "onbepaald") : "1";
+    const correct = A == null ? L("undefined", "ongedefinieerd") : "1";
     return mc("trigAmplitude", L(`What is the amplitude of y = ${fn} x?`, `Wat is die amplitude van y = ${fn} x?`),
-      correct, ["1", L("undefined", "onbepaald"), "2", "360°"].filter((s) => s !== correct),
+      correct, ["1", L("undefined", "ongedefinieerd"), "2", "360°"].filter((s) => s !== correct),
       { graph: trigGraph(parent(fn), { accent: ACC }).spec,
-        hint: L("Amplitude is the height from the middle to a peak. Tangent has no peak, so it is undefined.", "Amplitude is die hoogte van die middel tot 'n piek. Die tan-grafiek het geen piek nie, dus is dit onbepaald."),
-        answerLabel: A == null ? L("Tangent has no amplitude (undefined).", "Die tan-grafiek het geen amplitude nie (onbepaald).") : L(`Amplitude of y = ${fn} x is 1.`, `Die amplitude van y = ${fn} x is 1.`) });
+        hint: L("Amplitude is the height from the middle to a peak. Tangent has no peak, so it is undefined.", "Amplitude is die hoogte van die middel tot 'n piek. Die tan-grafiek het geen piek nie, dus is dit ongedefinieerd."),
+        answerLabel: A == null ? L("Tangent has no amplitude (undefined).", "Die tan-grafiek het geen amplitude nie (ongedefinieerd).") : L(`Amplitude of y = ${fn} x is 1.`, `Die amplitude van y = ${fn} x is 1.`) });
   },
 
   /* tan asymptotes */
@@ -62,7 +62,7 @@ const SKILLS = {
     return mc("tanGraph", L("Where are the asymptotes of y = tan x for x ∈ [0° ; 360°]?", "Waar is die asimptote van y = tan x vir x ∈ [0° ; 360°]?"),
       L("90° and 270°", "90° en 270°"), [L("0° and 180°", "0° en 180°"), L("180° and 360°", "180° en 360°"), L("45° and 135°", "45° en 135°")],
       { graph: trigGraph(parent(L("tan", "tan")), { accent: ACC }).spec,
-        hint: L("tan x = sin x ÷ cos x. The graph is undefined where cos x = 0.", "tan x = sin x ÷ cos x. Die grafiek is onbepaald waar cos x = 0."),
+        hint: L("tan x = sin x ÷ cos x. The graph is undefined where cos x = 0.", "tan x = sin x ÷ cos x. Die grafiek is ongedefinieerd waar cos x = 0."),
         answerLabel: L("Asymptotes at 90° and 270° (where cos x = 0).", "Asimptote by 90° en 270° (waar cos x = 0).") });
   },
 

@@ -127,7 +127,7 @@
       ]
     },
     "eqn-siblings-inequalities#13": {
-      "en": "Dividing by zero is the one thing arithmetic simply refuses to do, so before you touch a fraction inequality you say out loud which x-value would break it. Here the denominator is x minus two, which is zero when x is two, so two is the forbidden value. Her word for what happens there is undefined — not “no solution”, which is for a positive base that cannot reach a negative value, and not “non-real”, which is for an even root of a negative number. Getting that word right matters, and so does writing the value down before you start solving, because at the end it has to be taken out of the answer whether or not it wanted to be in it.",
+      "en": "Dividing by zero is the one thing arithmetic simply refuses to do, so before you touch a fraction inequality you say out loud which x-value would break it. Here the denominator is x minus two, which is zero when x is two, so two is the forbidden value. The word for what happens there is undefined — not “no solution”, which is for a positive base that cannot reach a negative value, and not “non-real”, which is for an even root of a negative number. Getting that word right matters, and so does writing the value down before you start solving, because at the end it has to be taken out of the answer whether or not it wanted to be in it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -767,7 +767,7 @@
       ]
     },
     "eqn-siblings-k-equal-roots#54": {
-      "en": "When k lands in the b slot it gets squared, and that changes the shape of the answer. Everything up to the last line is the usual routine: substitute, keeping the minus k inside its own brackets, and notice that squaring it makes the minus disappear. Setting Δ to zero then leaves k squared equal to one hundred and forty-four. Here is the moment worth being careful about. Twelve squared is one hundred and forty-four, and so is minus twelve squared, so both are genuine answers. That is the difference her notes draw between simplifying and solving: the root sign on its own means the positive one, but an equation with a squared unknown has two solutions and both belong in your answer. Two different equations, each with its own equal root.",
+      "en": "When k lands in the b slot it gets squared, and that changes the shape of the answer. Everything up to the last line is the usual routine: substitute, keeping the minus k inside its own brackets, and notice that squaring it makes the minus disappear. Setting Δ to zero then leaves k squared equal to one hundred and forty-four. Here is the moment worth being careful about. Twelve squared is one hundred and forty-four, and so is minus twelve squared, so both are genuine answers. That is the difference the notes draw between simplifying and solving: the root sign on its own means the positive one, but an equation with a squared unknown has two solutions and both belong in your answer. Two different equations, each with its own equal root.",
       "kind": "string",
       "slots": [
         "exam.en"

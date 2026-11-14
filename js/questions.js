@@ -708,7 +708,7 @@ function mountSteps(host, root, q, commit, svgNode) {
     w.appendChild(shost);
     const hintBox = el("div", "hint-box step-hint");
     hintBox.hidden = true;
-    hintBox.innerHTML = `<span class="tag">HINT</span>${fmt(step.hint) || "Work this step the way she does."}`;
+    hintBox.innerHTML = `<span class="tag">HINT</span>${fmt(step.hint) || "Work this step the way you were taught."}`;
     w.appendChild(hintBox);
     all.appendChild(w);
     mountStepInput(step, i, w, shost, hintBox);
@@ -749,7 +749,7 @@ function mountSteps(host, root, q, commit, svgNode) {
             b.disabled = true;
             b.classList.add("is-wrong");
             noteOn(b, o);
-            hintBox.innerHTML = `<span class="tag">HINT</span>${o.why ? `${fmt(o.why)} ` : ""}${fmt(step.hint) || "Work this step the way she does."}`;
+            hintBox.innerHTML = `<span class="tag">HINT</span>${o.why ? `${fmt(o.why)} ` : ""}${fmt(step.hint) || "Work this step the way you were taught."}`;
             miss(w, hintBox);
           }
         });

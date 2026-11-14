@@ -168,7 +168,7 @@ const KIND = {
   in:    { note: L("a coin: in", "'n munt: in"), why: L("That is a coin: money going in on its day.", "Dit is 'n munt: geld wat op sy dag ingaan."), sol: L("a coin: money going in on its day", "'n munt: geld wat op sy dag ingaan") },
   out:   { note: L("a coin: out", "'n munt: uit"), why: L("That is a coin: money coming out on its day.", "Dit is 'n munt: geld wat op sy dag uitkom."), sol: L("a coin: money coming out on its day", "'n munt: geld wat op sy dag uitkom") },
   repay: { note: L("a coin: repayment", "'n munt: terugbetaling"), why: L("That is a coin: a repayment, money going back to the bank on its day.", "Dit is 'n munt: 'n terugbetaling, geld wat op sy dag terug na die bank gaan."), sol: L("a coin: a repayment going back to the bank on its day", "'n munt: 'n terugbetaling wat op sy dag terug na die bank gaan") },
-  down:  { note: L("a coin: down payment", "'n munt: aanbetaling"), why: L("That is a coin: the down payment, paid on day one straight to the shop.", "Dit is 'n munt: die aanbetaling, op dag een reguit aan die winkel betaal."), sol: L("a coin: the down payment, paid on day one straight to the shop", "'n munt: die aanbetaling, op dag een reguit aan die winkel betaal") },
+  down:  { note: L("a coin: down payment", "'n munt: voorafbetaling"), why: L("That is a coin: the down payment, paid on day one straight to the shop.", "Dit is 'n munt: die voorafbetaling, op dag een reguit aan die winkel betaal."), sol: L("a coin: the down payment, paid on day one straight to the shop", "'n munt: die voorafbetaling, op dag een reguit aan die winkel betaal") },
   rate:  { note: L("rate and time", "koers en tyd"), why: L("That is a rate-and-time sentence, not an amount.", "Dit is 'n sin oor koers en tyd, nie 'n bedrag nie."), sol: L("rate and time: not an amount", "koers en tyd: nie 'n bedrag nie") },
 };
 const DEFINITION = L("The total is the ONE amount worth the same as ALL the payments together, once they are all on the same day.", "Die totaal is die EEN bedrag wat net soveel werd is as AL die paaiemente saam, sodra hulle almal op dieselfde dag is.");
@@ -214,11 +214,11 @@ function paragraphCard(pos, { name, loan, hp = false, n, order }) {
     prompt: L("Savings or loan?", "Spaar of lening?"),
     options: shuffled([
       opt(L("Savings", "Spaar"), !loan, null,
-        loan ? (hp ? L("Hire purchase is a loan: the down payment goes to the shop and the rest is borrowed.", "Huurkoop is 'n lening: die aanbetaling gaan na die winkel en die res word geleen.") : L("Somebody borrows here: the bank hands over the full jug, and the coins pay it back.", "Iemand leen hier: die bank gee die volle beker oor, en die munte betaal dit terug.")) : null),
+        loan ? (hp ? L("Hire purchase is a loan: the down payment goes to the shop and the rest is borrowed.", "Huurkoop is 'n lening: die voorafbetaling gaan na die winkel en die res word geleen.") : L("Somebody borrows here: the bank hands over the full jug, and the coins pay it back.", "Iemand leen hier: die bank gee die volle beker oor, en die munte betaal dit terug.")) : null),
       opt(L("Loan", "Lening"), loan, null,
         loan ? null : L("Nobody borrows here: the coins go into a savings account and fill the jug.", "Niemand leen hier nie: die munte gaan in 'n spaarrekening en vul die beker.")),
     ]),
-    hint: L("Is someone filling an account, or did the bank hand money over? Hire purchase counts as a loan with a down payment.", "Vul iemand 'n rekening, of het die bank geld oorhandig? Huurkoop tel as 'n lening met 'n aanbetaling."),
+    hint: L("Is someone filling an account, or did the bank hand money over? Hire purchase counts as a loan with a down payment.", "Vul iemand 'n rekening, of het die bank geld oorhandig? Huurkoop tel as 'n lening met 'n voorafbetaling."),
   };
   const step3 = {
     kind: "mc", layout: "grid2",
@@ -348,7 +348,7 @@ function jugHirePurchase(pos) {
     const loan = price - down;
     if (!(down > 0 && loan > 0) || !(grow(loan, r, k, t1) > r1)) return null;      // honest: x, the last repayment, is positive
     const a = /^[aeiou]/i.test(item) ? L("an", "'n") : L("a", "'n");
-    const downS = sen(L("down", "down"), s => L(`${s.S} buys ${a} ${item} for ${money(price)} and pays a down payment of ${money(down)} straight to the shop.`, `${s.S} koop ${a} ${item} vir ${money(price)} en betaal 'n aanbetaling van ${money(down)} reguit aan die winkel.`));
+    const downS = sen(L("down", "down"), s => L(`${s.S} buys ${a} ${item} for ${money(price)} and pays a down payment of ${money(down)} straight to the shop.`, `${s.S} koop ${a} ${item} vir ${money(price)} en betaal 'n voorafbetaling van ${money(down)} reguit aan die winkel.`));
     const jug = sen("jug", s => statedLoan ? L(`${s.S} borrows the rest, ${money(loan)}, from the bank.`, `${s.S} leen die res, ${money(loan)}, by die bank.`) : L(`${s.S} borrows the rest of the price from the bank.`, `${s.S} leen die res van die prys by die bank.`));
     const reps = split
       ? [sen("repay", s => L(`${s.S} pays back ${money(r1)} after ${years(t1)}.`, `${s.S} betaal ${money(r1)} ná ${years(t1)} terug.`)), sen("repay", s => L(`${s.S} pays the rest, an amount x, after ${years(n)}.`, `${s.S} betaal die res, 'n bedrag x, ná ${years(n)}.`))]
@@ -428,7 +428,7 @@ const COINS = {
   out: () => { const who = someone(), v = step500(1000, 9000); return { kind: L("out", "out"), text: L(`${who} withdraws ${money(v)}`, `${who} onttrek ${money(v)}`) }; },
   payAt: () => { const who = someone(), v = step500(2000, 9000), t = randInt(1, 6); return { kind: "repay", text: L(`${who} pays ${money(v)} at T${t}`, `${who} betaal ${money(v)} by T${t}`) }; },
   payBack: () => { const who = someone(), v = step500(2000, 9000), y = randInt(1, 6); return { kind: "repay", text: L(`${who} pays back ${money(v)} after ${years(y)}`, `${who} betaal ${money(v)} ná ${years(y)} terug`) }; },
-  down: () => { const who = someone(), v = step500(1000, 6000); return { kind: L("down", "down"), text: L(`${who} pays a down payment of ${money(v)}`, `${who} betaal 'n aanbetaling van ${money(v)}`) }; },
+  down: () => { const who = someone(), v = step500(1000, 6000); return { kind: L("down", "down"), text: L(`${who} pays a down payment of ${money(v)}`, `${who} betaal 'n voorafbetaling van ${money(v)}`) }; },
 };
 const RECALL = {
   recallSaving: { jugs: ["has", "wants"], coins: [L("in", "in"), L("out", "out"), L("payAt", "payAt")] },

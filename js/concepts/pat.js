@@ -9,14 +9,14 @@ export const CONCEPTS_PAT = {
   patClassify: {
     title: L("Which kind of pattern?", "Watter soort patroon?"),
     body: L(`
-      <p>Build the <b>difference pyramid</b>: write the terms, then the gaps between them (first differences), then the gaps of those (second differences).</p>
+      <p>Build the <b>Blueprint</b>: write the terms, then the gaps between them (first differences), then the gaps of those (second differences).</p>
       <ul>
         <li><b>First difference constant</b> → <b>arithmetic</b> (linear). You add the same number each time.</li>
         <li><b>Second difference constant</b> → <b>quadratic</b>. The first differences change by the same amount.</li>
         <li><b>Constant ratio</b> (divide a term by the one before it) → <b>geometric</b>. You multiply by the same number each time.</li>
       </ul>
       <div class="eg">e.g. 4 ; 7 ; 10 ; 13 → first diffs +3, +3, +3 → arithmetic. 1 ; 4 ; 11 ; 22 → second diffs 4, 4 → quadratic. 6 ; 12 ; 24 → ×2 each time → geometric.</div>`, `
-      <p>Bou die <b>verskilpiramide</b>: skryf die terme neer, dan die gapings tussen hulle (eerste verskille), dan die gapings tussen dié (tweede verskille).</p>
+      <p>Bou die <b>Blueprint</b>: skryf die terme neer, dan die gapings tussen hulle (eerste verskille), dan die gapings tussen dié (tweede verskille).</p>
       <ul>
         <li><b>Eerste verskil konstant</b> → <b>rekenkundig</b> (lineêr). Jy tel elke keer dieselfde getal by.</li>
         <li><b>Tweede verskil konstant</b> → <b>kwadraties</b>. Die eerste verskille verander elke keer met dieselfde hoeveelheid.</li>
@@ -61,7 +61,7 @@ export const CONCEPTS_PAT = {
   patQuadratic: {
     title: L("Quadratic patterns → Tₙ = an² + bn + c", "Kwadratiese patrone → Tₙ = an² + bn + c"),
     body: L(`
-      <p>A quadratic pattern has a <b>constant second difference</b>. Build the pyramid, then work from the <b>bottom up</b> with three relationships:</p>
+      <p>A quadratic pattern has a <b>constant second difference</b>. Build the Blueprint, then work from the <b>bottom up</b> with three relationships:</p>
       <div class="formula">2a = second difference<br>3a + b = T₂ − T₁<br>a + b + c = T₁</div>
       <ol>
         <li>2a = second difference → solve for <b>a</b>.</li>
@@ -69,7 +69,7 @@ export const CONCEPTS_PAT = {
         <li>a + b + c = T₁ → put a, b in, solve for <b>c</b>.</li>
       </ol>
       <div class="eg">e.g. 1 ; 4 ; 11 ; 22 → 2nd diff 4 → a = 2; 3(2)+b = 3 → b = −3; 2−3+c = 1 → c = 2. Tₙ = 2n² − 3n + 2.</div>`, `
-      <p>'n Kwadratiese patroon het 'n <b>konstante tweede verskil</b>. Bou die piramide en werk dan van <b>onder na bo</b> met drie vergelykings:</p>
+      <p>'n Kwadratiese patroon het 'n <b>konstante tweede verskil</b>. Bou die Blueprint en werk dan van <b>onder na bo</b> met drie vergelykings:</p>
       <div class="formula">2a = tweede verskil<br>3a + b = T₂ − T₁<br>a + b + c = T₁</div>
       <ol>
         <li>2a = tweede verskil → los op vir <b>a</b>.</li>
@@ -145,7 +145,7 @@ export const CONCEPTS_PAT = {
       <div class="eg">bv. 6 ; 12 ; 24 ; 48 → r = 2, a = 6, dus Tₙ = 6·2ⁿ⁻¹. Dan is T₄ = 6·2³ = 48.</div>`),
   },
   patGeoCare: {
-    title: L("Two geometric traps", "Twee meetkundige slaggate"),
+    title: L("Two geometric traps", "Twee meetkundige uitvangplekke"),
     body: L(`
       <ul>
         <li><b>Dividing?</b> Write r as a <b>fraction</b>. If each term is divided by 2, then r = ½ (multiply by one half).</li>

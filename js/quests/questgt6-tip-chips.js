@@ -51,7 +51,7 @@ function chip1() {
       answerLabel: L(`${fn} ${angle}° = ${fn}${argDeg(angle - 360)} — take off 360° first.`, `${fn} ${angle}° = ${fn}${argDeg(angle - 360)}: haal eers 360° af.`),
       solution: [
         { s: L(`${angle}° is past 360°, so the arm has gone more than one full turn round`, `${angle}° is verby 360°, dus het die arm meer as een volle draai gegee`), r: L("TIP Chip ① — positive angles > 360°", "TIP Chip ①: positiewe hoeke > 360°") },
-        { s: L(`Take one turn off: ${angle}° − 360° = ${angle - 360}°`, `Haal een draai af: ${angle}° − 360° = ${angle - 360}°`), r: L("she writes [−360] above the angle, one per turn", "sy skryf [−360] bo die hoek, een per draai") },
+        { s: L(`Take one turn off: ${angle}° − 360° = ${angle - 360}°`, `Haal een draai af: ${angle}° − 360° = ${angle - 360}°`), r: L("write [−360] above the angle, one per turn", "skryf [−360] bo die hoek, een per draai") },
         { s: `${fn} ${angle}° = ${fn}${argDeg(angle - 360)}`, r: L("same arm of the wheel, so the same value", "dieselfde arm van die wiel, dus dieselfde waarde") },
       ] });
 }
@@ -68,7 +68,7 @@ function chip2Mc() {
       answerLabel: L(`${fn}(${fmtDeg(angle)}) = ${fn}${argDeg(angle + 360)} — add 360° first.`, `${fn}(${fmtDeg(angle)}) = ${fn}${argDeg(angle + 360)}: tel eers 360° by.`),
       solution: [
         { s: L(`${fmtDeg(angle)} is below −90°, so it has swung clockwise past the bottom of the wheel`, `${fmtDeg(angle)} is onder −90°, dus het dit kloksgewys verby die onderkant van die wiel geswaai`), r: L("TIP Chip ② — negative angles &lt; −90°", "TIP Chip ②: negatiewe hoeke &lt; −90°") },
-        { s: L(`Add one turn: ${fmtDeg(angle)} + 360° = ${fmtDeg(angle + 360)}`, `Tel een draai by: ${fmtDeg(angle)} + 360° = ${fmtDeg(angle + 360)}`), r: L("she writes [+360] above the angle", "sy skryf [+360] bo die hoek") },
+        { s: L(`Add one turn: ${fmtDeg(angle)} + 360° = ${fmtDeg(angle + 360)}`, `Tel een draai by: ${fmtDeg(angle)} + 360° = ${fmtDeg(angle + 360)}`), r: L("write [+360] above the angle", "skryf [+360] bo die hoek") },
         { s: `${fn}(${fmtDeg(angle)}) = ${fn}${argDeg(angle + 360)}`, r: L("a whole turn lands on the same arm", "'n hele draai land op dieselfde arm") },
       ] });
 }
@@ -114,7 +114,7 @@ function chip3() {
 function chip4trap() {
   const letter = pick([L("θ", "θ"), L("x", "x")]);
   return mc(CON, L(`cos(90° + ${letter}) = ?`, `cos(90° + ${letter}) = ?`), L(`−sin ${letter}`, `−sin ${letter}`), [L(`+sin ${letter}`, `+sin ${letter}`), L(`−cos ${letter}`, `−cos ${letter}`), L(`+cos ${letter}`, `+cos ${letter}`)],
-    { hint: L("TIP Chip ④ — the co-functions trap.", "TIP Chip ④: die ko-funksie-slaggat."),
+    { hint: L("TIP Chip ④ — the co-functions trap.", "TIP Chip ④: die ko-funksie-uitvangplek."),
       answerLabel: L(`cos(90° + ${letter}) = −sin ${letter} — 90° + ${letter} is quadrant S, and cosine isn't sine.`, `cos(90° + ${letter}) = −sin ${letter}: 90° + ${letter} is kwadrant S, en cos is nie sin nie.`),
       solution: [
         { s: L(`90° + ${letter} is an S angle`, `90° + ${letter} is 'n S-hoek`), r: L("quadrant ②, where only sin is positive", "kwadrant ②, waar net sin positief is") },

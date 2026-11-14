@@ -19,7 +19,7 @@ export const CONCEPTS_FUNC = {
       <p>Names for y: f(x), g(x), h(x). f(3) means “substitute x = 3 and read the y-value”.</p>`, `
       <p>Herken die familie aan die vergelyking:</p>
       <ul>
-        <li><b>Reguit lyn</b>: net 'n x, geen magte nie, geen x in die noemer nie: y = ax + q.</li>
+        <li><b>Reguitlyn</b>: net 'n x, geen magte nie, geen x in die noemer nie: y = ax + q.</li>
         <li><b>Parabool</b>: het 'n <b>x²</b> (of 'n hakie in die kwadraat): y = ax² + bx + c. Vorm ∪ of ∩, een draaipunt.</li>
         <li><b>Hiperbool</b>: x in die <b>noemer</b>: y = a/(x − p) + q. Twee vlerkies, twee asimptote.</li>
         <li><b>Eksponensieel</b>: x in die <b>eksponent</b>: y = a·b<sup>x − p</sup> + q. Een horisontale asimptoot, geen draaipunt nie.</li>
@@ -53,7 +53,7 @@ export const CONCEPTS_FUNC = {
       </ul>`),
   },
   linearGraph: {
-    title: L("The straight line y = ax + q", "Die reguit lyn y = ax + q"),
+    title: L("The straight line y = ax + q", "Die reguitlyn y = ax + q"),
     body: L(`
       <p><b>a</b> is the gradient, <b>q</b> is the y-intercept.</p>
       <ul>
@@ -164,7 +164,7 @@ export const CONCEPTS_FUNC = {
         <li><b>Happy (∪):</b> dalend vir x &lt; p, stygend vir x &gt; p.</li>
         <li><b>Sad (∩):</b> stygend vir x &lt; p, dalend vir x &gt; p.</li>
       </ul>
-      <p>'n Reguit lyn is oral stygend (a &gt; 0) of oral dalend (a &lt; 0).</p>`),
+      <p>'n Reguitlyn is oral stygend (a &gt; 0) of oral dalend (a &lt; 0).</p>`),
   },
   posNeg: {
     title: L("Where a graph is positive or negative", "Waar 'n grafiek positief of negatief is"),
@@ -232,7 +232,7 @@ export const CONCEPTS_FUNC = {
         <li><b>Links/regs (binne by die x):</b> f(x + k) skuif <b>links</b>, f(x − k) skuif <b>regs</b>.</li>
         <li><b>Refleksie in die x-as:</b> −f(x) (elke y verander van teken).</li>
         <li><b>Refleksie in die y-as:</b> f(−x) (elke x verander van teken).</li>
-        <li><b>Vertikale rek:</b> k·f(x).</li>
+        <li><b>Trek vertikaal uit:</b> k·f(x).</li>
       </ul>
       <p>'n Vertikale skuif verander die y van 'n parabool se draaipunt en van 'n asimptoot y = q; x bly dieselfde.</p>`),
   },
@@ -277,7 +277,7 @@ export const CONCEPTS_FUNC = {
       <div class="formula">average gradient = (y₂ − y₁) / (x₂ − x₁)</div>
       <p>First substitute each x into the function to get its y-value, then use the formula.</p>
       <div class="eg">f(x) = x² − 4 between x = −1 and x = 3: points (−1 ; −3) and (3 ; 5) → (5 − (−3))/(3 − (−1)) = 2.</div>`, `
-      <p>Die gemiddelde gradiënt tussen twee punte is die gradiënt van die reguit lyn wat hulle verbind.</p>
+      <p>Die gemiddelde gradiënt tussen twee punte is die gradiënt van die reguitlyn wat hulle verbind.</p>
       <div class="formula">gemiddelde gradiënt = (y₂ − y₁) / (x₂ − x₁)</div>
       <p>Vervang eers elke x in die funksie om sy y-waarde te kry, en gebruik dan die formule.</p>
       <div class="eg">f(x) = x² − 4 tussen x = −1 en x = 3: punte (−1 ; −3) en (3 ; 5) → (5 − (−3))/(3 − (−1)) = 2.</div>`),

@@ -437,7 +437,7 @@
       ]
     },
     "func-siblings-sketch#44": {
-      "en": "WATCH OUT: the turning point is BELOW the y-intercept here, at −9 against −5. Sketches often get squashed so that the lowest point of the curve sits level with the y-intercept — draw the turning point clearly lower, or the picture contradicts your own answers.",
+      "en": "WATCH OUT: the turning point is BELOW the y-intercept here, at −9 against −5. Sketches often get squished so that the lowest point of the curve sits level with the y-intercept — draw the turning point clearly lower, or the picture contradicts your own answers.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -447,7 +447,7 @@
       ]
     },
     "func-siblings-sketch#45": {
-      "en": "The order she teaches is the order that works: shape, then intercepts, then turning point, then draw. By the time you pick up your pencil you should be plotting, not thinking. The one thing a sketch has to get right beyond the labels is the relative positions — a marker will not measure, but the picture must not disagree with your own numbers. Here the graph passes through −5 on the y-axis and bottoms out at −9, so the lowest point of your curve must sit visibly lower than the y-intercept. Keep the two arms the same height either side of x = 2, put an arrow on each one to say it keeps going, and write every coordinate down. Four marks, four things: shape, x-intercepts, y-intercept, turning point.",
+      "en": "The order you were taught is the order that works: shape, then intercepts, then turning point, then draw. By the time you pick up your pencil you should be plotting, not thinking. The one thing a sketch has to get right beyond the labels is the relative positions — a marker will not measure, but the picture must not disagree with your own numbers. Here the graph passes through −5 on the y-axis and bottoms out at −9, so the lowest point of your curve must sit visibly lower than the y-intercept. Keep the two arms the same height either side of x = 2, put an arrow on each one to say it keeps going, and write every coordinate down. Four marks, four things: shape, x-intercepts, y-intercept, turning point.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -847,7 +847,7 @@
       ]
     },
     "func-siblings-sketch#85": {
-      "en": "Build the picture in the order she teaches it. First the two dashed lines, labelled — they cross at the corner and cut the page into four regions. Next your intercepts: both of them, (0 ; 6) and (3 ; 0), sit up and to the right of the corner, so that region definitely holds a branch. Because a is positive, the other branch sits diagonally opposite, down and to the left. Now draw each branch so that it comes in close to one dashed line, sweeps round, and runs away close to the other — never touching either. Two things a marker checks first: that there really are two separate pieces with a clean gap at the vertical asymptote, and that the branches are on opposite corners rather than side by side. Then the labels.",
+      "en": "Build the picture in this order. First the two dashed lines, labelled — they cross at the corner and cut the page into four regions. Next your intercepts: both of them, (0 ; 6) and (3 ; 0), sit up and to the right of the corner, so that region definitely holds a branch. Because a is positive, the other branch sits diagonally opposite, down and to the left. Now draw each branch so that it comes in close to one dashed line, sweeps round, and runs away close to the other — never touching either. Two things a marker checks first: that there really are two separate pieces with a clean gap at the vertical asymptote, and that the branches are on opposite corners rather than side by side. Then the labels.",
       "kind": "string",
       "slots": [
         "exam.en"

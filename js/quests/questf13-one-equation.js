@@ -136,7 +136,7 @@ const when = t => (t === 0 ? afL("now", "nou") : afL(`after ${years(t)}`, `ná $
 const andList = xs => (xs.length === 1 ? xs[0] : afL(`${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`, `${xs.slice(0, -1).join(", ")} en ${xs[xs.length - 1]}`));
 const CAPTION = afL("T in years", "T in jare");
 /* f10 review 1: the first time a solution says "car", it says what one is */
-const CAR_IS = afL(`a car is the ${nw(pow("(1 + i)", "n"))} bracket that moves an amount to the meeting day`, `die kar is die hakie ${nw(pow("(1 + i)", "n"))} wat 'n bedrag na die ontmoetingsdag skuif`);
+const CAR_IS = afL(`a car is the ${nw(pow("(1 + i)", "n"))} bracket that moves an amount to the meeting day`, `die karretjie is die hakie ${nw(pow("(1 + i)", "n"))} wat 'n bedrag na die braaidag skuif`);
 
 /* ---------- roads, cars, terms ---------- */
 
@@ -390,7 +390,7 @@ function story(sc) {
       return afL(`${N} wants ${money(sc.total.value)} in a savings account after ${years(sc.n)}. That is the total, A. ${rate} How much, P, must ${p.he} deposit now?`, `${N} wil ${money(sc.total.value)} ná ${years(sc.n)} in 'n spaarrekening hê. Dit is die totaal, A. ${rate} Hoeveel, P, moet ${p.he} nou deponeer?`);
     case "hirePurchase": {
       const a = /^[aeiou]/i.test(sc.item) ? afL("an", "'n") : afL("a", "'n");
-      return afL(`${N} buys ${a} ${sc.item}. ${He} pays a down payment of ${money(sc.down)} straight to the shop and borrows the rest. The loan, P, is the total. ${He} pays it off with two repayments: ${andList(reps.map(at))}. ${rate} Find the loan, P, and then the price of the ${sc.item}.`, `${N} koop ${a} ${sc.item}. ${He} betaal 'n aanbetaling van ${money(sc.down)} reguit aan die winkel en leen die res. Die lening, P, is die totaal. ${He} betaal dit af met twee terugbetalings: ${andList(reps.map(at))}. ${rate} Vind die lening, P, en dan die prys van die ${sc.item}.`);
+      return afL(`${N} buys ${a} ${sc.item}. ${He} pays a down payment of ${money(sc.down)} straight to the shop and borrows the rest. The loan, P, is the total. ${He} pays it off with two repayments: ${andList(reps.map(at))}. ${rate} Find the loan, P, and then the price of the ${sc.item}.`, `${N} koop ${a} ${sc.item}. ${He} betaal 'n voorafbetaling van ${money(sc.down)} reguit aan die winkel en leen die res. Die lening, P, is die totaal. ${He} betaal dit af met twee terugbetalings: ${andList(reps.map(at))}. ${rate} Vind die lening, P, en dan die prys van die ${sc.item}.`);
     }
     case "loanTwoRepayments":
       return afL(`${N} borrows money now. The loan, P, is the total. ${He} pays it off with two repayments: ${andList(reps.map(at))}. ${rate} How much did ${p.he} borrow?`, `${N} leen nou geld. Die lening, P, is die totaal. ${He} betaal dit af met twee terugbetalings: ${andList(reps.map(at))}. ${rate} Hoeveel het ${p.he} geleen?`);
@@ -409,7 +409,7 @@ const WHAT = { dep: afL("the deposit", "die deposito"), wd: afL("the withdrawal"
 /* "3 years × 12 times a year = 36", one per car, with the stretch of the
    line it drives over (two roads may share a rate) */
 function carNote(t) {
-  if (!t.cars.length) return afL("no car: it already stands on the meeting day", "geen kar nie: dit staan reeds op die ontmoetingsdag");
+  if (!t.cars.length) return afL("no car: it already stands on the meeting day", "geen karretjie nie: dit staan reeds op die braaidag");
   const legs = t.cars.map(c => {
     const span = c.e < 0 ? afL(`T${c.to} to T${c.from}`, `T${c.to} tot T${c.from}`) : afL(`T${c.from} to T${c.to}`, `T${c.from} tot T${c.to}`);
     /* the whole sum is ONE unit: formulaHtml makes each number an inline-block,
@@ -418,7 +418,7 @@ function carNote(t) {
     const sum = nw(`${yrs(c.years)} × ${perYear(c.k)} = ${c.years * c.k}`);
     return afL(`${span}: ${sum}${c.e < 0 ? `, written ${nw(`−${c.years * c.k}`)}` : ""}`, `${span}: ${sum}${c.e < 0 ? `, geskryf as ${nw(`−${c.years * c.k}`)}` : ""}`);
   });
-  return afL(`${t.cars[0].e < 0 ? "reverse gear" : "forward gear"}, ${t.cars.length > 1 ? "one car per road; " : ""}${legs.join("; ")}`, `${t.cars[0].e < 0 ? "trurat" : "vorentoe"}, ${t.cars.length > 1 ? "een kar per pad; " : ""}${legs.join("; ")}`);
+  return afL(`${t.cars[0].e < 0 ? "reverse gear" : "forward gear"}, ${t.cars.length > 1 ? "one car per road; " : ""}${legs.join("; ")}`, `${t.cars[0].e < 0 ? "reverse gear" : "vorentoe"}, ${t.cars.length > 1 ? "een karretjie per pad; " : ""}${legs.join("; ")}`);
 }
 function termLine(t) {
   const sign = t.s < 0 ? "−" : "+";
@@ -430,8 +430,8 @@ function meetLine(sc) {
   return {
     /* Fix A review: a plain sentence, never in brackets (as f10): formulaHtml read "(a car is …)" as a formula
        bracket and left its "(" alone at a line end at 360 px */
-    s: afL(`The meeting day is T${sc.meet}, ${dayOf(sc)}. Every amount drives there in its car: ${CAR_IS}.`, `Die ontmoetingsdag is T${sc.meet}, ${dayOf(sc)}. Elke bedrag ry in sy kar daarheen: ${CAR_IS}.`),
-    r: sc.kind === "loan" ? afL("back to T0: reverse gear, negative exponents", "terug na T0: trurat, negatiewe eksponente") : afL("everything moves forward to the end, so every exponent is positive", "alles skuif vorentoe na die einde, dus is elke eksponent positief"),
+    s: afL(`The meeting day is T${sc.meet}, ${dayOf(sc)}. Every amount drives there in its car: ${CAR_IS}.`, `Die braaidag is T${sc.meet}, ${dayOf(sc)}. Elke bedrag ry in sy karretjie daarheen: ${CAR_IS}.`),
+    r: sc.kind === "loan" ? afL("back to T0: reverse gear, negative exponents", "agtertoe na T0: reverse gear, negatiewe eksponente") : afL("everything moves forward to the end, so every exponent is positive", "alles skuif vorentoe na die einde, dus is elke eksponent positief"),
   };
 }
 function leftNote(sc) {
@@ -450,20 +450,20 @@ function build(sc, { timeline = false } = {}) {
   const val = solve(sc), U = unknownOf(sc), p = WHO[sc.name];
   const price = sc.down != null ? val + sc.down : null;
   const hint1 = sc.kind === "loan"
-    ? afL("The loan, P, alone on the left. Every repayment drives back to T0 in reverse gear (a negative exponent) and stands positive on the right.", "Die lening, P, alleen links. Elke terugbetaling ry in trurat terug na T0 ('n negatiewe eksponent) en staan positief regs.")
-    : afL("The total alone on the left. Every other amount drives to the meeting day in forward gear: a deposit plus, a withdrawal minus. Already on the meeting day? No car.", "Die totaal alleen links. Elke ander bedrag ry vorentoe na die ontmoetingsdag: 'n deposito plus, 'n onttrekking minus. Reeds op die ontmoetingsdag? Geen kar nie.");
+    ? afL("The loan, P, alone on the left. Every repayment drives back to T0 in reverse gear (a negative exponent) and stands positive on the right.", "Die lening, P, alleen links. Elke terugbetaling ry in reverse gear terug na T0 ('n negatiewe eksponent) en staan positief regs.")
+    : afL("The total alone on the left. Every other amount drives to the meeting day in forward gear: a deposit plus, a withdrawal minus. Already on the meeting day? No car.", "Die totaal alleen links. Elke ander bedrag ry vorentoe na die braaidag: 'n deposito plus, 'n onttrekking minus. Reeds op die braaidag? Geen karretjie nie.");
   const ask = sc.kind === "loan" ? afL("How much is the loan, P?", "Hoeveel is die lening, P?")
     : sc.unknown === "A" ? afL("How much is A?", "Hoeveel is A?")
     : sc.unknown === "x" ? afL(`${U} sits inside the one equation: SHIFT SOLVE finds it. How much is x?`, `${U} sit binne-in die een vergelyking: SHIFT SOLVE vind dit. Hoeveel is x?`)
     : afL(`${U} sits inside the one equation: SHIFT SOLVE finds it. How much must ${p.he} deposit now?`, `${U} sit binne-in die een vergelyking: SHIFT SOLVE vind dit. Hoeveel moet ${p.he} nou deponeer?`);
   const steps = [
-    mcStep(afL(`The meeting day is T${sc.meet}, ${dayOf(sc)}. Which line is the one equation?`, `Die ontmoetingsdag is T${sc.meet}, ${dayOf(sc)}. Watter reël is die een vergelyking?`), right, wrongs, hint1),
+    mcStep(afL(`The meeting day is T${sc.meet}, ${dayOf(sc)}. Which line is the one equation?`, `Die braaidag is T${sc.meet}, ${dayOf(sc)}. Watter reël is die een vergelyking?`), right, wrongs, hint1),
     typed(afL(`${ask} Give it in rand, to ${DP2}.`, `${ask} Gee dit in rand, tot ${DP2}.`), val,
       solves(sc) ? afL("Type the whole equation, then SHIFT SOLVE. Never round along the way: round once, at the end.", "Tik die hele vergelyking in, dan SHIFT SOLVE. Moenie langs die pad afrond nie: rond een keer af, aan die einde.")
         : afL("Type the whole right side in one go. Never round along the way: round once, at the end.", "Tik die hele regterkant in een slag in. Moenie langs die pad afrond nie: rond een keer af, aan die einde.")),
   ];
-  if (price != null) steps.push(typed(afL(`Price = loan + down${NB}payment. What is the price of the ${sc.item}, in rand, to ${DP2}?`, `Prys = lening +${NB}aanbetaling. Wat is die prys van die ${sc.item}, in rand, tot ${DP2}?`), price,
-    afL("The down payment never enters the account: it just adds on to the loan.", "Die aanbetaling kom nooit in die rekening nie: dit tel net by die lening by.")));
+  if (price != null) steps.push(typed(afL(`Price = loan + down${NB}payment. What is the price of the ${sc.item}, in rand, to ${DP2}?`, `Prys = lening +${NB}voorafbetaling. Wat is die prys van die ${sc.item}, in rand, tot ${DP2}?`), price,
+    afL("The down payment never enters the account: it just adds on to the loan.", "Die voorafbetaling kom nooit in die rekening nie: dit tel net by die lening by.")));
   const answer = nw(`${U} = ${rands(val, 2)}`);
   const solution = [
     meetLine(sc),
@@ -472,8 +472,8 @@ function build(sc, { timeline = false } = {}) {
     { s: answer, r: afL(`${solves(sc) ? "SHIFT SOLVE on the one line" : "typed in once"}, rounded once, at the end (${DP2})`, `${solves(sc) ? "SHIFT SOLVE op die een reël" : "een keer ingetik"}, een keer afgerond, aan die einde (${DP2})`) },
   ];
   if (price != null) solution.push({
-    s: afL(`Price${NB}= loan +${NB}down${NB}payment${NB}= ${nw(amt2(val))} ${nw(`+ ${amt0(sc.down)} = ${rands(price, 2)}`)}`, `Prys${NB}=${NB}lening +${NB}aanbetaling${NB}= ${nw(amt2(val))} ${nw(`+ ${amt0(sc.down)} = ${rands(price, 2)}`)}`),
-    r: afL("the down payment never enters the account: no car, no sign", "die aanbetaling kom nooit in die rekening nie: geen kar nie, geen teken nie"),
+    s: afL(`Price${NB}= loan +${NB}down${NB}payment${NB}= ${nw(amt2(val))} ${nw(`+ ${amt0(sc.down)} = ${rands(price, 2)}`)}`, `Prys${NB}=${NB}lening +${NB}voorafbetaling${NB}= ${nw(amt2(val))} ${nw(`+ ${amt0(sc.down)} = ${rands(price, 2)}`)}`),
+    r: afL("the down payment never enters the account: no car, no sign", "die voorafbetaling kom nooit in die rekening nie: geen karretjie nie, geen teken nie"),
   });
   solution.push({ s: REFRAIN });
   return {
@@ -482,7 +482,7 @@ function build(sc, { timeline = false } = {}) {
     ...(timeline ? { graph: graphOf(sc), graphCap: CAPTION } : {}),
     steps,
     expected: price != null ? price : val, dp: 2,
-    hint: afL("Meeting day, cars, then ONE line: the total alone on the left, the payments on the right. Type it once, round once.", "Ontmoetingsdag, karre, dan EEN reël: die totaal alleen links, die paaiemente regs. Tik dit een keer in, rond een keer af."),
+    hint: afL("Meeting day, cars, then ONE line: the total alone on the left, the payments on the right. Type it once, round once.", "Braaidag, karretjies, dan EEN reël: die totaal alleen links, die paaiemente regs. Tik dit een keer in, rond een keer af."),
     answerLabel: price != null ? afL(`${answer}, so the price is ${money(price, 2)}`, `${answer}, dus is die prys ${money(price, 2)}`) : answer,
     solution,
   };

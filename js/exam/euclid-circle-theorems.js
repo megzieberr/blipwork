@@ -254,7 +254,7 @@ const t2q4 = {
       marks: 1,
       level: 2,
       prompt: {
-        en: "Hence calculate the length of MT.", af: "Bereken gevolglik die lengte van MT.",
+        en: "Hence calculate the length of MT.", af: "Bereken vervolgens die lengte van MT.",
       },
       hint: {
         en: "T is on the circle and O is the centre, so what does that make OT? And notice where M sits along that line.", af: "T lê op die sirkel en O is die middelpunt: wat is OT dan? Let ook op waar M op daardie lyn lê.",
@@ -264,7 +264,7 @@ const t2q4 = {
         { type: "answer", text: { en: "MT = OT − OM = 15 − 9 = 6 mm", af: "MT = OT − OM = 15 − 9 = 6 mm" }, ticks: ["a"] },
       ],
       esplain: {
-        en: "The word “hence” is telling you this part rides on the last one, and it does — the whole job is realising that OT is a radius too, so the 15 you just worked out belongs to it as well. Then M is simply a point sitting on that radius, 9 mm from O, so what is left over is 15 − 9. One mark, one subtraction, and the follow-through rule means that even if your radius in (b)(1) had come out wrong, subtracting 9 from it correctly still earns this mark.", af: "Die woord “gevolglik” sê vir jou dat hierdie deel op die vorige een bou, en dit doen: die hele werk is om te besef dat OT ook 'n radius is, dus behoort die 15 wat jy pas uitgewerk het ook aan OT. M is dan net 'n punt op daardie radius, 9 mm van O af, dus is wat oorbly 15 − 9. Een punt, een aftrekking, en die ca-reël beteken dat selfs as jou radius in (b)(1) verkeerd uitgekom het, jy steeds hierdie punt kry as jy 9 korrek daarvan aftrek.",
+        en: "The word “hence” is telling you this part rides on the last one, and it does — the whole job is realising that OT is a radius too, so the 15 you just worked out belongs to it as well. Then M is simply a point sitting on that radius, 9 mm from O, so what is left over is 15 − 9. One mark, one subtraction, and the follow-through rule means that even if your radius in (b)(1) had come out wrong, subtracting 9 from it correctly still earns this mark.", af: "Die woord “vervolgens” sê vir jou dat hierdie deel op die vorige een bou, en dit doen: die hele werk is om te besef dat OT ook 'n radius is, dus behoort die 15 wat jy pas uitgewerk het ook aan OT. M is dan net 'n punt op daardie radius, 9 mm van O af, dus is wat oorbly 15 − 9. Een punt, een aftrekking, en die ca-reël beteken dat selfs as jou radius in (b)(1) verkeerd uitgekom het, jy steeds hierdie punt kry as jy 9 korrek daarvan aftrek.",
       },
     },
   ],

@@ -52,9 +52,9 @@ export const CONCEPTS_ANALYTICAL = {
       <p>Die twee lyne wat leerders verwar:</p>
       <ul>
         <li><b>Horisontale</b> lyn: geen styging nie, net loop → gradiënt = <b>0</b> (bv. 0 ÷ 6 = 0).</li>
-        <li><b>Vertikale</b> lyn: geen loop nie → jy sal deur 0 deel, dus is die gradiënt <b>onbepaald</b>.</li>
+        <li><b>Vertikale</b> lyn: geen loop nie → jy sal deur 0 deel, dus is die gradiënt <b>ongedefinieerd</b>.</li>
       </ul>
-      <div class="eg">Plat = nul. Regop = onbepaald.</div>`),
+      <div class="eg">Plat = nul. Regop = ongedefinieerd.</div>`),
   },
   parallelPerp: {
     title: L("Parallel & perpendicular (the gradient rules)", "Ewewydig & loodreg (die gradiëntreëls)"),

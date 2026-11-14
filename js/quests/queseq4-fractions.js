@@ -108,7 +108,7 @@ const SKILLS = {
       { q: L("WHEN do you state the restrictions of a fraction equation?", "WANNEER skryf jy die beperkings van 'n breukvergelyking neer?"), correct: L("Before you start solving", "Voordat jy begin oplos"), wrongs: [L("After solving, only if an answer looks odd", "Ná die oplossing, net as 'n antwoord vreemd lyk"), L("Only if the question asks for them", "Net as die vraag daarvoor vra"), L("Never — restrictions are for inequalities", "Nooit: beperkings is vir ongelykhede")], ans: L("Restrictions come FIRST: any x that makes a denominator 0 is banned from the start, and you check your answers against them at the end.", "Beperkings kom EERSTE: enige x wat 'n noemer 0 maak, is van die begin af verbode, en aan die einde toets jy jou antwoorde daarteen."),
         sol: [{ s: L("The banned x-values belong to the ORIGINAL equation — they are true before you do anything", "Die verbode x-waardes behoort aan die OORSPRONKLIKE vergelyking: hulle geld voordat jy enigiets doen") },
               { s: L("So the limits line goes down right next to the LCD line, before any solving starts", "Dus kom die beperkingsreël reg langs die KGV-reël, voordat enige oplossing begin") },
-              { s: L("Then at the end you check each answer against that line and reject any that breaks it", "Dan toets jy aan die einde elke antwoord teen daardie reël en verwerp enige wat dit breek"), r: L("her memos mark the limits line", "haar memo's gee 'n punt vir die beperkingsreël") }] },
+              { s: L("Then at the end you check each answer against that line and reject any that breaks it", "Dan toets jy aan die einde elke antwoord teen daardie reël en verwerp enige wat dit breek"), r: L("the memos mark the limits line", "die memo's gee 'n punt vir die beperkingsreël") }] },
       ynQ(RES,
         L("You may write the restrictions at the end, once you've seen the answers. True?", "Jy mag die beperkings aan die einde skryf, sodra jy die antwoorde gesien het. Waar?"),
         false,
@@ -148,19 +148,19 @@ const SKILLS = {
   /* why a denominator can't be 0 */
   whyRestrict: () => {
     const items = [
-      { q: L("WHY is an x that makes a denominator 0 not allowed?", "HOEKOM is 'n x wat 'n noemer 0 maak, nie toegelaat nie?"), correct: L("Division by 0 is undefined", "Deling deur 0 is onbepaald"), wrongs: [L("It makes the answer negative", "Dit maak die antwoord negatief"), L("It makes the fraction equal to 0", "Dit maak die breuk gelyk aan 0"), L("Because the LCD would be too big", "Want die KGV sou te groot wees")], ans: L("a/0 is undefined — the ghost under the bed. Any x that turns a denominator into 0 breaks the whole expression.", "a/0 is onbepaald: die spook onder die bed. Enige x wat 'n noemer 0 maak, breek die hele uitdrukking."),
+      { q: L("WHY is an x that makes a denominator 0 not allowed?", "HOEKOM is 'n x wat 'n noemer 0 maak, nie toegelaat nie?"), correct: L("Division by 0 is undefined", "Deling deur 0 is ongedefinieerd"), wrongs: [L("It makes the answer negative", "Dit maak die antwoord negatief"), L("It makes the fraction equal to 0", "Dit maak die breuk gelyk aan 0"), L("Because the LCD would be too big", "Want die KGV sou te groot wees")], ans: L("a/0 is undefined — the ghost under the bed. Any x that turns a denominator into 0 breaks the whole expression.", "a/0 is ongedefinieerd: die spook onder die bed. Enige x wat 'n noemer 0 maak, breek die hele uitdrukking."),
         sol: [{ s: L("Dividing asks “how many of these fit into that?” — and 0 fits in no times at all", "Deel vra “hoeveel hiervan pas in daardie?”, en 0 pas glad nie in nie") },
-              { s: L("So a/0 has no value: it is undefined, the ghost under the bed", "Dus het a/0 geen waarde nie: dit is onbepaald, die spook onder die bed") },
+              { s: L("So a/0 has no value: it is undefined, the ghost under the bed", "Dus het a/0 geen waarde nie: dit is ongedefinieerd, die spook onder die bed") },
               { s: L("An x that turns a denominator into 0 breaks the expression, so it is banned from the start", "'n x wat 'n noemer 0 maak, breek die uitdrukking, dus is dit van die begin af verbode") }] },
-      { q: L("To find where an expression is UNDEFINED, what do you solve?", "Wat los jy op om te kry waar 'n uitdrukking ONBEPAALD is?"), correct: L("Denominator = 0", "Noemer = 0"), wrongs: [L("Numerator = 0", "Teller = 0"), L("The whole expression = 0", "Die hele uitdrukking = 0"), L("Denominator < 0", "Noemer < 0")], ans: L("Undefined = ghost under the bed = denominator equals 0. Set the bottom equal to 0 and solve.", "Onbepaald = spook onder die bed = noemer gelyk aan 0. Stel die onderkant gelyk aan 0 en los op."),
-        sol: [{ s: L("Undefined happens in exactly one place: when you are asked to divide by 0", "Onbepaald gebeur op presies een plek: as jy gevra word om deur 0 te deel") },
+      { q: L("To find where an expression is UNDEFINED, what do you solve?", "Wat los jy op om te kry waar 'n uitdrukking Ongedefinieerd is?"), correct: L("Denominator = 0", "Noemer = 0"), wrongs: [L("Numerator = 0", "Teller = 0"), L("The whole expression = 0", "Die hele uitdrukking = 0"), L("Denominator < 0", "Noemer < 0")], ans: L("Undefined = ghost under the bed = denominator equals 0. Set the bottom equal to 0 and solve.", "Ongedefinieerd = spook onder die bed = noemer gelyk aan 0. Stel die onderkant gelyk aan 0 en los op."),
+        sol: [{ s: L("Undefined happens in exactly one place: when you are asked to divide by 0", "Ongedefinieerd gebeur op presies een plek: as jy gevra word om deur 0 te deel") },
               { s: L("So look at the BOTTOM of the fraction and set it equal to 0", "Kyk dus na die ONDERKANT van die breuk en stel dit gelyk aan 0") },
-              { s: L("Solving that gives the x-values where the expression is undefined", "As jy dit oplos, kry jy die x-waardes waar die uitdrukking onbepaald is"),
+              { s: L("Solving that gives the x-values where the expression is undefined", "As jy dit oplos, kry jy die x-waardes waar die uitdrukking ongedefinieerd is"),
                 r: L("the numerator = 0 answers a different question — that is where the expression equals 0", "teller = 0 beantwoord 'n ander vraag: dit is waar die uitdrukking gelyk is aan 0") }] },
     ];
     const it = pick(items);
     return mc(RES, it.q, it.correct, it.wrongs,
-      { hint: L("Undefined means dividing by 0 — look at the bottom.", "Onbepaald beteken deel deur 0: kyk na die onderkant."), answerLabel: it.ans, solution: it.sol });
+      { hint: L("Undefined means dividing by 0 — look at the bottom.", "Ongedefinieerd beteken deel deur 0: kyk na die onderkant."), answerLabel: it.ans, solution: it.sol });
   },
 
   /* rejecting an N.A. answer — fresh numbers */
@@ -178,7 +178,7 @@ const SKILLS = {
         answerLabel: L(`x = ${C(m)} makes a denominator 0 → not applicable (N.A.). The valid answer is x = ${C(other)}.`, `x = ${C(m)} maak 'n noemer 0 → nie van toepassing (n.v.t.). Die geldige antwoord is x = ${C(other)}.`),
         solution: [
           { s: L(`Check each answer against the limits line: x ≠ 0 and x ≠ ${C(m)}`, `Toets elke antwoord teen die beperkingsreël: x ≠ 0 en x ≠ ${C(m)}`) },
-          { s: L(`x = ${C(m)} is on the banned list — it makes a denominator 0, so it is N.A.`, `x = ${C(m)} is op die verbode lys: dit maak 'n noemer 0, dus is dit n.v.t.`), r: L("write it with a struck equals", "skryf dit met 'n deurgestreepte gelykaanteken") },
+          { s: L(`x = ${C(m)} is on the banned list — it makes a denominator 0, so it is N.A.`, `x = ${C(m)} is op die verbode lys: dit maak 'n noemer 0, dus is dit n.v.t.`), r: L("write it with a struck equals", "skryf dit met 'n doodgetrekte =") },
           { s: L(`x = ${C(other)} breaks nothing, so it stands`, `x = ${C(other)} breek niks nie, dus bly dit staan`), r: L("one bad answer never kills the other one", "een slegte antwoord maak nooit die ander een dood nie") },
         ] });
   },

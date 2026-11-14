@@ -26,7 +26,7 @@ const SKILLS = {
     hint: L("Clear-all lives under SHIFT 9 (CLR): SHIFT, 9, then 3 (All), then = to confirm.", "Alles skoonmaak lê onder SHIFT 9 (CLR): SHIFT, 9, dan 3 (All), dan = om te bevestig."),
     answerLabel: L("SHIFT, 9, 3, = (Reset All → Yes)", "SHIFT, 9, 3, dan = (Reset All → Yes)"),
     solution: [
-      { s: L("Press SHIFT, then 9 — that opens the CLR menu.", "Druk SHIFT, dan 9: dit maak die CLR-kieslys oop.") },
+      { s: L("Press SHIFT, then 9 — that opens the CLR menu.", "Druk SHIFT, dan 9: dit maak die CLR-menu oop.") },
       { s: L("Choose 3 (All).", "Kies 3 (All).") },
       { s: L("Press = to confirm “Reset All?”.", "Druk = om “Reset All?” te bevestig.") },
     ],
@@ -35,7 +35,7 @@ const SKILLS = {
   freqOn: () => ({
     type: "calcdo", concept: CL,
     prompt: L("Switch the frequency column (FREQ) <b>ON</b>, so you can record how often each value occurs.", "Stel die frekwensiekolom (FREQ) op <b>ON</b>, sodat jy kan aanteken hoe dikwels elke waarde voorkom."),
-    task: L("Work through the SETUP menu on the calculator below.", "Werk deur die SETUP-kieslys op die sakrekenaar hieronder."),
+    task: L("Work through the SETUP menu on the calculator below.", "Werk deur die SETUP-menu op die sakrekenaar hieronder."),
     goal: { type: "freq", on: true },
     hint: L("Frequency lives in SETUP: SHIFT, MODE (SETUP), scroll ▼, 4 (STAT), then 1 (ON).", "Frekwensie sit in SETUP: SHIFT, MODE (SETUP), blaai ▼, 4 (STAT), dan 1 (ON)."),
     answerLabel: L("SHIFT, MODE, ▼, 4 (STAT), 1 (ON)", "SHIFT, MODE, ▼, 4 (STAT), 1 (ON)"),
@@ -49,7 +49,7 @@ const SKILLS = {
   statMode: () => ({
     type: "calcdo", concept: CL,
     prompt: L("Put the calculator into single-variable <b>Statistics</b> mode, ready to type a data set in.", "Sit die sakrekenaar in eenveranderlike <b>Statistiek</b>-modus, gereed om 'n datastel in te tik."),
-    task: L("Use the MODE menu on the calculator below.", "Gebruik die MODE-kieslys op die sakrekenaar hieronder."),
+    task: L("Use the MODE menu on the calculator below.", "Gebruik die MODE-menu op die sakrekenaar hieronder."),
     goal: { type: "statMode" },
     hint: L("MODE opens the list of modes: MODE, 3 (STAT), 1 (1-VAR).", "MODE maak die lys van modusse oop: MODE, 3 (STAT), 1 (1-VAR)."),
     answerLabel: L("MODE, 3 (STAT), 1 (1-VAR)", "MODE, 3 (STAT), 1 (1-VAR)"),
@@ -82,12 +82,12 @@ const SKILLS = {
     return {
       type: "calcdo", concept: CL, setup: { data },
       prompt: L(`The data <b>${list(data)}</b> is already captured. Read off <b>n</b> — how many values there are.`, `Die data <b>${list(data)}</b> is reeds ingevoer. Lees <b>n</b> af: hoeveel waardes daar is.`),
-      task: L("Use the STAT → Var menu on the calculator below.", "Gebruik die STAT → Var-kieslys op die sakrekenaar hieronder."),
+      task: L("Use the STAT → Var menu on the calculator below.", "Gebruik die STAT → Var-menu op die sakrekenaar hieronder."),
       goal: { type: "stat", tok: "n", value: data.length },
       hint: L("SHIFT, 1 (STAT), 4 (Var), 1 (n), then =.", "SHIFT, 1 (STAT), 4 (Var), 1 (n), dan =."),
       answerLabel: L(`n = ${data.length}`, `n = ${data.length}`),
       solution: [
-        { s: L("Press SHIFT, 1 to open the STAT menu.", "Druk SHIFT, 1 om die STAT-kieslys oop te maak.") },
+        { s: L("Press SHIFT, 1 to open the STAT menu.", "Druk SHIFT, 1 om die STAT-menu oop te maak.") },
         { s: L("Choose 4 (Var), then 1 (n).", "Kies 4 (Var), dan 1 (n).") },
         { s: L("Press = to show the count.", "Druk = om die aantal te wys.") },
       ],
@@ -100,7 +100,7 @@ const SKILLS = {
     return {
       type: "calcdo", concept: CL, setup: { data },
       prompt: L(`The data <b>${list(data)}</b> is already captured. Read off the <b>mean</b> (x̄).`, `Die data <b>${list(data)}</b> is reeds ingevoer. Lees die <b>gemiddelde</b> (x̄) af.`),
-      task: L("Use the STAT → Var menu on the calculator below.", "Gebruik die STAT → Var-kieslys op die sakrekenaar hieronder."),
+      task: L("Use the STAT → Var menu on the calculator below.", "Gebruik die STAT → Var-menu op die sakrekenaar hieronder."),
       goal: { type: "stat", tok: "x̄", value: m, tol: 5e-7 },
       hint: L("SHIFT, 1 (STAT), 4 (Var), 2 (x̄), then =.", "SHIFT, 1 (STAT), 4 (Var), 2 (x̄), dan =."),
       answerLabel: L(`x̄ = ${C(m)}`, `x̄ = ${C(m)}`),
@@ -118,7 +118,7 @@ const SKILLS = {
     return {
       type: "calcdo", concept: CL, setup: { data },
       prompt: L(`The data <b>${list(data)}</b> is already captured. Read off the <b>standard deviation</b> — use <b>σx</b>, not sx.`, `Die data <b>${list(data)}</b> is reeds ingevoer. Lees die <b>standaardafwyking</b> af: gebruik <b>σx</b>, nie sx nie.`),
-      task: L("Use the STAT → Var menu on the calculator below.", "Gebruik die STAT → Var-kieslys op die sakrekenaar hieronder."),
+      task: L("Use the STAT → Var menu on the calculator below.", "Gebruik die STAT → Var-menu op die sakrekenaar hieronder."),
       goal: { type: "stat", tok: "σx", value: sd, tol: 5e-4 },
       hint: L("SHIFT, 1 (STAT), 4 (Var), 3 (σx), then =. (σx is option 3; sx is the wrong one.)", "SHIFT, 1 (STAT), 4 (Var), 3 (σx), dan =. (σx is opsie 3; sx is die verkeerde een.)"),
       answerLabel: L(`σx = ${C(sd)}`, `σx = ${C(sd)}`),
@@ -136,7 +136,7 @@ const SKILLS = {
     return {
       type: "calcdo", concept: CL, setup: { data },
       prompt: L(`The data <b>${list(data)}</b> is already captured. Use <b>MinMax</b> to read off the <b>median</b>.`, `Die data <b>${list(data)}</b> is reeds ingevoer. Gebruik <b>MinMax</b> om die <b>mediaan</b> af te lees.`),
-      task: L("Use the STAT → MinMax menu on the calculator below.", "Gebruik die STAT → MinMax-kieslys op die sakrekenaar hieronder."),
+      task: L("Use the STAT → MinMax menu on the calculator below.", "Gebruik die STAT → MinMax-menu op die sakrekenaar hieronder."),
       goal: { type: "stat", tok: "med", value: med },
       hint: L("SHIFT, 1 (STAT), 6 (MinMax), 4 (med), then =.", "SHIFT, 1 (STAT), 6 (MinMax), 4 (med), dan =."),
       answerLabel: L(`median = ${C(med)}`, `mediaan = ${C(med)}`),

@@ -139,7 +139,7 @@ const q1 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: "Hence determine the length of AB. Leave your answer in simplest surd form.", af: "Bepaal gevolglik die lengte van AB. Laat jou antwoord in die eenvoudigste wortelvorm.",
+        en: "Hence determine the length of AB. Leave your answer in simplest surd form.", af: "Bepaal vervolgens die lengte van AB. Laat jou antwoord in die eenvoudigste wortelvorm.",
       },
       hint: {
         en: "Your two answers so far are the two short sides of a right-angled triangle, and AB is the slanted side across from the right angle. Use Pythagoras — and simplify the surd at the end rather than reaching for a decimal.", af: "Jou twee antwoorde tot dusver is die twee kort sye van 'n reghoekige driehoek, en AB is die skuinssy oorkant die regte hoek. Gebruik Pythagoras, en vereenvoudig die wortelvorm aan die einde eerder as om na 'n desimaal te gryp.",
@@ -490,7 +490,7 @@ const q5 = {
         } },
       ],
       esplain: {
-        en: "A hyperbola has no turning point in the parabola sense, but each branch does have one place where it comes closest to the corner where the asymptotes cross — and those are the two points she calls its “TP”. They are always found the same way: start at the corner (p ; q), then step √a to the right and √a up for one of them, and √a to the left and √a down for the other. Everything you need is already sitting in the equation, so the only work is reading a, p and q correctly, remembering that p is the opposite sign of the number in the denominator. The step being a square root is the one place people slip, so say it out loud: a is 4, so the step is 2. A quick honesty check costs five seconds — put your x into h and see whether the y really comes out.", af: "'n Hiperbool het nie 'n draaipunt soos 'n parabool nie, maar elke vlerkie het wel een plek waar dit die naaste kom aan die hoek waar die asimptote kruis, en dié twee punte noem sy die hiperbool se “DP”. Hulle word altyd op dieselfde manier gevind: begin by die hoek (p ; q), en gee dan vir die een √a na regs en √a op, en vir die ander √a na links en √a af. Alles wat jy nodig het, sit reeds in die vergelyking, so die enigste werk is om a, p en q reg af te lees, en te onthou dat p die teenoorgestelde teken het van die getal in die noemer. Dat die stap 'n vierkantswortel is, is die een plek waar mense gly, so sê dit hardop: a is 4, so die stap is 2. 'n Vinnige eerlikheidstoets kos vyf sekondes: sit jou x in h en kyk of die y regtig uitkom.",
+        en: "A hyperbola has no turning point in the parabola sense, but each branch does have one place where it comes closest to the corner where the asymptotes cross — and those are the two points called its “TP”. They are always found the same way: start at the corner (p ; q), then step √a to the right and √a up for one of them, and √a to the left and √a down for the other. Everything you need is already sitting in the equation, so the only work is reading a, p and q correctly, remembering that p is the opposite sign of the number in the denominator. The step being a square root is the one place people slip, so say it out loud: a is 4, so the step is 2. A quick honesty check costs five seconds — put your x into h and see whether the y really comes out.", af: "'n Hiperbool het nie 'n draaipunt soos 'n parabool nie, maar elke vlerkie het wel een plek waar dit die naaste kom aan die hoek waar die asimptote kruis, en dié twee punte word die hiperbool se “DP” genoem. Hulle word altyd op dieselfde manier gevind: begin by die hoek (p ; q), en gee dan vir die een √a na regs en √a op, en vir die ander √a na links en √a af. Alles wat jy nodig het, sit reeds in die vergelyking, so die enigste werk is om a, p en q reg af te lees, en te onthou dat p die teenoorgestelde teken het van die getal in die noemer. Dat die stap 'n vierkantswortel is, is die een plek waar mense gly, so sê dit hardop: a is 4, so die stap is 2. 'n Vinnige eerlikheidstoets kos vyf sekondes: sit jou x in h en kyk of die y regtig uitkom.",
       },
     },
     {
@@ -498,13 +498,13 @@ const q5 = {
       marks: 3,
       level: 2,
       prompt: {
-        en: "Hence determine the shortest distance between the two branches of h. Leave your answer in simplest surd form.", af: "Bepaal gevolglik die kortste afstand tussen die twee vlerkies van h. Laat jou antwoord in die eenvoudigste wortelvorm.",
+        en: "Hence determine the shortest distance between the two branches of h. Leave your answer in simplest surd form.", af: "Bepaal vervolgens die kortste afstand tussen die twee vlerkies van h. Laat jou antwoord in die eenvoudigste wortelvorm.",
       },
       hint: {
-        en: "The shortest distance between the branches is the straight line joining the two points you found. That is an ordinary distance between two points, so use Pythagoras.", af: "Die kortste afstand tussen die vlerkies is die reguit lyn wat die twee punte verbind wat jy gevind het. Dit is 'n gewone afstand tussen twee punte, so gebruik Pythagoras.",
+        en: "The shortest distance between the branches is the straight line joining the two points you found. That is an ordinary distance between two points, so use Pythagoras.", af: "Die kortste afstand tussen die vlerkies is die reguitlyn wat die twee punte verbind wat jy gevind het. Dit is 'n gewone afstand tussen twee punte, so gebruik Pythagoras.",
       },
       memo: [
-        { type: "step", text: { en: "The shortest distance between the branches is the straight line joining the two “TP” points, (3 ; 4) and (−1 ; 0).", af: "Die kortste afstand tussen die vlerkies is die reguit lyn wat die twee “DP”-punte, (3 ; 4) en (−1 ; 0), verbind." } },
+        { type: "step", text: { en: "The shortest distance between the branches is the straight line joining the two “TP” points, (3 ; 4) and (−1 ; 0).", af: "Die kortste afstand tussen die vlerkies is die reguitlyn wat die twee “DP”-punte, (3 ; 4) en (−1 ; 0), verbind." } },
         { type: "step", text: { en: "d² = (Δx)² + (Δy)² = (3 − (−1))² + (4 − 0)² = (4)² + (4)²", af: "d² = (Δx)² + (Δy)² = (3 − (−1))² + (4 − 0)² = (4)² + (4)²" }, ticks: ["s/f"] },
         { type: "step", text: { en: "= 16 + 16 = 32", af: "= 16 + 16 = 32" }, ticks: ["ca"] },
         { type: "answer", text: { en: "d = √32 = √16·√2 = 4√2 units &nbsp;&nbsp;≈ 5,66 units", af: "d = √32 = √16·√2 = 4√2 eenhede &nbsp;&nbsp;≈ 5,66 eenhede" }, ticks: ["a"] },

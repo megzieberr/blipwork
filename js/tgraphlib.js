@@ -126,7 +126,7 @@ export function eqStr(cv, name = "y") {
 
 export function periodStr(cv) { return `${nstr(periodOf(cv))}°`; }
 export function ampStr(cv) {
-  if (cv.fn === "tan") return L("undefined", "onbepaald");
+  if (cv.fn === "tan") return L("undefined", "ongedefinieerd");
   const A = amplitudeOf(cv);
   return A === 0.5 ? "½" : nstr(A);
 }

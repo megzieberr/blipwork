@@ -89,14 +89,14 @@ const rands = v => rand(v, 0).replace(/ /g, NB);                       // "R8 00
 const money = v => nw(rands(v));                                       // EVERY money amount in this round
 const pa = r => afL(`${r}%${NB}p.a.`, `${r}%${NB}p.j.`);
 const paU = r => nw(pa(r));                                            // f12 review 1: "8% p.a." is one unit
-const roadU = r => nw(afL(`${r}%${NB}road`, `${r}%${NB}pad`));                               // "the 8% road"
+const roadU = r => nw(afL(`${r}%${NB}road`, `${r}%-pad`));                               // "the 8% road"
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, j) => lo + j);
 const person = () => pick([{ he: afL("she", "sy"), his: afL("her", "haar") }, { he: afL("he", "hy"), his: afL("his", "sy") }]);
-const carsWord = k => afL(`${k}${NB}car${k === 1 ? "" : "s"}`, `${k}${NB}kar${k === 1 ? "" : "re"}`);            // "2 cars"
+const carsWord = k => afL(`${k}${NB}car${k === 1 ? "" : "s"}`, `${k}${NB}karretjie${k === 1 ? "" : "s"}`);            // "2 cars"
 const cars = k => nw(carsWord(k));
 /* f10 review 1: the first time a solution says "car", it says what one is */
-const CAR_IS = afL(`A car is the ${nw(pow("(1 + i)", "n"))} bracket that moves an amount to the meeting day.`, `'n Kar is die hakie ${nw(pow("(1 + i)", "n"))} wat 'n bedrag na die ontmoetingsdag skuif.`);
+const CAR_IS = afL(`A car is the ${nw(pow("(1 + i)", "n"))} bracket that moves an amount to the meeting day.`, `'n Karretjie is die hakie ${nw(pow("(1 + i)", "n"))} wat 'n bedrag na die braaidag skuif.`);
 const CAPTION = afL("T in years", "T in jare");
 /* review 1: a UNIT LIST, a line of its own in a worked step (css .ulist).
    Each part is one unbreakable unit with its own "·" in front (drawn by the
@@ -242,8 +242,8 @@ function story(sc) {
     ? afL(`${cap(p.he)} saves at ${rate}. ${cap(p.his)} deposits grow into the total, A.`, `${cap(p.he)} spaar teen ${rate}. ${cap(p.his)} deposito's groei tot die totaal, A.`)
     : afL(`${cap(p.he)} borrows the total, P, at ${rate}, and pays it back in parts.`, `${cap(p.he)} leen die totaal, P, teen ${rate}, en betaal dit in dele terug.`);
 }
-const RULE_TWO = [afL("already there: no car", "reeds daar: geen kar nie"), afL(`one colour: ${carsWord(1)}`, `een kleur: ${carsWord(1)}`), afL(`across the colour change: ${carsWord(2)}`, `oor die kleurverandering: ${carsWord(2)}`)];
-const RULE_ONE = [afL("already there: no car", "reeds daar: geen kar nie"), afL(`it has to move: ${carsWord(1)}`, `dit moet skuif: ${carsWord(1)}`), afL("one road, one colour", "een pad, een kleur")];
+const RULE_TWO = [afL("already there: no car", "reeds daar: geen karretjie nie"), afL(`one colour: ${carsWord(1)}`, `een kleur: ${carsWord(1)}`), afL(`across the colour change: ${carsWord(2)}`, `oor die kleurverandering: ${carsWord(2)}`)];
+const RULE_ONE = [afL("already there: no car", "reeds daar: geen karretjie nie"), afL(`it has to move: ${carsWord(1)}`, `dit moet skuif: ${carsWord(1)}`), afL("one road, one colour", "een pad, een kleur")];
 /* review 1: what a car is, then the rule as a unit list on a line of its own (two steps) */
 const carLine = sc => [{ s: CAR_IS }, { s: unitList(sc.c == null ? RULE_ONE : RULE_TWO) }];
 
@@ -252,7 +252,7 @@ const whoAt = it => (it.total ? afL(`the total ${nw(`${it.role} at T${it.t}`)}`,
 /* the per-day breakdown, one unit per amount: "R5 000: 2 cars", "R3 000: no car", "A: 1 car" */
 const breakdown = (sc, D) => itemsOf(sc).map(it => {
   const k = carsFor(it.t, D, sc.c);
-  return `${it.total ? it.role : rands(it.v)}: ${k ? carsWord(k) : afL("no car", "geen kar nie")}`;
+  return `${it.total ? it.role : rands(it.v)}: ${k ? carsWord(k) : afL("no car", "geen karretjie nie")}`;
 });
 /* review 1: a day's count with a short aside, then its breakdown as a unit list (two steps) */
 const dayLine = (sc, D, tag = "") => [
@@ -296,17 +296,17 @@ function fewestCars() {
   opts.sort((x, y) => x - y);
   const WHY = {
     colourStands: () => afL(`the road changes colour at T${b.D}, and ${whoAt(itemsAt(sc, b.D)[0])} already stands there`, `die pad verander van kleur by T${b.D}, en ${whoAt(itemsAt(sc, b.D)[0])} staan reeds daar`),
-    colourOnly: () => afL(`the road changes colour at T${b.D}: no amount crosses the change, so none needs two cars`, `die pad verander van kleur by T${b.D}: geen bedrag gaan oor die verandering nie, dus het geeneen twee karre nodig nie`),
-    shared: () => afL(`two amounts already stand on T${b.D}: neither of them needs a car`, `twee bedrae staan reeds op T${b.D}: nie een van hulle het 'n kar nodig nie`),
+    colourOnly: () => afL(`the road changes colour at T${b.D}: no amount crosses the change, so none needs two cars`, `die pad verander van kleur by T${b.D}: geen bedrag gaan oor die verandering nie, dus het geeneen twee karretjies nodig nie`),
+    shared: () => afL(`two amounts already stand on T${b.D}: neither of them needs a car`, `twee bedrae staan reeds op T${b.D}: nie een van hulle het 'n karretjie nodig nie`),
   };
   return {
     type: "mc", concept: CON, layout: "grid2",
-    prompt: afL(`${story(sc)} Which meeting day needs the fewest cars?`, `${story(sc)} Watter ontmoetingsdag het die minste karre nodig?`),
+    prompt: afL(`${story(sc)} Which meeting day needs the fewest cars?`, `${story(sc)} Watter braaidag het die minste karretjies nodig?`),
     options: opts.map(D => ({ label: afL(`T${D}`, `T${D}`), correct: D === b.D, note: cars(cs[D]) })),
     graph: graphOf(sc), graphCap: CAPTION,
     hint: sc.c == null
-      ? afL(`Count the cars for each day. An amount already there needs none; every other amount needs ${cars(1)}. The total counts too.`, `Tel die karre vir elke dag. 'n Bedrag wat reeds daar is, het geeneen nodig nie; elke ander bedrag het ${cars(1)} nodig. Die totaal tel ook.`)
-      : afL(`Count the cars for each day. Already there: none. One colour: ${cars(1)}. Across the colour change: ${cars(2)}. The total counts too.`, `Tel die karre vir elke dag. Reeds daar: geen. Een kleur: ${cars(1)}. Oor die kleurverandering: ${cars(2)}. Die totaal tel ook.`),
+      ? afL(`Count the cars for each day. An amount already there needs none; every other amount needs ${cars(1)}. The total counts too.`, `Tel die karretjies vir elke dag. 'n Bedrag wat reeds daar is, het geeneen nodig nie; elke ander bedrag het ${cars(1)} nodig. Die totaal tel ook.`)
+      : afL(`Count the cars for each day. Already there: none. One colour: ${cars(1)}. Across the colour change: ${cars(2)}. The total counts too.`, `Tel die karretjies vir elke dag. Reeds daar: geen. Een kleur: ${cars(1)}. Oor die kleurverandering: ${cars(2)}. Die totaal tel ook.`),
     answerLabel: afL(`T${b.D}: ${cars(b.min)}, the fewest`, `T${b.D}: ${cars(b.min)}, die minste`),
     solution: [
       ...carLine(sc),
@@ -334,21 +334,21 @@ function carCountAt({ cross = false } = {}) {
   const lines = items.map(it => {
     const kk = carsFor(it.t, D, sc.c);
     return {
-      s: `${cap(whoAt(it))}: ${kk === 0 ? afL("no car", "geen kar nie") : cars(kk)}`,
+      s: `${cap(whoAt(it))}: ${kk === 0 ? afL("no car", "geen karretjie nie") : cars(kk)}`,
       r: kk === 0 ? afL(`it already stands on T${D}`, `dit staan reeds op T${D}`)
-        : kk === 2 ? afL(`it crosses the colour change at T${sc.c}: one car per road`, `dit gaan oor die kleurverandering by T${sc.c}: een kar per pad`)
+        : kk === 2 ? afL(`it crosses the colour change at T${sc.c}: one car per road`, `dit gaan oor die kleurverandering by T${sc.c}: een karretjie per pad`)
         : sc.c == null ? afL("one road, one colour", "een pad, een kleur") : afL(`it stays on the ${roadU(roadOf(sc, it.t, D).r)}`, `dit bly op die ${roadU(roadOf(sc, it.t, D).r)}`),
     };
   });
   return {
     type: "mc", concept: CON,
-    prompt: afL(`${story(sc)} If we meet at T${D}, how many cars are needed altogether?`, `${story(sc)} As ons by T${D} ontmoet, hoeveel karre is altesaam nodig?`),
+    prompt: afL(`${story(sc)} If we meet at T${D}, how many cars are needed altogether?`, `${story(sc)} As ons by T${D} ontmoet, hoeveel karretjies is altesaam nodig?`),
     options: mcNum(k, [moved, items.length, k + 1, k - 1, k + 2]),
     graph: graphOf(sc), graphCap: CAPTION,
     /* review 1: a one-colour road has no colour change to cross */
     hint: sc.c == null
-      ? afL(`Go amount by amount, the total too. Already on T${D}: no car. One colour, so one car for each amount that has to move.`, `Gaan bedrag vir bedrag, die totaal ook. Reeds op T${D}: geen kar nie. Een kleur, dus een kar vir elke bedrag wat moet skuif.`)
-      : afL(`Go amount by amount, the total too. Already on T${D}: no car. One colour: ${cars(1)}. Across the colour change: ${cars(2)}.`, `Gaan bedrag vir bedrag, die totaal ook. Reeds op T${D}: geen kar nie. Een kleur: ${cars(1)}. Oor die kleurverandering: ${cars(2)}.`),
+      ? afL(`Go amount by amount, the total too. Already on T${D}: no car. One colour, so one car for each amount that has to move.`, `Gaan bedrag vir bedrag, die totaal ook. Reeds op T${D}: geen karretjie nie. Een kleur, dus een karretjie vir elke bedrag wat moet skuif.`)
+      : afL(`Go amount by amount, the total too. Already on T${D}: no car. One colour: ${cars(1)}. Across the colour change: ${cars(2)}.`, `Gaan bedrag vir bedrag, die totaal ook. Reeds op T${D}: geen karretjie nie. Een kleur: ${cars(1)}. Oor die kleurverandering: ${cars(2)}.`),
     answerLabel: afL(`${cars(k)} if we meet at T${D}`, `${cars(k)} as ons by T${D} ontmoet`),
     solution: [
       ...carLine(sc),
@@ -378,15 +378,15 @@ function whereStands() {
   const right = !at ? NONE : at.total ? TOTAL : money(at.v);
   const stands = !at ? afL("no amount", "geen bedrag nie") : at.total ? afL(`the total, ${sc.total.role} (the ? in its ring)`, `die totaal, ${sc.total.role} (die ? in sy ring)`) : money(at.v);
   return mc(CON,
-    afL(`${story(sc)} Meeting where someone already stands saves a car. Which amount is already standing on T${D}?`, `${story(sc)} As jy ontmoet waar iemand reeds staan, spaar jy 'n kar. Watter bedrag staan reeds op T${D}?`),
+    afL(`${story(sc)} Meeting where someone already stands saves a car. Which amount is already standing on T${D}?`, `${story(sc)} As jy ontmoet waar iemand reeds staan, spaar jy 'n karretjie. Watter bedrag staan reeds op T${D}?`),
     right, [...sc.pays.map(p => money(p.v)), TOTAL, NONE].filter(o => o !== right),
     {
       graph: graphOf(sc), graphCap: CAPTION,
       hint: afL(`Look straight up from T${D}. The ? in its ring is the total.`, `Kyk reguit op vanaf T${D}. Die ? in sy ring is die totaal.`),
-      answerLabel: !at ? afL(`Nothing stands on T${D}: meeting there saves no car`, `Niks staan op T${D} nie: om daar te ontmoet, spaar geen kar nie`)
-        : afL(`${at.total ? TOTAL : money(at.v)}: meet at T${D} and it needs no car`, `${at.total ? TOTAL : money(at.v)}: ontmoet by T${D} en dit het geen kar nodig nie`),
+      answerLabel: !at ? afL(`Nothing stands on T${D}: meeting there saves no car`, `Niks staan op T${D} nie: om daar te ontmoet, spaar geen karretjie nie`)
+        : afL(`${at.total ? TOTAL : money(at.v)}: meet at T${D} and it needs no car`, `${at.total ? TOTAL : money(at.v)}: ontmoet by T${D} en dit het geen karretjie nodig nie`),
       solution: [
-        { s: CAR_IS, r: afL("an amount already on the meeting day needs no car", "'n bedrag wat reeds op die ontmoetingsdag is, het geen kar nodig nie") },
+        { s: CAR_IS, r: afL("an amount already on the meeting day needs no car", "'n bedrag wat reeds op die braaidag is, het geen karretjie nodig nie") },
         { s: afL(`On T${D}: ${stands}`, `Op T${D}: ${stands}`), r: afL("read straight up from the T label", "lees reguit op vanaf die T-etiket") },
         ...dayLine(sc, D),
         { s: REFRAIN },
@@ -405,15 +405,15 @@ function colourChange() {
   const k = countAt(sc, c);
   return {
     type: "mc", concept: CON, layout: "grid2",
-    prompt: afL(`${story(sc)} Meeting where the road changes colour saves two‑car trips. Which T is that?`, `${story(sc)} As jy ontmoet waar die pad van kleur verander, spaar jy ritte met twee karre. Watter T is dit?`),
+    prompt: afL(`${story(sc)} Meeting where the road changes colour saves two‑car trips. Which T is that?`, `${story(sc)} As jy ontmoet waar die pad van kleur verander, spaar jy ritte met twee karretjies. Watter T is dit?`),
     options: opts.map(D => ({ label: afL(`T${D}`, `T${D}`), correct: D === c })),
     graph: graphOf(sc), graphCap: CAPTION,
     hint: afL("Follow the road from T0. Where does its colour change? The story says it too: that is where the rate changes.", "Volg die pad vanaf T0. Waar verander sy kleur? Die storie sê dit ook: dit is waar die koers verander."),
     answerLabel: afL(`T${c}: the ${roadU(r0.r)} ends and the ${roadU(r1.r)} starts`, `T${c}: die ${roadU(r0.r)} eindig en die ${roadU(r1.r)} begin`),
     solution: [
-      { s: CAR_IS, r: afL("an amount that crosses the colour change needs two cars, one per road", "'n bedrag wat oor die kleurverandering gaan, het twee karre nodig, een per pad") },
+      { s: CAR_IS, r: afL("an amount that crosses the colour change needs two cars, one per road", "'n bedrag wat oor die kleurverandering gaan, het twee karretjies nodig, een per pad") },
       { s: afL(`The road changes colour at T${c}`, `Die pad verander van kleur by T${c}`), r: afL(`the ${roadU(r0.r)} ends there and the ${roadU(r1.r)} starts`, `die ${roadU(r0.r)} eindig daar en die ${roadU(r1.r)} begin`) },
-      { s: afL(`Meet at T${c}: ${cars(k)}`, `Ontmoet by T${c}: ${cars(k)}`), r: afL("no amount crosses the change, so none needs two cars", "geen bedrag gaan oor die verandering nie, dus het geeneen twee karre nodig nie") },
+      { s: afL(`Meet at T${c}: ${cars(k)}`, `Ontmoet by T${c}: ${cars(k)}`), r: afL("no amount crosses the change, so none needs two cars", "geen bedrag gaan oor die verandering nie, dus het geeneen twee karretjies nodig nie") },
       { s: unitList(breakdown(sc, c)) },
       { s: REFRAIN },
     ],
@@ -435,13 +435,13 @@ function sameAnswer() {
     prompt: afL(`${story(sc)} If we meet at T${a} instead of T${b}, does the final answer for ${R} change?`, `${story(sc)} As ons by T${a} in plaas van T${b} ontmoet, verander die finale antwoord vir ${R}?`),
     yes: false,
     graph: graphOf(sc), graphCap: CAPTION,
-    hint: afL("Another meeting day changes the brackets you type, not the value of the total.", "'n Ander ontmoetingsdag verander die hakies wat jy intik, nie die waarde van die totaal nie."),
+    hint: afL("Another meeting day changes the brackets you type, not the value of the total.", "'n Ander braaidag verander die hakies wat jy intik, nie die waarde van die totaal nie."),
     answerLabel: afL(`No: ${R} comes out the same; only the typing changes`, `Nee: ${R} kom dieselfde uit; net die tikwerk verander`),
     solution: [
       ...carLine(sc),
       ...dayLine(sc, b),
       ...dayLine(sc, a),
-      { s: afL(`The same ${R} either way: every amount moves at the same rates`, `Dieselfde ${R} in albei gevalle: elke bedrag skuif teen dieselfde koerse`), r: ka === kb ? afL(`${cars(ka)} either way`, `${cars(ka)} in albei gevalle`) : afL(`T${ka < kb ? a : b} has fewer cars: less to type`, `T${ka < kb ? a : b} het minder karre: minder om in te tik`) },
+      { s: afL(`The same ${R} either way: every amount moves at the same rates`, `Dieselfde ${R} in albei gevalle: elke bedrag skuif teen dieselfde koerse`), r: ka === kb ? afL(`${cars(ka)} either way`, `${cars(ka)} in albei gevalle`) : afL(`T${ka < kb ? a : b} has fewer cars: less to type`, `T${ka < kb ? a : b} het minder karretjies: minder om in te tik`) },
       { s: REFRAIN },
     ],
   };
@@ -452,8 +452,8 @@ function sameAnswer() {
    or the end, and never the day of the biggest payment, so the decoys "it is
    the end" and "the biggest amount stands there" are plainly false */
 const REASONS = {
-  stands: afL("An amount already stands there, so it needs no car", "'n Bedrag staan reeds daar, dus het dit geen kar nodig nie"),
-  colour: afL("The road changes colour there, so no amount needs two cars", "Die pad verander daar van kleur, dus het geen bedrag twee karre nodig nie"),
+  stands: afL("An amount already stands there, so it needs no car", "'n Bedrag staan reeds daar, dus het dit geen karretjie nodig nie"),
+  colour: afL("The road changes colour there, so no amount needs two cars", "Die pad verander daar van kleur, dus het geen bedrag twee karretjies nodig nie"),
   both: afL("Both: an amount stands there, and the road changes colour there", "Albei: 'n bedrag staan daar, en die pad verander daar van kleur"),
   end: afL("It is the end of the timeline", "Dit is die einde van die tydlyn"),
   biggest: afL("The biggest amount stands there", "Die grootste bedrag staan daar"),
@@ -477,7 +477,7 @@ function bestReason() {
   const ties = range(0, n).filter(x => cs[x] === min).length;
   const here = at.length ? money(at[0].v) : afL("no amount", "geen bedrag nie");
   return mc(CON,
-    afL(`${story(sc)} Why is T${D} a good meeting day here?`, `${story(sc)} Hoekom is T${D} hier 'n goeie ontmoetingsdag?`),
+    afL(`${story(sc)} Why is T${D} a good meeting day here?`, `${story(sc)} Hoekom is T${D} hier 'n goeie braaidag?`),
     REASONS[kind], Object.keys(REASONS).filter(k => k !== kind).map(k => REASONS[k]),
     {
       graph: graphOf(sc), graphCap: CAPTION,
@@ -489,7 +489,7 @@ function bestReason() {
         ...dayLine(sc, D),
         ...dayLine(sc, n, afL(" (the end)", " (die einde)")),
         { s: afL(`T${D} needs ${cars(min)}, ${ties === 1 ? "the fewest of any day" : "as few as any day"}`, `T${D} het ${cars(min)} nodig, ${ties === 1 ? "die minste van enige dag" : "so min soos enige dag"}`),
-          r: kind === "stands" ? afL("an amount already stands there: it needs no car", "'n bedrag staan reeds daar: dit het geen kar nodig nie")
+          r: kind === "stands" ? afL("an amount already stands there: it needs no car", "'n bedrag staan reeds daar: dit het geen karretjie nodig nie")
             : kind === "colour" ? afL("nobody crosses the colour change on the way there", "niemand gaan op pad daarheen oor die kleurverandering nie")
             : afL("an amount stands there, and nobody crosses the colour change", "'n bedrag staan daar, en niemand gaan oor die kleurverandering nie") },
         { s: REFRAIN },

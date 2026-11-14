@@ -100,10 +100,10 @@ const SKILLS = {
     let cv, correct;
     const stretchK = pick([2, 3]), shiftD = pick([2, 3, -2, -3]), bK = pick([2, 3]);
     const opts = {
-      stretch: L(`Vertical stretch — amplitude becomes ${stretchK}`, `Vertikaal gerek: amplitude word ${stretchK}`),
+      stretch: L(`Vertical stretch — amplitude becomes ${stretchK}`, `Vertikaal uitgetrek: amplitude word ${stretchK}`),
       shift: L(`Shifted ${Math.abs(shiftD)} units ${shiftD > 0 ? "up" : "down"}`, `${Math.abs(shiftD)} eenhede ${shiftD > 0 ? "op" : "af"}geskuif`),
       reflect: L("Reflected in the x-axis", "In die x-as gereflekteer"),
-      squash: L(`Squashed sideways — ${bK} cycles in 360° (period ${360 / bK}°)`, `Horisontaal saamgedruk: ${bK} siklusse in 360° (periode ${360 / bK}°)`),
+      squash: L(`Squished sideways — ${bK} cycles in 360° (period ${360 / bK}°)`, `Horisontaal gesquish: ${bK} siklusse in 360° (periode ${360 / bK}°)`),
     };
     if (kind === "stretch") cv = { fn, a: stretchK, b: 1, p: 0, q: 0 };
     else if (kind === "shift") cv = { fn, a: 1, b: 1, p: 0, q: shiftD };

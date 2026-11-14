@@ -237,7 +237,7 @@ const SKILLS = {
       { p: L("You know two angles and one side and want another side.", "Jy ken twee hoeke en een sy en wil nog 'n sy hê."), c: L("Sine rule", "Sinusreël"),
         sol: [
           { s: L("Two angles and a side: the third angle is 180° − the other two, so every angle is known", "Twee hoeke en 'n sy: die derde hoek is 180° − die ander twee, dus is elke hoek bekend") },
-          { s: L("That gives a side paired with the angle opposite it", "Dit gee 'n sy gepaar met die hoek teenoor hom"), r: L("friends — exactly what the sine rule needs", "vriende: presies wat die sinusreël nodig het") },
+          { s: L("That gives a side paired with the angle opposite it", "Dit gee 'n sy gepaar met die hoek teenoor hom"), r: L("friends — exactly what the sine rule needs", "maatjies: presies wat die sinusreël nodig het") },
           { s: L("Solving for a side, so sides on top: a/sinÂ = b/sinB̂", "Jy los vir 'n sy op, dus sye bo: a/sinÂ = b/sinB̂") },
         ] },
       { p: L("You know two sides and the angle between them and want the area.", "Jy ken twee sye en die hoek tussen hulle en wil die oppervlakte hê."), c: L("Area rule", "Oppervlakreël"),

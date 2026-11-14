@@ -133,7 +133,7 @@ const q1 = {
       marks: 2,
       level: 1,
       prompt: {
-        en: "Hence write down the values of k for which the equation &nbsp;f(x) = k&nbsp; will have NO real roots.", af: "Skryf gevolglik die waardes van k neer waarvoor die vergelyking &nbsp;f(x) = k&nbsp; GEEN reële wortels sal hê nie.",
+        en: "Hence write down the values of k for which the equation &nbsp;f(x) = k&nbsp; will have NO real roots.", af: "Skryf vervolgens die waardes van k neer waarvoor die vergelyking &nbsp;f(x) = k&nbsp; GEEN reële wortels sal hê nie.",
       },
       hint: {
         en: "You have just found the one height where the line touches. Keep sliding it in the direction where the parabola is not there any more.", af: "Jy het pas die een hoogte gevind waar die lyn raak. Skuif dit verder in die rigting waar die parabool nie meer is nie.",
@@ -208,7 +208,7 @@ const q2 = {
         { type: "step", text: { en: "x² + 1 = kx &nbsp;⟹&nbsp; x² − kx + 1 = 0", af: "x² + 1 = kx &nbsp;⟹&nbsp; x² − kx + 1 = 0" }, ticks: ["s/f"] },
         { type: "step", text: { en: "No real roots means Δ &lt; 0, with a = 1, b = −k, c = 1:", af: "Geen reële wortels beteken Δ &lt; 0, met a = 1, b = −k, c = 1:" } },
         { type: "step", text: { en: "Δ = (−k)² − 4(1)(1) = k² − 4 = (k − 2)(k + 2)", af: "Δ = (−k)² − 4(1)(1) = k² − 4 = (k − 2)(k + 2)" }, ticks: ["ca"] },
-        { type: "step", text: { en: "(k − 2)(k + 2) &lt; 0 &nbsp;&nbsp;— a happy parabola in k, and “less than zero” is the inside of the bowl", af: "(k − 2)(k + 2) &lt; 0 &nbsp;&nbsp;('n happy parabool in k, en “kleiner as nul” is die binnekant van die bak)" }, ticks: ["ca"] },
+        { type: "step", text: { en: "(k − 2)(k + 2) &lt; 0 &nbsp;&nbsp;— a happy parabola in k, and “less than zero” is the inside of the bowl", af: "(k − 2)(k + 2) &lt; 0 &nbsp;&nbsp;('n happy parabool in k, en “kleiner as nul” is die binnekant van die bakkie)" }, ticks: ["ca"] },
         { type: "answer", text: { en: "∴ −2 &lt; k &lt; 2", af: "∴ −2 &lt; k &lt; 2" }, ticks: ["a"] },
         { type: "trap", text: {
           en: "WATCH OUT: k² &lt; 4 does NOT give k &lt; 2 on its own. It gives −2 &lt; k &lt; 2 — a two-sided answer — because a steep NEGATIVE gradient misses the graph just as a steep positive one cuts it.", af: "PASOP: k² &lt; 4 gee NIE k &lt; 2 op sy eie nie. Dit gee −2 &lt; k &lt; 2, 'n tweekantige antwoord, omdat 'n steil NEGATIEWE gradiënt die grafiek mis net soos 'n steil positiewe een dit sny.",
@@ -321,7 +321,7 @@ const q3 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: "Write down the values of k for which the line will cut f at two different points, and hence state whether the line &nbsp;y = x + 6&nbsp; cuts f, touches f, or misses it completely.", af: "Skryf die waardes van k neer waarvoor die lyn f by twee verskillende punte sal sny, en noem gevolglik of die lyn &nbsp;y = x + 6&nbsp; f sny, f raak, of dit heeltemal mis.",
+        en: "Write down the values of k for which the line will cut f at two different points, and hence state whether the line &nbsp;y = x + 6&nbsp; cuts f, touches f, or misses it completely.", af: "Skryf die waardes van k neer waarvoor die lyn f by twee verskillende punte sal sny, en noem vervolgens of die lyn &nbsp;y = x + 6&nbsp; f sny, f raak, of dit heeltemal mis.",
       },
       hint: {
         en: "Two different cutting points means two different roots. You already have Δ in terms of k, so ask what it has to be — then compare 6 with the boundary you found in (a).", af: "Twee verskillende snypunte beteken twee verskillende wortels. Jy het reeds Δ in terme van k, dus vra wat dit moet wees, en vergelyk dan 6 met die grens wat jy in (a) gevind het.",

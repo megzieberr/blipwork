@@ -25,7 +25,7 @@ export const CONCEPTS_TRIG = {
       <div class="formula">sy+teenoorstaande hoek → sinus · ingeslote hoek / 3 sye → cosinus · 2 sye + ingeslote hoek → oppervlakte</div>`),
   },
   labelling: {
-    title: L("Labelling — sides and their “friends”", "Benoeming: sye en hul “vriende”"),
+    title: L("Labelling — sides and their “friends”", "Benoeming: sye en hul “maatjies”"),
     body: L(`
       <p>Angles get <b>capital</b> letters (Â, B̂, Ĉ); sides get <b>lower-case</b> letters (a, b, c).</p>
       <p>Each side is named after the angle <b>opposite</b> it — they are “friends” looking across the triangle: side <b>a</b> is opposite <b>Â</b>.</p>
@@ -35,7 +35,7 @@ export const CONCEPTS_TRIG = {
       </ul>
       <div class="eg">Never judge sizes by eye — a sketch is not to scale.</div>`, `
       <p>Hoeke kry <b>hoofletters</b> (Â, B̂, Ĉ); sye kry <b>kleinletters</b> (a, b, c).</p>
-      <p>Elke sy kry die naam van die hoek <b>teenoor</b> dit. Hulle is “vriende” wat oor die driehoek na mekaar kyk: sy <b>a</b> is teenoor <b>Â</b>.</p>
+      <p>Elke sy kry die naam van die hoek <b>teenoor</b> dit. Hulle is “maatjies” wat oor die driehoek na mekaar kyk: sy <b>a</b> is teenoor <b>Â</b>.</p>
       <ul>
         <li>Die <b>grootste</b> hoek is teenoor die <b>langste</b> sy.</li>
         <li>Die <b>kleinste</b> hoek is teenoor die <b>kortste</b> sy.</li>
@@ -159,7 +159,7 @@ export const CONCEPTS_TRIG = {
       </ol>`, `
       <p>Drie vrae, in volgorde:</p>
       <ol>
-        <li><b>Wat is gegee?</b> Benoem die sye en hoeke (vriende).</li>
+        <li><b>Wat is gegee?</b> Benoem die sye en hoeke (maatjies).</li>
         <li><b>Watter reël pas?</b> Sy+teenoorstaande hoek → sinus; ingeslote hoek of 3 sye → cosinus; oppervlakte uit 2 sye + ingeslote hoek → oppervlakreël.</li>
         <li><b>Het ek 'n tussenstap nodig?</b> Vind dikwels eers een ontbrekende hoek of sy, en dan wat gevra word.</li>
       </ol>`),

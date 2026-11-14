@@ -2823,7 +2823,7 @@
       "where": [
         "questf11-meeting-day.js:92:27"
       ],
-      "af": "${r}%${NB}pad"
+      "af": "${r}%-pad"
     },
     "questf11-meeting-day#5": {
       "en": "she",

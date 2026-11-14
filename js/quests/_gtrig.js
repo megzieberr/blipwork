@@ -119,13 +119,22 @@ const ASTC_SIGN = { 1: { sin: 1, cos: 1, tan: 1 }, 2: { sin: 1, cos: -1, tan: -1
      0 empty grid · 1 +O/A/H rows · 2 +30/45/60 columns ·
      3 +row O · 4 +row A · 5 +row H (every value shown)
    Values are her digest's, unrationalised (flag F12).
+   Afrikaans (her ruling 28 Sep 2026, G2 build list 2.1): the rows are
+   T · A · S (teenoorstaande, aangrensende, skuinssy) under her heading
+   "my TASsie vol trig"; Oats Are Healthy is her ENGLISH mnemonic only.
+   The table's keys are the letters as SHOWN, so a skill that reads a
+   cell with its own L("O", "T") / L("H", "S") letter finds it in either
+   language (afL: this file's name for L, imported further down). With
+   the device on "en" the drawing is byte-identical.
    ------------------------------------------------------------ */
-const OAH = { O: { 30: "1", 45: "1", 60: "√3" }, A: { 30: "√3", 45: "1", 60: "1" }, H: { 30: "2", 45: "√2", 60: "2" } };
-const OAH_STAGE = { O: 3, A: 4, H: 5 };
+const ROW_O = afL("O", "T"), ROW_H = afL("H", "S");
+const OAH = { [ROW_O]: { 30: "1", 45: "1", 60: "√3" }, A: { 30: "√3", 45: "1", 60: "1" }, [ROW_H]: { 30: "2", 45: "√2", 60: "2" } };
+const OAH_STAGE = { [ROW_O]: 3, A: 4, [ROW_H]: 5 };
 export function oahTable(stage = 5) {
-  const rows = ["O", "A", "H"], cols = [30, 45, 60];
+  const rows = [ROW_O, "A", ROW_H], cols = [30, 45, 60];
   const showRowHead = stage >= 1, showColHead = stage >= 2;
-  let html = `<table class="q-table gtrig-oah"><tr><th></th>`;
+  const heading = getLang() === "af" ? `<caption>my TASsie vol trig</caption>` : "";
+  let html = `<table class="q-table gtrig-oah">${heading}<tr><th></th>`;
   cols.forEach(c => { html += `<th>${showColHead ? c + "°" : ""}</th>`; });
   html += `</tr>`;
   rows.forEach(r => {
@@ -138,6 +147,23 @@ export function oahTable(stage = 5) {
 }
 /* the raw table, for skills that need to READ a cell (not just draw it) */
 export const OAH_TABLE = OAH;
+
+/* ------------------------------------------------------------
+   tatAssTable() — AFRIKAANS ONLY (her ruling 14 Nov 2026, from her
+   own sheet): Afrikaans uses TAT-ASS, never SOHCAHTOA. Heading
+   "TAT-ASS", columns SIN · COS · TAN, top row T A T, a line, bottom
+   row S S A: read down a column, sin = T/S, cos = A/S, tan = T/A.
+   Column colours = the gt1 sin/cos/tan card colours. Callers draw it
+   only when getLang() === "af", so English stays byte-identical.
+   ------------------------------------------------------------ */
+export function tatAssTable() {
+  const cols = [["SIN", "T", "S", "#3aa0ff"], ["COS", "A", "S", "#8b5cf6"], ["TAN", "T", "A", "#22c55e"]];
+  const td = (txt, col, extra = "") => `<td style="padding:1px 14px;text-align:center;font-weight:700;color:${col};${extra}">${txt}</td>`;
+  return `<div class="gtrig-tatass" style="margin-bottom:8px"><div style="font-weight:700;letter-spacing:.06em">TAT-ASS</div>`
+    + `<table style="border-collapse:collapse"><tr>${cols.map(c => td(c[0], c[3], "font-size:13px")).join("")}</tr>`
+    + `<tr>${cols.map(c => td(c[1], c[3], "font-size:20px;border-bottom:2px solid var(--ink)")).join("")}</tr>`
+    + `<tr>${cols.map(c => td(c[2], c[3], "font-size:20px")).join("")}</tr></table></div>`;
+}
 
 /* ------------------------------------------------------------
    circleFrame(deg, r) — "where do these ratios originate from"
@@ -361,7 +387,7 @@ export function argDeg(angle) { return angle < 0 ? `(${_fmtDeg(angle)})` : ` ${_
    Everything below is shared by those six quest files.
    ============================================================ */
 import { fmtComma } from "../check.js";
-import { L as afL } from "../lang.js";
+import { L as afL, getLang } from "../lang.js";
 
 /* a real minus in front of a magnitude, never a hyphen (house rule) */
 export const negNum = v => (v < 0 ? "−" : "") + fmtComma(Math.abs(v));

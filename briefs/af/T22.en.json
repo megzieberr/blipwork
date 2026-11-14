@@ -16,7 +16,7 @@
       ]
     },
     "pat#2": {
-      "en": "\n      <p>Build the <b>difference pyramid</b>: write the terms, then the gaps between them (first differences), then the gaps of those (second differences).</p>\n      <ul>\n        <li><b>First difference constant</b> → <b>arithmetic</b> (linear). You add the same number each time.</li>\n        <li><b>Second difference constant</b> → <b>quadratic</b>. The first differences change by the same amount.</li>\n        <li><b>Constant ratio</b> (divide a term by the one before it) → <b>geometric</b>. You multiply by the same number each time.</li>\n      </ul>\n      <div class=\"eg\">e.g. 4 ; 7 ; 10 ; 13 → first diffs +3, +3, +3 → arithmetic. 1 ; 4 ; 11 ; 22 → second diffs 4, 4 → quadratic. 6 ; 12 ; 24 → ×2 each time → geometric.</div>",
+      "en": "\n      <p>Build the <b>Blueprint</b>: write the terms, then the gaps between them (first differences), then the gaps of those (second differences).</p>\n      <ul>\n        <li><b>First difference constant</b> → <b>arithmetic</b> (linear). You add the same number each time.</li>\n        <li><b>Second difference constant</b> → <b>quadratic</b>. The first differences change by the same amount.</li>\n        <li><b>Constant ratio</b> (divide a term by the one before it) → <b>geometric</b>. You multiply by the same number each time.</li>\n      </ul>\n      <div class=\"eg\">e.g. 4 ; 7 ; 10 ; 13 → first diffs +3, +3, +3 → arithmetic. 1 ; 4 ; 11 ; 22 → second diffs 4, 4 → quadratic. 6 ; 12 ; 24 → ×2 each time → geometric.</div>",
       "kind": "template",
       "slots": [
         "body"
@@ -76,7 +76,7 @@
       ]
     },
     "pat#8": {
-      "en": "\n      <p>A quadratic pattern has a <b>constant second difference</b>. Build the pyramid, then work from the <b>bottom up</b> with three relationships:</p>\n      <div class=\"formula\">2a = second difference<br>3a + b = T₂ − T₁<br>a + b + c = T₁</div>\n      <ol>\n        <li>2a = second difference → solve for <b>a</b>.</li>\n        <li>3a + b = T₂ − T₁ → put a in, solve for <b>b</b>.</li>\n        <li>a + b + c = T₁ → put a, b in, solve for <b>c</b>.</li>\n      </ol>\n      <div class=\"eg\">e.g. 1 ; 4 ; 11 ; 22 → 2nd diff 4 → a = 2; 3(2)+b = 3 → b = −3; 2−3+c = 1 → c = 2. Tₙ = 2n² − 3n + 2.</div>",
+      "en": "\n      <p>A quadratic pattern has a <b>constant second difference</b>. Build the Blueprint, then work from the <b>bottom up</b> with three relationships:</p>\n      <div class=\"formula\">2a = second difference<br>3a + b = T₂ − T₁<br>a + b + c = T₁</div>\n      <ol>\n        <li>2a = second difference → solve for <b>a</b>.</li>\n        <li>3a + b = T₂ − T₁ → put a in, solve for <b>b</b>.</li>\n        <li>a + b + c = T₁ → put a, b in, solve for <b>c</b>.</li>\n      </ol>\n      <div class=\"eg\">e.g. 1 ; 4 ; 11 ; 22 → 2nd diff 4 → a = 2; 3(2)+b = 3 → b = −3; 2−3+c = 1 → c = 2. Tₙ = 2n² − 3n + 2.</div>",
       "kind": "template",
       "slots": [
         "body"

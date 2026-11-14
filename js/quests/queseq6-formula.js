@@ -65,7 +65,7 @@ const SKILLS = {
         { hint: L("Marks are for the working; the calculator just checks the arithmetic.", "Punte is vir die bewerking; die sakrekenaar toets net die rekenwerk."),
           answerLabel: L("True — write formula + substitution for the marks, then let EQN mode confirm X₁ and X₂.", "Waar: skryf formule + vervanging vir die punte, en laat EQN-modus dan X₁ en X₂ bevestig."),
           solution: [
-            { s: L("Her notes teach the EQN route themselves, so the calculator is allowed here", "Haar notas leer self die EQN-roete, dus mag die sakrekenaar hier") },
+            { s: L("The notes teach the EQN route themselves, so the calculator is allowed here", "Die notas leer self die EQN-roete, dus mag die sakrekenaar hier") },
             { s: L("But the marks sit on the formula line and the substitution line, which the calculator does not write for you", "Maar die punte lê op die formule-reël en die vervangingsreël, en dié skryf die sakrekenaar nie vir jou nie") },
             { s: L("∴ true — write both lines, then let EQN check X₁ and X₂", "∴ waar: skryf albei reëls, en laat EQN dan X₁ en X₂ toets"), r: L("answers alone score almost nothing", "net antwoorde kry amper geen punte nie") },
           ] }),
@@ -169,7 +169,7 @@ const SKILLS = {
      built from the same two rolled numbers. */
   simulSubject: () => {
     if (pick([true, false])) {
-      const it = { q: L("Simultaneous equations (substitution method). Which equation do you make a variable the subject of?", "Gelyktydige vergelykings (vervangingsmetode). Van watter vergelyking maak jy 'n veranderlike die onderwerp?"), correct: L("The simpler one — usually the LINEAR equation", "Die eenvoudigste een: gewoonlik die LINEÊRE vergelyking"), wrongs: [L("The quadratic one — it has more information", "Die kwadratiese een: dit het meer inligting"), L("Always the first one written", "Altyd die een wat eerste geskryf is"), L("Either — it makes no difference to the work", "Enige een: dit maak geen verskil aan die werk nie")], ans: L("Rearrange the LINEAR equation (least work, no squares), then substitute that expression into the other equation.", "Herrangskik die LINEÊRE vergelyking (minste werk, geen kwadrate nie), en vervang dan daardie uitdrukking in die ander vergelyking.") };
+      const it = { q: L("Simultaneous equations (substitution method). Which equation do you make a variable the subject of?", "Gelyktydige vergelykings (substitusiemetode). Van watter vergelyking maak jy 'n veranderlike die onderwerp?"), correct: L("The simpler one — usually the LINEAR equation", "Die eenvoudigste een: gewoonlik die LINEÊRE vergelyking"), wrongs: [L("The quadratic one — it has more information", "Die kwadratiese een: dit het meer inligting"), L("Always the first one written", "Altyd die een wat eerste geskryf is"), L("Either — it makes no difference to the work", "Enige een: dit maak geen verskil aan die werk nie")], ans: L("Rearrange the LINEAR equation (least work, no squares), then substitute that expression into the other equation.", "Herrangskik die LINEÊRE vergelyking (minste werk, geen kwadrate nie), en vervang dan daardie uitdrukking in die ander vergelyking.") };
       return mc(SIM, it.q, it.correct, it.wrongs,
         { hint: L("Pick the easy (linear) equation and make one variable the subject.", "Kies die maklike (lineêre) vergelyking en maak een veranderlike die onderwerp."), answerLabel: it.ans,
           solution: [

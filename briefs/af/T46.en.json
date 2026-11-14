@@ -565,7 +565,7 @@
       ]
     },
     "questtg2-params#18": {
-      "en": "Squashes it sideways → ${b} cycles in 360° (shorter period)",
+      "en": "Squishes it sideways → ${b} cycles in 360° (shorter period)",
       "kind": "template",
       "slots": [
         "mc.correct"
@@ -2698,7 +2698,7 @@
       ]
     },
     "questtg7-mixed#33": {
-      "en": "Squashed sideways — ${bK} cycles in 360° (period ${360 / bK}°)",
+      "en": "Squished sideways — ${bK} cycles in 360° (period ${360 / bK}°)",
       "kind": "template",
       "slots": [
         "answerLabel",

@@ -327,7 +327,7 @@
       ]
     },
     "tgraph-siblings-intersections-inequalities#33": {
-      "en": "This is her cut-line-and-paint method, and it works on trig graphs exactly as it does on parabolas. First find every place the two graphs meet, and rule a light vertical line through each one — those are the only places where the answer can change from true to false. Here that gives cut lines at −120°, 0° and 120°, which chop the interval into four strips. Then walk the strips one at a time and ask which curve is higher. Nothing has to be calculated; you are reading. Between −120° and 120°, f sits at or above g the whole way, including at the touching point on the y-axis, so those two strips join into one answer. Outside them g is higher. Last, match your brackets to the sign in the question.",
+      "en": "This is the cut-line-and-paint method, and it works on trig graphs exactly as it does on parabolas. First find every place the two graphs meet, and rule a light vertical line through each one — those are the only places where the answer can change from true to false. Here that gives cut lines at −120°, 0° and 120°, which chop the interval into four strips. Then walk the strips one at a time and ask which curve is higher. Nothing has to be calculated; you are reading. Between −120° and 120°, f sits at or above g the whole way, including at the touching point on the y-axis, so those two strips join into one answer. Outside them g is higher. Last, match your brackets to the sign in the question.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -477,7 +477,7 @@
       ]
     },
     "tgraph-siblings-intersections-inequalities#48": {
-      "en": "The 2 is with the x, so it squashes the graph. Divide 360° by it.",
+      "en": "The 2 is with the x, so it squishes the graph. Divide 360° by it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -507,7 +507,7 @@
       ]
     },
     "tgraph-siblings-intersections-inequalities#51": {
-      "en": "Note that this part is about g, the squashed one, not about f. Its b is 2, so its period is 180° — half of f's. On the sketch that shows up as g completing a whole wave in the space f only gets halfway through, which is what makes the two curves cross each other several times instead of once or twice. Working out both periods before you start an inequality question is worth the ten seconds: the ratio between them tells you roughly how many crossings to expect, so you know whether you have found them all.",
+      "en": "Note that this part is about g, the squished one, not about f. Its b is 2, so its period is 180° — half of f's. On the sketch that shows up as g completing a whole wave in the space f only gets halfway through, which is what makes the two curves cross each other several times instead of once or twice. Working out both periods before you start an inequality question is worth the ten seconds: the ratio between them tells you roughly how many crossings to expect, so you know whether you have found them all.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -677,7 +677,7 @@
       ]
     },
     "tgraph-siblings-intersections-inequalities#68": {
-      "en": "The squashed graph is the one that catches people out, because it turns twice as often as they expect. Work out its period first: 180°, so it fits two whole waves into the interval and therefore has twice as many turning points as f does. A cosine starts at a maximum, so g starts high, falls to a minimum at 90°, rises back to a maximum at 180°, falls again to a minimum at 270°, and finishes back at the top. The falling stretches are therefore from 0° to 90° and from 180° to 270°. Reading it off the picture is fine, but knowing the period first tells you how many falling stretches to expect, so you know when to stop looking.",
+      "en": "The squished graph is the one that catches people out, because it turns twice as often as they expect. Work out its period first: 180°, so it fits two whole waves into the interval and therefore has twice as many turning points as f does. A cosine starts at a maximum, so g starts high, falls to a minimum at 90°, rises back to a maximum at 180°, falls again to a minimum at 270°, and finishes back at the top. The falling stretches are therefore from 0° to 90° and from 180° to 270°. Reading it off the picture is fine, but knowing the period first tells you how many falling stretches to expect, so you know when to stop looking.",
       "kind": "string",
       "slots": [
         "exam.en"

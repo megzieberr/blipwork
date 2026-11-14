@@ -67,7 +67,7 @@
       ]
     },
     "gtrig-siblings-reduction#7": {
-      "en": "480° is just a walk round the circle that did not stop at the finish line. One full turn brings you back to exactly where you started, so sin 480° and sin 120° are the same height on the sine curve — take 360° off and nothing changes. Now you are inside one turn and the ordinary routine takes over: 120° sits in the second quadrant, which is S on All Strippers Take Cash, and S is the quadrant where sine stays positive. Split it as 180° − 60° so the acute angle 60° shows up, and because sine is positive there, no minus comes along. That leaves sin 60°, which is one of the eight values you read straight off her two triangles: √3 over 2. Three small moves, no calculator, and the only place it goes wrong is if you subtract 360° twice by accident.",
+      "en": "480° is just a walk round the circle that did not stop at the finish line. One full turn brings you back to exactly where you started, so sin 480° and sin 120° are the same height on the sine curve — take 360° off and nothing changes. Now you are inside one turn and the ordinary routine takes over: 120° sits in the second quadrant, which is S on All Strippers Take Cash, and S is the quadrant where sine stays positive. Split it as 180° − 60° so the acute angle 60° shows up, and because sine is positive there, no minus comes along. That leaves sin 60°, which is one of the eight values you read straight off the two triangles: √3 over 2. Three small moves, no calculator, and the only place it goes wrong is if you subtract 360° twice by accident.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -208,7 +208,7 @@
       ]
     },
     "gtrig-siblings-reduction#21": {
-      "en": "A reduction is nothing more sinister than rewriting an angle as an acute angle, and her three steps handle every single one: quadrant, reduction formula, sign. Do them one factor at a time, on their own lines, and never in your head. 180° + x is in T, where only tan survives, so a sine there turns negative. 360° − x is in C, where only cos survives, so the cosine comes out clean. The third one is where the marks go missing. cos(180° − x) is in S, so it collects a minus and becomes −cos x — but the question squares it, and a square with a minus inside is a trap unless you put block brackets round it first. Write [−cos x]², square it, and the minus dies: cos²x, positive. Now everything cancels down to −sin x over cos x, and sin over cos has a name. It is tan.",
+      "en": "A reduction is nothing more sinister than rewriting an angle as an acute angle, and the three steps handle every single one: quadrant, reduction formula, sign. Do them one factor at a time, on their own lines, and never in your head. 180° + x is in T, where only tan survives, so a sine there turns negative. 360° − x is in C, where only cos survives, so the cosine comes out clean. The third one is where the marks go missing. cos(180° − x) is in S, so it collects a minus and becomes −cos x — but the question squares it, and a square with a minus inside is a trap unless you put block brackets round it first. Write [−cos x]², square it, and the minus dies: cos²x, positive. Now everything cancels down to −sin x over cos x, and sin over cos has a name. It is tan.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -398,7 +398,7 @@
       ]
     },
     "gtrig-siblings-reduction#40": {
-      "en": "Her rule for negative angles: anything below −90° gets 360° ADDED, and you keep adding turns until you are back inside one revolution. Write each turn above the angle separately. Then remember that −θ is a fourth-quadrant form.",
+      "en": "The rule for negative angles: anything below −90° gets 360° ADDED, and you keep adding turns until you are back inside one revolution. Write each turn above the angle separately. Then remember that −θ is a fourth-quadrant form.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -538,7 +538,7 @@
       ]
     },
     "gtrig-siblings-reduction#54": {
-      "en": "Nothing new here — it is her three steps run three times, and then ordinary arithmetic with surds. 300° splits as 360° − 60°, which is C, where sine is negative, so sin 300° is −sin 60°. 225° splits as 180° + 45°, which is T, where cosine is negative, so cos 225° is −cos 45°. 240° splits as 180° + 60°, which is T again — and T is tan's own quadrant, so tan 240° stays positive and equals tan 60°. Now swap in the special-angle values off her two triangles and the calculator stays in your bag. The two minuses on top cancel each other, √3 on top cancels the √3 underneath, and you are left with 1 over 2√2. Multiply top and bottom by √2 to tidy the surd out of the denominator and it becomes √2 over 4. Both forms are correct; the rationalised one is the one she writes.",
+      "en": "Nothing new here — it is the three steps run three times, and then ordinary arithmetic with surds. 300° splits as 360° − 60°, which is C, where sine is negative, so sin 300° is −sin 60°. 225° splits as 180° + 45°, which is T, where cosine is negative, so cos 225° is −cos 45°. 240° splits as 180° + 60°, which is T again — and T is tan's own quadrant, so tan 240° stays positive and equals tan 60°. Now swap in the special-angle values off the two triangles and the calculator stays in your bag. The two minuses on top cancel each other, √3 on top cancels the √3 underneath, and you are left with 1 over 2√2. Multiply top and bottom by √2 to tidy the surd out of the denominator and it becomes √2 over 4. Both forms are correct; the rationalised one is the one to write.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -608,7 +608,7 @@
       ]
     },
     "gtrig-siblings-reduction#61": {
-      "en": "The whole question is a test of whether you reduce before you reach for an identity. It looks like sin² plus cos², which is the most famous 1 in the syllabus, so the temptation is to write 1 and move on. But those are not the same angle, and an identity only works when the angles match. So reduce each one first, inside block brackets. sin(x − 90°) is one of her negative co-functions and it comes out as −cos x; squaring kills the minus and leaves cos²x. cos(180° + x) is a third-quadrant angle where cosine is negative, so it is also −cos x, and squaring it also leaves cos²x. Now the two terms really are the same thing, and the same thing added to itself is twice itself: 2cos²x. The lesson is the order — reduce, then identify, never the other way round.",
+      "en": "The whole question is a test of whether you reduce before you reach for an identity. It looks like sin² plus cos², which is the most famous 1 in the syllabus, so the temptation is to write 1 and move on. But those are not the same angle, and an identity only works when the angles match. So reduce each one first, inside block brackets. sin(x − 90°) is one of the negative co-functions and it comes out as −cos x; squaring kills the minus and leaves cos²x. cos(180° + x) is a third-quadrant angle where cosine is negative, so it is also −cos x, and squaring it also leaves cos²x. Now the two terms really are the same thing, and the same thing added to itself is twice itself: 2cos²x. The lesson is the order — reduce, then identify, never the other way round.",
       "kind": "string",
       "slots": [
         "exam.en"

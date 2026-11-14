@@ -136,7 +136,7 @@
       ]
     },
     "gtrig-siblings-identities#14": {
-      "en": "Two of her four moves, in the order she teaches them. First: a tan inside an identity almost never stays a tan. Rewrite it as sin over cos, and because the whole thing is squared, tan²θ becomes sin²θ over cos²θ. Now the cos²θ that was standing outside cancels the cos²θ underneath, and you are left with sin²θ. Second move: the right-hand side is 1 − cos²θ, which is one of the masked identities and is exactly sin²θ. So write that line, finish with = RHS, and stop. Notice you never touched the right-hand side — you only recognised it. That is what makes the proof honest: you started with the left, changed nothing but its appearance, and arrived where the question said you would.",
+      "en": "Two of the four moves, in this order. First: a tan inside an identity almost never stays a tan. Rewrite it as sin over cos, and because the whole thing is squared, tan²θ becomes sin²θ over cos²θ. Now the cos²θ that was standing outside cancels the cos²θ underneath, and you are left with sin²θ. Second move: the right-hand side is 1 − cos²θ, which is one of the masked identities and is exactly sin²θ. So write that line, finish with = RHS, and stop. Notice you never touched the right-hand side — you only recognised it. That is what makes the proof honest: you started with the left, changed nothing but its appearance, and arrived where the question said you would.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -286,7 +286,7 @@
       ]
     },
     "gtrig-siblings-identities#29": {
-      "en": "Three of her four moves, one after the other. Move one: the tan has to go, so write it as sin over cos. Multiplying that by the sin x in front gives sin²x over cos x. Move two: now you are adding a fraction to a lone cos x, and you cannot add those until they share a denominator. The lone term gets a denominator of 1, and the LCD of cos x and 1 is just cos x — so cos x multiplied by cos x gives cos²x on top. Everything is now over the same bottom. Move three: the top reads sin²x + cos²x, and that is the most useful 1 in the whole syllabus. Replace it and you are left with 1 over cos x, which is exactly the right-hand side. The order matters — deal with the tan, then the LCD, then look for the mask.",
+      "en": "Three of the four moves, one after the other. Move one: the tan has to go, so write it as sin over cos. Multiplying that by the sin x in front gives sin²x over cos x. Move two: now you are adding a fraction to a lone cos x, and you cannot add those until they share a denominator. The lone term gets a denominator of 1, and the LCD of cos x and 1 is just cos x — so cos x multiplied by cos x gives cos²x on top. Everything is now over the same bottom. Move three: the top reads sin²x + cos²x, and that is the most useful 1 in the whole syllabus. Replace it and you are left with 1 over cos x, which is exactly the right-hand side. The order matters — deal with the tan, then the LCD, then look for the mask.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -826,7 +826,7 @@
       ]
     },
     "gtrig-siblings-identities#83": {
-      "en": "cos 60° = 1/2 &nbsp;(off her second special triangle, the one with sides 1, √3 and 2)",
+      "en": "cos 60° = 1/2 &nbsp;(off the second special triangle, the one with sides 1, √3 and 2)",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -856,7 +856,7 @@
       ]
     },
     "gtrig-siblings-identities#86": {
-      "en": "The word \\\"hence\\\" is doing all the work in this question. Part (a) proved that this entire expression, whatever θ is, equals 1 over cos θ. So there is nothing left to simplify — you just need cos 300°. Reduce it: 300° splits as 360° − 60°, which lands in C, the quadrant where cosine is the one that stays positive. So cos 300° is plus cos 60°, and cos 60° is a half, read straight off her second special triangle. One divided by a half is 2, and that is the answer. If you had ignored (a) and substituted 300° everywhere on the left you would have had three separate reductions, a surd on the top and a surd on the bottom, and the same answer ten minutes later. In an exam, \\\"hence\\\" is a gift.",
+      "en": "The word \\\"hence\\\" is doing all the work in this question. Part (a) proved that this entire expression, whatever θ is, equals 1 over cos θ. So there is nothing left to simplify — you just need cos 300°. Reduce it: 300° splits as 360° − 60°, which lands in C, the quadrant where cosine is the one that stays positive. So cos 300° is plus cos 60°, and cos 60° is a half, read straight off the second special triangle. One divided by a half is 2, and that is the answer. If you had ignored (a) and substituted 300° everywhere on the left you would have had three separate reductions, a surd on the top and a surd on the bottom, and the same answer ten minutes later. In an exam, \\\"hence\\\" is a gift.",
       "kind": "string",
       "slots": [
         "exam.en"

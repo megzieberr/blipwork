@@ -257,7 +257,7 @@
       ]
     },
     "tgraph-siblings-sketch#26": {
-      "en": "WATCH OUT: the 2 squashes the graph, it does not stretch it. If your sketch shows one long wave instead of two short ones, you have used 360° × 2 instead of 360° ÷ 2.",
+      "en": "WATCH OUT: the 2 squishes the graph, it does not stretch it. If your sketch shows one long wave instead of two short ones, you have used 360° × 2 instead of 360° ÷ 2.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -267,7 +267,7 @@
       ]
     },
     "tgraph-siblings-sketch#27": {
-      "en": "The quarter-period walk is what makes a squashed graph easy to draw. Work out the period, quarter it, and then step across the axis marking one landmark at a time in the order a cosine always visits them: maximum, x-intercept, minimum, x-intercept, maximum. Here a quarter of 180° is 45°, so the landmarks land on 0°, 45°, 90°, 135°, 180° going right, and mirror onto the negative side going left. Because a cosine is symmetrical about the y-axis, the left half of your sketch is the mirror image of the right half, which halves the work and gives you a free check. The amplitude is untouched by the 2, so the wave still reaches only as high as 1 and as low as −1.",
+      "en": "The quarter-period walk is what makes a squished graph easy to draw. Work out the period, quarter it, and then step across the axis marking one landmark at a time in the order a cosine always visits them: maximum, x-intercept, minimum, x-intercept, maximum. Here a quarter of 180° is 45°, so the landmarks land on 0°, 45°, 90°, 135°, 180° going right, and mirror onto the negative side going left. Because a cosine is symmetrical about the y-axis, the left half of your sketch is the mirror image of the right half, which halves the work and gives you a free check. The amplitude is untouched by the 2, so the wave still reaches only as high as 1 and as low as −1.",
       "kind": "string",
       "slots": [
         "exam.en"

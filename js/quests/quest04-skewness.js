@@ -42,7 +42,7 @@ function genBoxSkew() {
   const five = skewBox(skew);
   const sol = skew === "noSkew" ? L("The box and whiskers are balanced about the median → symmetric.", "Die mond en snorre is gebalanseer om die mediaan → simmetries.")
     : L(`The longer half and whisker (the tail) is on the ${DIR[skew]} → skewed ${DIR[skew]}.`, `Die langer helfte en snor (die stert) lê ${DIR[skew]} → skeef na ${DIR[skew]}.`);
-  return mc("skewness", L("Look at the box-and-whisker plot. How is the distribution skewed?", "Kyk na die mond-en-snor-diagram. Hoe is die verspreiding skeef?"),
+  return mc("skewness", L("Look at the box-and-whisker plot. How is the distribution skewed?", "Kyk na die mond-en-snordiagram. Hoe is die verspreiding skeef?"),
     SKEW[skew], others(skew),
     { graph: { type: "box", five, axis: boxAxis(five.max), showValues: true }, graphCap: L("shape of the distribution", "vorm van die verspreiding"),
       hint: L("The skew is named for the tail — the longer whisker / bigger half.", "Die skeefheid word na die stert genoem: die langer snor / groter helfte."), solution: [{ s: sol }] });

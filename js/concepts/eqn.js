@@ -49,7 +49,7 @@ export const CONCEPTS_EQN = {
         <li><b>x² = a negative number:</b> no real solution — a square is never negative. x² + 5 = 0 → x² = −5 → no real solution.</li>
       </ul>`, `
       <ul>
-        <li><b>Geen b (middelterm):</b> verskil van twee vierkante, of trek die vierkantswortel van albei kante, en HOU die ±. x² − 4 = 0 → x = ±2.</li>
+        <li><b>Geen b (middelterm):</b> verskil van twee vierkante, of sit 'n wortel oor albei kante, en HOU die ±. x² − 4 = 0 → x = ±2.</li>
         <li><b>Geen c (konstante term):</b> haal die gemene faktor uit. x² + 5x = 0 → x(x + 5) = 0 → x = 0 of x = −5. <b>Moet nooit deur x deel nie</b>: dit gooi die antwoord x = 0 weg.</li>
         <li><b>x² = 'n negatiewe getal:</b> geen reële oplossing, want 'n kwadraat is nooit negatief nie. x² + 5 = 0 → x² = −5 → geen reële oplossing.</li>
       </ul>`),
@@ -125,7 +125,7 @@ export const CONCEPTS_EQN = {
         <li>State them <b>before</b> you solve — they belong to the original equation.</li>
         <li>An answer that equals a restriction is rejected: mark it <b>N.A.</b> and keep only the valid one(s). The other answers survive — one rejection does not kill the rest.</li>
       </ul>`, `
-      <p>Enige x wat 'n noemer 0 maak, is verbode: deling deur 0 is <b>onbepaald</b> (die spook onder die bed).</p>
+      <p>Enige x wat 'n noemer 0 maak, is verbode: deling deur 0 is <b>ongedefinieerd</b> (die spook onder die bed).</p>
       <ul>
         <li>Vind hulle deur <b>elke noemer = 0</b> te stel.</li>
         <li>Skryf hulle neer <b>voordat</b> jy oplos: hulle behoort aan die oorspronklike vergelyking.</li>
@@ -219,7 +219,7 @@ export const CONCEPTS_EQN = {
       <div class="eg">3x + 2y = 3 en 2x − y = 9 → y = 2x − 9 → 3x + 2(2x − 9) = 3 → 7x = 21 → x = 3, y = −3 → (3 ; −3).</div>`),
   },
   eqLinIneq: {
-    title: L("Linear inequalities: when the sign flips", "Lineêre ongelykhede: wanneer die teken omdraai"),
+    title: L("Linear inequalities: when the sign flips", "Lineêre ongelykhede: wanneer die bekkie omswaai"),
     body: L(`
       <p><b>The key rule:</b> multiply or divide both sides by a NEGATIVE → switch the direction of the inequality sign. (Adding/subtracting never flips.)</p>
       <ul>
@@ -227,15 +227,15 @@ export const CONCEPTS_EQN = {
         <li><b>Compound:</b> do every operation to ALL THREE parts. −5 ≤ 1 − 3x &lt; 10 → subtract 1 → divide by −3, flipping BOTH signs → 2 ≥ x &gt; −3, written naturally: −3 &lt; x ≤ 2.</li>
         <li><b>Number line:</b> open circle = not included (&lt;, &gt;); filled circle = included (≤, ≥).</li>
       </ul>`, `
-      <p><b>Die sleutelreël:</b> vermenigvuldig albei kante met, of deel hulle deur, 'n NEGATIEF → draai die ongelykheidsteken om. (Optel/aftrek draai dit nooit om nie.)</p>
+      <p><b>Die sleutelreël:</b> vermenigvuldig albei kante met, of deel hulle deur, 'n NEGATIEF → die bekkie swaai om. (Optel/aftrek swaai dit nooit om nie.)</p>
       <ul>
-        <li>−6x &lt; 4 → deel deur −6 en draai om → x &gt; −2/3.</li>
-        <li><b>Saamgesteld:</b> doen elke bewerking aan AL DRIE dele. −5 ≤ 1 − 3x &lt; 10 → trek 1 af → deel deur −3 en draai BEIDE tekens om → 2 ≥ x &gt; −3, natuurlik geskryf: −3 &lt; x ≤ 2.</li>
-        <li><b>Getallelyn:</b> oop sirkel = nie ingesluit nie (&lt;, &gt;); gevulde sirkel = ingesluit (≤, ≥).</li>
+        <li>−6x &lt; 4 → deel deur −6 en swaai die bekkie om → x &gt; −2/3.</li>
+        <li><b>Saamgesteld:</b> doen elke bewerking aan AL DRIE dele. −5 ≤ 1 − 3x &lt; 10 → trek 1 af → deel deur −3 en swaai BEIDE bekkies om → 2 ≥ x &gt; −3, natuurlik geskryf: −3 &lt; x ≤ 2.</li>
+        <li><b>Getallelyn:</b> oop kolletjie = nie ingesluit nie (&lt;, &gt;); toe kolletjie = ingesluit (≤, ≥).</li>
       </ul>`),
   },
   eqQuadIneq: {
-    title: L("Quadratic inequalities: CP and the bowl", "Kwadratiese ongelykhede: kritieke waardes en die bak"),
+    title: L("Quadratic inequalities: CP and the bowl", "Kwadratiese ongelykhede: kritieke waardes en die bakkie"),
     body: L(`
       <p><b>Set-up:</b> everything to the left (0 right) → NO negative in front of x² (divide by −1 and flip) → factorise → <b>CP</b>: each factor = 0 → sketch the bowl (or calculator INEQ mode).</p>
       <ul>
@@ -246,9 +246,9 @@ export const CONCEPTS_EQN = {
         <li><b>A repeated bracket:</b> (x − 3)² &gt; 0 has one CP only → true everywhere except there → x ∈ ℝ, x ≠ 3.</li>
         <li><b>Brackets with a number on the right,</b> e.g. (x + 1)(x + 2) ≤ 20: the CPs are NOT −1 and −2! Multiply out, bring the 20 across, and factorise again.</li>
       </ul>`, `
-      <p><b>Opstel:</b> alles na links (0 regs) → GEEN negatief voor x² nie (deel deur −1 en draai om) → faktoriseer → <b>kritieke waardes</b>: elke faktor = 0 → skets die bak (of die sakrekenaar se INEQ-modus).</p>
+      <p><b>Opstel:</b> alles na links (0 regs) → GEEN negatief voor x² nie (deel deur −1 en swaai die bekkie om) → faktoriseer → <b>kritieke waardes</b>: elke faktor = 0 → skets die bakkie (of die sakrekenaar se INEQ-modus).</p>
       <ul>
-        <li>Uitdrukking <b>&lt; 0</b> → onder die as → <b>binne die bak</b>: a &lt; x &lt; b.</li>
+        <li>Uitdrukking <b>&lt; 0</b> → onder die as → <b>binne die bakkie</b>: a &lt; x &lt; b.</li>
         <li>Uitdrukking <b>&gt; 0</b> → bo die as → <b>links / regs</b>: x &lt; a of x &gt; b. Twee stukke word met <b>of</b> verbind, nooit "en" nie.</li>
         <li>≤ / ≥ hou die kritieke waardes in die antwoord.</li>
         <li><b>Pasop vir (4 − x):</b> dit steek 'n −x² weg. Haal −1 uit en DRAAI OM: (x − 3)(4 − x) ≥ 0 → (x − 3)(x − 4) ≤ 0.</li>
@@ -292,11 +292,11 @@ export const CONCEPTS_EQN = {
       <div class="eg">√(x + 3)/(x + 1): undefined at x = −1 (bottom = 0); non-real for x &lt; −3 (inside the root negative). Two different questions!</div>`, `
       <ul>
         <li><b>Geen oplossing</b>: die bewering kan NOOIT waar wees nie. 3ˣ = −1 ('n positiewe grondtal kan nie negatief word nie).</li>
-        <li><b>Onbepaald</b>: 'n noemer is gelyk aan 0 (die spook onder die bed). Vind dit: noemer = 0.</li>
+        <li><b>Ongedefinieerd</b>: 'n noemer is gelyk aan 0 (die spook onder die bed). Vind dit: noemer = 0.</li>
         <li><b>Nie-reëel</b>: 'n negatief sit onder 'n vierkantswortel. √(−4). Vind dit: binne die wortel &lt; 0.</li>
         <li><b>Nie van toepassing (n.v.t.)</b>: 'n moontlike antwoord word VERWERP, want dit breek 'n beperking of werk nie in die oorspronklike wortelvormvergelyking nie.</li>
       </ul>
-      <div class="eg">√(x + 3)/(x + 1): onbepaald by x = −1 (onderkant = 0); nie-reëel vir x &lt; −3 (binne die wortel negatief). Twee verskillende vrae!</div>`),
+      <div class="eg">√(x + 3)/(x + 1): ongedefinieerd by x = −1 (onderkant = 0); nie-reëel vir x &lt; −3 (binne die wortel negatief). Twee verskillende vrae!</div>`),
   },
   /* eq9 "Two, one or no solution?" (2026-08-23) — her two handwritten
      pages on equations with rational exponents, boxes and all. The three

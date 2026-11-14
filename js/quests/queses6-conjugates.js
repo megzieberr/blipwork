@@ -33,7 +33,7 @@ const SKILLS = {
       () => {
         const a = pick(NONSQ), b = randInt(1, 5), p = a - b * b;
         return {
-          q: L(`What is the <b>conjugate</b> of √${a} + ${b}?`, `Wat is die <b>toegevoegde wortelvorm</b> van √${a} + ${b}?`), correct: `√${a} − ${b}`,
+          q: L(`What is the <b>conjugate</b> of √${a} + ${b}?`, `Wat is die <b>toegevoegde wortel</b> van √${a} + ${b}?`), correct: `√${a} − ${b}`,
           wrongs: [`√${a} + ${b}`, `−√${a} − ${b}`, sgn(p)],
           ans: L(`Flip the middle sign: the conjugate of √${a} + ${b} is √${a} − ${b}. (The ${sgn(p)} is the conjugate PRODUCT (√${a}+${b})(√${a}−${b}), not the conjugate itself.)`, `Draai die middelste teken om: die toegevoegde van √${a} + ${b} is √${a} − ${b}. (Die ${sgn(p)} is die toegevoegde PRODUK (√${a}+${b})(√${a}−${b}), nie die toegevoegde self nie.)`),
           sol: [
@@ -49,7 +49,7 @@ const SKILLS = {
         do { a = pick(NONSQ); b = pick(NONSQ); } while (a === b);
         const p = a - b;
         return {
-          q: L(`What is the <b>conjugate</b> of √${a} − √${b}?`, `Wat is die <b>toegevoegde wortelvorm</b> van √${a} − √${b}?`), correct: `√${a} + √${b}`,
+          q: L(`What is the <b>conjugate</b> of √${a} − √${b}?`, `Wat is die <b>toegevoegde wortel</b> van √${a} − √${b}?`), correct: `√${a} + √${b}`,
           wrongs: [`√${b} − √${a}`, `√${a} − √${b}`, sgn(p)],
           ans: L(`Flip the middle sign: √${a} − √${b} → √${a} + √${b}. (${sgn(p)} is the conjugate PRODUCT (√${a})² − (√${b})², not the conjugate.)`, `Draai die middelste teken om: √${a} − √${b} → √${a} + √${b}. (${sgn(p)} is die toegevoegde PRODUK (√${a})² − (√${b})², nie die toegevoegde nie.)`),
           sol: [
@@ -63,7 +63,7 @@ const SKILLS = {
       () => {
         const a = pick(NONSQ), b = randInt(1, 5), p = b * b - a;
         return {
-          q: L(`What is the <b>conjugate</b> of ${b} + √${a}?`, `Wat is die <b>toegevoegde wortelvorm</b> van ${b} + √${a}?`), correct: `${b} − √${a}`,
+          q: L(`What is the <b>conjugate</b> of ${b} + √${a}?`, `Wat is die <b>toegevoegde wortel</b> van ${b} + √${a}?`), correct: `${b} − √${a}`,
           wrongs: [`−${b} − √${a}`, `${b} + √${a}`, sgn(p)],
           ans: L(`Same two terms, opposite middle sign: ${b} − √${a}. (${sgn(p)} is the conjugate PRODUCT ${b}² − (√${a})², not the conjugate.)`, `Dieselfde twee terme, teenoorgestelde middelste teken: ${b} − √${a}. (${sgn(p)} is die toegevoegde PRODUK ${b}² − (√${a})², nie die toegevoegde nie.)`),
           sol: [

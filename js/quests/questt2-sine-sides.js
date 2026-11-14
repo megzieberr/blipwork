@@ -116,7 +116,7 @@ const SKILLS = {
       hint: L("x is opposite B̂. Pair it with the side you know and its opposite angle: x/sinB̂ = a/sinÂ.", "x is teenoor B̂. Paar dit met die sy wat jy ken en sy teenoorstaande hoek: x/sinB̂ = a/sinÂ."),
       answerLabel: L(`x = ${fix(x, 2)}`, `x = ${fix(x, 2)}`),
       solution: [
-        { s: L("x is opposite B̂; the known side is opposite Â.", "x is teenoor B̂; die bekende sy is teenoor Â."), r: L("pick the friends", "kies die vriende") },
+        { s: L("x is opposite B̂; the known side is opposite Â.", "x is teenoor B̂; die bekende sy is teenoor Â."), r: L("pick the friends", "kies die maatjies") },
         { s: L(`x / sin ${B}° = ${fix(t.sides.a, 0)} / sin ${A}°`, `x / sin ${B}° = ${fix(t.sides.a, 0)} / sin ${A}°`) },
         { s: L(`x = (${fix(t.sides.a, 0)} · sin ${B}°) / sin ${A}°`, `x = (${fix(t.sides.a, 0)} · sin ${B}°) / sin ${A}°`) },
         { s: L(`x = ${fix(x, 2)}`, `x = ${fix(x, 2)}`), r: L("side on top", "sy bo") },
@@ -143,7 +143,7 @@ const SKILLS = {
           { dp: 0, tol: 0.5, unit: "°" }),
         sineSetupStep({ side: "x", sin: L(`sin ${Cc}°`, `sin ${Cc}°`) }, { side: aTxt2, sin: L(`sin ${A}°`, `sin ${A}°`) },
           [L(`sin ${B}°`, `sin ${B}°`)],
-          L(`x is opposite Ĉ = ${Cc}°, and ${aTxt2} is opposite Â = ${A}°. B̂ is not one of x's friends here.`, `x is teenoor Ĉ = ${Cc}°, en ${aTxt2} is teenoor Â = ${A}°. B̂ is hier nie een van x se vriende nie.`)),
+          L(`x is opposite Ĉ = ${Cc}°, and ${aTxt2} is opposite Â = ${A}°. B̂ is not one of x's friends here.`, `x is teenoor Ĉ = ${Cc}°, en ${aTxt2} is teenoor Â = ${A}°. B̂ is hier nie een van x se maatjies nie.`)),
         rearrangeStep(aTxt2, L(`sin ${Cc}°`, `sin ${Cc}°`), L(`sin ${A}°`, `sin ${A}°`),
           L("sin Ĉ is dividing x, so multiply both sides by it.", "sin Ĉ deel x, dus vermenigvuldig albei kante daarmee.")),
         calcStep(L("Now work it out (2 decimals).", "Werk dit nou uit (2 desimale)."), x,
@@ -229,7 +229,7 @@ const SKILLS = {
       { hint: L("Each side sits over the sine of the angle opposite it.", "Elke sy staan bo die sin van die hoek teenoor hom."),
         answerLabel: L(`x is opposite ${B}°, so x/sin${B}° = ${a}/sin${A}°.`, `x is teenoor ${B}°, dus x/sin${B}° = ${a}/sin${A}°.`),
         solution: [
-          { s: L(`Pair each side with the angle it faces: x with ${B}°, and ${a} with ${A}°`, `Paar elke sy met die hoek oorkant hom: x met ${B}°, en ${a} met ${A}°`), r: L("friends", "vriende") },
+          { s: L(`Pair each side with the angle it faces: x with ${B}°, and ${a} with ${A}°`, `Paar elke sy met die hoek oorkant hom: x met ${B}°, en ${a} met ${A}°`), r: L("friends", "maatjies") },
           { s: L(`Solving for a side, so sides on top: x/sin${B}° = ${a}/sin${A}°`, `Jy los vir 'n sy op, dus sye bo: x/sin${B}° = ${a}/sin${A}°`) },
           { s: L(`Check the pairing before you press anything`, `Kontroleer die paring voordat jy enigiets druk`), r: L(`x under sin${A}° would pair x with the wrong angle`, `x onder sin${A}° sou x met die verkeerde hoek paar`) },
         ] });

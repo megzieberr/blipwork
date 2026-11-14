@@ -16,8 +16,8 @@ export const CONCEPTS_GTRIG = {
       <p>Picture a point moving round a circle: the <b>radius stays the same</b>, but θ, the x-coordinate and the y-coordinate all change. A ratio on its own means nothing — it only means something once you know its θ.</p>
       <div class="eg">"The sine is 0,6" tells you nothing alone. Fix r, move the point, watch x and y — the ratio IS the angle.</div>`, `
       <p><b>tri</b>gonometrie → <b>drie</b> · tri<b>gono</b>metrie → <b>hoeke</b> · trigono<b>metrie</b> → <b>meting</b>: die studie van hoeke en van die hoekverwantskappe van driehoeke.</p>
-      <p>SOHCAHTOA werk net in 'n <b>reghoekige</b> driehoek. <b>Teenoorstaande</b> = oorkant θ. <b>Aangrensende</b> = langs θ. <b>Skuinssy</b> = oorkant die regte hoek.</p>
-      <div class="formula">sin θ = O/H = y/r &nbsp;·&nbsp; cos θ = A/H = x/r &nbsp;·&nbsp; tan θ = O/A = y/x</div>
+      <p>TAT-ASS werk net in 'n <b>reghoekige</b> driehoek. <b>Teenoorstaande</b> = oorkant θ. <b>Aangrensende</b> = langs θ. <b>Skuinssy</b> = oorkant die regte hoek.</p>
+      <div class="formula">sin θ = T/S = y/r &nbsp;·&nbsp; cos θ = A/S = x/r &nbsp;·&nbsp; tan θ = T/A = y/x</div>
       <p>Stel jou 'n punt voor wat om 'n sirkel beweeg: die <b>radius bly dieselfde</b>, maar θ, die x-koördinaat en die y-koördinaat verander almal. 'n Verhouding op sy eie beteken niks: dit beteken eers iets as jy sy θ ken.</p>
       <div class="eg">"Die sin is 0,6" sê op sy eie niks. Hou r vas, skuif die punt, kyk na x en y: die verhouding IS die hoek.</div>`),
   },
@@ -42,7 +42,7 @@ export const CONCEPTS_GTRIG = {
   },
   gtrigSpecial: {
     fractions: true,
-    title: L("Special angles: the two triangles + Oats Are Healthy", "Spesiale hoeke: die twee driehoeke + Oats Are Healthy"),
+    title: L("Special angles: the two triangles + Oats Are Healthy", "Spesiale hoeke: die twee driehoeke + my TASsie vol trig"),
     body: L(`
       <p>Cut a <b>square</b> corner to corner → the 45-45-90 triangle (sides 1, 1, √2). Cut an <b>equilateral triangle</b> straight down the middle → the 30-60-90 triangle (sides 1, √3, 2).</p>
       <p><b>Oats Are Healthy</b> — the table, built in order: O · A · H down the side, 30° · 45° · 60° across the top:</p>
@@ -54,14 +54,14 @@ export const CONCEPTS_GTRIG = {
       <p><b>Masked identities:</b> from sin²θ + cos²θ = 1 → sin²θ = 1 − cos²θ and cos²θ = 1 − sin²θ. Reciprocals — "look at the 3rd letter": cosec → sin, sec → cos, cot → tan.</p>
       <div class="eg">tan 30° = O/A = 1/√3. sin 60° = √3/2. cos 90° = 0 (read off the graph).</div>`, `
       <p>Sny 'n <b>vierkant</b> van hoek tot hoek → die 45-45-90-driehoek (sye 1, 1, √2). Sny 'n <b>gelyksydige driehoek</b> reguit deur die middel → die 30-60-90-driehoek (sye 1, √3, 2).</p>
-      <p><b>Oats Are Healthy</b> bou die tabel in volgorde: O · A · H teen die kant af, 30° · 45° · 60° bo-oor:</p>
+      <p>Bou <b>my TASsie vol trig</b> in volgorde: T · A · S teen die kant af (teenoorstaande, aangrensende, skuinssy), 30° · 45° · 60° bo-oor:</p>
       <table class="q-table"><tr><th></th><th>30°</th><th>45°</th><th>60°</th></tr>
-        <tr><td>O</td><td>1</td><td>1</td><td>√3</td></tr>
+        <tr><td>T</td><td>1</td><td>1</td><td>√3</td></tr>
         <tr><td>A</td><td>√3</td><td>1</td><td>1</td></tr>
-        <tr><td>H</td><td>2</td><td>√2</td><td>2</td></tr></table>
+        <tr><td>S</td><td>2</td><td>√2</td><td>2</td></tr></table>
       <p>Waardes word <b>nie gerasionaliseer nie</b> (tan 30° = 1/√3, nie √3/3 nie). Hoeke op die asse (0°, 90°, 180°, 270°) lees jy reguit van die grafiek of die sakrekenaar af, nooit uit jou kop nie.</p>
-      <p><b>Gemaskerde identiteite:</b> uit sin²θ + cos²θ = 1 → sin²θ = 1 − cos²θ en cos²θ = 1 − sin²θ. Resiproke ("kyk na die 3de letter"): cosec → sin, sec → cos, cot → tan.</p>
-      <div class="eg">tan 30° = O/A = 1/√3. sin 60° = √3/2. cos 90° = 0 (van die grafiek afgelees).</div>`),
+      <p><b>Masker identiteite:</b> uit sin²θ + cos²θ = 1 → sin²θ = 1 − cos²θ en cos²θ = 1 − sin²θ. Resiproke ("kyk na die 3de letter"): cosec → sin, sec → cos, cot → tan.</p>
+      <div class="eg">tan 30° = T/A = 1/√3. sin 60° = √3/2. cos 90° = 0 (van die grafiek afgelees).</div>`),
   },
 
   /* ---- GENERAL TRIG (chapter gtrig, stage 3, 2026-08-22) ---- */
@@ -79,7 +79,7 @@ export const CONCEPTS_GTRIG = {
       <div class="eg">sin 40° = cos 50°. cos 120° = cos(90° + 30°) = −sin 30°.</div>`, `
       <p>Kyk op twee maniere na 'n reghoekige driehoek se twee skerp hoeke: θ by een hoekpunt, <b>90° − θ</b> by die ander. Hulle deel DIESELFDE sye, net met ander name vir teenoorstaande/aangrensende, dus:</p>
       <div class="formula">sin θ = cos(90° − θ) &nbsp;·&nbsp; cos θ = sin(90° − θ)</div>
-      <p><b>90° − θ</b> is kwadrant A: alles positief. <b>90° + θ</b> het oorgesteek na kwadrant S: net sin bly positief. Dis die slaggat:</p>
+      <p><b>90° − θ</b> is kwadrant A: alles positief. <b>90° + θ</b> het oorgesteek na kwadrant S: net sin bly positief. Dis die uitvangplek:</p>
       <div class="formula">cos(90° + θ) = −sin θ</div>
       <p>cos is nie sin nie, dus is cos(90° + θ) negatief. (Vergelyk: sin(90° + θ) = +cos θ, sin is daar veilig.)</p>
       <p>Negatiewe ko-funksies (verder van die oorsprong af, dieselfde idee):</p>
@@ -132,7 +132,7 @@ export const CONCEPTS_GTRIG = {
         <li><b>①</b> positiewe hoek groter as 360°? → trek 360° af. <span class="muted">sin 520° = sin 160°</span></li>
         <li><b>②</b> negatiewe hoek kleiner as −90°? → tel 360° by. <span class="muted">sin(−120°) = sin 240°</span> (maar 'n hoek groter as −90° het GEEN rotasie nodig nie)</li>
         <li><b>③</b> kwadreer jy 'n gereduseerde funksie? → reduseer eers BINNE blokhakies, kwadreer dan: die minus sterf. <span class="muted">sin²210° = [−sin 30°]² = sin²30°, positief</span></li>
-        <li><b>④</b> die ko-funksie-slaggat: <span class="muted">cos(90° + θ) = −sin θ</span></li>
+        <li><b>④</b> die ko-funksie-uitvangplek: <span class="muted">cos(90° + θ) = −sin θ</span></li>
         <li><b>⑤</b> ko-funksies met negatiewe hoeke: <span class="muted">sin(θ − 90°) = −cos θ &nbsp;·&nbsp; cos(θ − 90°) = sin θ</span></li>
       </ol>
       <p>Positiewe hoeke draai antikloksgewys; negatiewe hoeke draai kloksgewys; ko-funksies skakel om tussen sin en cos.</p>
@@ -210,7 +210,7 @@ export const CONCEPTS_GTRIG = {
       </ul>
       <p>En twee dinge hou jy in jou sak:</p>
       <div class="formula">tan θ = sin θ/cos θ &nbsp;&nbsp;·&nbsp;&nbsp; sin²θ + cos²θ = 1</div>
-      <p>Die <b>gemaskerde identiteite</b> is daardie tweede een, herrangskik: sin²θ = 1 − cos²θ en cos²θ = 1 − sin²θ. 'n 1 met niks onder hom nie kry 'n noemer van 1 voor dit by 'n breuk kan aansluit.</p>
+      <p>Die <b>masker identiteite</b> is daardie tweede een, herrangskik: sin²θ = 1 − cos²θ en cos²θ = 1 − sin²θ. 'n 1 met niks onder hom nie kry 'n noemer van 1 voor dit by 'n breuk kan aansluit.</p>
       <div class="eg">1/cos²θ − 1 = 1/cos²θ − 1/1 = (1 − cos²θ)/cos²θ = sin²θ/cos²θ = tan²θ.</div>`),
   },
   gtrigSuperSpecial: {
@@ -257,14 +257,14 @@ export const CONCEPTS_GTRIG = {
       <div class="eg">2 sin²x + 5 sin x − 3 = 0 is ⑤. Let K = sin x → 2K² + 5K − 3 = 0 → (2K − 1)(K + 3) = 0 → sin x = 1/2, or sin x = −3 which has no solution.</div>`, `
       <p>Benoem die tipe voordat jy iets oplos. Daar is ses, en hulle is altyd in hierdie volgorde:</p>
       <ul>
-        <li><b>① funksie alleen</b>: een verhouding, een getal. Isoleer dit, dan verwysingshoek en kwadrante. <span class="muted">(moenie − in die sakrekenaar intik nie)</span></li>
+        <li><b>① funksie alleen</b>: een verhouding, een getal. Isoleer dit, dan VH en kwadrante. <span class="muted">(moenie − in die sakrekenaar intik nie)</span></li>
         <li><b>② dieselfde hoeke</b>: sin en cos met DIESELFDE hoek. Deel elke term deur cos en dit word een tan. <span class="muted">ook: deel deur cos (tan θ)</span></li>
         <li><b>③ gemene faktor</b>: haal die faktor uit, dan elke hakie apart = 0. <span class="muted">neem 0 as +</span></li>
         <li><b>④ groepering</b>: vier terme. Groepeer hulle in pare; die hakies wat oorbly moet dieselfde uitkom.</li>
-        <li><b>⑤ drieterm</b>: drie terme, een funksie in die kwadraat en een nie. K-metode; as die middelterm 'n ander funksie is, eers 'n gemaskerde identiteit. <span class="muted">ook: drieterm met 'n gemaskerde identiteit</span></li>
-        <li><b>⑥ ko-funksies</b>: sin en cos met VERSKILLENDE hoeke. Maak albei kante dieselfde funksie, stel dan die hakies gelyk. <span class="muted">geen verwysingshoek · ook: maak albei cos</span></li>
+        <li><b>⑤ drieterm</b>: drie terme, een funksie in die kwadraat en een nie. K-metode; as die middelterm 'n ander funksie is, eers 'n masker identiteit. <span class="muted">ook: drieterm met 'n masker identiteit</span></li>
+        <li><b>⑥ ko-funksies</b>: sin en cos met VERSKILLENDE hoeke. Maak albei kante dieselfde funksie, stel dan die hakies gelyk. <span class="muted">geen VH · ook: maak albei cos</span></li>
       </ul>
-      <p>As 'n faktor van sin of cos iets buite [−1 ; 1] vra, skryf <b>∴ geen oplossing</b>, nie "onbepaald" nie, nie "geen reële oplossing" nie.</p>
+      <p>As 'n faktor van sin of cos iets buite [−1 ; 1] vra, skryf <b>∴ geen oplossing</b>, nie "ongedefinieerd" nie, nie "geen reële oplossing" nie.</p>
       <div class="eg">2 sin²x + 5 sin x − 3 = 0 is ⑤. Stel K = sin x → 2K² + 5K − 3 = 0 → (2K − 1)(K + 3) = 0 → sin x = 1/2, of sin x = −3 wat geen oplossing het nie.</div>`),
   },
   gtrigLastSteps: {
@@ -282,15 +282,15 @@ export const CONCEPTS_GTRIG = {
       <p>Sodra die verhouding alleen staan, kom alles neer op twee dinge: <b>watter kwadrante</b>, en <b>wat die verwysingshoek is</b>.</p>
       <p><b>Die kruis.</b> 'n Vertikale lyn en 'n horisontale lyn, met 'n ✓ in elke kwadrant wat jy gebruik: regs bo is I, links bo is II, links onder is III, regs onder is IV. Die teken van die waarde kies die paar (All Strippers Take Cash).</p>
       <p><b>Die verwysingshoek kom van die POSITIEWE waarde.</b> Moenie − in die sakrekenaar intik nie. Die minus het al sy werk gedoen toe dit die kwadrante gekies het; net die grootte van die getal bly oor.</p>
-      <div class="formula">cos θ = −2/5 &nbsp;→&nbsp; ✓ in II en III &nbsp;·&nbsp; verwysingshoek = 66,42°</div>
+      <div class="formula">cos θ = −2/5 &nbsp;→&nbsp; ✓ in II en III &nbsp;·&nbsp; VH = 66,42°</div>
       <p><b>tan kry EEN reël.</b> tan herhaal elke 180°, dus voeg die tweede kwadrant se reël niks by nie: 'n mors van tyd.</p>
-      <p><b>Grenswaardes volg dieselfde tekenreël</b> (All Strippers Take Cash): cos θ = 1 → cos is positief → merk I en IV, verwysingshoek = 0 · sin θ = −1 → sin is negatief → merk III en IV, verwysingshoek = 90° · cos θ = −1 → merk II en III, verwysingshoek = 0 · sin θ = 0 → verwysingshoek = 0, merk I en II.</p>
+      <p><b>Grenswaardes volg dieselfde tekenreël</b> (All Strippers Take Cash): cos θ = 1 → cos is positief → merk I en IV, VH = 0 · sin θ = −1 → sin is negatief → merk III en IV, VH = 90° · cos θ = −1 → merk II en III, VH = 0 · sin θ = 0 → VH = 0, merk I en II.</p>
       <p><b>Ko-funksies het GLAD NIE 'n verwysingshoek nie.</b> Twee verskillende hoeke beteken daar is niks om 'n inverse van te neem nie: jy maak eerder albei kante dieselfde funksie en stel die hakies gelyk.</p>
-      <div class="eg">sin x = 1/2 → ✓ in I en II, verwysingshoek = 30°. Maar sin(x + 80°) = sin 2x → geen verwysingshoek nie.</div>`),
+      <div class="eg">sin x = 1/2 → ✓ in I en II, VH = 30°. Maar sin(x + 80°) = sin 2x → geen verwysingshoek nie.</div>`),
   },
   gtrigUndefined: {
     fractions: true,
-    title: L("Undefined values", "Onbepaalde waardes"),
+    title: L("Undefined values", "Ongedefinieerde waardes"),
     body: L(`
       <p><b>Undefined ↳ denominator = 0.</b> A fraction breaks when its bottom is nothing at all, so the question is only ever "what is on the bottom?"</p>
       <p>The routine:</p>
@@ -302,7 +302,7 @@ export const CONCEPTS_GTRIG = {
       </ol>
       <p>Two things people get wrong. <b>Numerators do not count</b> — a top of zero is a perfectly ordinary answer. And <b>tan does not get its own line</b>: tan x is sin x over cos x, so it puts cos x on your list (once, even if it is there already).</p>
       <div class="eg">tan x + cos x/(1 + sin x) = 1/cos x → the denominators are 1 + sin x and cos x. So 1 + sin x = 0 (sin x = −1, ref ∠ = 90°, III and IV) or cos x = 0 (ref ∠ = 90°, I and IV). On (−180°; 180°) that gives x ∈ {−90°; 90°}.</div>`, `
-      <p><b>Onbepaald ↳ noemer = 0.</b> 'n Breuk breek wanneer sy onderkant glad niks is nie, dus is die vraag altyd net "wat staan onder?"</p>
+      <p><b>Ongedefinieerd ↳ noemer = 0.</b> 'n Breuk breek wanneer sy onderkant glad niks is nie, dus is die vraag altyd net "wat staan onder?"</p>
       <p>Die roetine:</p>
       <ol>
         <li>lys <b>elke</b> noemer, aan albei kante van die vergelyking</li>
@@ -311,6 +311,6 @@ export const CONCEPTS_GTRIG = {
         <li>lees die interval van die lys af</li>
       </ol>
       <p>Twee dinge wat mense verkeerd kry. <b>Tellers tel nie</b>: 'n bokant van nul is 'n heel gewone antwoord. En <b>tan kry nie sy eie reël nie</b>: tan x is sin x oor cos x, dus sit dit cos x op jou lys (net een keer, al is dit klaar daar).</p>
-      <div class="eg">tan x + cos x/(1 + sin x) = 1/cos x → die noemers is 1 + sin x en cos x. Dus 1 + sin x = 0 (sin x = −1, verwysingshoek = 90°, III en IV) of cos x = 0 (verwysingshoek = 90°, I en IV). Op (−180°; 180°) gee dit x ∈ {−90°; 90°}.</div>`),
+      <div class="eg">tan x + cos x/(1 + sin x) = 1/cos x → die noemers is 1 + sin x en cos x. Dus 1 + sin x = 0 (sin x = −1, VH = 90°, III en IV) of cos x = 0 (VH = 90°, I en IV). Op (−180°; 180°) gee dit x ∈ {−90°; 90°}.</div>`),
   },
 };

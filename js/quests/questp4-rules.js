@@ -106,7 +106,7 @@ const SKILLS = {
 
   exhaustiveDef: () => mc(MUT,
     L("Two events are <b>exhaustive</b> when…", "Twee gebeurtenisse is <b>uitputtend</b> wanneer…"),
-    L("together they cover the whole sample space (nothing is left outside)", "hulle saam die hele uitkomsruimte dek (niks bly buite oor nie)"),
+    L("together they cover the whole sample space (nothing is left outside)", "hulle saam die hele steekproefruimte dek (niks bly buite oor nie)"),
     [L("they can never happen together", "hulle nooit saam kan gebeur nie"), L("P(A) × P(B) = P(A ∩ B)", "P(A) × P(B) = P(A ∩ B)"), L("they have exactly the same outcomes", "hulle presies dieselfde uitkomste het")],
     { hint: L("“Exhaustive” = nothing left over outside the events.", "“Uitputtend” = niks bly buite die gebeurtenisse oor nie."),
       answerLabel: L("Exhaustive events leave no outcome outside — together they fill S.", "Uitputtende gebeurtenisse laat geen uitkoms buite nie: saam vul hulle S.") }),

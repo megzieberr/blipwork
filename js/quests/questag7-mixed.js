@@ -111,10 +111,10 @@ const SKILLS = {
   /* prove collinear */
   proveCollinear: () => {
     return mc("proofWords",
-      L("To prove A, B and C are <b>collinear</b> (on one straight line), you show…", "Om te bewys dat A, B en C <b>saamlynig</b> is (op een reguit lyn), toon jy aan…"),
+      L("To prove A, B and C are <b>collinear</b> (on one straight line), you show…", "Om te bewys dat A, B en C <b>saamlynig</b> is (op een reguitlyn), toon jy aan…"),
       L("m<sub>AB</sub> = m<sub>BC</sub> (same gradient, shared point B)", "m<sub>AB</sub> = m<sub>BC</sub> (dieselfde gradiënt, gedeelde punt B)"),
       [L("m<sub>AB</sub> × m<sub>BC</sub> = −1", "m<sub>AB</sub> × m<sub>BC</sub> = −1"), L("AB = BC", "AB = BC"), L("B is the midpoint of AC", "B is die middelpunt van AC")],
-      { hint: L("Same straight line → the little segments have the SAME gradient.", "Dieselfde reguit lyn → die stukkies het DIESELFDE gradiënt."),
+      { hint: L("Same straight line → the little segments have the SAME gradient.", "Dieselfde reguitlyn → die stukkies het DIESELFDE gradiënt."),
         answerLabel: L("m_AB = m_BC (they share point B).", "m_AB = m_BC (hulle deel punt B).") });
   },
 

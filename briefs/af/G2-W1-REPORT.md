@@ -1,0 +1,221 @@
+# G2 worker 1 report: the auto-replace (Section 1 only), 13 Nov 2026
+
+## What was written
+- `af_glossary_apply --all --write`: **1531 replacements in 191 files** (38 terms), as the dry run said.
+- Hand-fixes after the write: 14. Plus the "onbepaalde" sweep: 7. Total files touched: **192** (list below).
+- AF-GLOSSARY.md not touched (byte-identical to this morning's copy). No commit, no sw bump.
+
+## The meaning traps (all kept as auto-replace; nothing emptied in the glossary)
+- **kar → karretjie (154) + karre → karretjies (51):** all 154 are the finance timeline car (concept "Car or no car?", questf9/f10/f11/f13, config). No real car is written "kar" anywhere, so nothing went back to "motor". 2 hand-fixes: questf11 builds the plural in code (`karretjie` + "re" gave "karretjiere"), now + "s" in the .js and in T82.af.json.
+- **bak → bakkie (84):** every hit is the inequality bowl (incl. "happy bak", "bak-skets", "binne/buite die bak"). Whole-word only: no "bakkie", "bakens" or "karakter" was hit.
+- **trurat → reverse gear (27):** all finance timeline. **kieslys → menu (16):** all calculator menus (SETUP-menu, STAT → Var-menu). Fine.
+- **toegevoegde wortelvorm → toegevoegde wortel (50):** all in surd files. Trig files already say "die toegevoegde"; none were hit.
+- **Extra find, baken → sleutelpunte (12):** her word is plural, but all 12 were singular ("een baken", "'n baken"). 12 hand-fixes to "sleutelpunt" (func-siblings-shift, tgraph-siblings-read-parameters, T40, T50).
+
+## onbepaald
+- Inflected forms swept: **7** ("Onbepaalde/onbepaalde waardes", "onbepaalde gradiënt": gtrig.js, config.js, skills.js, questag2-gradient.js, T25/T53/T89.af.json). None left on any af side.
+- "indeterminate" places left alone: **none**. No English side outside js/funfun says "indeterminate"; the one 0/0 line (gtrig-level4.js:283) never used "onbepaald".
+- Not touched, by the tool's own rule: js/funfun/ (3 lines) and the old extract tables T92/T93A/T93B.en.json.
+
+## Checks
+- af_check --all: before 0 errors / 90 warns / 3 missing; after 0 errors / 99 warns / 3 missing. The 9 new ones are all **length** warnings from her longer words (interkwartielvariasiewydte 7, "Karretjie of geen karretjie?" 2, waardevermindering op die verminderde-saldo-metode 1, one karretjie line). No new errors or other flags.
+- verify-lazy-load: 52/52 passed.
+- English unchanged: `tools/_out/w1-en-proof.mjs` parses HEAD and the working copy of every touched .js (acorn): every L/afL first argument and every `en:` value is byte-identical, and all 653 changed tokens sit inside an af side. 73 .json files: keys unchanged. Result YES, 0 problems.
+
+## For Megan to decide (one line each)
+- interkwartielvariasiewydte is one very long word: check it does not overflow a button on a phone.
+- Other inflected leftovers the tool cannot catch: "gemaskerde identiteit" (~32 per side), "reguit lyne" (5), "oop/gevulde sirkels" (2), "bakens" (1). Sweep them in a later round?
+
+## Files touched (192)
+- briefs/af/T01.af.json
+- briefs/af/T02.af.json
+- briefs/af/T03.af.json
+- briefs/af/T04.af.json
+- briefs/af/T05.af.json
+- briefs/af/T06.af.json
+- briefs/af/T07.af.json
+- briefs/af/T08.af.json
+- briefs/af/T09.af.json
+- briefs/af/T10.af.json
+- briefs/af/T11.af.json
+- briefs/af/T13.af.json
+- briefs/af/T14.af.json
+- briefs/af/T16.af.json
+- briefs/af/T17.af.json
+- briefs/af/T18.af.json
+- briefs/af/T19.af.json
+- briefs/af/T20.af.json
+- briefs/af/T21.af.json
+- briefs/af/T22.af.json
+- briefs/af/T24.af.json
+- briefs/af/T25.af.json
+- briefs/af/T26.af.json
+- briefs/af/T27.af.json
+- briefs/af/T29.af.json
+- briefs/af/T30.af.json
+- briefs/af/T31.af.json
+- briefs/af/T32.af.json
+- briefs/af/T34.af.json
+- briefs/af/T37.af.json
+- briefs/af/T38.af.json
+- briefs/af/T40.af.json
+- briefs/af/T41.af.json
+- briefs/af/T43.af.json
+- briefs/af/T44.af.json
+- briefs/af/T45.af.json
+- briefs/af/T46.af.json
+- briefs/af/T47.af.json
+- briefs/af/T49.af.json
+- briefs/af/T50.af.json
+- briefs/af/T51.af.json
+- briefs/af/T52.af.json
+- briefs/af/T53.af.json
+- briefs/af/T54.af.json
+- briefs/af/T55.af.json
+- briefs/af/T56.af.json
+- briefs/af/T57.af.json
+- briefs/af/T58.af.json
+- briefs/af/T59.af.json
+- briefs/af/T60.af.json
+- briefs/af/T61.af.json
+- briefs/af/T63.af.json
+- briefs/af/T64.af.json
+- briefs/af/T65.af.json
+- briefs/af/T67.af.json
+- briefs/af/T68.af.json
+- briefs/af/T69.af.json
+- briefs/af/T70.af.json
+- briefs/af/T71.af.json
+- briefs/af/T72.af.json
+- briefs/af/T74.af.json
+- briefs/af/T76.af.json
+- briefs/af/T78.af.json
+- briefs/af/T79.af.json
+- briefs/af/T80.af.json
+- briefs/af/T81.af.json
+- briefs/af/T82.af.json
+- briefs/af/T83.af.json
+- briefs/af/T84.af.json
+- briefs/af/T85.af.json
+- briefs/af/T86.af.json
+- briefs/af/T89.af.json
+- briefs/af/T93A.af.json
+- js/analyticslib.js
+- js/concepts/analytical.js
+- js/concepts/eqn.js
+- js/concepts/exp.js
+- js/concepts/finance.js
+- js/concepts/func.js
+- js/concepts/gtrig.js
+- js/concepts/pat.js
+- js/concepts/prob.js
+- js/concepts/stats.js
+- js/concepts/tgraph.js
+- js/concepts/trig.js
+- js/config.js
+- js/exam/algx-level4.js
+- js/exam/algx-siblings-factorise-advanced.js
+- js/exam/algx-siblings-fractions-add-subtract.js
+- js/exam/algx-siblings-fractions-multiply-divide.js
+- js/exam/eqn-fractions-and-restrictions.js
+- js/exam/eqn-inequalities-2.js
+- js/exam/eqn-inequalities.js
+- js/exam/eqn-k-method.js
+- js/exam/eqn-level4.js
+- js/exam/eqn-siblings-delta-in-p.js
+- js/exam/eqn-siblings-fraction-equations.js
+- js/exam/eqn-siblings-inequalities.js
+- js/exam/eqn-siblings-k-for-nature.js
+- js/exam/eqn-siblings-nature-chain.js
+- js/exam/eqn-siblings-quadratic-solving.js
+- js/exam/eqn-siblings-rational-exponents-k.js
+- js/exam/eqn-siblings-simultaneous.js
+- js/exam/eqn-siblings-solution-count.js
+- js/exam/eqn-siblings-surd-equations.js
+- js/exam/euclid-bookwork-proofs.js
+- js/exam/euclid-level4.js
+- js/exam/euclid-siblings-chords-and-angles.js
+- js/exam/euclid-siblings-cyclic-quads.js
+- js/exam/euclid-siblings-tangents.js
+- js/exam/euclid-tangents-and-cyclic-quads.js
+- js/exam/exp-conjugates-and-rationalising.js
+- js/exam/exp-first-step-and-method.js
+- js/exam/exp-level4.js
+- js/exam/exp-no-solution-and-strategy.js
+- js/exam/exp-siblings-exponent-expressions.js
+- js/exam/exp-siblings-exponential-equations.js
+- js/exam/exp-siblings-rational-exponents-numeric.js
+- js/exam/exp-siblings-rationalise.js
+- js/exam/exp-siblings-surd-proofs.js
+- js/exam/func-hyperbola-and-exponential-2.js
+- js/exam/func-hyperbola-and-exponential.js
+- js/exam/func-level4.js
+- js/exam/func-siblings-asymptotes-domain-range.js
+- js/exam/func-siblings-average-gradient.js
+- js/exam/func-siblings-distances.js
+- js/exam/func-siblings-intersection.js
+- js/exam/func-siblings-nature-of-roots.js
+- js/exam/func-siblings-shift.js
+- js/exam/func-siblings-sketch.js
+- js/exam/gtrig-level4.js
+- js/exam/gtrig-siblings-co-functions.js
+- js/exam/gtrig-siblings-general-solution.js
+- js/exam/gtrig-siblings-identities-undefined.js
+- js/exam/gtrig-siblings-identities.js
+- js/exam/gtrig-siblings-reduction.js
+- js/exam/gtrig-siblings-special-sums.js
+- js/exam/skills.js
+- js/exam/tgraph-level4.js
+- js/exam/tgraph-siblings-period-amplitude-range.js
+- js/exam/tgraph-siblings-read-parameters.js
+- js/exam/tgraph-siblings-shift-reflect.js
+- js/exam/tgraph-siblings-sketch.js
+- js/exam/trig-general-solutions.js
+- js/exam/trig-mixed-problems.js
+- js/exam/trig-reduction-and-ratios.js
+- js/quests/queseq3-kmethod.js
+- js/quests/queseq4-fractions.js
+- js/quests/queseq5-square.js
+- js/quests/queseq6-formula.js
+- js/quests/queseq7-inequalities.js
+- js/quests/queseq8-nature.js
+- js/quests/queses1-laws.js
+- js/quests/queses2-traps.js
+- js/quests/queses3-method.js
+- js/quests/queses6-conjugates.js
+- js/quests/queses8-nosolution.js
+- js/quests/quest01-calculator.js
+- js/quests/quest02-centre-spread.js
+- js/quests/quest03-quartiles.js
+- js/quests/quest04-skewness.js
+- js/quests/quest07-stddev.js
+- js/quests/quest08-mixed.js
+- js/quests/questag2-gradient.js
+- js/quests/questag7-mixed.js
+- js/quests/questf1-words.js
+- js/quests/questf10-in-or-out.js
+- js/quests/questf11-meeting-day.js
+- js/quests/questf12-build-timeline.js
+- js/quests/questf13-one-equation.js
+- js/quests/questf2-types.js
+- js/quests/questf8-which-total.js
+- js/quests/questf9-car-or-no-car.js
+- js/quests/questfn1-families.js
+- js/quests/questfn2-line-parabola.js
+- js/quests/questfn3-hyperbola-exp.js
+- js/quests/questgt13-undefined.js
+- js/quests/questgt4-cofunctions.js
+- js/quests/questgt6-tip-chips.js
+- js/quests/questgt9-identities.js
+- js/quests/questp1-basics.js
+- js/quests/questp2-venn-regions.js
+- js/quests/questp4-rules.js
+- js/quests/questp6-trees.js
+- js/quests/questt1-choose.js
+- js/quests/questt2-sine-sides.js
+- js/quests/questt5-cosine-angles.js
+- js/quests/questt7-mixed.js
+- js/quests/questtg1-parents.js
+- js/quests/questtg3-period-amp-range.js
+- js/quests/questtg5-tan.js
+- js/tgraphlib.js

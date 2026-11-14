@@ -139,7 +139,7 @@ const q2 = {
         en: "Determine the values of k for which the roots of &nbsp;x² + (k − 3)x + 4 = 0 &nbsp;are real and unequal.", af: "Bepaal die waardes van k waarvoor die wortels van &nbsp;x² + (k − 3)x + 4 = 0 &nbsp;reëel en ongelyk is.",
       },
       hint: {
-        en: "Real and unequal means Δ &gt; 0. Work Δ out in terms of k and you will find you are holding a quadratic INEQUALITY in k — so finish it the way you finish any quadratic inequality: critical points, then the bowl.", af: "Reëel en ongelyk beteken Δ &gt; 0. Werk Δ uit in terme van k, en jy sal sien jy hou 'n kwadratiese ONGELYKHEID in k vas, so maak dit klaar soos jy enige kwadratiese ongelykheid klaarmaak: kritieke waardes, dan die bak.",
+        en: "Real and unequal means Δ &gt; 0. Work Δ out in terms of k and you will find you are holding a quadratic INEQUALITY in k — so finish it the way you finish any quadratic inequality: critical points, then the bowl.", af: "Reëel en ongelyk beteken Δ &gt; 0. Werk Δ uit in terme van k, en jy sal sien jy hou 'n kwadratiese ONGELYKHEID in k vas, so maak dit klaar soos jy enige kwadratiese ongelykheid klaarmaak: kritieke waardes, dan die bakkie.",
       },
       memo: [
         { type: "step", text: { en: "a = 1, &nbsp;b = k − 3, &nbsp;c = 4:", af: "a = 1, &nbsp;b = k − 3, &nbsp;c = 4:" } },
@@ -147,13 +147,13 @@ const q2 = {
         { type: "step", text: { en: "= k² − 6k + 9 − 16 = k² − 6k − 7", af: "= k² − 6k + 9 − 16 = k² − 6k − 7" }, ticks: ["ca"] },
         { type: "step", text: { en: "real and unequal &nbsp;⟹&nbsp; Δ &gt; 0: &nbsp;&nbsp;k² − 6k − 7 &gt; 0", af: "reëel en ongelyk &nbsp;⟹&nbsp; Δ &gt; 0: &nbsp;&nbsp;k² − 6k − 7 &gt; 0" }, ticks: ["ca"] },
         { type: "step", text: { en: "(k − 7)(k + 1) &gt; 0 &nbsp;&nbsp;&nbsp;CP: &nbsp;k = 7 &nbsp;or&nbsp; k = −1", af: "(k − 7)(k + 1) &gt; 0 &nbsp;&nbsp;&nbsp;kritieke waardes: &nbsp;k = 7 &nbsp;of&nbsp; k = −1" }, ticks: ["ca"] },
-        { type: "answer", text: { en: "happy parabola, and the sign is &gt;, so read OUTSIDE the bowl: &nbsp;&nbsp;∴&nbsp; k &lt; −1 &nbsp;&nbsp;or&nbsp;&nbsp; k &gt; 7", af: "happy parabool, en die teken is &gt;, so lees BUITE die bak: &nbsp;&nbsp;∴&nbsp; k &lt; −1 &nbsp;&nbsp;of&nbsp;&nbsp; k &gt; 7" }, ticks: ["a"] },
+        { type: "answer", text: { en: "happy parabola, and the sign is &gt;, so read OUTSIDE the bowl: &nbsp;&nbsp;∴&nbsp; k &lt; −1 &nbsp;&nbsp;or&nbsp;&nbsp; k &gt; 7", af: "happy parabool, en die teken is &gt;, so lees BUITE die bakkie: &nbsp;&nbsp;∴&nbsp; k &lt; −1 &nbsp;&nbsp;of&nbsp;&nbsp; k &gt; 7" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "WATCH OUT: the answer to a &gt; 0 inequality with two critical points is TWO pieces joined by “or” — never a single sandwich like &nbsp;−1 &lt; k &lt; 7, which is the “inside the bowl” answer and is exactly wrong here. And never hand in the calculator's semicolon form &nbsp;k &lt; −1 ; 7 &lt; k&nbsp; — rewrite it with “or”, with k on the left.", af: "PASOP: die antwoord op 'n ongelykheid met &gt; 0 en twee kritieke waardes is TWEE stukke wat met “of” verbind word, nooit 'n enkele toebroodjie soos &nbsp;−1 &lt; k &lt; 7 nie, want dit is die “binne die bak”-antwoord en presies verkeerd hier. En gee nooit die sakrekenaar se kommapuntvorm &nbsp;k &lt; −1 ; 7 &lt; k&nbsp; in nie: skryf dit oor met “of”, met k aan die linkerkant.",
+          en: "WATCH OUT: the answer to a &gt; 0 inequality with two critical points is TWO pieces joined by “or” — never a single sandwich like &nbsp;−1 &lt; k &lt; 7, which is the “inside the bowl” answer and is exactly wrong here. And never hand in the calculator's semicolon form &nbsp;k &lt; −1 ; 7 &lt; k&nbsp; — rewrite it with “or”, with k on the left.", af: "PASOP: die antwoord op 'n ongelykheid met &gt; 0 en twee kritieke waardes is TWEE stukke wat met “of” verbind word, nooit 'n enkele toebroodjie soos &nbsp;−1 &lt; k &lt; 7 nie, want dit is die “binne die bakkie”-antwoord en presies verkeerd hier. En gee nooit die sakrekenaar se kommapuntvorm &nbsp;k &lt; −1 ; 7 &lt; k&nbsp; in nie: skryf dit oor met “of”, met k aan die linkerkant.",
         } },
       ],
       esplain: {
-        en: "There are two layers here and both have to be seen. The first is that “real and unequal” is a statement about the discriminant being strictly greater than zero. The second is what the discriminant turns out to be: not a number, but a quadratic in k. So the moment you write Δ greater than zero you are holding a quadratic inequality, and the method for that is her TIP Chips routine — everything on the left, nothing negative in front of the squared term, factorise, and set each factor equal to zero to get the critical points. Seven and negative one. Then the picture decides: a happy parabola is above the axis on the two outside arms, so the answer is k below negative one or k above seven, joined by the word or.", af: "Daar is twee lae hier, en jy moet albei raaksien. Die eerste is dat “reëel en ongelyk” 'n bewering is dat die diskriminant streng groter as nul is. Die tweede is wat die diskriminant blyk te wees: nie 'n getal nie, maar 'n kwadratiese uitdrukking in k. So die oomblik dat jy Δ groter as nul skryf, hou jy 'n kwadratiese ongelykheid vas, en die metode daarvoor is haar TIP Chips-roetine: alles aan die linkerkant, niks negatief voor die kwadraatterm nie, faktoriseer, en stel elke faktor gelyk aan nul om die kritieke waardes te kry. Sewe en negatief een. Dan besluit die prentjie: 'n happy parabool is bo die as op die twee buitenste arms, so die antwoord is k kleiner as negatief een of k groter as sewe, verbind met die woord of.",
+        en: "There are two layers here and both have to be seen. The first is that “real and unequal” is a statement about the discriminant being strictly greater than zero. The second is what the discriminant turns out to be: not a number, but a quadratic in k. So the moment you write Δ greater than zero you are holding a quadratic inequality, and the method for that is the TIP Chips routine — everything on the left, nothing negative in front of the squared term, factorise, and set each factor equal to zero to get the critical points. Seven and negative one. Then the picture decides: a happy parabola is above the axis on the two outside arms, so the answer is k below negative one or k above seven, joined by the word or.", af: "Daar is twee lae hier, en jy moet albei raaksien. Die eerste is dat “reëel en ongelyk” 'n bewering is dat die diskriminant streng groter as nul is. Die tweede is wat die diskriminant blyk te wees: nie 'n getal nie, maar 'n kwadratiese uitdrukking in k. So die oomblik dat jy Δ groter as nul skryf, hou jy 'n kwadratiese ongelykheid vas, en die metode daarvoor is die TIP Chips-roetine: alles aan die linkerkant, niks negatief voor die kwadraatterm nie, faktoriseer, en stel elke faktor gelyk aan nul om die kritieke waardes te kry. Sewe en negatief een. Dan besluit die prentjie: 'n happy parabool is bo die as op die twee buitenste arms, so die antwoord is k kleiner as negatief een of k groter as sewe, verbind met die woord of.",
       },
     },
     {
@@ -161,7 +161,7 @@ const q2 = {
       marks: 2,
       level: 3,
       prompt: {
-        en: "Hence write down the smallest INTEGER value of k, greater than 0, for which the roots are real and unequal.", af: "Skryf gevolglik die kleinste HEELGETAL-waarde van k neer, groter as 0, waarvoor die wortels reëel en ongelyk is.",
+        en: "Hence write down the smallest INTEGER value of k, greater than 0, for which the roots are real and unequal.", af: "Skryf vervolgens die kleinste HEELGETAL-waarde van k neer, groter as 0, waarvoor die wortels reëel en ongelyk is.",
       },
       hint: {
         en: "You have two branches from (a). Only one of them contains positive numbers at all — so look there, and remember that the critical value itself is not part of the answer.", af: "Jy het twee gevalle uit (a). Net een van hulle bevat enige positiewe getalle, so kyk daar, en onthou dat die kritieke waarde self nie deel van die antwoord is nie.",
@@ -211,7 +211,7 @@ const q3 = {
         { type: "answer", text: { en: "y = 4: &nbsp;2<sup>x</sup> = 4 = 2² &nbsp;— same base, so the exponents are equal &nbsp;∴&nbsp; x = 2 &nbsp;&nbsp;∴&nbsp; (2 ; 4)", af: "y = 4: &nbsp;2<sup>x</sup> = 4 = 2², &nbsp;dieselfde grondtal, dus is die eksponente gelyk &nbsp;∴&nbsp; x = 2 &nbsp;&nbsp;∴&nbsp; (2 ; 4)" }, ticks: ["a"] },
         { type: "answer", text: { en: "y = −1: &nbsp;2<sup>x</sup> = −1 has <b>no solution</b> — a positive base can never give a negative value &nbsp;∴&nbsp; (2 ; 4) is the only answer", af: "y = −1: &nbsp;2<sup>x</sup> = −1 het <b>geen oplossing</b> nie: 'n positiewe grondtal kan nooit 'n negatiewe waarde gee nie &nbsp;∴&nbsp; (2 ; 4) is die enigste antwoord" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "REMEMBER: &nbsp;2<sup>x</sup> = −1&nbsp; is “<b>no solution</b>”, not “undefined” and not “non-real”. Undefined is only for a denominator of zero; non-real is for an even root of a negative. Here the graph of 2<sup>x</sup> simply lives above the x-axis and never comes down to −1.", af: "ONTHOU: &nbsp;2<sup>x</sup> = −1&nbsp; is “<b>geen oplossing</b>”, nie “onbepaald” nie en nie “nie-reëel” nie. Onbepaald is net vir 'n noemer van nul; nie-reëel is vir 'n ewe wortel van 'n negatief. Hier lê die grafiek van 2<sup>x</sup> eenvoudig bo die x-as en kom nooit af tot by −1 nie.",
+          en: "REMEMBER: &nbsp;2<sup>x</sup> = −1&nbsp; is “<b>no solution</b>”, not “undefined” and not “non-real”. Undefined is only for a denominator of zero; non-real is for an even root of a negative. Here the graph of 2<sup>x</sup> simply lives above the x-axis and never comes down to −1.", af: "ONTHOU: &nbsp;2<sup>x</sup> = −1&nbsp; is “<b>geen oplossing</b>”, nie “ongedefinieerd” nie en nie “nie-reëel” nie. Ongedefinieerd is net vir 'n noemer van nul; nie-reëel is vir 'n ewe wortel van 'n negatief. Hier lê die grafiek van 2<sup>x</sup> eenvoudig bo die x-as en kom nooit af tot by −1 nie.",
         } },
       ],
       esplain: {
@@ -263,7 +263,7 @@ const q4 = {
       marks: 5,
       level: 4,
       prompt: {
-        en: "Solve for x, and hence write down the width and the length of the bed.<br>Give a reason for rejecting any value of x that you do not use.", af: "Los op vir x, en skryf gevolglik die breedte en die lengte van die bedding neer.<br>Gee 'n rede waarom jy enige waarde van x wat jy nie gebruik nie, verwerp.",
+        en: "Solve for x, and hence write down the width and the length of the bed.<br>Give a reason for rejecting any value of x that you do not use.", af: "Los op vir x, en skryf vervolgens die breedte en die lengte van die bedding neer.<br>Gee 'n rede waarom jy enige waarde van x wat jy nie gebruik nie, verwerp.",
       },
       hint: {
         en: "Solve the surd equation as usual, and test both answers. Then do the thing the algebra cannot do for you: put each answer back into the STORY and ask whether a real flower bed could look like that.", af: "Los die wortelvormvergelyking soos gewoonlik op, en toets albei antwoorde. Doen dan die ding wat die algebra nie vir jou kan doen nie: sit elke antwoord terug in die STORIE en vra of 'n regte blombedding so kan lyk.",
@@ -320,7 +320,7 @@ const q5 = {
         } },
       ],
       esplain: {
-        en: "This is the question she calls an exam favourite, and it runs backwards to the usual one. Normally you factorise to find the roots; here you are handed the roots and have to rebuild the equation. The link is that a root is the value that makes its bracket zero, so a root of four comes from the bracket x minus four, and a root of negative six comes from x plus six. Multiply the two brackets out and you have the equation itself, with everything in the right place. Reading p and q off it is then just a matter of comparing your line with the one in the question, term by term. Watch the sign on q — it is negative twenty four, not twenty four.", af: "Dit is die vraag wat sy 'n eksamengunsteling noem, en dit werk andersom as die gewone een. Gewoonlik faktoriseer jy om die wortels te kry; hier kry jy die wortels en moet jy die vergelyking herbou. Die skakel is dat 'n wortel die waarde is wat sy hakie nul maak, so 'n wortel van vier kom van die hakie x minus vier, en 'n wortel van negatief ses kom van x plus ses. Vermenigvuldig die twee hakies uit en jy het die vergelyking self, met alles op die regte plek. Om p en q daarvan af te lees, is dan net 'n kwessie van jou reël met die een in die vraag vergelyk, term vir term. Hou die teken van q dop: dit is negatief vier-en-twintig, nie vier-en-twintig nie.",
+        en: "This is an exam favourite, and it runs backwards to the usual one. Normally you factorise to find the roots; here you are handed the roots and have to rebuild the equation. The link is that a root is the value that makes its bracket zero, so a root of four comes from the bracket x minus four, and a root of negative six comes from x plus six. Multiply the two brackets out and you have the equation itself, with everything in the right place. Reading p and q off it is then just a matter of comparing your line with the one in the question, term by term. Watch the sign on q — it is negative twenty four, not twenty four.", af: "Dit is 'n eksamengunsteling, en dit werk andersom as die gewone een. Gewoonlik faktoriseer jy om die wortels te kry; hier kry jy die wortels en moet jy die vergelyking herbou. Die skakel is dat 'n wortel die waarde is wat sy hakie nul maak, so 'n wortel van vier kom van die hakie x minus vier, en 'n wortel van negatief ses kom van x plus ses. Vermenigvuldig die twee hakies uit en jy het die vergelyking self, met alles op die regte plek. Om p en q daarvan af te lees, is dan net 'n kwessie van jou reël met die een in die vraag vergelyk, term vir term. Hou die teken van q dop: dit is negatief vier-en-twintig, nie vier-en-twintig nie.",
       },
     },
     {
@@ -328,7 +328,7 @@ const q5 = {
       marks: 4,
       level: 4,
       prompt: {
-        en: "Hence determine the value of k for which &nbsp;x² + px + q = k &nbsp;has EQUAL roots, and write down that equal root.", af: "Bepaal gevolglik die waarde van k waarvoor &nbsp;x² + px + q = k &nbsp;GELYKE wortels het, en skryf daardie gelyke wortel neer.",
+        en: "Hence determine the value of k for which &nbsp;x² + px + q = k &nbsp;has EQUAL roots, and write down that equal root.", af: "Bepaal vervolgens die waarde van k waarvoor &nbsp;x² + px + q = k &nbsp;GELYKE wortels het, en skryf daardie gelyke wortel neer.",
       },
       hint: {
         en: "You cannot read a, b and c off an equation that is not equal to zero yet — so move the k across first. Then “equal roots” tells you exactly what Δ has to be.", af: "Jy kan nie a, b en c aflees van 'n vergelyking wat nog nie gelyk aan nul is nie, so bring die k eers oor. Dan sê “gelyke wortels” vir jou presies wat Δ moet wees.",
@@ -368,17 +368,17 @@ const q6 = {
       marks: 2,
       level: 3,
       prompt: {
-        en: `Consider the expression &nbsp;${Q6_EXPR}<br><br>Write down the value of x for which the expression is undefined, and explain why &nbsp;(x + 2)²&nbsp; can never be negative.`, af: `Beskou die uitdrukking &nbsp;${Q6_EXPR}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking onbepaald is, en verduidelik waarom &nbsp;(x + 2)²&nbsp; nooit negatief kan wees nie.`,
+        en: `Consider the expression &nbsp;${Q6_EXPR}<br><br>Write down the value of x for which the expression is undefined, and explain why &nbsp;(x + 2)²&nbsp; can never be negative.`, af: `Beskou die uitdrukking &nbsp;${Q6_EXPR}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking ongedefinieerd is, en verduidelik waarom &nbsp;(x + 2)²&nbsp; nooit negatief kan wees nie.`,
       },
       hint: {
         en: "A fraction dies when its bottom becomes zero — that is the only value that has to be excluded. For the second half, think about what squaring does to a number, whichever sign it started with.", af: "'n Breuk gaan dood as sy onderste deel nul word: dit is die enigste waarde wat uitgesluit moet word. Vir die tweede helfte, dink aan wat kwadreer aan 'n getal doen, watter teken dit ook al gehad het.",
       },
       memo: [
-        { type: "step", text: { en: "A fraction is undefined when its denominator is zero:", af: "'n Breuk is onbepaald as sy noemer nul is:" } },
-        { type: "answer", text: { en: "(x + 2)² = 0 &nbsp;⟹&nbsp; x + 2 = 0 &nbsp;&nbsp;∴&nbsp; the expression is undefined at &nbsp;x = −2", af: "(x + 2)² = 0 &nbsp;⟹&nbsp; x + 2 = 0 &nbsp;&nbsp;∴&nbsp; die uitdrukking is onbepaald by &nbsp;x = −2" }, ticks: ["a"] },
+        { type: "step", text: { en: "A fraction is undefined when its denominator is zero:", af: "'n Breuk is ongedefinieerd as sy noemer nul is:" } },
+        { type: "answer", text: { en: "(x + 2)² = 0 &nbsp;⟹&nbsp; x + 2 = 0 &nbsp;&nbsp;∴&nbsp; the expression is undefined at &nbsp;x = −2", af: "(x + 2)² = 0 &nbsp;⟹&nbsp; x + 2 = 0 &nbsp;&nbsp;∴&nbsp; die uitdrukking is ongedefinieerd by &nbsp;x = −2" }, ticks: ["a"] },
         { type: "answer", text: { en: "(x + 2)² is a square, and no real number multiplied by itself gives a negative &nbsp;∴&nbsp; (x + 2)² &gt; 0 for every other value of x", af: "(x + 2)² is 'n kwadraat, en geen reële getal maal homself gee 'n negatief nie &nbsp;∴&nbsp; (x + 2)² &gt; 0 vir elke ander waarde van x" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "REMEMBER: <b>undefined</b> is the right word for a zero denominator — she calls it the ghost under the bed. It is NOT “no solution” (that is for something like 3<sup>x</sup> = −1) and NOT “non-real” (that is for an even root of a negative).", af: "ONTHOU: <b>onbepaald</b> is die regte woord vir 'n noemer van nul; sy noem dit die spook onder die bed. Dit is NIE “geen oplossing” nie (dit is vir iets soos 3<sup>x</sup> = −1) en NIE “nie-reëel” nie (dit is vir 'n ewe wortel van 'n negatief).",
+          en: "REMEMBER: <b>undefined</b> is the right word for a zero denominator — think of it as the ghost under the bed. It is NOT “no solution” (that is for something like 3<sup>x</sup> = −1) and NOT “non-real” (that is for an even root of a negative).", af: "ONTHOU: <b>ongedefinieerd</b> is die regte woord vir 'n noemer van nul; dink daaraan as die spook onder die bed. Dit is NIE “geen oplossing” nie (dit is vir iets soos 3<sup>x</sup> = −1) en NIE “nie-reëel” nie (dit is vir 'n ewe wortel van 'n negatief).",
         } },
       ],
       esplain: {
@@ -390,7 +390,7 @@ const q6 = {
       marks: 4,
       level: 4,
       prompt: {
-        en: `Hence solve for x: &nbsp;${Q6_EXPR} ≥ 0`, af: `Los gevolglik op vir x: &nbsp;${Q6_EXPR} ≥ 0`,
+        en: `Hence solve for x: &nbsp;${Q6_EXPR} ≥ 0`, af: `Los vervolgens op vir x: &nbsp;${Q6_EXPR} ≥ 0`,
       },
       hint: {
         en: "You proved in (a) that the denominator is always positive. What does multiplying an inequality by something you KNOW is positive do to the inequality sign? Once you have used that, you are left with an ordinary quadratic inequality.", af: "Jy het in (a) bewys dat die noemer altyd positief is. Wat doen dit aan die ongelykheidsteken as jy 'n ongelykheid vermenigvuldig met iets wat jy WEET positief is? Sodra jy dit gebruik het, bly 'n gewone kwadratiese ongelykheid oor.",
@@ -399,7 +399,7 @@ const q6 = {
         { type: "step", text: { en: "From (a) the denominator is positive everywhere except at &nbsp;x = −2. Multiplying an inequality by a positive number leaves the sign alone, so the denominator can be dropped — as long as its limit rides along:", af: "Uit (a) is die noemer oral positief behalwe by &nbsp;x = −2. As jy 'n ongelykheid met 'n positiewe getal vermenigvuldig, bly die teken dieselfde, so die noemer kan weggelaat word, solank sy beperking saamry:" }, ticks: ["s/f"] },
         { type: "step", text: { en: "2x² − 5x − 3 ≥ 0 &nbsp;&nbsp;;&nbsp;&nbsp; x ≠ −2", af: "2x² − 5x − 3 ≥ 0 &nbsp;&nbsp;;&nbsp;&nbsp; x ≠ −2" }, ticks: ["ca"] },
         { type: "step", text: { en: "(2x + 1)(x − 3) ≥ 0 &nbsp;&nbsp;&nbsp;CP: &nbsp;x = −1/2 &nbsp;or&nbsp; x = 3", af: "(2x + 1)(x − 3) ≥ 0 &nbsp;&nbsp;&nbsp;kritieke waardes: &nbsp;x = −1/2 &nbsp;of&nbsp; x = 3" }, ticks: ["ca"] },
-        { type: "answer", text: { en: "happy parabola, and the sign is ≥, so read OUTSIDE the bowl: &nbsp;&nbsp;∴&nbsp; x ≤ −1/2 &nbsp;&nbsp;or&nbsp;&nbsp; x ≥ 3 &nbsp;&nbsp;;&nbsp;&nbsp; x ≠ −2", af: "happy parabool, en die teken is ≥, so lees BUITE die bak: &nbsp;&nbsp;∴&nbsp; x ≤ −1/2 &nbsp;&nbsp;of&nbsp;&nbsp; x ≥ 3 &nbsp;&nbsp;;&nbsp;&nbsp; x ≠ −2" }, ticks: ["a"] },
+        { type: "answer", text: { en: "happy parabola, and the sign is ≥, so read OUTSIDE the bowl: &nbsp;&nbsp;∴&nbsp; x ≤ −1/2 &nbsp;&nbsp;or&nbsp;&nbsp; x ≥ 3 &nbsp;&nbsp;;&nbsp;&nbsp; x ≠ −2", af: "happy parabool, en die teken is ≥, so lees BUITE die bakkie: &nbsp;&nbsp;∴&nbsp; x ≤ −1/2 &nbsp;&nbsp;of&nbsp;&nbsp; x ≥ 3 &nbsp;&nbsp;;&nbsp;&nbsp; x ≠ −2" }, ticks: ["a"] },
         { type: "trap", text: {
           en: "WATCH OUT: the limit is not decoration on this one. &nbsp;x = −2&nbsp; sits right inside &nbsp;x ≤ −1/2, so leaving &nbsp;; x ≠ −2&nbsp; off really does make the answer wrong — you would be claiming a value at which the expression does not exist. And never cross-multiply an inequality by a denominator whose sign you have not proved.", af: "PASOP: die beperking is nie versiering hier nie. &nbsp;x = −2&nbsp; lê reg binne &nbsp;x ≤ −1/2, so as jy &nbsp;; x ≠ −2&nbsp; weglaat, is die antwoord regtig verkeerd: jy sou 'n waarde insluit waar die uitdrukking nie bestaan nie. En moet nooit 'n ongelykheid kruisvermenigvuldig met 'n noemer waarvan jy die teken nie bewys het nie.",
         } },

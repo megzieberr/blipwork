@@ -43,13 +43,13 @@ const SKILLS = {
     const graph = trigGraph(cv, { accent: ACC }).spec;
     if (cv.fn === "tan") {
       return mc("trigAmplitude", L(`${eqStr(cv)}<br>What is the <b>amplitude</b>?`, `${eqStr(cv)}<br>Wat is die <b>amplitude</b>?`),
-        L("undefined", "onbepaald"), pick3(L("undefined", "onbepaald"), [nstr(Math.abs(cv.a)), "1", degLabel(periodOf(cv)), nstr(2 * Math.abs(cv.a))]),
+        L("undefined", "ongedefinieerd"), pick3(L("undefined", "ongedefinieerd"), [nstr(Math.abs(cv.a)), "1", degLabel(periodOf(cv)), nstr(2 * Math.abs(cv.a))]),
         { graph, hint: L("Tangent has no maximum or minimum, so it has no amplitude.", "Die tan-grafiek het geen maksimum of minimum nie, dus het dit geen amplitude nie."),
-          answerLabel: L("Amplitude: undefined (tan has no max/min).", "Amplitude: onbepaald (tan het geen maks/min nie).") });
+          answerLabel: L("Amplitude: undefined (tan has no max/min).", "Amplitude: ongedefinieerd (tan het geen maks/min nie).") });
     }
     const A = amplitudeOf(cv);
     return mc("trigAmplitude", L(`${eqStr(cv)}<br>What is the <b>amplitude</b>?`, `${eqStr(cv)}<br>Wat is die <b>amplitude</b>?`),
-      ampStr(cv), pick3(ampStr(cv), [nstr(2 * A), nstr(Math.abs(cv.b)), nstr(A + Math.abs(cv.q || 0)), nstr(A + 1), nstr(A + 2), "1", L("undefined", "onbepaald")]),
+      ampStr(cv), pick3(ampStr(cv), [nstr(2 * A), nstr(Math.abs(cv.b)), nstr(A + Math.abs(cv.q || 0)), nstr(A + 1), nstr(A + 2), "1", L("undefined", "ongedefinieerd")]),
       { graph, hint: L("Amplitude = |a| (always positive). The sign of a only flips the graph.", "Amplitude = |a| (altyd positief). Die teken van a draai die grafiek net om."),
         answerLabel: L(`Amplitude = ${ampStr(cv)}.`, `Amplitude = ${ampStr(cv)}.`) });
   },
@@ -61,7 +61,7 @@ const SKILLS = {
     if (cv.fn === "tan") {
       const aT = Math.abs(cv.a), qT = cv.q || 0, half = 90 / Math.abs(cv.b);
       return mc("trigRange", L(`${eqStr(cv)}<br>What is the <b>range</b>?`, `${eqStr(cv)}<br>Wat is die <b>waardeversameling</b>?`),
-        L("y ∈ ℝ", "y ∈ ℝ"), pick3(L("y ∈ ℝ", "y ∈ ℝ"), [intervalStr(qT - aT, qT + aT), L("y ∈ [−1 ; 1]", "y ∈ [−1 ; 1]"), L("undefined", "onbepaald"), L(`y ∈ (−${half}° ; ${half}°)`, `y ∈ (−${half}° ; ${half}°)`)]),
+        L("y ∈ ℝ", "y ∈ ℝ"), pick3(L("y ∈ ℝ", "y ∈ ℝ"), [intervalStr(qT - aT, qT + aT), L("y ∈ [−1 ; 1]", "y ∈ [−1 ; 1]"), L("undefined", "ongedefinieerd"), L(`y ∈ (−${half}° ; ${half}°)`, `y ∈ (−${half}° ; ${half}°)`)]),
         { graph, hint: L("Tangent reaches every real y-value.", "Die tan-grafiek bereik elke reële y-waarde."), answerLabel: L("Range: y ∈ ℝ.", "Waardeversameling: y ∈ ℝ.") });
     }
     const A = amplitudeOf(cv), q = cv.q || 0;
@@ -111,7 +111,7 @@ const SKILLS = {
   readAmplitude: () => {
     const cv = randSC({ a: pick([1, 2, 3]), b: pick([1, 2]), q: pick([0, 1, -1, 2]) });
     const A = amplitudeOf(cv), q = cv.q || 0;
-    return mc("trigAmplitude", L("Read the <b>amplitude</b> off the graph (use the marked peak and trough).", "Lees die <b>amplitude</b> van die grafiek af (gebruik die gemerkte piek en trog)."),
+    return mc("trigAmplitude", L("Read the <b>amplitude</b> off the graph (use the marked peak and trough).", "Lees die <b>amplitude</b> van die grafiek af (gebruik die gemerkte piek en laagste punt)."),
       nstr(A), pick3(nstr(A), [nstr(2 * A), nstr(q + A), nstr(Math.abs(q)), nstr(A + 1), nstr(2 * A + 1), nstr(2 * A + 2)]),
       { graph: ampRangeGraph(cv, { accent: ACC }).spec,
         hint: L("Amplitude = (y max − y min) ÷ 2. Read y max and y min off the y-axis (the dashed guides).", "Amplitude = (y maks − y min) ÷ 2. Lees y maks en y min van die y-as af (die stippellyne)."),
@@ -122,10 +122,10 @@ const SKILLS = {
   readRange: () => {
     const cv = randSC({ a: pick([1, 2, 3]), b: pick([1, 2]), q: pick([0, 1, -1, 2]) });
     const A = amplitudeOf(cv), q = cv.q || 0;
-    return mc("trigRange", L("Read the <b>range</b> off the graph (the marked peak and trough).", "Lees die <b>waardeversameling</b> van die grafiek af (die gemerkte piek en trog)."),
+    return mc("trigRange", L("Read the <b>range</b> off the graph (the marked peak and trough).", "Lees die <b>waardeversameling</b> van die grafiek af (die gemerkte piek en laagste punt)."),
       rangeStr(cv), pick3(rangeStr(cv), [intervalStr(-A, A), intervalStr(q - A - 1, q + A + 1), intervalStr(q - 2 * A, q + 2 * A), intervalStr(q, q + A), L("y ∈ ℝ", "y ∈ ℝ")]),
       { graph: ampRangeGraph(cv, { accent: ACC }).spec,
-        hint: L("Range = from the lowest y-value (trough) up to the highest (peak).", "Waardeversameling = van die laagste y-waarde (trog) tot die hoogste (piek)."),
+        hint: L("Range = from the lowest y-value (trough) up to the highest (peak).", "Waardeversameling = van die laagste y-waarde (laagste punt) tot die hoogste (piek)."),
         answerLabel: L(`Range: ${rangeStr(cv)}.`, `Waardeversameling: ${rangeStr(cv)}.`) });
   },
 
@@ -137,8 +137,8 @@ const SKILLS = {
       prompt: L(`Does ${eqStr(cv)} have an amplitude?`, `Het ${eqStr(cv)} 'n amplitude?`),
       graph: trigGraph(cv, { accent: ACC }).spec, yes: false,
       hint: L("Amplitude needs a highest and lowest point. Tangent has neither.", "Amplitude het 'n hoogste en 'n laagste punt nodig. Die tan-grafiek het geen van die twee nie."),
-      answerLabel: L("No — tangent has no maximum or minimum, so its amplitude is undefined.", "Nee: tan het geen maksimum of minimum nie, dus is sy amplitude onbepaald."),
-      solution: [{ s: L("tan climbs without bound between its asymptotes, so there is no peak or trough — no amplitude.", "tan styg onbeperk tussen sy asimptote, dus is daar geen piek of trog nie: geen amplitude nie.") }],
+      answerLabel: L("No — tangent has no maximum or minimum, so its amplitude is undefined.", "Nee: tan het geen maksimum of minimum nie, dus is sy amplitude ongedefinieerd."),
+      solution: [{ s: L("tan climbs without bound between its asymptotes, so there is no peak or trough — no amplitude.", "tan styg onbeperk tussen sy asimptote, dus is daar geen piek of laagste punt nie: geen amplitude nie.") }],
     };
   },
 };

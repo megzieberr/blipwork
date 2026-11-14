@@ -57,8 +57,8 @@
  "eqn-nature-of-roots#56": "Reëel en ongelyk beteken Δ > 0, nie Δ = 0 nie. Gebruik dieselfde Δ, maar los hierdie keer 'n ongelykheid op.",
  "eqn-nature-of-roots#57": "reële en ongelyke wortels benodig Δ > 0:  16 − 8k > 0",
  "eqn-nature-of-roots#58": "−8k > −16",
- "eqn-nature-of-roots#59": "∴ k < 2   (deur 'n negatiewe getal te deel, draai die teken om)",
- "eqn-nature-of-roots#60": "ONTHOU: as jy 'n ongelykheid deur 'n NEGATIEWE getal deel (of vermenigvuldig), draai die teken om. −8k > −16 word k < 2, nie k > 2 nie — presies dieselfde reël as om enige ander ongelykheid op te los.",
+ "eqn-nature-of-roots#59": "∴ k < 2   (deur 'n negatiewe getal te deel, swaai die bekkie om)",
+ "eqn-nature-of-roots#60": "ONTHOU: as jy 'n ongelykheid deur 'n NEGATIEWE getal deel (of vermenigvuldig), swaai die bekkie om. −8k > −16 word k < 2, nie k > 2 nie — presies dieselfde reël as om enige ander ongelykheid op te los.",
  "eqn-nature-of-roots#61": "'Reëel en ongelyk' is Δ > 0, en 'gelyk' is Δ = 0 presies — saam gaan hierdie twee grense elke moontlike waarde van k in drie netjiese gebiede verdeel. Let noukeurig op die tekenomkering hier; dit is die een plek waar hierdie hele leer mense laat struikel.",
  "eqn-nature-of-roots#62": "Skryf dus, sonder verdere berekening, die waardes van k neer waarvoor die vergelyking nie-reële wortels het nie.",
  "eqn-nature-of-roots#63": "Nie-reëel is bloot alles wat (a) en (b) nog nie gedek het nie. Waar hou 'gelyk' by k = 2 en 'reëel, ongelyk' by k < 2 op?",
@@ -85,13 +85,13 @@
  "eqn-nature-of-roots#84": "= p² − 4p + (−2)² − (−2)² + 8",
  "eqn-nature-of-roots#85": "= (p − 2)² − 4 + 8",
  "eqn-nature-of-roots#86": "= (p − 2)² + 4",
- "eqn-nature-of-roots#87": "Dit is presies haar vierkant-voltooiing-metode van die Funksies/Vergelykings-werk — laat x en b/2 in 'n nuwe hakie val, maar hulle vierkante bly buite vassteek — behalwe dat die 'uitdrukking' waarop jy die vierkant voltooi hierdie keer Δ self is, nie die oorspronklike vergelyking nie. Dieselfde metode, 'n nuwe teiken.",
+ "eqn-nature-of-roots#87": "Dit is presies die vierkant-voltooiing-metode van die Funksies/Vergelykings-werk — laat x en b/2 in 'n nuwe hakie val, maar hulle vierkante bly buite vassteek — behalwe dat die 'uitdrukking' waarop jy die vierkant voltooi hierdie keer Δ self is, nie die oorspronklike vergelyking nie. Dieselfde metode, 'n nuwe teiken.",
  "eqn-nature-of-roots#88": "Bewys dus dat die vergelyking x² + px + (p − 2) = 0 reële wortels het vir ELKE reële waarde van p.",
  "eqn-nature-of-roots#89": "'n Gekwadreerde reële getal kan nooit negatief wees nie. Wat vertel dit jou van die kleinste moontlike waarde van (p − 2)² + 4?",
  "eqn-nature-of-roots#90": "(p − 2)² ≥ 0 vir elke reële waarde van p ('n vierkant kan nooit negatief wees nie)",
  "eqn-nature-of-roots#91": "dus Δ = (p − 2)² + 4 ≥ 0 + 4 = 4, wat beteken Δ ≥ 4 vir elke reële p",
  "eqn-nature-of-roots#92": "∴ aangesien Δ altyd ten minste 4 is, is Δ > 0 vir elke reële p, en het die vergelyking altyd reële wortels",
- "eqn-nature-of-roots#93": "Dit is haar ander kenmerkende aard-van-wortels-metode: in plaas daarvan om vir ewig een vir een waardes van p te toets, vind jy die KLEINSTE wat Δ ooit kan wees (deur die vierkant daarop te voltooi) en kyk of selfs daardie kleinste waarde nog positief is. Een ongelykheid bewys dit vir elke reële p op een slag.",
+ "eqn-nature-of-roots#93": "Dit is die ander kenmerkende aard-van-wortels-metode: in plaas daarvan om vir ewig een vir een waardes van p te toets, vind jy die KLEINSTE wat Δ ooit kan wees (deur die vierkant daarop te voltooi) en kyk of selfs daardie kleinste waarde nog positief is. Een ongelykheid bewys dit vir elke reële p op een slag.",
  "eqn-nature-of-roots#94": "Bepaal dus, of andersins, die waarde(s) van p waarvoor die vergelyking GELYKE wortels het. As geen sodanige waarde bestaan nie, verduidelik hoekom.",
  "eqn-nature-of-roots#95": "Gelyke wortels benodig Δ = 0. Stel (p − 2)² + 4 gelyk aan nul — waaraan sou (p − 2)² gelyk moes wees, en is dit moontlik vir 'n reële getal?",
  "eqn-nature-of-roots#96": "vir gelyke wortels, Δ = 0:  (p − 2)² + 4 = 0",
@@ -99,5 +99,5 @@
  "eqn-nature-of-roots#98": "'n gekwadreerde reële getal kan nooit gelyk wees aan 'n negatiewe getal nie, dus voldoen geen reële waarde van p hieraan nie",
  "eqn-nature-of-roots#99": "∴ die vergelyking het NOOIT gelyke wortels nie, vir enige reële waarde van p",
  "eqn-nature-of-roots#100": "ONTHOU: GELYKE wortels beteken Δ = 0 PRESIES — nie 'Δ kom naby nul nie'. Van (c) af weet jy Δ ≥ 4 altyd, so dit kan so laag as 4 gaan maar nooit 0 bereik nie. Moenie in die versoeking kom om p = 2 (waar Δ die kleinste is) as jou antwoord te gee nie — daardie waarde gee Δ = 4, reële en ONGELYKE wortels, nie gelyke wortels nie.",
- "eqn-nature-of-roots#101": "Hierdie deel is die beloning vir (b) en (c): sodra jy weet die MINIMUM waarde wat Δ ooit kan aanneem 4 is, word 'kan Δ = 0 gebeur' 'n een-lyn-toets in plaas van 'n vars berekening. Dit is presies hoekom sy jou die vierkant op Δ self laat voltooi, nie net op die oorspronklike vergelyking nie — dit verander 'n abstrakte 'vir elke p'-vraag in een konkrete getal waaruit jy kan redeneer."
+ "eqn-nature-of-roots#101": "Hierdie deel is die beloning vir (b) en (c): sodra jy weet die MINIMUM waarde wat Δ ooit kan aanneem 4 is, word 'kan Δ = 0 gebeur' 'n een-lyn-toets in plaas van 'n vars berekening. Dit is presies hoekom jy die vierkant op Δ self voltooi, nie net op die oorspronklike vergelyking nie — dit verander 'n abstrakte 'vir elke p'-vraag in een konkrete getal waaruit jy kan redeneer."
 }

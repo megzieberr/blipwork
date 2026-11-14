@@ -19,7 +19,7 @@ const R_LABEL = Object.fromEntries(Object.entries({
 
 /* ---------- which measure? (recall) ---------- */
 function genMeasure() {
-  const spread = [L("the range", "die omvang"), L("the interquartile range", "die interkwartielomvang"), L("the standard deviation", "die standaardafwyking")];
+  const spread = [L("the range", "die omvang"), L("the interquartile range", "die interkwartielvariasiewydte"), L("the standard deviation", "die standaardafwyking")];
   const centre = [L("the mean", "die gemiddelde"), L("the median", "die mediaan"), L("the mode", "die modus")];
   const ask = pick(["spread", "centre"]);
   const correctPool = ask === "spread" ? spread : centre;

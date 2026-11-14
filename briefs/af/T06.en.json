@@ -118,7 +118,7 @@
       ]
     },
     "exp-siblings-exponent-expressions#12": {
-      "en": "Cancelling is division, and you may only divide a whole top by a whole bottom. While the top is two separate things with a minus between them, the 5 to the m is not a factor of it and crossing it out would be cheating. Divorcing fixes that in one line: 5 to the m plus one is nothing more mysterious than 5 to the m times 5, and 5 to the m minus one is 5 to the m times a fifth. Now every term on top has a visible 5 to the m, so it can be bracketed out — caged, in her word — and only then is it a genuine factor of the whole top and the whole bottom. What is left is 5 take away a fifth, and the m has vanished completely: the answer is the same twenty-four fifths whatever m happens to be.",
+      "en": "Cancelling is division, and you may only divide a whole top by a whole bottom. While the top is two separate things with a minus between them, the 5 to the m is not a factor of it and crossing it out would be cheating. Divorcing fixes that in one line: 5 to the m plus one is nothing more mysterious than 5 to the m times 5, and 5 to the m minus one is 5 to the m times a fifth. Now every term on top has a visible 5 to the m, so it can be bracketed out — caged, as it is called — and only then is it a genuine factor of the whole top and the whole bottom. What is left is 5 take away a fifth, and the m has vanished completely: the answer is the same twenty-four fifths whatever m happens to be.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -208,7 +208,7 @@
       ]
     },
     "exp-siblings-exponent-expressions#21": {
-      "en": "Her notes call this an exam favourite, and the whole page exists to stop one reflex. Seeing 4 to the minus one plus 12 to the minus one underneath, the hand wants to fling both numbers to the top and write 4 plus 12. It cannot: flipping is a multiply-and-divide rule, and a plus sign is standing in the way. So rewrite the fraction as a division — 2 divided by whatever that bracket comes to — turn each depressed exponent into an honest fraction, and add them with a lowest common denominator. A quarter plus a twelfth is a third. Then dividing by a third is keep, flip, change: keep the 2, flip the third into three over one, change the divide into a times. Two times three is six.",
+      "en": "The notes call this an exam favourite, and the whole page exists to stop one reflex. Seeing 4 to the minus one plus 12 to the minus one underneath, the hand wants to fling both numbers to the top and write 4 plus 12. It cannot: flipping is a multiply-and-divide rule, and a plus sign is standing in the way. So rewrite the fraction as a division — 2 divided by whatever that bracket comes to — turn each depressed exponent into an honest fraction, and add them with a lowest common denominator. A quarter plus a twelfth is a third. Then dividing by a third is keep, flip, change: keep the 2, flip the third into three over one, change the divide into a times. Two times three is six.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -288,7 +288,7 @@
       ]
     },
     "exp-siblings-exponent-expressions#29": {
-      "en": "Nine, eight, six and twelve look like four different worlds, but they are all built out of twos and threes, and that is the only reason this can be done without a calculator. Prime factors are step one, every time. Once each base is a power of 2 or a power of 3, the brackets can be opened by multiplying exponents, and the whole expression becomes a pile of 2s over a pile of 2s and a pile of 3s over a pile of 3s. Then it is subtraction, and her layout is worth copying exactly: write the exponent arithmetic out on its own line inside the exponent before you work it out, because that is where sign mistakes get caught. The n disappears completely, and what survives is 2 to the minus two times 3, which flips into three quarters.",
+      "en": "Nine, eight, six and twelve look like four different worlds, but they are all built out of twos and threes, and that is the only reason this can be done without a calculator. Prime factors are step one, every time. Once each base is a power of 2 or a power of 3, the brackets can be opened by multiplying exponents, and the whole expression becomes a pile of 2s over a pile of 2s and a pile of 3s over a pile of 3s. Then it is subtraction, and the layout is worth copying exactly: write the exponent arithmetic out on its own line inside the exponent before you work it out, because that is where sign mistakes get caught. The n disappears completely, and what survives is 2 to the minus two times 3, which flips into three quarters.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -558,7 +558,7 @@
       ]
     },
     "exp-siblings-rational-exponents-numeric#3": {
-      "en": "Now read the exponent her way: <b>inside the √ is the top of the fraction, outside the √ is the bottom</b>. The bottom is the root, the top is the power.",
+      "en": "Now read the exponent this way: <b>inside the √ is the top of the fraction, outside the √ is the bottom</b>. The bottom is the root, the top is the power.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -568,7 +568,7 @@
       ]
     },
     "exp-siblings-rational-exponents-numeric#4": {
-      "en": "A fraction in the exponent is two instructions squashed into one symbol. The bottom number is a root and the top number is a power, so 25 to the three over two means take the square root of 25 and then cube it. Her memory hook is worth saying out loud every time: inside the root sign is the top of the fraction, outside the root sign is the bottom. The reason you break 25 into 5² first is that it turns the whole thing into one clean power law instead of two separate jobs — raising a power to a power just multiplies the exponents, and 2 times three over two is a plain 3. So the answer is 5³. You can also do it the long way, √25 = 5 and then 5³ = 125, and get exactly the same 125.",
+      "en": "A fraction in the exponent is two instructions squashed into one symbol. The bottom number is a root and the top number is a power, so 25 to the three over two means take the square root of 25 and then cube it. The trick is worth saying out loud every time: inside the root sign is the top of the fraction, outside the root sign is the bottom. The reason you break 25 into 5² first is that it turns the whole thing into one clean power law instead of two separate jobs — raising a power to a power just multiplies the exponents, and 2 times three over two is a plain 3. So the answer is 5³. You can also do it the long way, √25 = 5 and then 5³ = 125, and get exactly the same 125.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -638,7 +638,7 @@
       ]
     },
     "exp-siblings-rational-exponents-numeric#11": {
-      "en": "Two little laws, one after the other, and neither of them is difficult once you stop reading the minus sign as a subtraction. A negative exponent is her depressed exponent: it flips the number over the fraction bar and comes back up positive, so 36 to the minus one is one over 36. Then the square root is allowed to spread over a top and a bottom separately, because a root is really just a power and a power of a quotient hands the exponent to each base. Root of one is one, root of 36 is six, and the answer is one sixth. Notice that nothing anywhere in this question is negative — the sign lives in the exponent, and its only job is to say which way up the number goes.",
+      "en": "Two little laws, one after the other, and neither of them is difficult once you stop reading the minus sign as a subtraction. A negative exponent is a depressed exponent: it flips the number over the fraction bar and comes back up positive, so 36 to the minus one is one over 36. Then the square root is allowed to spread over a top and a bottom separately, because a root is really just a power and a power of a quotient hands the exponent to each base. Root of one is one, root of 36 is six, and the answer is one sixth. Notice that nothing anywhere in this question is negative — the sign lives in the exponent, and its only job is to say which way up the number goes.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -818,7 +818,7 @@
       ]
     },
     "exp-siblings-rational-exponents-numeric#29": {
-      "en": "WATCH OUT: (3⁻¹ + 6⁻¹)⁻² is <b>not</b> (3 + 6)². A depressed exponent may only be moved when the terms are multiplied — never across a + or a −. That single move is what her whole LCD page exists to stop.",
+      "en": "WATCH OUT: (3⁻¹ + 6⁻¹)⁻² is <b>not</b> (3 + 6)². A depressed exponent may only be moved when the terms are multiplied — never across a + or a −. That single move is what the whole LCD page exists to stop.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -828,7 +828,7 @@
       ]
     },
     "exp-siblings-rational-exponents-numeric#30": {
-      "en": "This is the question her notes call an exam favourite, and the trap is set in the first half second. Seeing 3 to the minus one plus 6 to the minus one, the hand wants to fling both numbers upstairs and write 3 plus 6. It cannot: flipping is a rule about multiplying and dividing, and there is a plus sign sitting in the way. So do the honest thing instead. Write each one as an ordinary fraction, a third and a sixth, find the lowest common denominator, and add them to get a half. Now the bracket holds one single number, the plus sign is gone, and the outside minus two is free to act: a flipped fraction turns a half upside down into two, and squaring gives four.",
+      "en": "This is the question the notes call an exam favourite, and the trap is set in the first half second. Seeing 3 to the minus one plus 6 to the minus one, the hand wants to fling both numbers upstairs and write 3 plus 6. It cannot: flipping is a rule about multiplying and dividing, and there is a plus sign sitting in the way. So do the honest thing instead. Write each one as an ordinary fraction, a third and a sixth, find the lowest common denominator, and add them to get a half. Now the bracket holds one single number, the plus sign is gone, and the outside minus two is free to act: a flipped fraction turns a half upside down into two, and squaring gives four.",
       "kind": "string",
       "slots": [
         "exam.en"

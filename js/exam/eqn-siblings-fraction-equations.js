@@ -72,7 +72,7 @@ const q1 = {
         { type: "answer", text: { en: "The denominator x may not be zero &nbsp;&nbsp;∴ x ≠ 0", af: "Die noemer x mag nie nul wees nie &nbsp;&nbsp;∴ x ≠ 0" }, ticks: ["a"] },
       ],
       esplain: {
-        en: "The limits line is the first thing on the page, before any solving happens, and it is a mark of its own in every one of her memos. It comes from the denominators and nowhere else: any value of x that would make a denominator zero has to be ruled out, because dividing by zero is undefined. Here there are two denominators. The 2 is a plain number and can never be zero, so it contributes nothing. The x can be zero, so it does — x may not be zero. Write it at the top of your page now, even when it looks obvious, because at the end you have to check your answer against it.", af: "Die beperkingsreël is die eerste ding op die bladsy, voordat enige oplossing gebeur, en dit is in elkeen van haar memo's 'n punt op sy eie. Dit kom van die noemers af en nêrens anders nie: enige waarde van x wat 'n noemer nul sou maak, moet uitgesluit word, want deling deur nul is onbepaald. Hier is daar twee noemers. Die 2 is 'n gewone getal en kan nooit nul wees nie, so dit dra niks by nie. Die x kan nul wees, so dit dra wel by: x mag nie nul wees nie. Skryf dit nou bo-aan jou bladsy, selfs as dit voor die hand liggend lyk, want aan die einde moet jy jou antwoord daarteen toets.",
+        en: "The limits line is the first thing on the page, before any solving happens, and it is a mark of its own in every one of the memos. It comes from the denominators and nowhere else: any value of x that would make a denominator zero has to be ruled out, because dividing by zero is undefined. Here there are two denominators. The 2 is a plain number and can never be zero, so it contributes nothing. The x can be zero, so it does — x may not be zero. Write it at the top of your page now, even when it looks obvious, because at the end you have to check your answer against it.", af: "Die beperkingsreël is die eerste ding op die bladsy, voordat enige oplossing gebeur, en dit is in elkeen van die memo's 'n punt op sy eie. Dit kom van die noemers af en nêrens anders nie: enige waarde van x wat 'n noemer nul sou maak, moet uitgesluit word, want deling deur nul is ongedefinieerd. Hier is daar twee noemers. Die 2 is 'n gewone getal en kan nooit nul wees nie, so dit dra niks by nie. Die x kan nul wees, so dit dra wel by: x mag nie nul wees nie. Skryf dit nou bo-aan jou bladsy, selfs as dit voor die hand liggend lyk, want aan die einde moet jy jou antwoord daarteen toets.",
       },
     },
     {
@@ -129,7 +129,7 @@ const q2 = {
         { type: "step", text: { en: "2 − x = −(x − 2), &nbsp;so &nbsp;3/(2 − x) = 3/(−(x − 2)) = −3/(x − 2)", af: "2 − x = −(x − 2), &nbsp;dus &nbsp;3/(2 − x) = 3/(−(x − 2)) = −3/(x − 2)" }, ticks: ["s/f"] },
         { type: "answer", text: { en: "Both denominators are now x − 2, which may not be zero &nbsp;&nbsp;∴ x ≠ 2", af: "Albei noemers is nou x − 2, wat nie nul mag wees nie &nbsp;&nbsp;∴ x ≠ 2" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "WATCH OUT: 2 − x is NOT the same as x − 2 — it is the negative of it. Taking the −1 out and carrying it up into the numerator is where the sign is won or lost, and it is the step she highlights in colour on her own page.", af: "PASOP: 2 − x is NIE dieselfde as x − 2 nie: dit is die negatief daarvan. Om die −1 uit te haal en dit na die teller op te dra, is waar die teken gewen of verloor word, en dit is die stap wat sy op haar eie bladsy in kleur uitlig.",
+          en: "WATCH OUT: 2 − x is NOT the same as x − 2 — it is the negative of it. Taking the −1 out and carrying it up into the numerator is where the sign is won or lost, and it is the step worth highlighting in colour.", af: "PASOP: 2 − x is NIE dieselfde as x − 2 nie: dit is die negatief daarvan. Om die −1 uit te haal en dit na die teller op te dra, is waar die teken gewen of verloor word, en dit is die stap wat dit werd is om in kleur uit te lig.",
         } },
       ],
       esplain: {
@@ -141,7 +141,7 @@ const q2 = {
       marks: 4,
       level: 2,
       prompt: {
-        en: "Hence solve for x.", af: "Los gevolglik op vir x.",
+        en: "Hence solve for x.", af: "Los vervolgens op vir x.",
       },
       hint: {
         en: "With both denominators the same, the left-hand side collapses into one fraction. Then multiply both sides by that denominator and solve the quadratic that appears.", af: "Met albei noemers dieselfde, smelt die linkerkant saam tot een breuk. Vermenigvuldig dan albei kante met daardie noemer en los die kwadratiese vergelyking op wat verskyn.",
@@ -181,7 +181,7 @@ const q3 = {
       marks: 2,
       level: 1,
       prompt: {
-        en: "Given: &nbsp;1/(x + 3) + 1/(x − 3) = 6/(x² − 9)<br><br>Factorise &nbsp;x² − 9, &nbsp;and hence write down the limits.", af: "Gegee: &nbsp;1/(x + 3) + 1/(x − 3) = 6/(x² − 9)<br><br>Faktoriseer &nbsp;x² − 9, &nbsp;en skryf gevolglik die beperkings neer.",
+        en: "Given: &nbsp;1/(x + 3) + 1/(x − 3) = 6/(x² − 9)<br><br>Factorise &nbsp;x² − 9, &nbsp;and hence write down the limits.", af: "Gegee: &nbsp;1/(x + 3) + 1/(x − 3) = 6/(x² − 9)<br><br>Faktoriseer &nbsp;x² − 9, &nbsp;en skryf vervolgens die beperkings neer.",
       },
       hint: {
         en: "x² − 9 is a difference of squares. Once it is in brackets, the forbidden values are whatever would make any denominator equal zero.", af: "x² − 9 is 'n verskil van twee vierkante. Sodra dit in hakies is, is die verbode waardes enigiets wat enige noemer gelyk aan nul sou maak.",
@@ -214,7 +214,7 @@ const q3 = {
         { type: "step", text: { en: "But x = 3 is a limit — it makes x − 3 and x² − 9 equal to zero, so it must be thrown away", af: "Maar x = 3 is 'n beperking: dit maak x − 3 en x² − 9 gelyk aan nul, dus moet dit weggegooi word" }, ticks: ["ca"] },
         { type: "answer", text: { en: "∴ the equation has NO solution — its only root is a forbidden value", af: "∴ die vergelyking het GEEN oplossing nie: sy enigste wortel is 'n verbode waarde" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "WATCH OUT: x = 3 solves the tidied-up equation perfectly, and it is still not an answer. Put it back into the equation you were GIVEN and the second fraction reads 1 divided by 0 — undefined. That is exactly why the limits line goes down first: the tidied-up equation has forgotten a rule that the original one never dropped.", af: "PASOP: x = 3 los die vereenvoudigde vergelyking perfek op, en dit is steeds nie 'n antwoord nie. Sit dit terug in die vergelyking wat vir jou GEGEE is, en die tweede breuk lees 1 gedeel deur 0: onbepaald. Dit is presies hoekom die beperkingsreël eerste neergeskryf word: die vereenvoudigde vergelyking het 'n reël vergeet wat die oorspronklike een nooit laat vaar het nie.",
+          en: "WATCH OUT: x = 3 solves the tidied-up equation perfectly, and it is still not an answer. Put it back into the equation you were GIVEN and the second fraction reads 1 divided by 0 — undefined. That is exactly why the limits line goes down first: the tidied-up equation has forgotten a rule that the original one never dropped.", af: "PASOP: x = 3 los die vereenvoudigde vergelyking perfek op, en dit is steeds nie 'n antwoord nie. Sit dit terug in die vergelyking wat vir jou GEGEE is, en die tweede breuk lees 1 gedeel deur 0: ongedefinieerd. Dit is presies hoekom die beperkingsreël eerste neergeskryf word: die vereenvoudigde vergelyking het 'n reël vergeet wat die oorspronklike een nooit laat vaar het nie.",
         } },
       ],
       esplain: {
@@ -249,7 +249,7 @@ const q4 = {
         en: "Each side has its own denominator, and each one gives its own forbidden value.", af: "Elke kant het sy eie noemer, en elkeen gee sy eie verbode waarde.",
       },
       memo: [
-        { type: "step", text: { en: "A fraction is undefined where its denominator is zero: &nbsp;x − 1 = 0 &nbsp;or&nbsp; x − 2 = 0", af: "'n Breuk is onbepaald waar sy noemer nul is: &nbsp;x − 1 = 0 &nbsp;of&nbsp; x − 2 = 0" }, ticks: ["ca"] },
+        { type: "step", text: { en: "A fraction is undefined where its denominator is zero: &nbsp;x − 1 = 0 &nbsp;or&nbsp; x − 2 = 0", af: "'n Breuk is ongedefinieerd waar sy noemer nul is: &nbsp;x − 1 = 0 &nbsp;of&nbsp; x − 2 = 0" }, ticks: ["ca"] },
         { type: "answer", text: { en: "limits: &nbsp;x ≠ 1 ; &nbsp;x ≠ 2", af: "beperkings: &nbsp;x ≠ 1 ; &nbsp;x ≠ 2" }, ticks: ["a"] },
       ],
       esplain: {
@@ -273,7 +273,7 @@ const q4 = {
         { type: "step", text: { en: "The x² terms are the same on both sides, so they cancel: &nbsp;2x − 8 = x − 2", af: "Die x²-terme is dieselfde aan albei kante, so hulle kanselleer: &nbsp;2x − 8 = x − 2" }, ticks: ["ca"] },
         { type: "answer", text: { en: "∴ x = 6 &nbsp;— and 6 is not a limit, so it stands", af: "∴ x = 6, &nbsp;en 6 is nie 'n beperking nie, so dit bly staan" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "REMEMBER: a fraction equation with exactly ONE fraction on each side may be cross-multiplied, and that is what the LCD step comes to here. The moment there are THREE terms, cross-multiplying stops working and the LCD is the only safe road — which is why her method always writes the LCD line, whatever the shape.", af: "ONTHOU: 'n breukvergelyking met presies EEN breuk aan elke kant mag kruisvermenigvuldig word, en dit is waarop die KGV-stap hier neerkom. Sodra daar DRIE terme is, werk kruisvermenigvuldiging nie meer nie en is die KGV die enigste veilige pad: dit is hoekom haar metode altyd die KGV-reël skryf, wat die vorm ook al is.",
+          en: "REMEMBER: a fraction equation with exactly ONE fraction on each side may be cross-multiplied, and that is what the LCD step comes to here. The moment there are THREE terms, cross-multiplying stops working and the LCD is the only safe road — which is why the method always writes the LCD line, whatever the shape.", af: "ONTHOU: 'n breukvergelyking met presies EEN breuk aan elke kant mag kruisvermenigvuldig word, en dit is waarop die KGV-stap hier neerkom. Sodra daar DRIE terme is, werk kruisvermenigvuldiging nie meer nie en is die KGV die enigste veilige pad: dit is hoekom die metode altyd die KGV-reël skryf, wat die vorm ook al is.",
         } },
       ],
       esplain: {

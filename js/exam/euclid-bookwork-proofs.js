@@ -210,7 +210,7 @@ const bw1 = {
           en: "WATCH OUT: <b>the construction line is a mark.</b> The printed figure never shows OA and OB — you draw them and you write “join OA and OB” as your first line. A proof that starts at “OA = OB” has already lost a mark for a line that takes three seconds.", af: "PASOP: <b>die konstruksielyn is 'n punt werd.</b> Die gedrukte figuur wys nooit OA en OB nie: jy trek hulle self en jy skryf “verbind OA en OB” as jou eerste reël. 'n Bewys wat by “OA = OB” begin, het reeds 'n punt verloor vir 'n lyn wat drie sekondes vat.",
         } },
         { type: "trap", text: {
-          en: "REMEMBER: congruency needs <b>three</b> facts and the right label. Right angle, hypotenuse, side &nbsp;⟹&nbsp; <b>RHS</b>. Writing SSS or SAS here scores nothing, even though the triangles really are congruent.", af: "ONTHOU: kongruensie het <b>drie</b> feite en die regte etiket nodig. Regte hoek, hipotenusa (skuinssy), sy &nbsp;⟹&nbsp; <b>RHS</b>. As jy hier SSS of SHS skryf, kry jy niks nie, al is die driehoeke regtig kongruent.",
+          en: "REMEMBER: congruency needs <b>three</b> facts and the right label. Right angle, hypotenuse, side &nbsp;⟹&nbsp; <b>RHS</b>. Writing SSS or SAS here scores nothing, even though the triangles really are congruent.", af: "ONTHOU: kongruensie het <b>drie</b> feite en die regte etiket nodig. Regte hoek, skuinssy, sy &nbsp;⟹&nbsp; <b>RHS</b>. As jy hier SSS of SHS skryf, kry jy niks nie, al is die driehoeke regtig kongruent.",
         } },
       ],
       esplain: {
@@ -385,10 +385,10 @@ const bw3 = {
         { type: "step", text: { en: "Let &nbsp;Â = x&nbsp; and &nbsp;Ĉ = y.", af: "Stel &nbsp;Â = x&nbsp; en &nbsp;Ĉ = y." },
           hl: { bare: true, construction: BW2_CON, angles: bw2Centre("1", "2").concat(BW2_XY) } },
         /* O-hat-1 stops being a name and becomes a value */
-        { type: "step", text: { en: "Ô₁ = 2x &nbsp;&nbsp;<i>(∠ at centre = 2 × ∠ at circumference)</i>", af: "Ô₁ = 2x &nbsp;&nbsp;<i>(Midpt∠ = 2 × Omtreks∠)</i>" }, ticks: ["ca"],
+        { type: "step", text: { en: "Ô₁ = 2x &nbsp;&nbsp;<i>(∠ at centre = 2 × ∠ at circumference)</i>", af: "Ô₁ = 2x &nbsp;&nbsp;<i>(Midpts ∠ = 2 x Omtreks ∠)</i>" }, ticks: ["ca"],
           hl: { bare: true, construction: BW2_CON, angles: bw2Centre("2x", "2").concat(BW2_XY) } },
         /* and so does O-hat-2 — from here the picture IS the proof */
-        { type: "step", text: { en: "Ô₂ = 2y &nbsp;&nbsp;<i>(∠ at centre = 2 × ∠ at circumference)</i>", af: "Ô₂ = 2y &nbsp;&nbsp;<i>(Midpt∠ = 2 × Omtreks∠)</i>" }, ticks: ["ca"],
+        { type: "step", text: { en: "Ô₂ = 2y &nbsp;&nbsp;<i>(∠ at centre = 2 × ∠ at circumference)</i>", af: "Ô₂ = 2y &nbsp;&nbsp;<i>(Midpts ∠ = 2 x Omtreks ∠)</i>" }, ticks: ["ca"],
           hl: { bare: true, construction: BW2_CON, angles: bw2Centre("2x", "2y").concat(BW2_XY) } },
         /* no `hl` on the next two: "they fill the revolution" and the
            algebra that follows add nothing a picture can show that the
@@ -476,7 +476,7 @@ const bw4 = {
   lostQuest: LOST_PENDING,
   marks: 6,
   intro: {
-    en: "In the diagram, O is the centre of the circle and &nbsp;SR&nbsp; is a tangent to the circle at T. &nbsp;TA is a chord, and B is a point on the circle in the alternate segment — the far side of TA from R.", af: "In die diagram is O die middelpunt van die sirkel en is &nbsp;SR&nbsp; 'n raaklyn aan die sirkel by T. &nbsp;TA is 'n koord, en B is 'n punt op die sirkel in die oorstaande segment: aan die ander kant van TA as R.",
+    en: "In the diagram, O is the centre of the circle and &nbsp;SR&nbsp; is a tangent to the circle at T. &nbsp;TA is a chord, and B is a point on the circle in the alternate segment — the far side of TA from R.", af: "In die diagram is O die middelpunt van die sirkel en is &nbsp;SR&nbsp; 'n raaklyn aan die sirkel by T. &nbsp;TA is 'n koord, en B is 'n punt op die sirkel in die t.o. ⊙ seg.: aan die ander kant van TA as R.",
   },
   diagram: {
     parts: {
@@ -510,7 +510,7 @@ const bw4 = {
       marks: 6,
       level: 1,
       prompt: {
-        en: "Prove the theorem which states that the angle between a tangent to a circle and a chord drawn from the point of contact is equal to the angle in the alternate segment. &nbsp;That is, prove that &nbsp;<b>∠ATR = ∠ABT</b>.", af: "Bewys die stelling wat sê dat die hoek tussen 'n raaklyn aan 'n sirkel en 'n koord wat vanuit die raakpunt getrek word, gelyk is aan die hoek in die oorstaande segment. &nbsp;Dit wil sê, bewys dat &nbsp;<b>∠ATR = ∠ABT</b>.",
+        en: "Prove the theorem which states that the angle between a tangent to a circle and a chord drawn from the point of contact is equal to the angle in the alternate segment. &nbsp;That is, prove that &nbsp;<b>∠ATR = ∠ABT</b>.", af: "Bewys die stelling wat sê dat die hoek tussen 'n raaklyn aan 'n sirkel en 'n koord wat vanuit die raakpunt getrek word, gelyk is aan die hoek in die t.o. ⊙ seg. &nbsp;Dit wil sê, bewys dat &nbsp;<b>∠ATR = ∠ABT</b>.",
       },
       hint: {
         en: "Start at T and draw the one line through the centre — a diameter. That hands you a right angle where it meets the tangent, and a second right angle at the far end of the chord. Everything else is angles of a triangle.", af: "Begin by T en trek die een lyn deur die middelpunt: 'n middellyn. Dit gee vir jou 'n regte hoek waar dit die raaklyn ontmoet, en 'n tweede regte hoek aan die verste ent van die koord. Al die res is hoeke van 'n driehoek.",

@@ -26,7 +26,7 @@ const SKILLS = {
               { s: L("Negative under the root → non-real; zero → the ± adds nothing; positive → two different answers", "Negatief onder die wortel → nie-reëel; nul → die ± voeg niks by nie; positief → twee verskillende antwoorde") }] },
       { q: L("What do the ROOTS of a quadratic look like on its graph?", "Hoe lyk die WORTELS van 'n kwadratiese vergelyking op die grafiek?"), correct: L("The x-intercepts — where the parabola cuts the x-axis", "Die x-afsnitte: waar die parabool die x-as sny"), wrongs: [L("The turning point", "Die draaipunt"), L("The y-intercept", "Die y-afsnit"), L("The axis of symmetry", "Die simmetrie-as")], ans: L("Roots = x-intercepts. That's why Δ (which counts the real roots) tells you how the parabola meets the x-axis.", "Wortels = x-afsnitte. Daarom sê Δ (wat die reële wortels tel) vir jou hoe die parabool die x-as ontmoet."),
         sol: [{ s: L("A root is an x that makes the expression equal 0", "'n Wortel is 'n x wat die uitdrukking gelyk aan 0 maak") },
-              { s: L("On the graph, y = 0 IS the x-axis", "Op die grafiek IS y = 0 die x-as"), r: L("her heading: nature of roots ↳ where the graph intersects the x-axis", "haar opskrif: aard van die wortels ↳ waar die grafiek die x-as sny") },
+              { s: L("On the graph, y = 0 IS the x-axis", "Op die grafiek IS y = 0 die x-as"), r: L("the heading: nature of roots ↳ where the graph intersects the x-axis", "die opskrif: aard van die wortels ↳ waar die grafiek die x-as sny") },
               { s: L("So the roots are exactly the x-intercepts, and counting them counts the crossings", "Dus is die wortels presies die x-afsnitte, en as jy hulle tel, tel jy die snypunte") }] },
     ];
     const it = pick(items);
@@ -68,7 +68,7 @@ const SKILLS = {
               : kind === "touch"
                 ? L("The ± must be adding nothing, so Δ = 0 — real, rational, EQUAL", "Die ± voeg niks by nie, dus Δ = 0: reëel, rasionaal, GELYK")
                 : L("That means a negative under the root: Δ < 0 — non-real / imaginary", "Dit beteken 'n negatief onder die wortel: Δ < 0, nie-reëel / imaginêr"),
-            r: L("her Δ table, read backwards from the picture", "haar Δ-tabel, agteruit gelees vanaf die prentjie") },
+            r: L("the Δ table, read backwards from the picture", "die Δ-tabel, agteruit gelees vanaf die prentjie") },
         ],
         graph: deltaGraph(kind) });
   },
@@ -115,7 +115,7 @@ const SKILLS = {
               : L(`Question 2 — is Δ a perfect square? ${C(d)} ${cat === "perfect" ? "is" : "is NOT"} one`, `Vraag 2: is Δ 'n volkome vierkant? ${C(d)} ${cat === "perfect" ? "is een" : "is NIE een nie"}`),
             r: d === 0 ? L("equal roots — the parabola touches the axis at its turning point", "gelyke wortels: die parabool raak die as by sy draaipunt")
                        : (cat === "perfect" ? L("so the root comes out whole: rational", "dus kom die wortel heel uit: rasionaal") : L("so a surd survives: irrational", "dus bly 'n wortelvorm oor: irrasionaal")) }]),
-          { s: `∴ ${correct}`, r: L("her exact wording from the Δ table", "haar presiese woorde uit die Δ-tabel") },
+          { s: `∴ ${correct}`, r: L("the exact wording from the Δ table", "die presiese woorde uit die Δ-tabel") },
         ] });
   },
 
@@ -137,7 +137,7 @@ const SKILLS = {
           { s: L(`Turn the words into a Δ statement before touching any algebra: ${it.want} → ${it.correct}`, `Maak die woorde 'n Δ-bewering voordat jy aan enige algebra raak: ${it.want} → ${it.correct}`) },
           { s: L("Then write Δ = b² − 4ac, substituting a, b and c with the parameter still in them", "Skryf dan Δ = b² − 4ac en vervang a, b en c met die parameter nog daarin") },
           { s: L(`Set that expression ${it.correct.includes("perfect") ? "greater than 0 (and check for a perfect square)" : it.correct.replace("Δ ", "")} and solve for the unknown`, `Stel daardie uitdrukking ${it.correct.includes("perfect") ? "groter as 0 (en kyk vir 'n volkome vierkant)" : it.correct.replace("Δ ", "")} en los op vir die onbekende`),
-            r: L("if you divide by a negative on the way, the inequality sign flips", "as jy op pad deur 'n negatief deel, draai die ongelykheidsteken om") },
+            r: L("if you divide by a negative on the way, the inequality sign flips", "as jy op pad deur 'n negatief deel, swaai die bekkie om") },
         ] });
   },
 
@@ -207,20 +207,20 @@ const SKILLS = {
   /* KNOW THE DIFFERENCE — the four words */
   knowDiff: () => {
     const items = [
-      { case: L(`<b>3ˣ = −1</b>`, `<b>3ˣ = −1</b>`), correct: L("No solution", "Geen oplossing"), wrongs: [L("Undefined", "Onbepaald"), L("Non-real", "Nie-reëel"), L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)")], why: L("A power with a positive base can never be negative — the statement can NEVER be true: no solution.", "'n Mag met 'n positiewe grondtal kan nooit negatief wees nie, dus kan die bewering NOOIT waar wees nie: geen oplossing.") },
-      { case: L(`<b>x ÷ 0</b> (a denominator equal to 0)`, `<b>x ÷ 0</b> ('n noemer gelyk aan 0)`), correct: L("Undefined", "Onbepaald"), wrongs: [L("No solution", "Geen oplossing"), L("Non-real", "Nie-reëel"), L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)")], why: L("Division by 0 is undefined — the ghost under the bed. Find it by setting the denominator = 0.", "Deling deur 0 is onbepaald: die spook onder die bed. Vind dit deur die noemer = 0 te stel.") },
-      { case: `<b>√(−4)</b>`, correct: L("Non-real", "Nie-reëel"), wrongs: [L("Undefined", "Onbepaald"), L("No solution", "Geen oplossing"), L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)")], why: L("A negative under an even root has no real value → non-real. Find it by setting the inside of the root < 0.", "'n Negatief onder 'n ewe wortel het geen reële waarde nie → nie-reëel. Vind dit deur die binnekant van die wortel < 0 te stel.") },
-      { case: L("An answer from a surd equation that FAILS the test in the original equation", "'n Antwoord van 'n wortelvormvergelyking wat die toets in die oorspronklike vergelyking DRUIP"), correct: L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)"), wrongs: [L("Undefined", "Onbepaald"), L("Non-real", "Nie-reëel"), L("No solution", "Geen oplossing")], why: L("Squaring can invent extra answers. A candidate that fails the original equation is rejected: N.A.", "Kwadreer kan ekstra antwoorde uitdink. 'n Kandidaat wat nie in die oorspronklike vergelyking werk nie, word verwerp: n.v.t.") },
-      { case: L("An answer that equals one of the fraction equation's restrictions", "'n Antwoord wat gelyk is aan een van die breukvergelyking se beperkings"), correct: L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)"), wrongs: [L("Undefined", "Onbepaald"), L("Non-real", "Nie-reëel"), L("No solution", "Geen oplossing")], why: L("The value itself is rejected — mark it N.A. and keep only the valid answer(s).", "Die waarde self word verwerp: merk dit n.v.t. en hou net die geldige antwoord(e).") },
+      { case: L(`<b>3ˣ = −1</b>`, `<b>3ˣ = −1</b>`), correct: L("No solution", "Geen oplossing"), wrongs: [L("Undefined", "Ongedefinieerd"), L("Non-real", "Nie-reëel"), L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)")], why: L("A power with a positive base can never be negative — the statement can NEVER be true: no solution.", "'n Mag met 'n positiewe grondtal kan nooit negatief wees nie, dus kan die bewering NOOIT waar wees nie: geen oplossing.") },
+      { case: L(`<b>x ÷ 0</b> (a denominator equal to 0)`, `<b>x ÷ 0</b> ('n noemer gelyk aan 0)`), correct: L("Undefined", "Ongedefinieerd"), wrongs: [L("No solution", "Geen oplossing"), L("Non-real", "Nie-reëel"), L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)")], why: L("Division by 0 is undefined — the ghost under the bed. Find it by setting the denominator = 0.", "Deling deur 0 is ongedefinieerd: die spook onder die bed. Vind dit deur die noemer = 0 te stel.") },
+      { case: `<b>√(−4)</b>`, correct: L("Non-real", "Nie-reëel"), wrongs: [L("Undefined", "Ongedefinieerd"), L("No solution", "Geen oplossing"), L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)")], why: L("A negative under an even root has no real value → non-real. Find it by setting the inside of the root < 0.", "'n Negatief onder 'n ewe wortel het geen reële waarde nie → nie-reëel. Vind dit deur die binnekant van die wortel < 0 te stel.") },
+      { case: L("An answer from a surd equation that FAILS the test in the original equation", "'n Antwoord van 'n wortelvormvergelyking wat die toets in die oorspronklike vergelyking DRUIP"), correct: L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)"), wrongs: [L("Undefined", "Ongedefinieerd"), L("Non-real", "Nie-reëel"), L("No solution", "Geen oplossing")], why: L("Squaring can invent extra answers. A candidate that fails the original equation is rejected: N.A.", "Kwadrering kan opgemaakte wortels gee: hy lieg! 'n Kandidaat wat nie in die oorspronklike vergelyking werk nie, word verwerp: n.v.t.") },
+      { case: L("An answer that equals one of the fraction equation's restrictions", "'n Antwoord wat gelyk is aan een van die breukvergelyking se beperkings"), correct: L("Not applicable (N.A.)", "Nie van toepassing (n.v.t.)"), wrongs: [L("Undefined", "Ongedefinieerd"), L("Non-real", "Nie-reëel"), L("No solution", "Geen oplossing")], why: L("The value itself is rejected — mark it N.A. and keep only the valid answer(s).", "Die waarde self word verwerp: merk dit n.v.t. en hou net die geldige antwoord(e).") },
     ];
     const it = pick(items);
     return mc(DIF, L(`KNOW THE DIFFERENCE: which word describes this?<br>${it.case}`, `KEN DIE VERSKIL: watter woord beskryf dit?<br>${it.case}`), it.correct, it.wrongs,
-      { hint: L("No solution = never true. Undefined = denominator 0. Non-real = negative under √. N.A. = a rejected candidate answer.", "Geen oplossing = nooit waar nie. Onbepaald = noemer 0. Nie-reëel = negatief onder √. n.v.t. = 'n verwerpte kandidaat-antwoord."),
+      { hint: L("No solution = never true. Undefined = denominator 0. Non-real = negative under √. N.A. = a rejected candidate answer.", "Geen oplossing = nooit waar nie. Ongedefinieerd = noemer 0. Nie-reëel = negatief onder √. n.v.t. = 'n verwerpte kandidaat-antwoord."),
         answerLabel: it.why,
         solution: [
           { s: L("Run the four words in order and see which one this case actually fits", "Gaan die vier woorde in volgorde deur en kyk watter een regtig by hierdie geval pas") },
-          { s: L("No solution = the statement can never be true · undefined = a denominator hits 0 · non-real = a negative sits under an even root · N.A. = a candidate answer that fails the original", "Geen oplossing = die bewering kan nooit waar wees nie · onbepaald = 'n noemer word 0 · nie-reëel = 'n negatief sit onder 'n ewe wortel · n.v.t. = 'n kandidaat-antwoord wat nie in die oorspronklike werk nie") },
-          { s: it.why, r: L("the four are not interchangeable — she gives this its own titled box", "die vier is nie uitruilbaar nie: sy gee dit sy eie blokkie met 'n opskrif") },
+          { s: L("No solution = the statement can never be true · undefined = a denominator hits 0 · non-real = a negative sits under an even root · N.A. = a candidate answer that fails the original", "Geen oplossing = die bewering kan nooit waar wees nie · ongedefinieerd = 'n noemer word 0 · nie-reëel = 'n negatief sit onder 'n ewe wortel · n.v.t. = 'n kandidaat-antwoord wat nie in die oorspronklike werk nie") },
+          { s: it.why, r: L("the four are not interchangeable — this gets its own titled box", "die vier is nie uitruilbaar nie: dit kry sy eie blokkie met 'n opskrif") },
         ] });
   },
 
@@ -231,13 +231,13 @@ const SKILLS = {
     const ask = pick(["undef", "nonreal"]);
     const expr = L(`√(x + ${C(n)}) / (x + ${C(m)})`, `√(x + ${C(n)}) / (x + ${C(m)})`);
     if (ask === "undef") {
-      return mc(DIF, L(`For which x is <b>${expr}</b> UNDEFINED?`, `Vir watter x is <b>${expr}</b> ONBEPAALD?`),
+      return mc(DIF, L(`For which x is <b>${expr}</b> UNDEFINED?`, `Vir watter x is <b>${expr}</b> Ongedefinieerd?`),
         L(`x = −${C(m)} (the denominator becomes 0)`, `x = −${C(m)} (die noemer word 0)`),
         [L(`x &lt; −${C(n)} (inside of the root negative)`, `x &lt; −${C(n)} (binnekant van die wortel negatief)`), L(`x = −${C(n)}`, `x = −${C(n)}`), L(`x = ${C(m)}`, `x = ${C(m)}`)],
-        { hint: L("Undefined is about the BOTTOM: set the denominator equal to 0.", "Onbepaald gaan oor die ONDERKANT: stel die noemer gelyk aan 0."),
-          answerLabel: L(`Undefined = denominator 0: x + ${C(m)} = 0 → x = −${C(m)}. (x < −${C(n)} is where it's NON-real — a different question!)`, `Onbepaald = noemer 0: x + ${C(m)} = 0 → x = −${C(m)}. (x < −${C(n)} is waar dit NIE-REËEL is: 'n ander vraag!)`),
+        { hint: L("Undefined is about the BOTTOM: set the denominator equal to 0.", "Ongedefinieerd gaan oor die ONDERKANT: stel die noemer gelyk aan 0."),
+          answerLabel: L(`Undefined = denominator 0: x + ${C(m)} = 0 → x = −${C(m)}. (x < −${C(n)} is where it's NON-real — a different question!)`, `Ongedefinieerd = noemer 0: x + ${C(m)} = 0 → x = −${C(m)}. (x < −${C(n)} is waar dit NIE-REËEL is: 'n ander vraag!)`),
           solution: [
-            { s: L("Undefined has one cause only: dividing by 0 — the ghost under the bed", "Onbepaald het net een oorsaak: deel deur 0, die spook onder die bed") },
+            { s: L("Undefined has one cause only: dividing by 0 — the ghost under the bed", "Ongedefinieerd het net een oorsaak: deel deur 0, die spook onder die bed") },
             { s: L(`So look at the BOTTOM and set it to 0: x + ${C(m)} = 0`, `Kyk dus na die ONDERKANT en stel dit gelyk aan 0: x + ${C(m)} = 0`) },
             { s: L(`x = −${C(m)}`, `x = −${C(m)}`), r: L(`the root is a different question — that one gives NON-real, at x &lt; −${C(n)}`, `die wortel is 'n ander vraag: daardie een gee NIE-REËEL, by x &lt; −${C(n)}`) },
           ] });
@@ -246,11 +246,11 @@ const SKILLS = {
       L(`x &lt; −${C(n)} (the inside of the root is negative)`, `x &lt; −${C(n)} (die binnekant van die wortel is negatief)`),
       [L(`x = −${C(m)} (denominator 0)`, `x = −${C(m)} (noemer 0)`), L(`x > −${C(n)}`, `x > −${C(n)}`), L(`x = −${C(n)}`, `x = −${C(n)}`)],
       { hint: L("Non-real is about the ROOT: set what's under it less than 0.", "Nie-reëel gaan oor die WORTEL: stel wat daaronder is kleiner as 0."),
-        answerLabel: L(`Non-real = negative inside the root: x + ${C(n)} < 0 → x < −${C(n)}. (x = −${C(m)} is where it's UNDEFINED — a different question!)`, `Nie-reëel = negatief binne die wortel: x + ${C(n)} < 0 → x < −${C(n)}. (x = −${C(m)} is waar dit ONBEPAALD is: 'n ander vraag!)`),
+        answerLabel: L(`Non-real = negative inside the root: x + ${C(n)} < 0 → x < −${C(n)}. (x = −${C(m)} is where it's UNDEFINED — a different question!)`, `Nie-reëel = negatief binne die wortel: x + ${C(n)} < 0 → x < −${C(n)}. (x = −${C(m)} is waar dit Ongedefinieerd is: 'n ander vraag!)`),
         solution: [
           { s: L("Non-real has one cause only: a negative sitting under an even root", "Nie-reëel het net een oorsaak: 'n negatief wat onder 'n ewe wortel sit") },
           { s: L(`So look INSIDE the root and make it negative: x + ${C(n)} &lt; 0`, `Kyk dus BINNE die wortel en maak dit negatief: x + ${C(n)} &lt; 0`) },
-          { s: L(`x &lt; −${C(n)}`, `x &lt; −${C(n)}`), r: L(`the denominator is a different question — that one gives UNDEFINED, at x = −${C(m)}`, `die noemer is 'n ander vraag: daardie een gee ONBEPAALD, by x = −${C(m)}`) },
+          { s: L(`x &lt; −${C(n)}`, `x &lt; −${C(n)}`), r: L(`the denominator is a different question — that one gives UNDEFINED, at x = −${C(m)}`, `die noemer is 'n ander vraag: daardie een gee Ongedefinieerd, by x = −${C(m)}`) },
         ] });
   },
 };

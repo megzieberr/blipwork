@@ -44,7 +44,7 @@ const SKILLS = {
 
   nMeaning: () => mc(CL,
     L("In <b>1 + i_eff = (1 + i_nom/n)ⁿ</b>, what is <b>n</b>?", "In <b>1 + i_eff = (1 + i_nom/n)ⁿ</b>, wat is <b>n</b>?"),
-    L("the number of compounding periods per year", "die aantal samestellingsperiodes per jaar"),
+    L("the number of compounding periods per year", "die aantal saamgestelde periodes per jaar"),
     [L("the number of years", "die aantal jare"), L("the principal amount", "die hoofsom"), L("the effective rate", "die effektiewe koers")],
     { hint: L("For monthly compounding n = 12; quarterly n = 4.", "Vir maandelikse samestelling is n = 12; kwartaalliks n = 4.") }),
 

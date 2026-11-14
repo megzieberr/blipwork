@@ -147,7 +147,7 @@
       ]
     },
     "exp-level4#15": {
-      "en": "Her four no-answer words each have exactly one job, and undefined is the one reserved for dividing by zero. So this part is not asking you to look at the root at all — it is asking which value of x makes the bottom of the fraction disappear. Set the denominator equal to zero and solve, and x equals five falls straight out. Writing non-real here would be wrong even though there is a root in the question, because non-real belongs to a negative under an even root, which is a different failure altogether. Getting the word right is half of what this kind of question is testing.",
+      "en": "The four no-answer words each have exactly one job, and undefined is the one reserved for dividing by zero. So this part is not asking you to look at the root at all — it is asking which value of x makes the bottom of the fraction disappear. Set the denominator equal to zero and solve, and x equals five falls straight out. Writing non-real here would be wrong even though there is a root in the question, because non-real belongs to a negative under an even root, which is a different failure altogether. Getting the word right is half of what this kind of question is testing.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -287,7 +287,7 @@
       ]
     },
     "exp-level4#29": {
-      "en": "The word real is doing two jobs at once, and that is exactly why this one is starred. For the expression to be a real number, the root has to be real, which needs whatever is under it to be zero or positive, giving x greater than or equal to two. But it also has to exist at all, which needs the bottom not to be zero, giving x not equal to five. Now look carefully at how those two sit together. Five is bigger than two, so it is sitting right inside the interval you just found — the second condition does not come free, it has to be written down separately and punched out of the answer. Her house style puts that restriction after a semicolon, and a marker looks for it.",
+      "en": "The word real is doing two jobs at once, and that is exactly why this one is starred. For the expression to be a real number, the root has to be real, which needs whatever is under it to be zero or positive, giving x greater than or equal to two. But it also has to exist at all, which needs the bottom not to be zero, giving x not equal to five. Now look carefully at how those two sit together. Five is bigger than two, so it is sitting right inside the interval you just found — the second condition does not come free, it has to be written down separately and punched out of the answer. The house style puts that restriction after a semicolon, and a marker looks for it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -377,7 +377,7 @@
       ]
     },
     "exp-level4#38": {
-      "en": "Two whole topics are folded into one line here, and the way through is to deal with them one at a time rather than both at once. Naming 2 to the x as K removes the exponent problem completely: what is left is an ordinary surd equation, root of K plus five equals K minus one. From there it is her usual routine — the root is already by itself, so square both sides with brackets on both, tidy up into a quadratic and factorise. Then the walk back. K equals four is fine and gives x equals two. K equals minus one is not: a positive base raised to any power stays positive, so that branch is no solution, not a forgotten answer. And because squaring can create false roots, the surviving answer still has to be tested in the equation you started with.",
+      "en": "Two whole topics are folded into one line here, and the way through is to deal with them one at a time rather than both at once. Naming 2 to the x as K removes the exponent problem completely: what is left is an ordinary surd equation, root of K plus five equals K minus one. From there it is the usual routine — the root is already by itself, so square both sides with brackets on both, tidy up into a quadratic and factorise. Then the walk back. K equals four is fine and gives x equals two. K equals minus one is not: a positive base raised to any power stays positive, so that branch is no solution, not a forgotten answer. And because squaring can create false roots, the surviving answer still has to be tested in the equation you started with.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -507,7 +507,7 @@
       ]
     },
     "exp-level4#51": {
-      "en": "Taking a square root and then a cube root sounds like two separate jobs, and it is really one: the indexes multiply, so a cube root of a square root is a sixth root. Written as an exponent that is 64 to the power one sixth, because the bottom number of a fractional exponent is always the root. From there, prime factors do the rest of the work — 64 is 2 to the sixth, and taking the sixth root of 2 to the sixth simply cancels the six against the sixth, leaving 2. It is also worth noticing that the order does not matter: the square root of the cube root of 64 gives exactly the same 2, which is one of the surd laws written on her page.",
+      "en": "Taking a square root and then a cube root sounds like two separate jobs, and it is really one: the indexes multiply, so a cube root of a square root is a sixth root. Written as an exponent that is 64 to the power one sixth, because the bottom number of a fractional exponent is always the root. From there, prime factors do the rest of the work — 64 is 2 to the sixth, and taking the sixth root of 2 to the sixth simply cancels the six against the sixth, leaving 2. It is also worth noticing that the order does not matter: the square root of the cube root of 64 gives exactly the same 2, which is one of the surd laws.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -537,7 +537,7 @@
       ]
     },
     "exp-level4#54": {
-      "en": "Part (a) worked because everything in sight was positive. Put a minus in front of the 64 and the two roots part company completely. A sixth root asks for a number that, multiplied by itself six times, gives minus sixty-four — and six is even, so whatever that number was, positive or negative, the answer would come out positive. No real number can do it, so the expression is non-real. A cube root asks for a number multiplied by itself three times, and three is odd, so a negative stays negative: minus four times minus four times minus four really is minus sixty-four. That is the whole of her negatives box in two lines, and the deciding factor is only ever whether the root is even or odd.",
+      "en": "Part (a) worked because everything in sight was positive. Put a minus in front of the 64 and the two roots part company completely. A sixth root asks for a number that, multiplied by itself six times, gives minus sixty-four — and six is even, so whatever that number was, positive or negative, the answer would come out positive. No real number can do it, so the expression is non-real. A cube root asks for a number multiplied by itself three times, and three is odd, so a negative stays negative: minus four times minus four times minus four really is minus sixty-four. That is the whole of the negatives box in two lines, and the deciding factor is only ever whether the root is even or odd.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -587,7 +587,7 @@
       ]
     },
     "exp-level4#59": {
-      "en": "The exponent two over three is a cube root and then a square, and the neatest way to peel it off is to raise both sides to its upside-down version, three over two, because two thirds times three halves is exactly one. That leaves a bare x on the left. The right-hand side becomes 25 to the three over two, which is the square root of 25, cubed, so 125. Now the part that is easy to miss. Because the top of the original exponent is even, the left-hand side squares something at the end, and squaring hides a sign — so a negative x works just as well as a positive one. Her rule is to look at that numerator and nothing else: even numerator, put a ±. The check confirms it, and it is worth writing down.",
+      "en": "The exponent two over three is a cube root and then a square, and the neatest way to peel it off is to raise both sides to its upside-down version, three over two, because two thirds times three halves is exactly one. That leaves a bare x on the left. The right-hand side becomes 25 to the three over two, which is the square root of 25, cubed, so 125. Now the part that is easy to miss. Because the top of the original exponent is even, the left-hand side squares something at the end, and squaring hides a sign — so a negative x works just as well as a positive one. The rule is to look at that numerator and nothing else: even numerator, put a ±. The check confirms it, and it is worth writing down.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -627,7 +627,7 @@
       ]
     },
     "exp-level4#63": {
-      "en": "Part (a) is the reason this one is easy, if you read the exponent the same way. Two over three means take the cube root first, then square the result. The cube root is perfectly happy with a negative x, so nothing goes wrong there — but the squaring at the end is a one-way door: squares are never negative. So the left-hand side can be zero or positive and nothing else, and asking it to equal minus twenty-five is asking for something impossible. That is her third no-answer word: no solution. Notice how differently the same equation behaves with an odd numerator — x to the one third equals minus twenty-five has a perfectly ordinary answer, because nothing gets squared on the way.",
+      "en": "Part (a) is the reason this one is easy, if you read the exponent the same way. Two over three means take the cube root first, then square the result. The cube root is perfectly happy with a negative x, so nothing goes wrong there — but the squaring at the end is a one-way door: squares are never negative. So the left-hand side can be zero or positive and nothing else, and asking it to equal minus twenty-five is asking for something impossible. That is the third no-answer word: no solution. Notice how differently the same equation behaves with an odd numerator — x to the one third equals minus twenty-five has a perfectly ordinary answer, because nothing gets squared on the way.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -927,7 +927,7 @@
       ]
     },
     "exp-no-solution-and-strategy#30": {
-      "en": "REMEMBER: a positive base can never reach a negative value, so 2<sup>x</sup> = −1 has <b>no solution</b>. Know which of her four words you need: “no solution” for this; “undefined” only for dividing by zero; “non-real” only for an even root of a negative; “N.A.” only for a surd-equation root that fails the test.",
+      "en": "REMEMBER: a positive base can never reach a negative value, so 2<sup>x</sup> = −1 has <b>no solution</b>. Know which of the four words you need: “no solution” for this; “undefined” only for dividing by zero; “non-real” only for an even root of a negative; “N.A.” only for a surd-equation root that fails the test.",
       "kind": "string",
       "slots": [
         "exam.en"

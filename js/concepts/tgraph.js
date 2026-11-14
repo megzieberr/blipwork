@@ -30,14 +30,14 @@ export const CONCEPTS_TGRAPH = {
       <p>Every graph is written as <b>y = a·sin b(x − p) + q</b> — cos and tan use the same form:</p>
       <ul>
         <li><b>a</b> — sets the amplitude: its <b>size</b> |a| is the height from the midline to a peak. A <b>negative a</b> flips the graph upside-down.</li>
-        <li><b>b</b> — squashes the graph sideways: a bigger b means more cycles (a shorter graph).</li>
+        <li><b>b</b> — squishes the graph sideways: a bigger b means more cycles (a shorter graph).</li>
         <li><b>q</b> — slides the whole graph up (q &gt; 0) or down (q &lt; 0). The midline becomes y = q.</li>
       </ul>
       <div class="eg">y = 2sin x is twice as tall as sin x; y = −sin x is sin x flipped; y = sin x + 3 sits 3 units higher.</div>`, `
       <p>Elke grafiek word geskryf as <b>y = a·sin b(x − p) + q</b>; cos en tan gebruik dieselfde vorm:</p>
       <ul>
         <li><b>a</b>: bepaal die amplitude; sy <b>grootte</b> |a| is die hoogte van die middelste lyn tot by 'n piek. 'n <b>Negatiewe a</b> draai die grafiek onderstebo.</li>
-        <li><b>b</b>: druk die grafiek horisontaal saam; 'n groter b gee meer siklusse ('n korter grafiek).</li>
+        <li><b>b</b>: squish die grafiek horisontaal; 'n groter b gee meer siklusse ('n korter grafiek).</li>
         <li><b>q</b>: skuif die hele grafiek op (q &gt; 0) of af (q &lt; 0). Die middelste lyn word y = q.</li>
       </ul>
       <div class="eg">y = 2sin x is twee keer so hoog soos sin x; y = −sin x is sin x onderstebo; y = sin x + 3 lê 3 eenhede hoër.</div>`),
@@ -63,8 +63,8 @@ export const CONCEPTS_TGRAPH = {
       <div class="eg">y = −3cos x → amplitude 3.  y = ½sin x → amplitude ½.  y = tan 2x → undefined.</div>`, `
       <p>Die <b>amplitude</b> is die hoogte van die middelste lyn op tot by 'n piek: altyd positief.</p>
       <div class="formula">amplitude = |a| = (y maks − y min) ÷ 2</div>
-      <p>Die teken van a draai net die grafiek onderstebo; dit verander nie die amplitude nie. <b>Tan het geen amplitude nie</b> (dit het geen maksimum of minimum nie): sy amplitude is onbepaald.</p>
-      <div class="eg">y = −3cos x → amplitude 3.  y = ½sin x → amplitude ½.  y = tan 2x → onbepaald.</div>`),
+      <p>Die teken van a draai net die grafiek onderstebo; dit verander nie die amplitude nie. <b>Tan het geen amplitude nie</b> (dit het geen maksimum of minimum nie): sy amplitude is ongedefinieerd.</p>
+      <div class="eg">y = −3cos x → amplitude 3.  y = ½sin x → amplitude ½.  y = tan 2x → ongedefinieerd.</div>`),
   },
   trigRange: {
     title: L("Range", "Waardeversameling"),
@@ -121,7 +121,7 @@ export const CONCEPTS_TGRAPH = {
       <p>tan x = sin x ÷ cos x, dus:</p>
       <ul>
         <li><b>x-afsnitte</b> waar die teller nul is: sin x = 0 (by 0°, 180°, 360°, …).</li>
-        <li><b>Asimptote</b> waar die noemer nul is: cos x = 0 (by 90°, 270°, …); die grafiek is daar onbepaald.</li>
+        <li><b>Asimptote</b> waar die noemer nul is: cos x = 0 (by 90°, 270°, …); die grafiek is daar ongedefinieerd.</li>
       </ul>
       <div class="formula">periode = 180°   ·   asimptote is 180° uitmekaar   ·   waardeversameling y ∈ ℝ</div>
       <p>Dit het geen amplitude nie: daar is geen hoogste of laagste punt nie.</p>`),

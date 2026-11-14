@@ -134,11 +134,11 @@ const t1q4 = {
         en: "Domain is the x-values that are allowed. There is exactly one x this graph cannot cope with — find it by asking what would make the denominator zero.", af: "Definisieversameling is die x-waardes wat toegelaat word. Daar is presies een x waarmee hierdie grafiek nie kan klaarkom nie: vind dit deur te vra wat die noemer nul sou maak.",
       },
       memo: [
-        { type: "step", text: { en: "The graph is undefined where the denominator is zero: x + 2 = 0.", af: "Die grafiek is onbepaald waar die noemer nul is: x + 2 = 0." } },
+        { type: "step", text: { en: "The graph is undefined where the denominator is zero: x + 2 = 0.", af: "Die grafiek is ongedefinieerd waar die noemer nul is: x + 2 = 0." } },
         { type: "answer", text: { en: "x ∈ ℝ ; x ≠ −2", af: "x ∈ ℝ ; x ≠ −2" }, ticks: ["a"] },
       ],
       esplain: {
-        en: "Domain means “which x-values may I feed in”. For a hyperbola the answer is always “all of them except the one that breaks the fraction”, and that one is the vertical asymptote — the same x = −2 that's h's own asymptote. Note how it is written: all the real numbers first, then the restriction riding after a semicolon. That semicolon-then-restriction layout is the one she marks.", af: "Definisieversameling beteken “watter x-waardes mag ek invoer”. Vir 'n hiperbool is die antwoord altyd “almal behalwe die een wat die breuk breek”, en daardie een is die vertikale asimptoot: dieselfde x = −2 wat h se eie asimptoot is. Let op hoe dit geskryf word: eers al die reële getalle, dan die beperking ná 'n kommapunt. Dit is die uitleg met die beperking ná die kommapunt wat sy nasien.",
+        en: "Domain means “which x-values may I feed in”. For a hyperbola the answer is always “all of them except the one that breaks the fraction”, and that one is the vertical asymptote — the same x = −2 that's h's own asymptote. Note how it is written: all the real numbers first, then the restriction riding after a semicolon. That semicolon-then-restriction layout is the one that earns the mark.", af: "Definisieversameling beteken “watter x-waardes mag ek invoer”. Vir 'n hiperbool is die antwoord altyd “almal behalwe die een wat die breuk breek”, en daardie een is die vertikale asimptoot: dieselfde x = −2 wat h se eie asimptoot is. Let op hoe dit geskryf word: eers al die reële getalle, dan die beperking ná 'n kommapunt. Dit is die uitleg met die beperking ná die kommapunt wat die punt kry.",
       },
     },
     {
@@ -198,7 +198,7 @@ const t1q4 = {
       memo: [
         { type: "step", text: { en: "Cut a line through <b>every x-intercept and every asymptote</b> — here x = −8 and x = −2 — then <b>paint</b> the sign of h on each piece:", af: "Sit 'n snylyn deur <b>elke x-afsnit en elke asimptoot</b>, hier x = −8 en x = −2, en <b>verf</b> dan die teken van h op elke interval:" } },
         { type: "step", text: { en: "left of −8: &nbsp;<b>+</b> &nbsp;&nbsp;·&nbsp;&nbsp; between −8 and −2: &nbsp;<b>−</b> &nbsp;&nbsp;·&nbsp;&nbsp; right of −2: &nbsp;<b>+</b>", af: "links van −8: &nbsp;<b>+</b> &nbsp;&nbsp;·&nbsp;&nbsp; tussen −8 en −2: &nbsp;<b>−</b> &nbsp;&nbsp;·&nbsp;&nbsp; regs van −2: &nbsp;<b>+</b>" } },
-        { type: "step", text: { en: "h(x) ≤ 0 is the painted − piece. &nbsp;x = −8 <i>is</i> included, because h(−8) = 0. &nbsp;x = −2 is <b>never</b> included — h is undefined there.", af: "h(x) ≤ 0 is die interval wat − geverf is. &nbsp;x = −8 <i>is</i> ingesluit, want h(−8) = 0. &nbsp;x = −2 is <b>nooit</b> ingesluit nie: h is daar onbepaald." } },
+        { type: "step", text: { en: "h(x) ≤ 0 is the painted − piece. &nbsp;x = −8 <i>is</i> included, because h(−8) = 0. &nbsp;x = −2 is <b>never</b> included — h is undefined there.", af: "h(x) ≤ 0 is die interval wat − geverf is. &nbsp;x = −8 <i>is</i> ingesluit, want h(−8) = 0. &nbsp;x = −2 is <b>nooit</b> ingesluit nie: h is daar ongedefinieerd." } },
         { type: "answer", text: { en: "∴ −8 ≤ x &lt; −2", af: "∴ −8 ≤ x &lt; −2" }, ticks: ["ca", "a"] },
         { type: "trap", text: {
           en: "WATCH OUT: never close the bracket on an asymptote. −8 ≤ x ≤ −2 loses the mark, because h(−2) does not exist.", af: "PASOP: moet nooit die hakie by 'n asimptoot toemaak nie. −8 ≤ x ≤ −2 verloor die punt, want h(−2) bestaan nie.",

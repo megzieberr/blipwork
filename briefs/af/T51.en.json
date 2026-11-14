@@ -86,7 +86,7 @@
       ]
     },
     "tgraph-siblings-shift-reflect#9": {
-      "en": "A horizontal shift moves the graph along; it does not squash or stretch it, so the period is unchanged.",
+      "en": "A horizontal shift moves the graph along; it does not squish or stretch it, so the period is unchanged.",
       "kind": "string",
       "slots": [
         "exam.en"

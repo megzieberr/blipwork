@@ -14,7 +14,7 @@ const ACC = "#14b8a6";
 /* The family NAMES the learner reads, with their Afrikaans twins (row T93).
    The English is _func.js's FAMILY word for word; the ids stay in KINDS. */
 const FAMILY = {
-  line: L("Straight line", "Reguit lyn"), parabola: L("Parabola", "Parabool"),
+  line: L("Straight line", "Reguitlyn"), parabola: L("Parabola", "Parabool"),
   hyperbola: L("Hyperbola", "Hiperbool"), exp: L("Exponential graph", "Eksponensiële grafiek"),
 };
 const KINDS = [L("line", "line"), L("parabola", "parabola"), L("hyperbola", "hyperbola"), L("exp", "exp")];
@@ -52,7 +52,7 @@ const SKILLS = {
     const cv = randCurveOf[kind]();
     return mc("funcTypes", L(`What type of function is <b>${eqStr(cv)}</b>?`, `Watter soort funksie is <b>${eqStr(cv)}</b>?`),
       FAMILY[kind], KINDS.filter((k) => k !== kind).map((k) => FAMILY[k]),
-      { hint: L("x in the exponent → exponential; x in the denominator → hyperbola; an x² → parabola; just x → straight line.", "x in die eksponent → eksponensieel; x in die noemer → hiperbool; 'n x² → parabool; net x → reguit lyn."),
+      { hint: L("x in the exponent → exponential; x in the denominator → hyperbola; an x² → parabola; just x → straight line.", "x in die eksponent → eksponensieel; x in die noemer → hiperbool; 'n x² → parabool; net x → reguitlyn."),
         answerLabel: `${FAMILY[kind]}.`,
         solution: [
           { s: L(`Ask the one sorting question: where is the x?`, `Vra die een sorteervraag: waar is die x?`), r: L("that alone splits the four families", "dit alleen skei die vier families") },
@@ -81,24 +81,24 @@ const SKILLS = {
   /* the feature that tells two families apart */
   featureMatch: () => {
     const cases = [
-      { p: L("Which graph has a <b>turning point</b>?", "Watter grafiek het 'n <b>draaipunt</b>?"), c: L("Parabola", "Parabool"), w: [L("Straight line", "Reguit lyn"), L("Hyperbola", "Hiperbool"), L("Exponential graph", "Eksponensiële grafiek")],
+      { p: L("Which graph has a <b>turning point</b>?", "Watter grafiek het 'n <b>draaipunt</b>?"), c: L("Parabola", "Parabool"), w: [L("Straight line", "Reguitlyn"), L("Hyperbola", "Hiperbool"), L("Exponential graph", "Eksponensiële grafiek")],
         sol: [{ s: L("A turning point means the graph stops going one way and comes back the other way", "'n Draaipunt beteken die grafiek hou op om een kant toe te gaan en kom terug die ander kant toe") },
               { s: L("A line never turns, an exponential never turns, and a hyperbola's branches just run away to their asymptotes", "'n Lyn draai nooit nie, 'n eksponensiële grafiek draai nooit nie, en 'n hiperbool se vlerkies hardloop net weg na hul asimptote") },
               { s: L("Only the parabola turns — at its vertex (p ; q)", "Net die parabool draai, by sy draaipunt (p ; q)"), r: L("happy → minimum, sad → maximum", "happy → minimum, sad → maksimum") }] },
-      { p: L("Which graph has <b>two asymptotes</b> (one vertical, one horizontal)?", "Watter grafiek het <b>twee asimptote</b> (een vertikaal, een horisontaal)?"), c: L("Hyperbola", "Hiperbool"), w: [L("Parabola", "Parabool"), L("Straight line", "Reguit lyn"), L("Exponential graph", "Eksponensiële grafiek")],
+      { p: L("Which graph has <b>two asymptotes</b> (one vertical, one horizontal)?", "Watter grafiek het <b>twee asimptote</b> (een vertikaal, een horisontaal)?"), c: L("Hyperbola", "Hiperbool"), w: [L("Parabola", "Parabool"), L("Straight line", "Reguitlyn"), L("Exponential graph", "Eksponensiële grafiek")],
         sol: [{ s: L("y = a/(x − p) + q breaks down when the denominator is 0, i.e. at x = p", "y = a/(x − p) + q breek af wanneer die noemer 0 is, d.w.s. by x = p"), r: L("the vertical asymptote", "die vertikale asimptoot") },
               { s: L("And a/(x − p) can shrink towards 0 but never reach it, so y never reaches q", "En a/(x − p) kan na 0 toe krimp, maar bereik dit nooit nie, dus bereik y nooit q nie"), r: L("the horizontal asymptote", "die horisontale asimptoot") },
               { s: L("Two asymptotes → hyperbola", "Twee asimptote → hiperbool"), r: L("the exponential has only the horizontal one", "die eksponensiële grafiek het net die horisontale een") }] },
-      { p: L("Which graph has <b>one horizontal asymptote</b> and no turning point?", "Watter grafiek het <b>een horisontale asimptoot</b> en geen draaipunt nie?"), c: L("Exponential graph", "Eksponensiële grafiek"), w: [L("Parabola", "Parabool"), L("Straight line", "Reguit lyn"), L("Hyperbola", "Hiperbool")],
+      { p: L("Which graph has <b>one horizontal asymptote</b> and no turning point?", "Watter grafiek het <b>een horisontale asimptoot</b> en geen draaipunt nie?"), c: L("Exponential graph", "Eksponensiële grafiek"), w: [L("Parabola", "Parabool"), L("Straight line", "Reguitlyn"), L("Hyperbola", "Hiperbool")],
         sol: [{ s: L("In y = a·b^(x − p) + q the power term shrinks towards 0 on one side, so y flattens onto y = q", "In y = a·b^(x − p) + q krimp die magsterm aan een kant na 0 toe, dus plat y af na y = q"), r: L("one horizontal asymptote", "een horisontale asimptoot") },
-              { s: L("It is defined for every x, so nothing breaks and there is no vertical asymptote", "Dit is vir elke x gedefinieer, dus breek niks nie en is daar geen vertikale asimptoot nie") },
+              { s: L("It is defined for every x, so nothing breaks and there is no vertical asymptote", "Dit is vir elke x gedefinieerd, dus breek niks nie en is daar geen vertikale asimptoot nie") },
               { s: L("It also never turns — it is taking off or landing the whole way", "Dit draai ook nooit nie: dit styg op of land die hele pad"), r: L("∴ the exponential graph", "∴ die eksponensiële grafiek") }] },
-      { p: L("Which graph has a <b>constant gradient</b> (the same slope everywhere)?", "Watter grafiek het 'n <b>konstante gradiënt</b> (dieselfde helling oral)?"), c: L("Straight line", "Reguit lyn"), w: [L("Parabola", "Parabool"), L("Hyperbola", "Hiperbool"), L("Exponential graph", "Eksponensiële grafiek")],
+      { p: L("Which graph has a <b>constant gradient</b> (the same slope everywhere)?", "Watter grafiek het 'n <b>konstante gradiënt</b> (dieselfde helling oral)?"), c: L("Straight line", "Reguitlyn"), w: [L("Parabola", "Parabool"), L("Hyperbola", "Hiperbool"), L("Exponential graph", "Eksponensiële grafiek")],
         sol: [{ s: L("Gradient = rise/run between two points on the graph", "Gradiënt = styging/loop tussen twee punte op die grafiek") },
               { s: L("On a curve that answer changes depending on which two points you pick", "Op 'n kurwe verander daardie antwoord na gelang van watter twee punte jy kies"), r: L("curves get steeper or flatter", "kurwes word steiler of platter") },
-              { s: L("Only a straight line gives the same rise/run everywhere — that is a of y = ax + q", "Net 'n reguit lyn gee oral dieselfde styging/loop: dit is die a in y = ax + q") }] },
-      { p: L("Which graph is made of <b>two separate branches</b>?", "Watter grafiek bestaan uit <b>twee aparte vlerkies</b>?"), c: L("Hyperbola", "Hiperbool"), w: [L("Parabola", "Parabool"), L("Straight line", "Reguit lyn"), L("Exponential graph", "Eksponensiële grafiek")],
-        sol: [{ s: L("y = a/(x − p) + q is undefined at x = p", "y = a/(x − p) + q is onbepaald by x = p"), r: L("you cannot divide by 0", "jy kan nie deur 0 deel nie") },
+              { s: L("Only a straight line gives the same rise/run everywhere — that is a of y = ax + q", "Net 'n reguitlyn gee oral dieselfde styging/loop: dit is die a in y = ax + q") }] },
+      { p: L("Which graph is made of <b>two separate branches</b>?", "Watter grafiek bestaan uit <b>twee aparte vlerkies</b>?"), c: L("Hyperbola", "Hiperbool"), w: [L("Parabola", "Parabool"), L("Straight line", "Reguitlyn"), L("Exponential graph", "Eksponensiële grafiek")],
+        sol: [{ s: L("y = a/(x − p) + q is undefined at x = p", "y = a/(x − p) + q is ongedefinieerd by x = p"), r: L("you cannot divide by 0", "jy kan nie deur 0 deel nie") },
               { s: L("So the graph has a hole right through it at that x-value and cannot cross over", "Die grafiek het dus 'n gat reg deur by daardie x-waarde en kan nie oorkruis nie") },
               { s: L("It is forced into two separate branches, one each side of x = p", "Dit word in twee aparte vlerkies gedwing, een aan elke kant van x = p") }] },
     ];

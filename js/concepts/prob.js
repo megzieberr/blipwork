@@ -14,7 +14,7 @@ export const CONCEPTS_PROB = {
       <div class="formula">P(E) = n(E) / n(S)</div>
       <p>It always sits between <b>0</b> (impossible) and <b>1</b> (certain), and can be written as a fraction, a decimal or a percentage.</p>
       <div class="eg">e.g. one die, "an odd number": E = {1; 3; 5} so n(E) = 3, n(S) = 6 → P = 3/6 = 1/2 = 0,5 = 50%.</div>`, `
-      <p>Die <b>uitkomsruimte</b> S is die versameling van <b>al</b> die moontlike uitkomste. <b>n(S)</b> is hoeveel daar is.</p>
+      <p>Die <b>steekproefruimte</b> S is die versameling van <b>al</b> die moontlike uitkomste. <b>n(S)</b> is hoeveel daar is.</p>
       <p>'n <b>Gebeurtenis</b> E is die uitkomste waaroor dit gaan. Die teoretiese waarskynlikheid word <i>voor</i> enige eksperiment bereken:</p>
       <div class="formula">P(E) = n(E) / n(S)</div>
       <p>Dit lê altyd tussen <b>0</b> (onmoontlik) en <b>1</b> (seker), en kan as 'n breuk, 'n desimale getal of 'n persentasie geskryf word.</p>
@@ -43,7 +43,7 @@ export const CONCEPTS_PROB = {
       </ul>
       <p>The four basic regions of two circles are: only A, only B, the overlap (A ∩ B), and outside both.</p>
       <div class="eg">∩ reads "and"; ∪ reads "or"; the little dash A′ means "not".</div>`, `
-      <p>Die <b>reghoek</b> is die uitkomsruimte S; elke <b>sirkel</b> is 'n gebeurtenis.</p>
+      <p>Die <b>reghoek</b> is die steekproefruimte S; elke <b>sirkel</b> is 'n gebeurtenis.</p>
       <ul>
         <li><b>A ∩ B</b> ("A en B"): die <b>oorvleueling</b>, uitkomste in A <i>en</i> B.</li>
         <li><b>A ∪ B</b> ("A of B"): <b>alles</b> in A saam met alles in B.</li>
@@ -100,7 +100,7 @@ export const CONCEPTS_PROB = {
         <li><b>Onderling uitsluitend</b>: kan nie saam gebeur nie; geen oorvleueling, dus <b>P(A ∩ B) = 0</b>. Die optelreël word P(A ∪ B) = P(A) + P(B).</li>
         <li><b>Onderling inklusief</b>: kan saam gebeur; daar is 'n oorvleueling, dus <b>P(A ∩ B) ≠ 0</b>.</li>
         <li><b>Komplementêr</b>: geen oorvleueling <i>en</i> saam vul hulle S: P(A) + P(A′) = 1.</li>
-        <li><b>Uitputtend</b>: saam dek hulle die hele uitkomsruimte (niks bly buite oor nie).</li>
+        <li><b>Uitputtend</b>: saam dek hulle die hele steekproefruimte (niks bly buite oor nie).</li>
       </ul>
       <div class="eg">bv. "ewe" en "onewe" op 'n dobbelsteen is onderling uitsluitend EN uitputtend.</div>`),
   },

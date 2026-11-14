@@ -92,14 +92,14 @@ const SKILLS = {
   stretch: () => {
     return mc("transformations",
       L("What does <b>k·f(x)</b> with k &gt; 1 do to the graph?", "Wat doen <b>k·f(x)</b> met k &gt; 1 aan die grafiek?"),
-      L("Stretches it vertically (the y-values grow)", "Rek dit vertikaal (die y-waardes groei)"),
+      L("Stretches it vertically (the y-values grow)", "Trek dit vertikaal uit (die y-waardes groei)"),
       [L("Shifts it up by k", "Skuif dit op met k"), L("Reflects it in the x-axis", "Reflekteer dit in die x-as"), L("Shifts it right by k", "Skuif dit regs met k")],
-      { hint: L("Multiplying the whole function by k scales every y-value by k — a vertical stretch (k &gt; 1) or shrink (0 &lt; k &lt; 1).", "Om die hele funksie met k te vermenigvuldig, skaal elke y-waarde met k: 'n vertikale rek (k &gt; 1) of saamdruk (0 &lt; k &lt; 1)."),
-        answerLabel: L("A vertical stretch by a factor of k.", "'n Vertikale rek met 'n faktor k."),
+      { hint: L("Multiplying the whole function by k scales every y-value by k — a vertical stretch (k &gt; 1) or shrink (0 &lt; k &lt; 1).", "Om die hele funksie met k te vermenigvuldig, skaal elke y-waarde met k: dit trek die grafiek vertikaal uit (k &gt; 1) of squish dit (0 &lt; k &lt; 1)."),
+        answerLabel: L("A vertical stretch by a factor of k.", "Dit trek die grafiek vertikaal uit met 'n faktor k."),
         solution: [
           { s: L("k·f(x) multiplies the ANSWER by k, so every y-value becomes k times as big", "k·f(x) vermenigvuldig die ANTWOORD met k, dus word elke y-waarde k keer so groot") },
           { s: L("The x is untouched, so no point moves left or right", "Die x bly onaangeraak, dus skuif geen punt links of regs nie"), r: L("the x-intercepts stay exactly where they were", "die x-afsnitte bly presies waar hulle was") },
-          { s: L("With k &gt; 1 every point is pulled further from the x-axis — a vertical stretch", "Met k &gt; 1 skuif elke punt verder weg van die x-as: 'n vertikale rek"), r: L("0 &lt; k &lt; 1 would squash it towards the axis instead", "0 &lt; k &lt; 1 sou dit eerder na die as toe saamdruk") },
+          { s: L("With k &gt; 1 every point is pulled further from the x-axis — a vertical stretch", "Met k &gt; 1 skuif elke punt verder weg van die x-as: dit trek die grafiek vertikaal uit"), r: L("0 &lt; k &lt; 1 would squish it towards the axis instead", "0 &lt; k &lt; 1 sou dit eerder na die as toe squish") },
         ] });
   },
 

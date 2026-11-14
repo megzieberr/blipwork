@@ -619,7 +619,7 @@
       ]
     },
     "func-hyperbola-and-exponential-2#30": {
-      "en": "Two small ideas do all the work. The first is noticing that −2 is not a random number: it is h's own horizontal asymptote, so subtracting it wipes out the whole tail of the expression and leaves a bare fraction. That is why the inequality collapses to “when is 4/(x + 3) negative?” instead of turning into anything messy. The second is her paint method. A fraction can only change sign where its top is zero or its bottom is zero, so you cut the line at those places — here only at the asymptote x = −3 — and then each section can be painted with a single + or − because nothing inside a section can change. The top is a fixed positive 4, so the sign of the whole fraction is simply the sign of the bottom: negative to the left of −3, positive to the right. Read the painted − section off and you are done. And notice the answer has no closed end — x = −3 is an asymptote, so it can never be included.",
+      "en": "Two small ideas do all the work. The first is noticing that −2 is not a random number: it is h's own horizontal asymptote, so subtracting it wipes out the whole tail of the expression and leaves a bare fraction. That is why the inequality collapses to “when is 4/(x + 3) negative?” instead of turning into anything messy. The second is the paint method. A fraction can only change sign where its top is zero or its bottom is zero, so you cut the line at those places — here only at the asymptote x = −3 — and then each section can be painted with a single + or − because nothing inside a section can change. The top is a fixed positive 4, so the sign of the whole fraction is simply the sign of the bottom: negative to the left of −3, positive to the right. Read the painted − section off and you are done. And notice the answer has no closed end — x = −3 is an asymptote, so it can never be included.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -869,7 +869,7 @@
       ]
     },
     "func-hyperbola-and-exponential#15": {
-      "en": "Domain means “which x-values may I feed in”. For a hyperbola the answer is always “all of them except the one that breaks the fraction”, and that one is the vertical asymptote — the same x = −2 that's h's own asymptote. Note how it is written: all the real numbers first, then the restriction riding after a semicolon. That semicolon-then-restriction layout is the one she marks.",
+      "en": "Domain means “which x-values may I feed in”. For a hyperbola the answer is always “all of them except the one that breaks the fraction”, and that one is the vertical asymptote — the same x = −2 that's h's own asymptote. Note how it is written: all the real numbers first, then the restriction riding after a semicolon. That semicolon-then-restriction layout is the one that earns the mark.",
       "kind": "string",
       "slots": [
         "exam.en"

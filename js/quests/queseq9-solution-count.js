@@ -254,7 +254,7 @@ function solveItem(neg) {
     solution: [
       ...countLadder(it.p, it.q, neg, kind),
       { s: solveWorking(it.p, it.q, it.cAbs, neg, A, kind),
-        r: L("her layout — whatever you do to the left, do to the right", "haar uitleg: wat jy links doen, doen jy regs") },
+        r: L("the layout — whatever you do to the left, do to the right", "die uitleg: wat jy links doen, doen jy regs") },
     ],
     meta: { p: it.p, q: it.q, neg, kind, A, four: true },
   };

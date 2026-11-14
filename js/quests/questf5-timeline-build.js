@@ -50,7 +50,7 @@ const SKILLS = {
   exponentBackward: () => {
     const a = randInt(0, 1), b = a + randInt(2, 4), d = b - a;
     return mc(MOVE,
-      L(`Moving an amount <b>back</b> from T${b} to <b>T${a}</b>: what exponent goes on (1 + i)?`, `'n Bedrag word <b>terug</b> geskuif van T${b} na <b>T${a}</b>: watter eksponent kom op (1 + i)?`),
+      L(`Moving an amount <b>back</b> from T${b} to <b>T${a}</b>: what exponent goes on (1 + i)?`, `'n Bedrag word <b>agtertoe</b> geskuif van T${b} na <b>T${a}</b>: watter eksponent kom op (1 + i)?`),
       `−${d}`,
       [`+${d}`, `−${d + 1}`, `+${d - 1}`],
       { graph: tl(b, [{ t: b, role: "A" }, { t: a, label: "?", role: "P" }], { from: b, to: a, dir: "back" }),
@@ -106,8 +106,8 @@ const SKILLS = {
     return {
       type: "yesno", concept: MOVE,
       prompt: claim === "plusExp"
-        ? L(`${money(P)} at T0 is worth ${money(A, 2)} at T${T}. To move the T${T} amount <b>back</b> to T${k}, you multiply by ${pow("(1 + i)", `<b>+${back}</b>`)}.`, `${money(P)} by T0 is ${money(A, 2)} werd by T${T}. Om die bedrag by T${T} <b>terug</b> na T${k} te skuif, vermenigvuldig jy met ${pow("(1 + i)", `<b>+${back}</b>`)}.`)
-        : L(`${money(P)} at T0 is worth ${money(A, 2)} at T${T}. Moving <b>forward ${k}</b> from T0 and moving <b>back ${back}</b> from T${T} give ${claim === "same" ? "the <b>same</b> value" : "<b>different</b> values"} at T${k}.`, `${money(P)} by T0 is ${money(A, 2)} werd by T${T}. <b>${k} vorentoe</b> skuif vanaf T0 en <b>${back} terug</b> skuif vanaf T${T} gee ${claim === "same" ? "<b>dieselfde</b> waarde" : "<b>verskillende</b> waardes"} by T${k}.`),
+        ? L(`${money(P)} at T0 is worth ${money(A, 2)} at T${T}. To move the T${T} amount <b>back</b> to T${k}, you multiply by ${pow("(1 + i)", `<b>+${back}</b>`)}.`, `${money(P)} by T0 is ${money(A, 2)} werd by T${T}. Om die bedrag by T${T} <b>agtertoe</b> na T${k} te skuif, vermenigvuldig jy met ${pow("(1 + i)", `<b>+${back}</b>`)}.`)
+        : L(`${money(P)} at T0 is worth ${money(A, 2)} at T${T}. Moving <b>forward ${k}</b> from T0 and moving <b>back ${back}</b> from T${T} give ${claim === "same" ? "the <b>same</b> value" : "<b>different</b> values"} at T${k}.`, `${money(P)} by T0 is ${money(A, 2)} werd by T${T}. <b>${k} vorentoe</b> skuif vanaf T0 en <b>${back} agtertoe</b> skuif vanaf T${T} gee ${claim === "same" ? "<b>dieselfde</b> waarde" : "<b>verskillende</b> waardes"} by T${k}.`),
       /* honestly computed every roll — never a fixed true */
       yes: claim === "plusExp" ? agrees(wrongBack, fwd) : (claim === "same" ? agrees(fwd, bck) : !agrees(fwd, bck)),
       /* The T-node carries the SAME 2 dp the prompt states (the old hardcoded
@@ -122,7 +122,7 @@ const SKILLS = {
         ? L("Moving to an EARLIER date undoes the growth — the exponent goes negative.", "Skuif na 'n VROEËRE datum maak die groei ongedaan: die eksponent word negatief.")
         : L("The same money has ONE value at each date, no matter which way you travel to it.", "Dieselfde geld het EEN waarde op elke datum, van watter kant jy ook al daar aankom."),
       answerLabel: claim === "plusExp"
-        ? L(`False — moving back to T${k} is ${pow("(1 + i)", `−${back}`)}`, `Onwaar: terugskuif na T${k} is ${pow("(1 + i)", `−${back}`)}`)
+        ? L(`False — moving back to T${k} is ${pow("(1 + i)", `−${back}`)}`, `Onwaar: agtertoe skuif na T${k} is ${pow("(1 + i)", `−${back}`)}`)
         : (claim === "same"
           ? L(`True — both routes give the same value at T${k}`, `Waar: albei roetes gee dieselfde waarde by T${k}`)
           : L(`False — both routes give the same value at T${k}: ${money(fwd, 2)}`, `Onwaar: albei roetes gee dieselfde waarde by T${k}: ${money(fwd, 2)}`)),

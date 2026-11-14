@@ -20,7 +20,7 @@ function genEffectChange() {
   const k = randInt(2, 9);
   const measures = [
     { name: L("mean", "gemiddelde"), up: true }, { name: L("median", "mediaan"), up: true },
-    { name: L("range", "omvang"), up: false }, { name: L("interquartile range (IQR)", "interkwartielomvang"), up: false },
+    { name: L("range", "omvang"), up: false }, { name: L("interquartile range (IQR)", "interkwartielvariasiewydte (IKV)"), up: false },
     { name: L("standard deviation", "standaardafwyking"), up: false }, { name: L("variance", "variansie"), up: false },
   ];
   const m = pick(measures);
@@ -98,17 +98,17 @@ function genFindUnknown() {
     const q1 = randInt(15, 40), q3 = q1 + iqrV;
     return {
       type: "calc", concept: "iqr", dp: 0, expected: q3, answerLabel: `${q3}`,
-      prompt: L(`A data set has an IQR of <b>${iqrV}</b> and <b>Q1 = ${q1}</b>. Find <b>Q3</b>.`, `'n Datastel het 'n interkwartielomvang van <b>${iqrV}</b> en <b>Q1 = ${q1}</b>. Vind <b>Q3</b>.`),
-      hint: L("IQR = Q3 − Q1, so Q3 = Q1 + IQR.", "Interkwartielomvang = Q3 − Q1, dus Q3 = Q1 + interkwartielomvang."),
-      solution: [{ s: L(`Q3 = Q1 + IQR = ${q1} + ${iqrV} = ${q3}`, `Q3 = Q1 + interkwartielomvang = ${q1} + ${iqrV} = ${q3}`), r: L("interquartile range", "interkwartielomvang") }],
+      prompt: L(`A data set has an IQR of <b>${iqrV}</b> and <b>Q1 = ${q1}</b>. Find <b>Q3</b>.`, `'n Datastel het 'n IKV van <b>${iqrV}</b> en <b>Q1 = ${q1}</b>. Vind <b>Q3</b>.`),
+      hint: L("IQR = Q3 − Q1, so Q3 = Q1 + IQR.", "IKV = Q3 − Q1, dus Q3 = Q1 + IKV."),
+      solution: [{ s: L(`Q3 = Q1 + IQR = ${q1} + ${iqrV} = ${q3}`, `Q3 = Q1 + IKV = ${q1} + ${iqrV} = ${q3}`), r: L("interquartile range", "interkwartielvariasiewydte") }],
     };
   }
   const q3 = randInt(35, 60), q1 = q3 - iqrV;
   return {
     type: "calc", concept: "iqr", dp: 0, expected: q1, answerLabel: `${q1}`,
-    prompt: L(`A data set has an IQR of <b>${iqrV}</b> and <b>Q3 = ${q3}</b>. Find <b>Q1</b>.`, `'n Datastel het 'n interkwartielomvang van <b>${iqrV}</b> en <b>Q3 = ${q3}</b>. Vind <b>Q1</b>.`),
-    hint: L("IQR = Q3 − Q1, so Q1 = Q3 − IQR.", "Interkwartielomvang = Q3 − Q1, dus Q1 = Q3 − interkwartielomvang."),
-    solution: [{ s: L(`Q1 = Q3 − IQR = ${q3} − ${iqrV} = ${q1}`, `Q1 = Q3 − interkwartielomvang = ${q3} − ${iqrV} = ${q1}`), r: L("interquartile range", "interkwartielomvang") }],
+    prompt: L(`A data set has an IQR of <b>${iqrV}</b> and <b>Q3 = ${q3}</b>. Find <b>Q1</b>.`, `'n Datastel het 'n IKV van <b>${iqrV}</b> en <b>Q3 = ${q3}</b>. Vind <b>Q1</b>.`),
+    hint: L("IQR = Q3 − Q1, so Q1 = Q3 − IQR.", "IKV = Q3 − Q1, dus Q1 = Q3 − IKV."),
+    solution: [{ s: L(`Q1 = Q3 − IQR = ${q3} − ${iqrV} = ${q1}`, `Q1 = Q3 − IKV = ${q3} − ${iqrV} = ${q1}`), r: L("interquartile range", "interkwartielvariasiewydte") }],
   };
 }
 

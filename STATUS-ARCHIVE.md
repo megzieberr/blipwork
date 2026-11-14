@@ -1,5 +1,28 @@
 # STATUS ARCHIVE — the full session-by-session history of Blipwork
 
+## 2026-11-14: moved out of the PROJECT-STATUS head, verbatim (G2 round 2 wrap, Fable)
+- **▶ 5 Nov 15:18: sw mhq-v107 `ceacd2d` LIVE: SHIFT °'" = FACT (her 4 Oct "not school use" switch turned back on at her PenWorks ask 14:40; built here because calculator.js is the master): a shown whole-number answer 2 to 10 digits becomes its prime factors (1092 → 2²×3×7×13, 1234567 → 127×(9721)), SHIFT °'" again goes back; what it cannot factor is a Math ERROR (measured on her emulator 15:04 by Fable, with S⇔D leaving the list); commits c6a63cc + ceacd2d; brief `briefs/CALC-FACT-BRIEF.md`; spec 1055/1055; verify-calculator 77/77; sw_check.py needs `python -X utf8` on the cp1252 console; 0 unpushed. Open if she asks: x⁻¹ and ! after a tall thing, the RESULT line's roots as drawn signs.**
+- **🕸️ Fri 2026-10-30 10:40: graphify INSTALLED for this repo only (her "set it up now for blipwork only").** A code map
+  (which function calls which, which file imports which) built by a local parser, no AI tokens: `graphify-out/graph.json`
+  = 5 515 nodes, 14 223 edges, 625 code files incl. supabase/*.sql, built in ~30 s from commit `bdd4d1e`. HOW TO USE
+  (before touching a feature): `graphify affected "js/config.js"` = every file/function that depends on it, with line
+  numbers; `graphify path "A" "B"`; `graphify explain "X"`; `graphify query "<narrow question>"` (broad questions
+  return 1 000+ nodes, keep it narrow); `graphify god-nodes`. After code changes: `graphify update .` (local, free).
+  WHERE: the tool lives in its own venv `C:\Users\megzi\.graphify-venv` + shim `C:\Users\megzi\bin\graphify.cmd` on her
+  user PATH (bare `graphify` works in shells started AFTER the next app restart; until then call the full exe path, see
+  CLAUDE.local.md). Installed files: `.claude/skills/graphify/` (the /graphify skill, project-scoped), `.claude/CLAUDE.md`
+  (trigger line), a `## graphify` section at the end of CLAUDE.md, the PreToolUse nudge hook in `.claude/settings.local.json`
+  (LOCAL ONLY, capped at 5 nudges a session; `.claude/settings.json` from the installer was removed so no personal path is
+  committed). `.gitignore` now excludes graphify-out/, .claude/settings.local.json, CLAUDE.local.md (public repo = Pages
+  serves everything). 10:29 her "Yes, name them": ONE Sonnet worker named all 217 communities from
+  `graphify-out/_communities_for_naming.md` (digest script in the session scratchpad; names in `.graphify_labels.json`,
+  applied with `graphify cluster-only .`, which reuses that file; graph.json carries 0 placeholders, GRAPH_REPORT.md and
+  graph.html show the names). The bundled Desktop `claude.exe` (2.1.309) is NOT signed in, so graphify's own claude-cli backend is
+  unusable until she runs /login there; a Sonnet worker is the route. NOT done: the 20 migration-*.sql files yield no symbols (INSERT/ALTER only, expected), the hook has not yet been
+  seen firing inside a real session (simulated call: 450 ms, exit 0). The new/changed files (CLAUDE.md, .gitignore,
+  .claude/CLAUDE.md, .claude/skills/graphify/) are UNCOMMITTED and ride with the next ship; no sw bump needed (no js/css).
+- Decision moved out of the last-15 list: 2026-10-17 (hers, 19:17): after exams she plays Blipwork start to finish and gives feedback; the work stays invisible to learners meanwhile.
+
 ## 2026-10-18 01:20–01:22 — sw v101 ship: the whole Afrikaans translation goes live, hidden (Fable, same session as the second push)
 - Her 01:20 "Ship sw v101: bump, sw_check, push. The Afrikaans switch stays hidden." Pre-flight: 38 commits ahead (174 files, +78 663 / −3 835), no supabase/migration file, the diff grepped for service keys / JWTs / personal emails (clean), untracked = the two local plan files. Bump `const CACHE = "mhq-v101"`, commit `f7d832b` (Fable trailer), sw_check OK, push (`78451b8..f7d832b`), 0 unpushed. Live proof: Pages built within 20 s; live sw.js reads mhq-v101; live js/lang.js SHOW_TOGGLE = false; index 200; live euclid-siblings-cyclic-quads.js and skills.js sha1 = local, live questf12-build-timeline.js sha1 = the committed blob b565c53fac56. No harness run after the bump: the final sweep at 00:11 had every page green and the only change since is the version string.
 - Still hers: the phone play-through with ?lang=af (after exams), S11 (her call), the AF-LOG read, G2.

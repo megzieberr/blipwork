@@ -276,7 +276,7 @@
       ]
     },
     "func-siblings-shift#28": {
-      "en": "Compare this with part (a) and the whole rule falls into place. There the change was inside f and the graph slid sideways; here it is outside f and the graph slides straight down. A vertical slide cannot possibly change which x breaks the fraction, so the vertical asymptote is untouched at x = 2. What it does change is the height the branches flatten out towards, and that height is the number sitting on the end of the equation — 1 goes down by 5 and becomes −4. Notice that the 3 on top never enters either conversation: it decides how far the branches sit from the corner, and shifting the picture does not stretch or squash it.",
+      "en": "Compare this with part (a) and the whole rule falls into place. There the change was inside f and the graph slid sideways; here it is outside f and the graph slides straight down. A vertical slide cannot possibly change which x breaks the fraction, so the vertical asymptote is untouched at x = 2. What it does change is the height the branches flatten out towards, and that height is the number sitting on the end of the equation — 1 goes down by 5 and becomes −4. Notice that the 3 on top never enters either conversation: it decides how far the branches sit from the corner, and shifting the picture does not stretch or squish it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -416,7 +416,7 @@
       ]
     },
     "func-siblings-shift#42": {
-      "en": "Two different reflections are easy to mix up, so pin them apart by asking where the minus is sitting. In part (b) of the parabola card the minus was outside — −f(x) — and it flipped the answers, mirroring the graph in the x-axis. Here the minus is inside — f(−x) — and it flips the inputs, mirroring the graph in the y-axis: whatever f did on the right of the y-axis, h now does on the left. That is why the x-intercept swings from 2 across to −2 while its y stays 0, and why the asymptote, which is a statement about heights and not about x at all, does not budge. The last piece is the exponent law. Writing 2 to the power −x looks unfamiliar, but a negative exponent means one over the thing, and one over 2 is a half — so the equation lands in the standard form with a base of a half, which is her signal that the graph is landing rather than taking off.",
+      "en": "Two different reflections are easy to mix up, so pin them apart by asking where the minus is sitting. In part (b) of the parabola card the minus was outside — −f(x) — and it flipped the answers, mirroring the graph in the x-axis. Here the minus is inside — f(−x) — and it flips the inputs, mirroring the graph in the y-axis: whatever f did on the right of the y-axis, h now does on the left. That is why the x-intercept swings from 2 across to −2 while its y stays 0, and why the asymptote, which is a statement about heights and not about x at all, does not budge. The last piece is the exponent law. Writing 2 to the power −x looks unfamiliar, but a negative exponent means one over the thing, and one over 2 is a half — so the equation lands in the standard form with a base of a half, which is the signal that the graph is landing rather than taking off.",
       "kind": "string",
       "slots": [
         "exam.en"

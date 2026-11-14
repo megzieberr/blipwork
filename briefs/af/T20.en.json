@@ -67,7 +67,7 @@
       ]
     },
     "eqn-siblings-rational-exponents-k#7": {
-      "en": "A fractional exponent is doing two jobs at once: the number on the bottom is a root and the number on top is a power. You do not have to unpick them one at a time, though — multiplying the exponent by its upside-down twin cancels it to one, and one is the exponent that leaves a bare x standing. So a third gets hit with three, which means cubing both sides. The part that feels wrong is the minus, and it is fine. An exponent of one third is a cube root, and a cube root is happy to be negative, because minus five times minus five times minus five really is minus one hundred and twenty-five. Her note beside this exact case reads: found one that works.",
+      "en": "A fractional exponent is doing two jobs at once: the number on the bottom is a root and the number on top is a power. You do not have to unpick them one at a time, though — multiplying the exponent by its upside-down twin cancels it to one, and one is the exponent that leaves a bare x standing. So a third gets hit with three, which means cubing both sides. The part that feels wrong is the minus, and it is fine. An exponent of one third is a cube root, and a cube root is happy to be negative, because minus five times minus five times minus five really is minus one hundred and twenty-five. The note beside this exact case reads: found one that works.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -117,7 +117,7 @@
       ]
     },
     "eqn-siblings-rational-exponents-k#12": {
-      "en": "REMEMBER which of her four words this is. It is <b>no solution</b> — a thing that can never be negative has been asked to be negative. It is not “undefined”, which is only for dividing by zero, and it is not “non-real”, which is for taking an even root OF a negative number. Squaring both sides here would hand you x = 9, and 9 does not work: √9 is 3, not −3.",
+      "en": "REMEMBER which of the four words this is. It is <b>no solution</b> — a thing that can never be negative has been asked to be negative. It is not “undefined”, which is only for dividing by zero, and it is not “non-real”, which is for taking an even root OF a negative number. Squaring both sides here would hand you x = 9, and 9 does not work: √9 is 3, not −3.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -127,7 +127,7 @@
       ]
     },
     "eqn-siblings-rational-exponents-k#13": {
-      "en": "Put this next to part (a) and you have the whole rule in two lines. In (a) the root was a cube root, an odd one, and odd roots keep the sign of whatever is inside them — so a negative answer was allowed. Here the root is a square root, an even one, and an even root of a real number is never negative, because squaring anything real gives something positive. So there is nothing x could be. The dangerous move is squaring both sides, because squaring hides the minus and produces nine, which fails the moment you test it in the original equation. Her rule is quicker: look at whether the exponent contains an even number, and if it does, a negative right-hand side kills the question straight away.",
+      "en": "Put this next to part (a) and you have the whole rule in two lines. In (a) the root was a cube root, an odd one, and odd roots keep the sign of whatever is inside them — so a negative answer was allowed. Here the root is a square root, an even one, and an even root of a real number is never negative, because squaring anything real gives something positive. So there is nothing x could be. The dangerous move is squaring both sides, because squaring hides the minus and produces nine, which fails the moment you test it in the original equation. The rule is quicker: look at whether the exponent contains an even number, and if it does, a negative right-hand side kills the question straight away.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -627,7 +627,7 @@
       ]
     },
     "eqn-siblings-simultaneous#6": {
-      "en": "This little step is step one of her whole simultaneous method, which is why it gets its own mark. Making a variable the subject just means rearranging until that letter stands alone on one side with everything else on the other. Here the y is negative, so rather than dividing the whole equation by negative one it is safer to move the y across to the right, where it becomes positive, and move the negative two across to the left, where it becomes positive too. Read it back afterwards to check: two x plus two, minus y, would give you back negative two. It does, so the rearrangement is right.",
+      "en": "This little step is step one of the whole simultaneous method, which is why it gets its own mark. Making a variable the subject just means rearranging until that letter stands alone on one side with everything else on the other. Here the y is negative, so rather than dividing the whole equation by negative one it is safer to move the y across to the right, where it becomes positive, and move the negative two across to the left, where it becomes positive too. Read it back afterwards to check: two x plus two, minus y, would give you back negative two. It does, so the rearrangement is right.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1253,7 +1253,7 @@
       ]
     },
     "eqn-siblings-simultaneous#68": {
-      "en": "Fractions make a simultaneous system look much worse than it is, so get rid of them first. The two denominators are three and two, so the lowest common denominator is six, and multiplying every single term by six leaves a clean linear equation. The plain four on the right has an invisible denominator of one, so it becomes twenty four — forgetting that term is the usual mistake. After that it is her ordinary routine: make one letter the subject, substitute into the other equation, and solve the quadratic that appears. Here it came out in y rather than x, which is perfectly fine, so each y goes back into the tidied linear equation to collect its x. Two coordinate pairs, both rational, exactly as her protip promises.",
+      "en": "Fractions make a simultaneous system look much worse than it is, so get rid of them first. The two denominators are three and two, so the lowest common denominator is six, and multiplying every single term by six leaves a clean linear equation. The plain four on the right has an invisible denominator of one, so it becomes twenty four — forgetting that term is the usual mistake. After that it is the ordinary routine: make one letter the subject, substitute into the other equation, and solve the quadratic that appears. Here it came out in y rather than x, which is perfectly fine, so each y goes back into the tidied linear equation to collect its x. Two coordinate pairs, both rational, exactly as the protip promises.",
       "kind": "string",
       "slots": [
         "exam.en"

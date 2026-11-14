@@ -40,16 +40,16 @@ export const CONCEPTS_STATS = {
       <div class="eg">bv. n = 7, pos Q1 = 8/4 = 2 → Q1 is die 2de waarde. pos Q3 = 24/4 = 6 → die 6de waarde.</div>`),
   },
   iqr: {
-    title: L("Interquartile range (IQR)", "Interkwartielomvang"),
+    title: L("Interquartile range (IQR)", "Interkwartielvariasiewydte (IKV)"),
     body: L(`
       <p>The IQR measures the spread of the <b>middle 50%</b> of the data — it ignores the extremes.</p>
       <div class="formula">IQR = Q3 − Q1</div>
       <p>A small IQR means the middle half is bunched together; a large IQR means it is spread out.</p>
       <div class="eg">e.g. Q1 = 24 and Q3 = 39 → IQR = 39 − 24 = 15.</div>`, `
-      <p>Die interkwartielomvang meet die spreiding van die <b>middelste 50%</b> van die data: dit ignoreer die uiterstes.</p>
-      <div class="formula">interkwartielomvang = Q3 − Q1</div>
-      <p>'n Klein interkwartielomvang beteken die middelste helfte lê dig bymekaar; 'n groot een beteken dit is uitgesprei.</p>
-      <div class="eg">bv. Q1 = 24 en Q3 = 39 → interkwartielomvang = 39 − 24 = 15.</div>`),
+      <p>Die IKV meet die spreiding van die <b>middelste 50%</b> van die data: dit ignoreer die uiterstes.</p>
+      <div class="formula">IKV = Q3 − Q1</div>
+      <p>'n Klein IKV beteken die middelste helfte lê dig bymekaar; 'n groot een beteken dit is uitgesprei.</p>
+      <div class="eg">bv. Q1 = 24 en Q3 = 39 → IKV = 39 − 24 = 15.</div>`),
   },
   outliers: {
     title: L("Outliers & the boundaries", "Uitskieters & die grense"),
@@ -58,10 +58,10 @@ export const CONCEPTS_STATS = {
       <div class="formula">lower boundary = Q1 − 1,5 × IQR<br>upper boundary = Q3 + 1,5 × IQR</div>
       <p>Any value <b>below</b> the lower boundary or <b>above</b> the upper boundary is an outlier.</p>
       <div class="eg">e.g. Q1 = 20, Q3 = 32 → IQR = 12. Lower = 20 − 18 = 2; upper = 32 + 18 = 50. So 1 is an outlier, 48 is not.</div>`, `
-      <p>'n Uitskieter is 'n waarde wat <b>buite</b> die grense lê. Vind eers die interkwartielomvang, dan die grense:</p>
-      <div class="formula">ondergrens = Q1 − 1,5 × interkwartielomvang<br>bogrens = Q3 + 1,5 × interkwartielomvang</div>
+      <p>'n Uitskieter is 'n waarde wat <b>buite</b> die grense lê. Vind eers die IKV, dan die grense:</p>
+      <div class="formula">ondergrens = Q1 − 1,5 × IKV<br>bogrens = Q3 + 1,5 × IKV</div>
       <p>Enige waarde <b>onder</b> die ondergrens of <b>bo</b> die bogrens is 'n uitskieter.</p>
-      <div class="eg">bv. Q1 = 20, Q3 = 32 → interkwartielomvang = 12. Ondergrens = 20 − 18 = 2; bogrens = 32 + 18 = 50. Dus is 1 'n uitskieter, maar 48 nie.</div>`),
+      <div class="eg">bv. Q1 = 20, Q3 = 32 → IKV = 12. Ondergrens = 20 − 18 = 2; bogrens = 32 + 18 = 50. Dus is 1 'n uitskieter, maar 48 nie.</div>`),
   },
   fivenum: {
     title: L("Five-number summary", "Vyfgetalopsomming"),
@@ -69,12 +69,12 @@ export const CONCEPTS_STATS = {
       <p>Five values describe the whole data set and build the box-and-whisker plot:</p>
       <div class="formula">minimum · Q1 · median (Q2) · Q3 · maximum</div>
       <p>They split the data into four parts, each holding about <b>25%</b> of the values.</p>`, `
-      <p>Vyf waardes beskryf die hele datastel en bou die mond-en-snor-diagram:</p>
+      <p>Vyf waardes beskryf die hele datastel en bou die mond-en-snordiagram:</p>
       <div class="formula">minimum · Q1 · mediaan (Q2) · Q3 · maksimum</div>
       <p>Hulle verdeel die data in vier dele, elk met ongeveer <b>25%</b> van die waardes.</p>`),
   },
   boxplot: {
-    title: L("Reading a box-and-whisker plot", "Lees 'n mond-en-snor-diagram"),
+    title: L("Reading a box-and-whisker plot", "Lees 'n mond-en-snordiagram"),
     body: L(`
       <p>A box plot is drawn straight from the five-number summary on a number line:</p>
       <ul>
@@ -83,10 +83,10 @@ export const CONCEPTS_STATS = {
         <li>the <b>line inside the box</b> = the median (Q2)</li>
       </ul>
       <p>Each of the four sections (whisker, box-left, box-right, whisker) holds about 25% of the data.</p>`, `
-      <p>'n Mond-en-snor-diagram word reguit uit die vyfgetalopsomming op 'n getallelyn geteken:</p>
+      <p>'n Mond-en-snordiagram word reguit uit die vyfgetalopsomming op 'n getallelyn geteken:</p>
       <ul>
         <li>die twee <b>punte van die snorre</b> = minimum en maksimum</li>
-        <li>die <b>mond</b> loop van <b>Q1 tot Q3</b>: sy breedte is die <b>interkwartielomvang</b></li>
+        <li>die <b>mond</b> loop van <b>Q1 tot Q3</b>: sy breedte is die <b>IKV</b></li>
         <li>die <b>lyn binne die mond</b> = die mediaan (Q2)</li>
       </ul>
       <p>Elk van die vier dele (snor, mond-links, mond-regs, snor) bevat ongeveer 25% van die data.</p>`),
@@ -154,7 +154,7 @@ export const CONCEPTS_STATS = {
         <li><b>Skeef na regs (positief):</b> die stert wys regs; 'n paar hoë waardes trek die gemiddelde op, dus is x̄ &gt; mediaan.</li>
         <li><b>Skeef na links (negatief):</b> die stert wys links; 'n paar lae waardes trek die gemiddelde af, dus is x̄ &lt; mediaan.</li>
       </ul>
-      <p>Op 'n mond-en-snor-diagram wys die langer snor / groter helfte die stert. Op 'n ogief is die stert die plat punt.</p>`),
+      <p>Op 'n mond-en-snordiagram wys die langer snor / groter helfte die stert. Op 'n ogief is die stert die plat punt.</p>`),
   },
   groupedMean: {
     title: L("Estimated mean (grouped data)", "Geskatte gemiddelde (gegroepeerde data)"),
@@ -246,12 +246,12 @@ export const CONCEPTS_STATS = {
       <p>As jy dieselfde getal k by <b>elke</b> waarde in 'n datastel tel:</p>
       <ul>
         <li>die <b>gemiddelde, mediaan, kwartiele, min en maks</b> skuif almal met k op;</li>
-        <li>die <b>spreiding</b> bly dieselfde: <b>omvang, interkwartielomvang, standaardafwyking en variansie verander nie</b>.</li>
+        <li>die <b>spreiding</b> bly dieselfde: <b>omvang, IKV, standaardafwyking en variansie verander nie</b>.</li>
       </ul>
       <p>As jy elke waarde links of regs skuif, beweeg die sentrum, maar nie hoe uitgesprei die data is nie.</p>`),
   },
   compareBox: {
-    title: L("Comparing two box plots", "Vergelyk twee mond-en-snor-diagramme"),
+    title: L("Comparing two box plots", "Vergelyk twee mond-en-snordiagramme"),
     body: L(`
       <p>Line the two plots up on the same scale and compare:</p>
       <ul>
@@ -263,7 +263,7 @@ export const CONCEPTS_STATS = {
       <p>Plaas die twee diagramme op dieselfde skaal en vergelyk:</p>
       <ul>
         <li><b>Mediaan</b>: watter sentrum is hoër?</li>
-        <li><b>Interkwartielomvang</b> (breedte van die mond) en <b>omvang</b> (snor tot snor): watter is meer uitgesprei?</li>
+        <li><b>IKV</b> (breedte van die mond) en <b>omvang</b> (snor tot snor): watter is meer uitgesprei?</li>
         <li><b>Skeefheid</b>: watter kant het die langer stert?</li>
       </ul>
       <p>'n Nouer mond / korter snorre beteken die data is meer konsekwent.</p>`),

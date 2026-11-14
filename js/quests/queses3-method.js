@@ -35,7 +35,7 @@ const SKILLS = {
     { hint: L("No + or − means it’s a single term — just the laws on the exponents.", "Geen + of − nie beteken dit is een term: net die wette op die eksponente."),
       answerLabel: L("With only × and ÷ you apply the laws directly: multiply out, then add/subtract exponents.", "Met net × en ÷ pas jy die wette direk toe: vermenigvuldig uit, tel dan eksponente op of trek af."),
       solution: [
-        { s: L("First check what is between the terms: only × and ÷, so this is her “type 1: one term”", "Kyk eers wat tussen die terme staan: net × en ÷, dus is dit haar “tipe 1: een term”") },
+        { s: L("First check what is between the terms: only × and ÷, so this is “type 1: one term”", "Kyk eers wat tussen die terme staan: net × en ÷, dus is dit “tipe 1: een term”") },
         { s: L("Prime-factorise, then multiply the brackets out", "Priemfaktoriseer, vermenigvuldig dan die hakies uit"), r: L("power of a power", "mag van 'n mag") },
         { s: L("Then add the exponents where they multiply and subtract where they divide, and tidy up", "Tel dan die eksponente op waar hulle vermenigvuldig en trek af waar hulle deel, en maak dit netjies"),
           r: L("no + or − anywhere, so nothing has to be factorised first", "nêrens 'n + of − nie, dus hoef niks eers gefaktoriseer te word nie") },
@@ -50,9 +50,9 @@ const SKILLS = {
       answerLabel: L("A + or − blocks the laws. Split the powers and factorise — usually take out a common factor.", "'n + of − blokkeer die wette. Skei die magte en faktoriseer: haal gewoonlik 'n gemene faktor uit."),
       solution: [
         { s: L("The laws only reach across × and ÷ — a + or − blocks them", "Die wette reik net oor × en ÷: 'n + of − blokkeer hulle") },
-        { s: L("So divorce each power first: 3ˣ⁺² − 3ˣ = 3ˣ·3² − 3ˣ", "Skei dus eers elke mag: 3ˣ⁺² − 3ˣ = 3ˣ·3² − 3ˣ"), r: L("divorce = split x^(a+b) into xᵃ · xᵇ", "egskeiding = breek x^(a+b) op in xᵃ · xᵇ") },
+        { s: L("So divorce each power first: 3ˣ⁺² − 3ˣ = 3ˣ·3² − 3ˣ", "Skei dus eers elke mag: 3ˣ⁺² − 3ˣ = 3ˣ·3² − 3ˣ"), r: L("divorce = split x^(a+b) into xᵃ · xᵇ", "divorce = breek x^(a+b) op in xᵃ · xᵇ") },
         { s: L("Now take out the common factor, always the base with the variable exponent: 3ˣ(3² − 1) = 3ˣ(8)", "Haal nou die gemene faktor uit, altyd die grondtal met die veranderlike eksponent: 3ˣ(3² − 1) = 3ˣ(8)") },
-        { s: L("Once the + and − are caged in brackets you may cancel", "Sodra die + en − in hakies vasgekeer is, mag jy kanselleer"), r: L("never cancel across a bare + or −", "kanselleer nooit oor 'n kaal + of − nie") },
+        { s: L("Once the + and − are caged in brackets you may cancel", "Sodra die + en − in hakies gehok is, mag jy kanselleer"), r: L("never cancel across a bare + or −", "kanselleer nooit oor 'n kaal + of − nie") },
       ] }),
 
   /* like powers add like terms */
@@ -73,13 +73,13 @@ const SKILLS = {
 
   /* the cancelling rule */
   cancel: () => ynQ(CON,
-    L("You may cancel a power from the top and bottom only when it is a factor of the <b>whole</b> top and <b>whole</b> bottom (caged in brackets). True or false?", "Jy mag 'n mag bo en onder kanselleer net as dit 'n faktor van die <b>hele</b> teller en die <b>hele</b> noemer is (in hakies vasgekeer). Waar of onwaar?"),
+    L("You may cancel a power from the top and bottom only when it is a factor of the <b>whole</b> top and <b>whole</b> bottom (caged in brackets). True or false?", "Jy mag 'n mag bo en onder kanselleer net as dit 'n faktor van die <b>hele</b> teller en die <b>hele</b> noemer is (in hakies gehok). Waar of onwaar?"),
     true,
     { hint: L("You can never cancel a single term out of a sum like (3ˣ + 1).", "Jy kan nooit 'n enkele term uit 'n som soos (3ˣ + 1) kanselleer nie."),
       answerLabel: L("True — cancel only common FACTORS of the whole line, never one term out of a sum.", "Waar: kanselleer net gemene FAKTORE van die hele teller en noemer, nooit een term uit 'n som nie."),
       solution: [
         { s: L("Cancelling is really dividing top and bottom by the same thing, and that only works on the WHOLE line", "Kanselleer is eintlik om bo en onder deur dieselfde ding te deel, en dit werk net op die HELE teller en noemer") },
-        { s: L("In 3ˣ(3² − 1) / 3ˣ(3 − 3⁻²) the 3ˣ multiplies everything, so it cancels", "In 3ˣ(3² − 1) / 3ˣ(3 − 3⁻²) vermenigvuldig die 3ˣ alles, dus kanselleer dit"), r: L("the + and − are caged in brackets", "die + en − is in hakies vasgekeer") },
+        { s: L("In 3ˣ(3² − 1) / 3ˣ(3 − 3⁻²) the 3ˣ multiplies everything, so it cancels", "In 3ˣ(3² − 1) / 3ˣ(3 − 3⁻²) vermenigvuldig die 3ˣ alles, dus kanselleer dit"), r: L("the + and − are caged in brackets", "die + en − is in hakies gehok") },
         { s: L("In (3ˣ + 1)/3ˣ it does not: the 3ˣ on top is only one term of a sum", "In (3ˣ + 1)/3ˣ nie: die 3ˣ bo is net een term van 'n som") },
         { s: L("∴ true — cage the + and − in brackets first, then cancel", "∴ waar: keer die + en − eers in hakies vas, kanselleer dan") },
       ] }),

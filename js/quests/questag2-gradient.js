@@ -29,7 +29,7 @@ function lineDiagram(A, B, accent = ACC) {
   };
 }
 
-const KINDLAB = { pos: L("positive", "positief"), neg: L("negative", "negatief"), flat: L("zero", "nul"), undef: L("undefined", "onbepaald") };
+const KINDLAB = { pos: L("positive", "positief"), neg: L("negative", "negatief"), flat: L("zero", "nul"), undef: L("undefined", "ongedefinieerd") };
 
 const SKILLS = {
   /* read the sign off a drawn line */
@@ -40,7 +40,7 @@ const SKILLS = {
     const wrongs = Object.values(KINDLAB).filter((v) => v !== correct);
     return mc("gradientSign", L("Look at the line. Its gradient is…", "Kyk na die lyn. Sy gradiënt is…"), correct, wrongs,
       { graph: lineDiagram(A, B),
-        hint: L("Read left → right. Going up = positive, down = negative, flat = 0, straight up = undefined.", "Lees links → regs. Op = positief, af = negatief, plat = 0, regop = onbepaald."),
+        hint: L("Read left → right. Going up = positive, down = negative, flat = 0, straight up = undefined.", "Lees links → regs. Op = positief, af = negatief, plat = 0, regop = ongedefinieerd."),
         answerLabel: L(`The gradient is ${correct}.`, `Die gradiënt is ${correct}.`) });
   },
 
@@ -67,7 +67,7 @@ const SKILLS = {
   horizontal: () => {
     const { A, B } = pointsFor("flat");
     return mc("specialLines", L("A <b>horizontal</b> line has a gradient of…", "'n <b>Horisontale</b> lyn het 'n gradiënt van…"), L("0 (zero)", "0 (nul)"),
-      [L("undefined", "onbepaald"), "1", L("a very big number", "'n baie groot getal")],
+      [L("undefined", "ongedefinieerd"), "1", L("a very big number", "'n baie groot getal")],
       { graph: lineDiagram(A, B),
         hint: L("No rise, only run → 0 ÷ run = 0.", "Geen styging, net loop → 0 ÷ loop = 0."), answerLabel: L("Horizontal → gradient 0.", "Horisontaal → gradiënt 0.") });
   },
@@ -75,19 +75,19 @@ const SKILLS = {
   /* vertical line */
   vertical: () => {
     const { A, B } = pointsFor("undef");
-    return mc("specialLines", L("A <b>vertical</b> line has a gradient that is…", "'n <b>Vertikale</b> lyn se gradiënt is…"), L("undefined", "onbepaald"),
+    return mc("specialLines", L("A <b>vertical</b> line has a gradient that is…", "'n <b>Vertikale</b> lyn se gradiënt is…"), L("undefined", "ongedefinieerd"),
       [L("0 (zero)", "0 (nul)"), "1", L("negative", "negatief")],
       { graph: lineDiagram(A, B),
-        hint: L("No run → you would divide by 0, which is undefined.", "Geen loop → jy sou deur 0 deel, en dit is onbepaald."), answerLabel: L("Vertical → undefined gradient.", "Vertikaal → onbepaalde gradiënt.") });
+        hint: L("No run → you would divide by 0, which is undefined.", "Geen loop → jy sou deur 0 deel, en dit is ongedefinieerd."), answerLabel: L("Vertical → undefined gradient.", "Vertikaal → ongedefinieerde gradiënt.") });
   },
 
   /* the zero-vs-undefined trap, stated */
   zeroVsUndef: () => {
     return mc("specialLines",
       L("Which line has gradient <b>0</b>?", "Watter lyn het gradiënt <b>0</b>?"), L("a horizontal line", "'n horisontale lyn"),
-      [L("a vertical line", "'n vertikale lyn"), L("a line at 45°", "'n lyn teen 45°"), L("every straight line", "elke reguit lyn")],
-      { hint: L("Horizontal = flat = 0. Vertical = undefined (divide by zero).", "Horisontaal = plat = 0. Vertikaal = onbepaald (deel deur nul)."),
-        answerLabel: L("A horizontal line has gradient 0 (a vertical line is undefined).", "'n Horisontale lyn het gradiënt 0 ('n vertikale lyn is onbepaald).") });
+      [L("a vertical line", "'n vertikale lyn"), L("a line at 45°", "'n lyn teen 45°"), L("every straight line", "elke reguitlyn")],
+      { hint: L("Horizontal = flat = 0. Vertical = undefined (divide by zero).", "Horisontaal = plat = 0. Vertikaal = ongedefinieerd (deel deur nul)."),
+        answerLabel: L("A horizontal line has gradient 0 (a vertical line is undefined).", "'n Horisontale lyn het gradiënt 0 ('n vertikale lyn is ongedefinieerd).") });
   },
 
   /* increasing / decreasing from the sign — sometimes stated WRONG, so the

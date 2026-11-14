@@ -31,7 +31,7 @@ const CHECK_AT = [23, 37];        // two independent angles — one could coinci
 
 const H_LEFT = afL("The pro-tip: <b>when in doubt, go LEFT</b>. You work the left-hand side, top to bottom, until it turns into the right-hand side.", "Die pro-wenk: <b>as jy twyfel, gaan LINKS</b>. Jy werk met die linkerkant, van bo na onder, totdat dit die regterkant word.");
 const H_LCD = afL("Two fractions added together always want one bottom. The LCD takes every different factor of the denominators, each to its highest power; when the bottoms share nothing, that is just the denominators multiplied together — nothing cancelled first.", "Twee breuke wat jy optel, wil altyd een noemer hê. Die KGV neem elke verskillende faktor van die noemers, elkeen tot sy hoogste mag; as die noemers niks deel nie, is dit net die noemers met mekaar vermenigvuldig: niks word eers gekanselleer nie.");
-const H_MASK = afL("The masked identities are just sin²θ + cos²θ = 1 rearranged: sin²θ = 1 − cos²θ and cos²θ = 1 − sin²θ.", "Die gemaskerde identiteite is net sin²θ + cos²θ = 1, herrangskik: sin²θ = 1 − cos²θ en cos²θ = 1 − sin²θ.");
+const H_MASK = afL("The masked identities are just sin²θ + cos²θ = 1 rearranged: sin²θ = 1 − cos²θ and cos²θ = 1 − sin²θ.", "Die masker identiteite is net sin²θ + cos²θ = 1, herrangskik: sin²θ = 1 − cos²θ en cos²θ = 1 − sin²θ.");
 const H_PROD = afL("A bracket squared is a product waiting to be multiplied out — (a + b)² = a² + 2ab + b².", "'n Hakie in die kwadraat is 'n produk wat wag om uitvermenigvuldig te word: (a + b)² = a² + 2ab + b².");
 const H_KFC = afL("Dividing by a fraction is multiplying by it upside down.", "Om deur 'n breuk te deel, is om met hom onderstebo te vermenigvuldig.");
 
@@ -121,7 +121,7 @@ function lcdItem() {
           { label: afL("find the LCD", "vind die KGV"), correct: true },
           { label: afL("cross-multiply", "kruisvermenigvuldig"), correct: false },
           { label: afL("square both sides", "kwadreer albei kante"), correct: false },
-          { label: afL("use a masked identity", "gebruik 'n gemaskerde identiteit"), correct: false },
+          { label: afL("use a masked identity", "gebruik 'n masker identiteit"), correct: false },
         ]),
         hint: H_LCD,
       },
@@ -136,7 +136,7 @@ function lcdItem() {
       },
     ],
     hint: H_LCD,
-    answerLabel: afL(`LCD = (1 + ${f} ${L})(1 − ${f} ${L}) — the two different bottoms multiplied together. It tidies to 1 − ${f}²${L}, and a masked identity finishes the job.`, `KGV = (1 + ${f} ${L})(1 − ${f} ${L}): die twee verskillende noemers met mekaar vermenigvuldig. Dit word netjies 1 − ${f}²${L}, en 'n gemaskerde identiteit maak die werk klaar.`),
+    answerLabel: afL(`LCD = (1 + ${f} ${L})(1 − ${f} ${L}) — the two different bottoms multiplied together. It tidies to 1 − ${f}²${L}, and a masked identity finishes the job.`, `KGV = (1 + ${f} ${L})(1 − ${f} ${L}): die twee verskillende noemers met mekaar vermenigvuldig. Dit word netjies 1 − ${f}²${L}, en 'n masker identiteit maak die werk klaar.`),
     solution: [
       { s: afL("Two fractions added → find the LCD", "Twee breuke opgetel → vind die KGV"), r: afL("the fractions move — one bottom for both.", "die breukstap: een noemer vir albei.") },
       { s: afL(`LCD = (1 + ${f} ${L})(1 − ${f} ${L})`, `KGV = (1 + ${f} ${L})(1 − ${f} ${L})`), r: afL("every different denominator, multiplied.", "elke verskillende noemer, vermenigvuldig.") },
@@ -205,11 +205,11 @@ function maskedPick() {
   return {
     type: "mc", concept: CON,
     _dbg: { equalities },
-    prompt: afL(`Which masked identity is ${sh.given}?`, `Watter gemaskerde identiteit is ${sh.given}?`),
+    prompt: afL(`Which masked identity is ${sh.given}?`, `Watter masker identiteit is ${sh.given}?`),
     options: optionsByFn(sh.correct, sh.decoys),
     hint: H_MASK,
     answerLabel: afL(`${sh.given} = ${sh.correct.h} — straight off sin²θ + cos²θ = 1, rearranged.`, `${sh.given} = ${sh.correct.h}: reguit uit sin²θ + cos²θ = 1, herrangskik.`),
-    solution: [{ s: `${sh.given} = ${sh.correct.h}`, r: afL("a masked identity.", "'n gemaskerde identiteit.") }],
+    solution: [{ s: `${sh.given} = ${sh.correct.h}`, r: afL("a masked identity.", "'n masker identiteit.") }],
   };
 }
 
@@ -334,7 +334,7 @@ function oneNeedsDenominator() {
         options: shuffled([
           { label: afL(`write the 1 as 1/1, then take the LCD ${g}²${L}`, `skryf die 1 as 1/1, neem dan die KGV ${g}²${L}`), correct: true },
           { label: afL("multiply out", "vermenigvuldig uit"), correct: false },
-          { label: afL("use a masked identity on the 1", "gebruik 'n gemaskerde identiteit op die 1"), correct: false },
+          { label: afL("use a masked identity on the 1", "gebruik 'n masker identiteit op die 1"), correct: false },
           { label: afL("cross-multiply", "kruisvermenigvuldig"), correct: false },
         ]),
         hint: afL("A 1 with nothing under it cannot join a fraction. Give it a denominator of 1 first, then it can be brought to the same bottom as everything else.", "'n 1 met niks onder hom kan nie by 'n breuk aansluit nie. Gee dit eers 'n noemer van 1, dan kan dit dieselfde noemer as alles anders kry."),
@@ -349,12 +349,12 @@ function oneNeedsDenominator() {
         hint: H_MASK,
       },
     ],
-    hint: afL("Give the 1 a denominator, take the LCD, then a masked identity finishes the top.", "Gee die 1 'n noemer, neem die KGV, dan maak 'n gemaskerde identiteit die teller klaar."),
-    answerLabel: afL(`${lhs} = (1 − ${g}²${L})/${g}²${L} = ${correct.h}${f === "sin" ? " = tan²" + L : ""} — the 1 gets a bottom, the LCD does the joining, the masked identity does the tidying.`, `${lhs} = (1 − ${g}²${L})/${g}²${L} = ${correct.h}${f === "sin" ? " = tan²" + L : ""}: die 1 kry 'n noemer, die KGV voeg saam, die gemaskerde identiteit ruim op.`),
+    hint: afL("Give the 1 a denominator, take the LCD, then a masked identity finishes the top.", "Gee die 1 'n noemer, neem die KGV, dan maak 'n masker identiteit die teller klaar."),
+    answerLabel: afL(`${lhs} = (1 − ${g}²${L})/${g}²${L} = ${correct.h}${f === "sin" ? " = tan²" + L : ""} — the 1 gets a bottom, the LCD does the joining, the masked identity does the tidying.`, `${lhs} = (1 − ${g}²${L})/${g}²${L} = ${correct.h}${f === "sin" ? " = tan²" + L : ""}: die 1 kry 'n noemer, die KGV voeg saam, die masker identiteit ruim op.`),
     solution: [
       { s: `= 1/${g}²${L} − 1/1`, r: afL("the 1 gets a denominator.", "die 1 kry 'n noemer.") },
       { s: `= (1 − ${g}²${L})/${g}²${L}`, r: afL(`LCD = ${g}²${L}.`, `KGV = ${g}²${L}.`) },
-      { s: `= ${correct.h}`, r: afL("a masked identity on the top.", "'n gemaskerde identiteit op die teller.") },
+      { s: `= ${correct.h}`, r: afL("a masked identity on the top.", "'n masker identiteit op die teller.") },
     ],
   };
 }

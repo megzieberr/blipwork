@@ -29,7 +29,7 @@ const SKILLS = {
     return mc(EXPQ,
       L(`To solve <b>${upw(b, "x")} = ${v}</b>, what is the plan?`, `Om <b>${upw(b, "x")} = ${v}</b> op te los, wat is die plan?`),
       L("Write both sides with the same base, then equate the exponents", "Skryf albei kante met dieselfde grondtal en stel dan die eksponente gelyk"),
-      [L("Take the square root of both sides", "Trek die vierkantswortel van albei kante"), L("Divide both sides by x", "Deel albei kante deur x"), L(`Subtract ${v} from both sides`, `Trek ${v} van albei kante af`)],
+      [L("Take the square root of both sides", "Sit 'n wortel oor albei kante"), L("Divide both sides by x", "Deel albei kante deur x"), L(`Subtract ${v} from both sides`, `Trek ${v} van albei kante af`)],
       { hint: L("Make the “guns” (bases) the same; once they match, the bases fall away and the exponents are equal.", "Maak die “gewere” (grondtalle) dieselfde; sodra hulle ooreenstem, val die grondtalle weg en is die eksponente gelyk."),
         answerLabel: L(`${upw(b, "x")} = ${upw(b, n)} → equate the exponents → x = ${n}.`, `${upw(b, "x")} = ${upw(b, n)} → stel die eksponente gelyk → x = ${n}.`),
         solution: [
@@ -51,7 +51,7 @@ const SKILLS = {
         solution: [
           { s: L(`Look at the left side on its own: ${b} is a positive base`, `Kyk na die linkerkant op sy eie: ${b} is 'n positiewe grondtal`) },
           { s: L(`A positive base gives a positive answer for EVERY x — a big x makes it huge, a negative x makes it a small fraction, but it never turns negative`, `'n Positiewe grondtal gee 'n positiewe antwoord vir ELKE x: 'n groot x maak dit reusagtig, 'n negatiewe x maak dit 'n klein breuk, maar dit word nooit negatief nie`) },
-          { s: L(`${upw(b, "x")} ≠ −${v} ∴ no solution`, `${upw(b, "x")} ≠ −${v} ∴ geen oplossing`), r: L("her word for this one: no solution — not undefined, not non-real", "haar woord hiervoor: geen oplossing, nie onbepaald of nie-reëel nie") },
+          { s: L(`${upw(b, "x")} ≠ −${v} ∴ no solution`, `${upw(b, "x")} ≠ −${v} ∴ geen oplossing`), r: L("the word for this one: no solution — not undefined, not non-real", "die woord hiervoor: geen oplossing, nie ongedefinieerd of nie-reëel nie") },
         ] });
   },
 
@@ -105,21 +105,21 @@ const SKILLS = {
         solution: [
           { s: L(`Isolate the root first — always: √(x − ${c}) = −${d}`, `Isoleer eers die wortel, altyd: √(x − ${c}) = −${d}`) },
           { s: L("Now look at the sign BEFORE squaring anything: a square-root sign never gives a negative answer", "Kyk nou na die teken VOORDAT jy iets kwadreer: 'n vierkantswortelteken gee nooit 'n negatiewe antwoord nie") },
-          { s: L("∴ no solution", "∴ geen oplossing"), r: L("square first and you get a false answer that the test then has to throw out", "kwadreer eerste en jy kry 'n vals antwoord wat die toets dan moet uitgooi") },
+          { s: L("∴ no solution", "∴ geen oplossing"), r: L("square first and you get a false answer that the test then has to throw out", "kwadreer eerste en jy kry 'n antwoord wat lieg, en die toets moet hom dan uitgooi") },
         ] });
   },
 
   /* always test */
   alwaysTest: () => mc(SURDQ,
     L("After squaring both sides of a surd equation, what must you <b>always</b> do?", "Wat moet jy <b>altyd</b> doen nadat jy albei kante van 'n wortelvormvergelyking gekwadreer het?"),
-    L("Test every answer in the original equation and reject the extraneous ones", "Toets elke antwoord in die oorspronklike vergelyking en verwerp die vals antwoorde"),
+    L("Test every answer in the original equation and reject the extraneous ones", "Toets elke antwoord in die oorspronklike vergelyking en verwerp elkeen wat nie werk nie"),
     [L("Square the answers again", "Kwadreer die antwoorde weer"), L("Add the two answers together", "Tel die twee antwoorde bymekaar"), L("Take the square root of the answers", "Trek die vierkantswortel van die antwoorde")],
-    { hint: L("Squaring can introduce answers that don’t actually fit the original.", "Kwadrering kan antwoorde inbring wat nie eintlik in die oorspronklike pas nie."),
-      answerLabel: L("Always substitute back into the original — squaring can create extraneous (false) answers.", "Vervang altyd terug in die oorspronklike: kwadrering kan vals antwoorde skep."),
+    { hint: L("Squaring can introduce answers that don’t actually fit the original.", "Kwadrering kan 'n antwoord gee wat nie in die oorspronklike werk nie."),
+      answerLabel: L("Always substitute back into the original — squaring can create extraneous (false) answers.", "Vervang altyd terug in die oorspronklike: kwadrering kan 'n antwoord gee wat nie werk nie. Hy lieg!"),
       solution: [
         { s: L("Squaring hides signs: 3 ≠ −3, but 3² = (−3)²", "Kwadrering versteek tekens: 3 ≠ −3, maar 3² = (−3)²"), r: L("so a squared equation can pick up answers the original never had", "dus kan 'n gekwadreerde vergelyking antwoorde optel wat die oorspronklike nooit gehad het nie") },
         { s: L("Put each answer back into the ORIGINAL equation and work out both sides", "Sit elke antwoord terug in die OORSPRONKLIKE vergelyking en werk albei kante uit") },
-        { s: L("Join them with = if it checks, and mark the failing one N.A. with a struck ≠", "Verbind hulle met = as dit klop, en merk die een wat misluk n.v.t. met 'n deurgestreepte ≠"), r: L("her words: ALWAYS test both answers!! — it is a marked step, not an optional check", "haar woorde: toets ALTYD albei antwoorde!! Dit is 'n stap wat punte kry, nie 'n opsionele kontrole nie") },
+        { s: L("Join them with = if it checks, and mark the failing one N.A. with a struck ≠", "Verbind hulle met = as dit klop, en merk die een wat misluk n.v.t. met 'n doodgetrekte = (≠)"), r: L("the rule: ALWAYS test both answers!! — it is a marked step, not an optional check", "die reël: toets ALTYD albei antwoorde!! Dit is 'n stap wat punte kry, nie 'n opsionele kontrole nie") },
       ] }),
 
   /* domain of √x */

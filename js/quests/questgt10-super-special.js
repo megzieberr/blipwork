@@ -271,11 +271,11 @@ function reduceThenRead() {
     },
     prompt: afL(`${givenFn} ${ang}° = ${L}. Write ${askFn}${argDeg(target)} in terms of ${L}.`, `${givenFn} ${ang}° = ${L}. Skryf ${askFn}${argDeg(target)} in terme van ${L}.`),
     options: shuffled(pool.map(p => ({ label: p.label, correct: p === hit }))),
-    hint: afL("Reduce it to an acute angle first — write the split above the angle — and only then read the answer off the triangle. If the acute angle that comes out is not the one you were given, a co-function is hiding in it.", "Reduseer dit eers na 'n skerp hoek (skryf die opsplitsing bo die hoek), en lees dan pas die antwoord van die driehoek af. As die skerp hoek wat uitkom nie die een is wat jy gekry het nie, skuil daar 'n ko-funksie in."),
+    hint: afL("Reduce it to an acute angle first — write the split above the angle — and only then read the answer off the triangle. If the acute angle that comes out is not the one you were given, a co-function is hiding in it.", "Reduseer dit eers na 'n skerp hoek (skryf die opdeling bo die hoek), en lees dan pas die antwoord van die driehoek af. As die skerp hoek wat uitkom nie die een is wat jy gekry het nie, skuil daar 'n ko-funksie in."),
     answerLabel: `${askFn}${argDeg(target)} = ${hit.label}`
       + `<br><span class="muted small">${r.turns.length ? `[${r.turns.join(" ")}] → ` : ""}${split ? split + " → " : ""}${r.sign < 0 ? "−" : ""}${askFn} ${r.ref}°${converts ? ` = ${r.sign < 0 ? "−" : ""}${co} ${ang}°` : ""}</span>`,
     solution: [
-      { s: `${askFn}${argDeg(target)} = ${r.sign < 0 ? "−" : ""}${askFn} ${r.ref}°`, r: split ? afL(`the split: ${split}.`, `die opsplitsing: ${split}.`) : afL("reduce to the acute angle first.", "reduseer eers na die skerp hoek.") },
+      { s: `${askFn}${argDeg(target)} = ${r.sign < 0 ? "−" : ""}${askFn} ${r.ref}°`, r: split ? afL(`the split: ${split}.`, `die opdeling: ${split}.`) : afL("reduce to the acute angle first.", "reduseer eers na die skerp hoek.") },
       ...(converts ? [{ s: `${askFn} ${r.ref}° = ${co} ${ang}°`, r: afL("co-function — the two angles add to 90°.", "ko-funksie: die twee hoeke tel op tot 90°.") }] : []),
       { s: `= ${hit.label}`, r: afL("read it off the triangle.", "lees dit van die driehoek af.") },
     ],

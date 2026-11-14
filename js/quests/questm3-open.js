@@ -35,11 +35,11 @@ function cylSA(open) {
     correct, wrongs,
     { graph: g, layout: "grid2",
       hint: L("Start with the curved side 2πrh (always there). Then add one circle πr² for <i>each end that is closed</i> — a solid lid, not an open rim.", "Begin met die geboë sy 2πrh (altyd daar). Tel dan een sirkel πr² by vir <i>elke geslote ent</i>: 'n vaste deksel, nie 'n oop rand nie."),
-      answerLabel: L(`It is ${CYL_SA_LABEL[open]} → SA = ${correct}.`, `Dit is ${CYL_SA_LABEL[open]} → SA = ${correct}.`),
+      answerLabel: L(`It is ${CYL_SA_LABEL[open]} → SA = ${correct}.`, `Dit is ${CYL_SA_LABEL[open]} → BO = ${correct}.`),
       solution: [
         { s: L("curved side = 2πrh", "geboë sy = 2πrh"), r: L("always present", "altyd daar") },
         { s: open === L("none", "none") ? L("two closed ends → + 2πr²", "twee geslote ente → + 2πr²") : open === L("top", "top") ? L("one closed end (bottom) → + πr²", "een geslote ent (onder) → + πr²") : L("no closed ends → add nothing", "geen geslote ente → tel niks by") },
-        { s: L(`SA = ${correct}`, `SA = ${correct}`) },
+        { s: L(`SA = ${correct}`, `BO = ${correct}`) },
       ] });
 }
 
@@ -76,7 +76,7 @@ const SKILLS = {
     { graph: safeCyl(L("both", "both")),
       hint: L("No lids at all — you can see straight through. So no circles are counted.", "Glad geen deksels nie: jy kan reg deur kyk. Dus tel geen sirkels nie."),
       answerLabel: L("Just the curved side, 2πrh — a pipe has no closed ends.", "Net die geboë sy, 2πrh: 'n pyp het geen geslote ente nie."),
-      solution: [{ s: L("0 closed ends → SA = 2πrh", "0 geslote ente → SA = 2πrh") }] }),
+      solution: [{ s: L("0 closed ends → SA = 2πrh", "0 geslote ente → BO = 2πrh") }] }),
 
   /* open-top box (counting faces, no misleading image) */
   openBox: () => mc("openSurfaces",

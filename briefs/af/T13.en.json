@@ -570,7 +570,7 @@
       ]
     },
     "eqn-inequalities-2#23": {
-      "en": "A fraction's sign is decided by the top and the bottom together, so normally you cannot just ignore the denominator. This one is a special case, and it is worth knowing why: x² is a square, so wherever it exists it is positive, and multiplying an inequality by a positive number changes nothing at all. That lets you lift the denominator out of the way and work with the numerator alone. What the denominator does leave behind is a hole — x = 0 was never allowed, because that is where the fraction is undefined — and that hole has to be written into the answer. Her layout for that is the restriction after a semicolon, which is how you say “everything up to 1, except that one missing point”.",
+      "en": "A fraction's sign is decided by the top and the bottom together, so normally you cannot just ignore the denominator. This one is a special case, and it is worth knowing why: x² is a square, so wherever it exists it is positive, and multiplying an inequality by a positive number changes nothing at all. That lets you lift the denominator out of the way and work with the numerator alone. What the denominator does leave behind is a hole — x = 0 was never allowed, because that is where the fraction is undefined — and that hole has to be written into the answer. The layout for that is the restriction after a semicolon, which is how you say “everything up to 1, except that one missing point”.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -660,7 +660,7 @@
       ]
     },
     "eqn-inequalities#2": {
-      "en": "It looks factorised already — but look at the second bracket. A −x in there means a −x² is hiding, and her rule is no negative in front of x². Fix that, and remember what it does to the sign.",
+      "en": "It looks factorised already — but look at the second bracket. A −x in there means a −x² is hiding, and the rule is no negative in front of x². Fix that, and remember what it does to the sign.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -750,7 +750,7 @@
       ]
     },
     "eqn-inequalities#11": {
-      "en": "“Real roots” is a statement about Δ, so write Δ down and see what it turns into. You will get a quadratic in p — and there is one move she uses on a quadratic when she wants to know how small it can possibly get.",
+      "en": "“Real roots” is a statement about Δ, so write Δ down and see what it turns into. You will get a quadratic in p — and there is one move to use on a quadratic when you want to know how small it can possibly get.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -840,7 +840,7 @@
       ]
     },
     "eqn-inequalities#20": {
-      "en": "You cannot test every value of p — there are infinitely many — so this question needs a move that covers them all in one line. Her move is to notice that Δ, once you multiply it out, is itself a quadratic in p, and completing the square on it tells you the one thing you actually need: the smallest value it can ever take. In (p − 3)² + 4 the bracket is a square, so it can be 0 but never less; that makes 4 the floor. Δ can be huge, Δ can be exactly 4 when p = 3, but Δ can never be zero and never negative — and Δ > 0 is exactly the condition for real, unequal roots. Bank the earlier marks first: 3(a) and the whole of Questions 1 and 2 are ordinary method work, and this one is the part to sit with once the rest of the paper is safely done.",
+      "en": "You cannot test every value of p — there are infinitely many — so this question needs a move that covers them all in one line. The move is to notice that Δ, once you multiply it out, is itself a quadratic in p, and completing the square on it tells you the one thing you actually need: the smallest value it can ever take. In (p − 3)² + 4 the bracket is a square, so it can be 0 but never less; that makes 4 the floor. Δ can be huge, Δ can be exactly 4 when p = 3, but Δ can never be zero and never negative — and Δ > 0 is exactly the condition for real, unequal roots. Bank the earlier marks first: 3(a) and the whole of Questions 1 and 2 are ordinary method work, and this one is the part to sit with once the rest of the paper is safely done.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1160,7 +1160,7 @@
       ]
     },
     "eqn-k-method#32": {
-      "en": "This is the k-method, and the reason it works is that √x squared is x — so the two x-shaped things in the equation are really one thing and its square. Call √x by a short name, K, and what is left is K² − 3K − 4 = 0, a quadratic you have factorised a hundred times. The trap is stopping at K. K is not what you were asked for; you were asked for x, so every branch has to be walked back through √x = K. And that walk back is where the second branch dies: K = −1 would need a square root to come out negative, and a square root of a real number never does. That is “no solution” — not “undefined”, which is only for dividing by zero, and not “non-real”, which is for taking an even root of a negative. The other road, isolating the √ and squaring, is equally hers and equally correct, but it invents a fake root along the way, so it must end with both answers tested in the original equation.",
+      "en": "This is the k-method, and the reason it works is that √x squared is x — so the two x-shaped things in the equation are really one thing and its square. Call √x by a short name, K, and what is left is K² − 3K − 4 = 0, a quadratic you have factorised a hundred times. The trap is stopping at K. K is not what you were asked for; you were asked for x, so every branch has to be walked back through √x = K. And that walk back is where the second branch dies: K = −1 would need a square root to come out negative, and a square root of a real number never does. That is “no solution” — not “undefined”, which is only for dividing by zero, and not “non-real”, which is for taking an even root of a negative. The other road, isolating the √ and squaring, is equally correct, but it invents a fake root along the way, so it must end with both answers tested in the original equation.",
       "kind": "string",
       "slots": [
         "exam.en"

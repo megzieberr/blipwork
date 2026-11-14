@@ -56,14 +56,14 @@ const SKILLS = {
 
   whatN: () => mc(CL,
     L("In this chapter, what does <b>n</b> count?", "Wat tel <b>n</b> in hierdie hoofstuk?"),
-    L("The number of compounding periods", "Die aantal samestellingsperiodes"),
+    L("The number of compounding periods", "Die aantal saamgestelde periodes"),
     [L("The number of payments", "Die aantal paaiemente"), L("The interest rate", "Die rentekoers"), L("The number of rand", "Die aantal rand")],
     { hint: L("n is how many times interest is added over the whole term.", "n is hoeveel keer rente oor die hele termyn bygetel word.") }),
 
   inflationType: () => mc(CL,
     L("Inflation is treated as which kind of interest?", "As watter soort rente word inflasie hanteer?"),
     L("Compound interest, compounded yearly", "Saamgestelde rente, jaarliks saamgestel"),
-    [L("Simple interest", "Enkelvoudige rente"), L("Reducing-balance depreciation", "Verminderde-saldo-waardevermindering"), L("It earns no interest", "Dit verdien geen rente nie")],
+    [L("Simple interest", "Enkelvoudige rente"), L("Reducing-balance depreciation", "Waardevermindering op die verminderde-saldo-metode"), L("It earns no interest", "Dit verdien geen rente nie")],
     { hint: L("Prices grow on the new price each year — that is compound growth.", "Pryse groei elke jaar op die nuwe prys: dit is saamgestelde groei.") }),
 };
 

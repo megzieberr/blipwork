@@ -438,7 +438,7 @@
       ]
     },
     "exp-siblings-surd-proofs#9": {
-      "en": "The reason this comes out so cleanly is that root eighteen and root two are helpings of the same thing. Eighteen is nine times two, the nine is a pair of threes, so a 3 walks out of the root and leaves a root two behind. Now the top reads three root two plus one root two, which is four root two, and dividing by root two leaves a plain 4. Keeping that invisible 1 in front of the second root two is her habit and it is worth copying — it turns the addition into ordinary counting instead of guesswork. The second road is just as good: a root divided by a root is the root of the division, so root eighteen over root two is root nine, which is 3. Same destination, different scenery.",
+      "en": "The reason this comes out so cleanly is that root eighteen and root two are helpings of the same thing. Eighteen is nine times two, the nine is a pair of threes, so a 3 walks out of the root and leaves a root two behind. Now the top reads three root two plus one root two, which is four root two, and dividing by root two leaves a plain 4. Keeping that invisible 1 in front of the second root two is a good habit and it is worth copying — it turns the addition into ordinary counting instead of guesswork. The second road is just as good: a root divided by a root is the root of the division, so root eighteen over root two is root nine, which is 3. Same destination, different scenery.",
       "kind": "string",
       "slots": [
         "exam.en"

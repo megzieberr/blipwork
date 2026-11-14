@@ -86,7 +86,7 @@ const nw = s => `<span class="nowrap">${s}</span>`;                    // ONE un
 const SLOT = "☐";                                                     // the sign still to choose (cards 1 and 2)
 /* f10 review 1: the first time a solution says "car", it says what one is.
    Never inside brackets: formulaHtml split "(" from "a car is" at 360 px */
-const CAR_IS = afL(`a car is the ${nw(pow("(1 + i)", "n"))} bracket that moves an amount to the meeting day`, `die kar is die hakie ${nw(pow("(1 + i)", "n"))} wat 'n bedrag na die ontmoetingsdag skuif`);
+const CAR_IS = afL(`a car is the ${nw(pow("(1 + i)", "n"))} bracket that moves an amount to the meeting day`, `die karretjie is die hakie ${nw(pow("(1 + i)", "n"))} wat 'n bedrag na die braaidag skuif`);
 /* "3 years × 12 times a year = 36" (never a bare k). A line may break only
    before the "×" (an operator leads its piece) or after the "=" */
 const yrs = y => afL(`${y} year${y === 1 ? "" : "s"}`, `${y} jaar${y === 1 ? "" : ""}`);
@@ -223,7 +223,7 @@ const rateText = sc => afL(`${pa(sc.r)} compounded ${HOW(sc.k)}`, `${pa(sc.r)} $
 const at = x => afL(`${money(x.v)} at T${x.t}`, `${money(x.v)} by T${x.t}`);
 function story(sc) {
   const { p } = sc;
-  if (sc.loan && sc.item) return afL(`${cap(p.he)} buys ${article(sc.item)} ${sc.item}. ${cap(p.he)} pays a down payment of ${money(sc.down)} straight to the shop and borrows the rest, the total P, at ${rateText(sc)}. ${cap(p.he)} pays back ${andList(sc.pays.map(at))}, and that pays off the loan.`, `${cap(p.he)} koop ${article(sc.item)} ${sc.item}. ${cap(p.he)} betaal 'n aanbetaling van ${money(sc.down)} reguit aan die winkel en leen die res, die totaal P, teen ${rateText(sc)}. ${cap(p.he)} betaal ${andList(sc.pays.map(at))} terug, en dit betaal die lening af.`);
+  if (sc.loan && sc.item) return afL(`${cap(p.he)} buys ${article(sc.item)} ${sc.item}. ${cap(p.he)} pays a down payment of ${money(sc.down)} straight to the shop and borrows the rest, the total P, at ${rateText(sc)}. ${cap(p.he)} pays back ${andList(sc.pays.map(at))}, and that pays off the loan.`, `${cap(p.he)} koop ${article(sc.item)} ${sc.item}. ${cap(p.he)} betaal 'n voorafbetaling van ${money(sc.down)} reguit aan die winkel en leen die res, die totaal P, teen ${rateText(sc)}. ${cap(p.he)} betaal ${andList(sc.pays.map(at))} terug, en dit betaal die lening af.`);
   if (sc.loan) return afL(`${cap(p.he)} borrows the total, P, at ${rateText(sc)}. ${cap(p.he)} pays back ${andList(sc.pays.map(at))}, and that pays off the loan.`, `${cap(p.he)} leen die totaal, P, teen ${rateText(sc)}. ${cap(p.he)} betaal ${andList(sc.pays.map(at))} terug, en dit betaal die lening af.`);
   const deps = sc.pays.filter(x => x.kind === "dep"), wds = sc.pays.filter(x => x.kind === "wd");
   return afL(`${cap(p.he)} saves at ${rateText(sc)}. ${cap(p.he)} deposits ${andList(deps.map(at))}${wds.length ? `, and withdraws ${andList(wds.map(at))}` : ""}. ${cap(p.his)} savings grow into the total, A, at T${sc.n}.`, `${cap(p.he)} spaar teen ${rateText(sc)}. ${cap(p.he)} deponeer ${andList(deps.map(at))}${wds.length ? `, en onttrek ${andList(wds.map(at))}` : ""}. ${cap(p.his)} spaargeld groei tot die totaal, A, by T${sc.n}.`);
@@ -235,10 +235,10 @@ const dayOf = sc => (sc.loan ? afL("the day of the loan", "die dag van die lenin
 const WHAT = { repay: afL("the repayment", "die terugbetaling"), dep: afL("the deposit", "die deposito"), wd: afL("the withdrawal", "die onttrekking") };
 /* where a car drives: forward to the day of A, or back to T0 */
 function carNote(sc, t) {
-  if (!t.e) return afL("no car: it already stands on the meeting day", "geen kar nie: dit staan reeds op die ontmoetingsdag");
+  if (!t.e) return afL("no car: it already stands on the meeting day", "geen karretjie nie: dit staan reeds op die braaidag");
   return t.e > 0
-    ? afL(`a car from T${t.t} to T${sc.meet}: ${carSum(sc.meet - t.t, sc.k)}`, `'n kar van T${t.t} na T${sc.meet}: ${carSum(sc.meet - t.t, sc.k)}`)
-    : afL(`a car back from T${t.t} to T0: ${carSum(t.t, sc.k)}, written ${nw(`−${-t.e}`)}`, `'n kar terug van T${t.t} na T0: ${carSum(t.t, sc.k)}, geskryf as ${nw(`−${-t.e}`)}`);
+    ? afL(`a car from T${t.t} to T${sc.meet}: ${carSum(sc.meet - t.t, sc.k)}`, `'n karretjie van T${t.t} na T${sc.meet}: ${carSum(sc.meet - t.t, sc.k)}`)
+    : afL(`a car back from T${t.t} to T0: ${carSum(t.t, sc.k)}, written ${nw(`−${-t.e}`)}`, `'n karretjie agtertoe van T${t.t} na T0: ${carSum(t.t, sc.k)}, geskryf as ${nw(`−${-t.e}`)}`);
 }
 /* one line per payment: what it is, its sign, its car */
 function termLine(sc, t) {
@@ -249,12 +249,12 @@ function termLine(sc, t) {
    the exponent the way the learner sees it, on the longest trip */
 function meetLine(sc) {
   if (sc.loan) return {
-    s: afL(`The meeting day is T0, the day of the loan, so P stands there alone. Every repayment drives back there in its car, in reverse gear. ${cap(CAR_IS)}.`, `Die ontmoetingsdag is T0, die dag van die lening, dus staan P alleen daar. Elke terugbetaling ry in sy kar terug daarheen, in trurat. ${cap(CAR_IS)}.`),
+    s: afL(`The meeting day is T0, the day of the loan, so P stands there alone. Every repayment drives back there in its car, in reverse gear. ${cap(CAR_IS)}.`, `Die braaidag is T0, die dag van die lening, dus staan P alleen daar. Elke terugbetaling ry in sy karretjie terug daarheen, in reverse gear. ${cap(CAR_IS)}.`),
     r: afL(`${yrs(sc.n)} × ${perYear(sc.k)} = ${sc.n * sc.k}, written ${nw(`−${sc.n * sc.k}`)}`, `${yrs(sc.n)} × ${perYear(sc.k)} = ${sc.n * sc.k}, geskryf as ${nw(`−${sc.n * sc.k}`)}`),
   };
   const y = sc.n - Math.min(...sc.pays.map(x => x.t));
   return {
-    s: afL(`The meeting day is T${sc.n}, the day of A, so A stands there alone. Every amount drives there in its car, in forward gear. ${cap(CAR_IS)}.`, `Die ontmoetingsdag is T${sc.n}, die dag van A, dus staan A alleen daar. Elke bedrag ry in sy kar vorentoe daarheen. ${cap(CAR_IS)}.`),
+    s: afL(`The meeting day is T${sc.n}, the day of A, so A stands there alone. Every amount drives there in its car, in forward gear. ${cap(CAR_IS)}.`, `Die braaidag is T${sc.n}, die dag van A, dus staan A alleen daar. Elke bedrag ry in sy karretjie vorentoe daarheen. ${cap(CAR_IS)}.`),
     r: `${yrs(y)} × ${perYear(sc.k)} = ${y * sc.k}`,
   };
 }
@@ -262,7 +262,7 @@ const oneLine = (sc, q, r = null) => ({
   s: afL(`The one equation: ${eqHtml(sc, q)}`, `Die een vergelyking: ${eqHtml(sc, q)}`),
   r: r || (sc.loan ? afL("the loan, P, alone on the left; the repayments plus on the right", "die lening, P, alleen links; die terugbetalings plus regs") : afL("the total, A, alone on the left; a deposit plus, a withdrawal minus", "die totaal, A, alleen links; 'n deposito plus, 'n onttrekking minus")),
 });
-const downLine = sc => ({ s: afL(`The down payment of ${money(sc.down)} never enters the account: it is paid straight to the shop, so it has no place in the equation.`, `Die aanbetaling van ${money(sc.down)} kom nooit in die rekening nie: dit word reguit aan die winkel betaal, dus het dit geen plek in die vergelyking nie.`), r: afL("it comes off the price: loan = price − down payment", "dit kom van die prys af: lening = prys − aanbetaling") });
+const downLine = sc => ({ s: afL(`The down payment of ${money(sc.down)} never enters the account: it is paid straight to the shop, so it has no place in the equation.`, `Die voorafbetaling van ${money(sc.down)} kom nooit in die rekening nie: dit word reguit aan die winkel betaal, dus het dit geen plek in die vergelyking nie.`), r: afL("it comes off the price: loan = price − down payment", "dit kom van die prys af: lening = prys − voorafbetaling") });
 
 /* ---------- the skills ---------- */
 
@@ -281,7 +281,7 @@ function inOrOutSaving() {
     afL("A deposit goes IN: plus. A withdrawal comes OUT: minus. On the timeline a withdrawal is drawn with its minus.", "'n Deposito gaan IN: plus. 'n Onttrekking kom UIT: minus. Op die tydlyn word 'n onttrekking met sy minus geteken.")));
   return {
     type: "steps", concept: CON,
-    prompt: afL(`${story(sc)} The meeting day is T${sc.n}, the day of A. Every amount drives there in its car, and A stands alone on the left. Give each amount its sign.`, `${story(sc)} Die ontmoetingsdag is T${sc.n}, die dag van A. Elke bedrag ry in sy kar daarheen, en A staan alleen links. Gee elke bedrag sy teken.`),
+    prompt: afL(`${story(sc)} The meeting day is T${sc.n}, the day of A. Every amount drives there in its car, and A stands alone on the left. Give each amount its sign.`, `${story(sc)} Die braaidag is T${sc.n}, die dag van A. Elke bedrag ry in sy karretjie daarheen, en A staan alleen links. Gee elke bedrag sy teken.`),
     steps, graph: graphOf(sc), graphCap: CAPTION,
     hint: afL("A deposit goes IN: plus. A withdrawal comes OUT: minus. The total, A, stands alone on the left.", "'n Deposito gaan IN: plus. 'n Onttrekking kom UIT: minus. Die totaal, A, staan alleen links."),
     answerLabel: eqHtml(sc, eq),
@@ -304,7 +304,7 @@ function inOrOutLoan() {
     afL("A repayment stands plus on the right, as taught. Alone on the left? That is a coin: only the total stands alone.", "'n Terugbetaling staan plus regs, soos geleer. Alleen links? Dit is 'n munt: net die totaal staan alleen.")));
   return {
     type: "steps", concept: CON,
-    prompt: afL(`${story(sc)} The meeting day is T0, the day of the loan. Every repayment drives back there in its car, and P stands alone on the left. Where does each repayment go?`, `${story(sc)} Die ontmoetingsdag is T0, die dag van die lening. Elke terugbetaling ry in sy kar terug daarheen, en P staan alleen links. Waar gaan elke terugbetaling?`),
+    prompt: afL(`${story(sc)} The meeting day is T0, the day of the loan. Every repayment drives back there in its car, and P stands alone on the left. Where does each repayment go?`, `${story(sc)} Die braaidag is T0, die dag van die lening. Elke terugbetaling ry in sy karretjie terug daarheen, en P staan alleen links. Waar gaan elke terugbetaling?`),
     steps, graph: graphOf(sc), graphCap: CAPTION,
     hint: afL("The loan, P, is the total: it stands alone on the left. Every repayment goes plus on the right.", "Die lening, P, is die totaal: dit staan alleen links. Elke terugbetaling gaan plus regs."),
     answerLabel: eqHtml(sc, eq),
@@ -327,7 +327,7 @@ function equationYesNo() {
     : rng() < 0.6 ? saveScene({ dep: randInt(1, 2), wd: true }) : saveScene({ dep: randInt(2, 3), wd: false });
   const right = taughtOf(sc), R = right.R, P = right.L[0];
   const He = cap(sc.p.he);
-  const ask = shown => afL(`${story(sc)} The meeting day is T${sc.meet}, ${dayOf(sc)}. ${He} writes:<br>${eqHtml(sc, shown)}<br>Is this equation correct?`, `${story(sc)} Die ontmoetingsdag is T${sc.meet}, ${dayOf(sc)}. ${He} skryf:<br>${eqHtml(sc, shown)}<br>Is hierdie vergelyking korrek?`);
+  const ask = shown => afL(`${story(sc)} The meeting day is T${sc.meet}, ${dayOf(sc)}. ${He} writes:<br>${eqHtml(sc, shown)}<br>Is this equation correct?`, `${story(sc)} Die braaidag is T${sc.meet}, ${dayOf(sc)}. ${He} skryf:<br>${eqHtml(sc, shown)}<br>Is hierdie vergelyking korrek?`);
   const hint = afL("The total stands alone on the left. On the right: a deposit or a repayment plus, a withdrawal minus.", "Die totaal staan alleen links. Regs: 'n deposito of 'n terugbetaling plus, 'n onttrekking minus.");
   if (rng() < 0.5) {
     return {
@@ -375,14 +375,14 @@ function withdrawal() {
   const wrongs = decoysOf(right, cands).map(d => eqHtml(sc, d));
   const W = right.R[w];
   return mc(CON,
-    afL(`${story(sc)} The meeting day is T${sc.n}, the day of A. Which equation gives A?`, `${story(sc)} Die ontmoetingsdag is T${sc.n}, die dag van A. Watter vergelyking gee A?`),
+    afL(`${story(sc)} The meeting day is T${sc.n}, the day of A. Which equation gives A?`, `${story(sc)} Die braaidag is T${sc.n}, die dag van A. Watter vergelyking gee A?`),
     eqHtml(sc, right), wrongs, {
       graph: graphOf(sc), graphCap: CAPTION,
-      hint: afL("A deposit goes IN (plus), a withdrawal comes OUT (minus). Each one drives to the meeting day in forward gear.", "'n Deposito gaan IN (plus), 'n onttrekking kom UIT (minus). Elkeen ry vorentoe na die ontmoetingsdag."),
+      hint: afL("A deposit goes IN (plus), a withdrawal comes OUT (minus). Each one drives to the meeting day in forward gear.", "'n Deposito gaan IN (plus), 'n onttrekking kom UIT (minus). Elkeen ry vorentoe na die braaidag."),
       solution: [
         meetLine(sc),
         ...right.R.map(t => termLine(sc, t)),
-        { s: afL(`The withdrawal needs a car too: the ${money(W.c)} left the account at T${W.t}, so the interest it would have earned is gone as well.`, `Die onttrekking het ook 'n kar nodig: die ${money(W.c)} het die rekening by T${W.t} verlaat, dus is die rente wat dit sou verdien het ook weg.`), r: afL(`forward gear, exponent ${W.e}`, `vorentoe, eksponent ${W.e}`) },
+        { s: afL(`The withdrawal needs a car too: the ${money(W.c)} left the account at T${W.t}, so the interest it would have earned is gone as well.`, `Die onttrekking het ook 'n karretjie nodig: die ${money(W.c)} het die rekening by T${W.t} verlaat, dus is die rente wat dit sou verdien het ook weg.`), r: afL(`forward gear, exponent ${W.e}`, `vorentoe, eksponent ${W.e}`) },
         oneLine(sc, right),
         refrain(false),
       ],
@@ -398,8 +398,8 @@ const WORDS = [
   { what: afL("The total, A, that savings grow into", "Die totaal, A, waartoe spaargeld groei"), ans: ALONE_L, loan: false, why: afL("A is the total. The total stands alone on the left: A = …", "A is die totaal. Die totaal staan alleen links: A = …") },
   { what: afL("A repayment on a loan", "'n Terugbetaling op 'n lening"), ans: PLUS_R, loan: true, why: afL("A repayment pays the loan back. In the equation it stands plus on the right: P = …", "'n Terugbetaling betaal die lening terug. In die vergelyking staan dit plus regs: P = …") },
   { what: afL("The loan itself (the amount borrowed)", "Die lening self (die bedrag wat geleen is)"), ans: ALONE_L, loan: true, why: afL("The loan is the total, P. The total stands alone on the left: P = …", "Die lening is die totaal, P. Die totaal staan alleen links: P = …") },
-  { what: afL("A down payment on a fridge bought on hire purchase", "'n Aanbetaling op 'n yskas wat op huurkoop gekoop is"), ans: NOWHERE, loan: true,
-    why: afL(`A down payment is paid straight to the seller. It never enters the account: no car, no place in the equation. ${cap(CAR_IS)}. It comes off the price: loan = price − down payment.`, `'n Aanbetaling word reguit aan die verkoper betaal. Dit kom nooit in die rekening nie: geen kar nie, geen plek in die vergelyking nie. ${cap(CAR_IS)}. Dit kom van die prys af: lening = prys − aanbetaling.`) },
+  { what: afL("A down payment on a fridge bought on hire purchase", "'n Voorafbetaling op 'n yskas wat op huurkoop gekoop is"), ans: NOWHERE, loan: true,
+    why: afL(`A down payment is paid straight to the seller. It never enters the account: no car, no place in the equation. ${cap(CAR_IS)}. It comes off the price: loan = price − down payment.`, `'n Voorafbetaling word reguit aan die verkoper betaal. Dit kom nooit in die rekening nie: geen karretjie nie, geen plek in die vergelyking nie. ${cap(CAR_IS)}. Dit kom van die prys af: lening = prys − voorafbetaling.`) },
 ];
 function inOrOutWord() {
   const w = pick(WORDS);
@@ -486,12 +486,12 @@ function hirePurchasePrice() {
   ];
   const wrongs = decoysOf(right, shuffled(cands)).map(d => eqHtml(sc, d));   // any three of the four slips
   return mc(CON,
-    afL(`${cap(p.he)} buys ${article(sc.item)} ${sc.item} for ${money(sc.price)}. ${cap(p.he)} pays a down payment of ${money(sc.down)} straight to the shop and borrows the rest at ${rateText(sc)}. ${cap(p.he)} pays back ${andList(sc.pays.map(at))}, and a last repayment, x, at T${n} pays off the loan. The meeting day is T0, the day of the loan. Which equation is right?`, `${cap(p.he)} koop ${article(sc.item)} ${sc.item} vir ${money(sc.price)}. ${cap(p.he)} betaal 'n aanbetaling van ${money(sc.down)} reguit aan die winkel en leen die res teen ${rateText(sc)}. ${cap(p.he)} betaal ${andList(sc.pays.map(at))} terug, en 'n laaste terugbetaling, x, by T${n} betaal die lening af. Die ontmoetingsdag is T0, die dag van die lening. Watter vergelyking is reg?`),
+    afL(`${cap(p.he)} buys ${article(sc.item)} ${sc.item} for ${money(sc.price)}. ${cap(p.he)} pays a down payment of ${money(sc.down)} straight to the shop and borrows the rest at ${rateText(sc)}. ${cap(p.he)} pays back ${andList(sc.pays.map(at))}, and a last repayment, x, at T${n} pays off the loan. The meeting day is T0, the day of the loan. Which equation is right?`, `${cap(p.he)} koop ${article(sc.item)} ${sc.item} vir ${money(sc.price)}. ${cap(p.he)} betaal 'n voorafbetaling van ${money(sc.down)} reguit aan die winkel en leen die res teen ${rateText(sc)}. ${cap(p.he)} betaal ${andList(sc.pays.map(at))} terug, en 'n laaste terugbetaling, x, by T${n} betaal die lening af. Die braaidag is T0, die dag van die lening. Watter vergelyking is reg?`),
     eqHtml(sc, right), wrongs, {
-      hint: afL("Price = loan + down payment. Only the loan is the total: it stands alone on the left.", "Prys = lening + aanbetaling. Net die lening is die totaal: dit staan alleen links."),
+      hint: afL("Price = loan + down payment. Only the loan is the total: it stands alone on the left.", "Prys = lening + voorafbetaling. Net die lening is die totaal: dit staan alleen links."),
       solution: [
-        { s: afL(`Price = loan + down payment, so the loan = ${nw(amt0(sc.price))} − ${nw(`${amt0(sc.down)} = ${amt0(sc.ln)}`)}`, `Prys = lening + aanbetaling, dus is die lening = ${nw(amt0(sc.price))} − ${nw(`${amt0(sc.down)} = ${amt0(sc.ln)}`)}`), r: afL(`the down payment never enters the account, so it gets no car; ${CAR_IS}`, `die aanbetaling kom nooit in die rekening nie, dus kry dit geen kar nie; ${CAR_IS}`) },
-        { s: afL(`The loan is the total. It stands alone on the left, on the meeting day, with no car: ${nw(amt0(sc.ln))}`, `Die lening is die totaal. Dit staan alleen links, op die ontmoetingsdag, sonder 'n kar: ${nw(amt0(sc.ln))}`), r: afL("the meeting day is T0, the day of the loan", "die ontmoetingsdag is T0, die dag van die lening") },
+        { s: afL(`Price = loan + down payment, so the loan = ${nw(amt0(sc.price))} − ${nw(`${amt0(sc.down)} = ${amt0(sc.ln)}`)}`, `Prys = lening + voorafbetaling, dus is die lening = ${nw(amt0(sc.price))} − ${nw(`${amt0(sc.down)} = ${amt0(sc.ln)}`)}`), r: afL(`the down payment never enters the account, so it gets no car; ${CAR_IS}`, `die voorafbetaling kom nooit in die rekening nie, dus kry dit geen karretjie nie; ${CAR_IS}`) },
+        { s: afL(`The loan is the total. It stands alone on the left, on the meeting day, with no car: ${nw(amt0(sc.ln))}`, `Die lening is die totaal. Dit staan alleen links, op die braaidag, sonder 'n karretjie: ${nw(amt0(sc.ln))}`), r: afL("the meeting day is T0, the day of the loan", "die braaidag is T0, die dag van die lening") },
         ...pays.map(t => ({ s: afL(`The repayment at T${t.t} stands plus on the right: ${nw(termText(sc, t))}`, `Die terugbetaling by T${t.t} staan plus regs: ${nw(termText(sc, t))}`), r: carNote(sc, t) })),
         { s: afL(`The last repayment, x, stands plus on the right too: ${nw(termText(sc, xT))}`, `Die laaste terugbetaling, x, staan ook plus regs: ${nw(termText(sc, xT))}`), r: carNote(sc, xT) },
         oneLine(sc, right, afL(`the loan, ${nw(amt0(sc.ln))}, alone on the left; the repayments plus on the right`, `die lening, ${nw(amt0(sc.ln))}, alleen links; die terugbetalings plus regs`)),
@@ -520,7 +520,7 @@ function signOnTimeline() {
   const wrongs = decoysOf(right, cands).map(d => eqHtml(sc, d));
   const { p } = sc;
   return mc(CON,
-    afL(`${cap(p.he)} saves at ${rateText(sc)}. On the timeline a plain amount is a deposit and an amount marked with a minus is a withdrawal. ${cap(p.his)} savings grow into the total, A, at T${sc.n}, the meeting day. Which equation matches the picture?`, `${cap(p.he)} spaar teen ${rateText(sc)}. Op die tydlyn is 'n gewone bedrag 'n deposito en 'n bedrag met 'n minus 'n onttrekking. ${cap(p.his)} spaargeld groei tot die totaal, A, by T${sc.n}, die ontmoetingsdag. Watter vergelyking pas by die prent?`),
+    afL(`${cap(p.he)} saves at ${rateText(sc)}. On the timeline a plain amount is a deposit and an amount marked with a minus is a withdrawal. ${cap(p.his)} savings grow into the total, A, at T${sc.n}, the meeting day. Which equation matches the picture?`, `${cap(p.he)} spaar teen ${rateText(sc)}. Op die tydlyn is 'n gewone bedrag 'n deposito en 'n bedrag met 'n minus 'n onttrekking. ${cap(p.his)} spaargeld groei tot die totaal, A, by T${sc.n}, die braaidag. Watter vergelyking pas by die prent?`),
     eqHtml(sc, right), wrongs, {
       graph: graphOf(sc), graphCap: CAPTION,
       hint: afL("A plain amount is a deposit: plus. The amount marked − is a withdrawal: minus.", "'n Gewone bedrag is 'n deposito: plus. Die bedrag gemerk − is 'n onttrekking: minus."),

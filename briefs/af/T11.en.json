@@ -891,7 +891,7 @@
       ]
     },
     "queseq7-inequalities#87": {
-      "en": "her TIP Chips checklist, in that order",
+      "en": "the TIP Chips checklist, in that order",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -1212,7 +1212,7 @@
       ]
     },
     "queseq7-inequalities#117": {
-      "en": "her words: inside of bowl — x lies between",
+      "en": "in words: inside of bowl — x lies between",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -1312,7 +1312,7 @@
       ]
     },
     "queseq7-inequalities#127": {
-      "en": "her words: outside of bowl; &lt; points left, > points right",
+      "en": "in words: outside of bowl; &lt; points left, > points right",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -1392,7 +1392,7 @@
       ]
     },
     "queseq7-inequalities#135": {
-      "en": "her ruling: never leave it in the calculator's semicolon form",
+      "en": "the rule: never leave it in the calculator's semicolon form",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -2577,7 +2577,7 @@
       ]
     },
     "queseq8-nature#28": {
-      "en": "her heading: nature of roots ↳ where the graph intersects the x-axis",
+      "en": "the heading: nature of roots ↳ where the graph intersects the x-axis",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -2776,7 +2776,7 @@
       ]
     },
     "queseq8-nature#47": {
-      "en": "her Δ table, read backwards from the picture",
+      "en": "the Δ table, read backwards from the picture",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -2996,7 +2996,7 @@
       ]
     },
     "queseq8-nature#66": {
-      "en": "her exact wording from the Δ table",
+      "en": "the exact wording from the Δ table",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -4009,7 +4009,7 @@
       ]
     },
     "queseq8-nature#159": {
-      "en": "the four are not interchangeable — she gives this its own titled box",
+      "en": "the four are not interchangeable — this gets its own titled box",
       "kind": "string",
       "slots": [
         "solution.r"

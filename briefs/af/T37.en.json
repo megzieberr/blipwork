@@ -496,7 +496,7 @@
       ]
     },
     "func-siblings-intersection#50": {
-      "en": "This is her cut-line-and-paint method in its simplest form. The two points where the graphs meet are the only places the answer can change from true to false, so cut a vertical line through each of them and the whole x-axis is divided into three stretches. Then just look: to the left of x = 2 the parabola is below the dashed line, between 2 and 4 it arches above it, and to the right of 4 it drops below again. So the answer is the middle stretch. Write the x-values in order, smallest first, with x in the middle — “2 &lt; x &lt; 4” rather than “x &gt; 2 and x &lt; 4”. And check the ends against the sign in the question: a strict &gt; means open ends.",
+      "en": "This is the cut-line-and-paint method in its simplest form. The two points where the graphs meet are the only places the answer can change from true to false, so cut a vertical line through each of them and the whole x-axis is divided into three stretches. Then just look: to the left of x = 2 the parabola is below the dashed line, between 2 and 4 it arches above it, and to the right of 4 it drops below again. So the answer is the middle stretch. Write the x-values in order, smallest first, with x in the middle — “2 &lt; x &lt; 4” rather than “x &gt; 2 and x &lt; 4”. And check the ends against the sign in the question: a strict &gt; means open ends.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -916,7 +916,7 @@
       ]
     },
     "func-siblings-intersection#92": {
-      "en": "“f(x) &gt; g(x)” asks where the first graph is drawn higher than the second, so the answer is always a set of x-values, never a set of points. Her method turns it into looking rather than algebra. The only places the answer can flip from true to false are the places the graphs cross, so cut a vertical line down through each of them; here that leaves three stretches. Then read the picture stretch by stretch: outside the two crossings the parabola has climbed above the line, and between them it has dipped underneath. So the answer is the two outer stretches, joined by “or”, with open ends because a strict &gt; excludes the crossings themselves, where the two graphs are equal rather than one being bigger. Say the answer out loud as a sentence and it will not come out backwards.",
+      "en": "“f(x) &gt; g(x)” asks where the first graph is drawn higher than the second, so the answer is always a set of x-values, never a set of points. The method turns it into looking rather than algebra. The only places the answer can flip from true to false are the places the graphs cross, so cut a vertical line down through each of them; here that leaves three stretches. Then read the picture stretch by stretch: outside the two crossings the parabola has climbed above the line, and between them it has dipped underneath. So the answer is the two outer stretches, joined by “or”, with open ends because a strict &gt; excludes the crossings themselves, where the two graphs are equal rather than one being bigger. Say the answer out loud as a sentence and it will not come out backwards.",
       "kind": "string",
       "slots": [
         "exam.en"

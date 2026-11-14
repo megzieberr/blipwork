@@ -56,7 +56,7 @@
       ]
     },
     "gtrig-siblings-special-angles#6": {
-      "en": "There is no grid to memorise here, and she does not want you making one. Two triangles do the whole job. Draw the 45–45 one — bottom 1, upright 1, hypotenuse √2 — and the 30–60 one, with 60° at the bottom left, bottom 1, upright √3, hypotenuse 2. Then Oats Are Healthy gives you the rows: O on top, A in the middle, H at the bottom. SOHCAHTOA tells you which two letters to pick, and you read the value straight off. sin 30° is O over H, which is 1 over 2. cos 60° is A over H, also 1 over 2. tan 45° is O over A, which is 1 over 1. Multiply the first two, add the third, and you have five quarters, with no calculator anywhere near it.",
+      "en": "There is no grid to memorise here, and you should not make one. Two triangles do the whole job. Draw the 45–45 one — bottom 1, upright 1, hypotenuse √2 — and the 30–60 one, with 60° at the bottom left, bottom 1, upright √3, hypotenuse 2. Then Oats Are Healthy gives you the rows: O on top, A in the middle, H at the bottom. SOHCAHTOA tells you which two letters to pick, and you read the value straight off. sin 30° is O over H, which is 1 over 2. cos 60° is A over H, also 1 over 2. tan 45° is O over A, which is 1 over 1. Multiply the first two, add the third, and you have five quarters, with no calculator anywhere near it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -116,7 +116,7 @@
       ]
     },
     "gtrig-siblings-special-angles#12": {
-      "en": "tan 30° is O over A on the 30–60 triangle, which is 1 over √3, and she leaves it exactly like that — not tidied into √3 over 3. sin 60° is O over H on the same triangle, which is √3 over 2. Multiply them and the √3 on the top cancels the √3 underneath, leaving one half. That cancelling is the reason these questions are calculator-free: the surds are put there to disappear. If your answer still has a √ in it and the numbers looked friendly, go back and hunt for a cancel you missed. And notice both values came off the SAME triangle — once you have drawn it, it answers every 30° and 60° question on the page.",
+      "en": "tan 30° is O over A on the 30–60 triangle, which is 1 over √3, and it stays exactly like that — not tidied into √3 over 3. sin 60° is O over H on the same triangle, which is √3 over 2. Multiply them and the √3 on the top cancels the √3 underneath, leaving one half. That cancelling is the reason these questions are calculator-free: the surds are put there to disappear. If your answer still has a √ in it and the numbers looked friendly, go back and hunt for a cancel you missed. And notice both values came off the SAME triangle — once you have drawn it, it answers every 30° and 60° question on the page.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -246,7 +246,7 @@
       ]
     },
     "gtrig-siblings-special-angles#25": {
-      "en": "Anything you are about to square goes into block brackets first — her habit, and it saves marks all year. tan 45° is O over A on the 45–45 triangle, which is 1 over 1, so the bracket squared is 1, and twice that is 2. cos 60° is A over H on the 30–60 triangle, which is 1 over 2, so that bracket squared is 1 over 4. Take the second from the first and you have seven quarters. Two things usually go wrong here. One is squaring only the top of a fraction — the bottom gets squared as well. The other is the 2 out in front: it multiplies the value AFTER it has been squared, not before.",
+      "en": "Anything you are about to square goes into block brackets first — a good habit, and it saves marks all year. tan 45° is O over A on the 45–45 triangle, which is 1 over 1, so the bracket squared is 1, and twice that is 2. cos 60° is A over H on the 30–60 triangle, which is 1 over 2, so that bracket squared is 1 over 4. Take the second from the first and you have seven quarters. Two things usually go wrong here. One is squaring only the top of a fraction — the bottom gets squared as well. The other is the 2 out in front: it multiplies the value AFTER it has been squared, not before.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -266,7 +266,7 @@
       ]
     },
     "gtrig-siblings-special-angles#27": {
-      "en": "Write both values as fractions from the table — she writes tan 60° as √3 over 1, not as a bare √3. Then dividing by a fraction means flipping it and multiplying.",
+      "en": "Write both values as fractions from the table — write tan 60° as √3 over 1, not as a bare √3. Then dividing by a fraction means flipping it and multiplying.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -306,7 +306,7 @@
       ]
     },
     "gtrig-siblings-special-angles#31": {
-      "en": "Dividing by a fraction is where these questions catch people, so write both values as fractions before you do anything else. She writes tan 60° as √3 over 1, not as a bare √3, and that is not fussiness — it is what makes the next step obvious. Now you have √3 over 1 divided by √3 over 2. Flip the second one and multiply: √3 over 1 times 2 over √3. The √3 on the top cancels the √3 underneath and 2 is left. Again the surds were put there to cancel. If you keep both values as O-A-H fractions and never turn them into decimals, the whole thing stays exact and your calculator stays in your bag.",
+      "en": "Dividing by a fraction is where these questions catch people, so write both values as fractions before you do anything else. Write tan 60° as √3 over 1, not as a bare √3, and that is not fussiness — it is what makes the next step obvious. Now you have √3 over 1 divided by √3 over 2. Flip the second one and multiply: √3 over 1 times 2 over √3. The √3 on the top cancels the √3 underneath and 2 is left. Again the surds were put there to cancel. If you keep both values as O-A-H fractions and never turn them into decimals, the whole thing stays exact and your calculator stays in your bag.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -336,7 +336,7 @@
       ]
     },
     "gtrig-siblings-special-angles#34": {
-      "en": "cos 30° = A/H = √3/2 &nbsp;and&nbsp; tan 30° = O/A = 1/√3 &nbsp;(left unrationalised, the way she writes it)",
+      "en": "cos 30° = A/H = √3/2 &nbsp;and&nbsp; tan 30° = O/A = 1/√3 &nbsp;(left unrationalised)",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -376,7 +376,7 @@
       ]
     },
     "gtrig-siblings-special-angles#38": {
-      "en": "Same move as (a), with one more surd. cos 30° is A over H on the 30–60 triangle, √3 over 2, and tan 30° is O over A on that same triangle, 1 over √3 — left unrationalised, the way she writes it. Dividing means flipping the second fraction, so it becomes √3 over 2 times √3 over 1. Now √3 times √3 is 3, because a square root undoes a square, and the answer is 3 over 2. That step is worth saying out loud every time: √3 × √3 = 3. It is the single most common slip in a no-calculator trig question, and it costs the final mark rather than a method mark, which makes it an expensive one.",
+      "en": "Same move as (a), with one more surd. cos 30° is A over H on the 30–60 triangle, √3 over 2, and tan 30° is O over A on that same triangle, 1 over √3 — left unrationalised. Dividing means flipping the second fraction, so it becomes √3 over 2 times √3 over 1. Now √3 times √3 is 3, because a square root undoes a square, and the answer is 3 over 2. That step is worth saying out loud every time: √3 × √3 = 3. It is the single most common slip in a no-calculator trig question, and it costs the final mark rather than a method mark, which makes it an expensive one.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -516,7 +516,7 @@
       ]
     },
     "gtrig-siblings-special-angles#52": {
-      "en": "A negative angle is not a problem, it is just a turn the other way. On her wheel, −θ is a C-quadrant form, and in C only cosine is positive — so cos(−60°) is simply cos 60°, with no sign change at all. 225° is 180° + 45°, which lands in T where tan is positive, so tan 225° is plain tan 45°. Now read both off the triangles: tan 45° is O over A, 1 over 1, and cos 60° is A over H, 1 over 2. Multiply and you get a half. The rule worth hanging on to is the one about turning: an angle below −90° gets 360° added to it first, but −60° is already inside the wheel, so it needs nothing done to it.",
+      "en": "A negative angle is not a problem, it is just a turn the other way. On the wheel, −θ is a C-quadrant form, and in C only cosine is positive — so cos(−60°) is simply cos 60°, with no sign change at all. 225° is 180° + 45°, which lands in T where tan is positive, so tan 225° is plain tan 45°. Now read both off the triangles: tan 45° is O over A, 1 over 1, and cos 60° is A over H, 1 over 2. Multiply and you get a half. The rule worth hanging on to is the one about turning: an angle below −90° gets 360° added to it first, but −60° is already inside the wheel, so it needs nothing done to it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -726,7 +726,7 @@
       ]
     },
     "gtrig-siblings-special-angles#73": {
-      "en": "Once the three sides are known, any of the ratios finds the angle. Opposite R̂ is PQ = 6√3 and next to it is QR = 6, so tan R̂ is 6√3 over 6, which is √3. Now read the table backwards: which angle has O over A equal to √3 over 1? That is 60°, off the 30–60 triangle. You could equally use cos R̂ = 6 over 12 = a half, which is also 60°, and both roads are worth the same marks. This is what she means when she says the special angles are ratios of sides, not numbers to memorise. If the sides of a right triangle are in the ratio 1 : √3 : 2, the angles are 30°, 60° and 90°, no matter what the sides are measured in.",
+      "en": "Once the three sides are known, any of the ratios finds the angle. Opposite R̂ is PQ = 6√3 and next to it is QR = 6, so tan R̂ is 6√3 over 6, which is √3. Now read the table backwards: which angle has O over A equal to √3 over 1? That is 60°, off the 30–60 triangle. You could equally use cos R̂ = 6 over 12 = a half, which is also 60°, and both roads are worth the same marks. This is what it means to say the special angles are ratios of sides, not numbers to memorise. If the sides of a right triangle are in the ratio 1 : √3 : 2, the angles are 30°, 60° and 90°, no matter what the sides are measured in.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -796,7 +796,7 @@
       ]
     },
     "gtrig-siblings-special-angles#80": {
-      "en": "You cannot compare two things until they look alike, and that is the whole method here. sin 60° comes off the 30–60 triangle as √3 over 2. tan 30° comes off the same triangle as 1 over √3, and she normally leaves special-angle values unrationalised — but here rationalising is the point, because it is what makes the two comparable. Multiply top and bottom by √3 and 1 over √3 becomes √3 over 3. Now both numbers have the same top: √3 over 2 against √3 over 3. Cutting something into 2 pieces gives bigger pieces than cutting it into 3, so √3 over 2 wins. sin 60° is larger, and not a single decimal was needed.",
+      "en": "You cannot compare two things until they look alike, and that is the whole method here. sin 60° comes off the 30–60 triangle as √3 over 2. tan 30° comes off the same triangle as 1 over √3, and special-angle values are normally left unrationalised — but here rationalising is the point, because it is what makes the two comparable. Multiply top and bottom by √3 and 1 over √3 becomes √3 over 3. Now both numbers have the same top: √3 over 2 against √3 over 3. Cutting something into 2 pieces gives bigger pieces than cutting it into 3, so √3 over 2 wins. sin 60° is larger, and not a single decimal was needed.",
       "kind": "string",
       "slots": [
         "exam.en"

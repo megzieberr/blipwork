@@ -717,7 +717,7 @@
       ]
     },
     "gtrig-level4#72": {
-      "en": "Four factors, so four lines, one at a time — her three steps on each: which quadrant, which reduction formula, plus or minus. 180° − x is in S where sine is positive, so the first factor stays sin x. 360° − x is in C where cosine is positive, so the second stays cos x. 180° + x is in T, so the cosine there turns negative: −cos x. And sin(x − 90°) is one of the negative co-functions, which converts sine into cosine and collects a minus: −cos x again. Now look at the bottom — two identical brackets, each carrying a minus. Multiplied together the minuses cancel and you get cos²x, positive. One cos x from the bottom cancels the cos x on top, leaving sin x over cos x, which is tan x. When a four-factor fraction is going to give a single clean ratio, this is usually the shape of it: something cancels, and a pair of minus signs quietly kill each other.",
+      "en": "Four factors, so four lines, one at a time — the three steps on each: which quadrant, which reduction formula, plus or minus. 180° − x is in S where sine is positive, so the first factor stays sin x. 360° − x is in C where cosine is positive, so the second stays cos x. 180° + x is in T, so the cosine there turns negative: −cos x. And sin(x − 90°) is one of the negative co-functions, which converts sine into cosine and collects a minus: −cos x again. Now look at the bottom — two identical brackets, each carrying a minus. Multiplied together the minuses cancel and you get cos²x, positive. One cos x from the bottom cancels the cos x on top, leaving sin x over cos x, which is tan x. When a four-factor fraction is going to give a single clean ratio, this is usually the shape of it: something cancels, and a pair of minus signs quietly kill each other.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -877,7 +877,7 @@
       ]
     },
     "gtrig-level4#88": {
-      "en": "Undefined has exactly one meaning in this syllabus: the bottom of a fraction is zero. The square root on top cannot make anything undefined — at worst it makes it non-real, which is a different word and part (b)'s problem. So ignore the top completely. Set 2 sin x − 1 equal to zero and get the ratio on its own: sin x is a half. Now it is a small general solution inside a fixed interval. ref.&nbsp;∠&nbsp;= 30° off her second special triangle, sine is positive so tick the top two quadrants, and first quadrant gives 30° while second gives 180° − 30° = 150°. Both are inside [0°&nbsp;;&nbsp;270°], so both count. Hold on to those two values — part (b) needs them, and one of them is going to matter and the other is not.",
+      "en": "Undefined has exactly one meaning in this syllabus: the bottom of a fraction is zero. The square root on top cannot make anything undefined — at worst it makes it non-real, which is a different word and part (b)'s problem. So ignore the top completely. Set 2 sin x − 1 equal to zero and get the ratio on its own: sin x is a half. Now it is a small general solution inside a fixed interval. ref.&nbsp;∠&nbsp;= 30° off the second special triangle, sine is positive so tick the top two quadrants, and first quadrant gives 30° while second gives 180° − 30° = 150°. Both are inside [0°&nbsp;;&nbsp;270°], so both count. Hold on to those two values — part (b) needs them, and one of them is going to matter and the other is not.",
       "kind": "string",
       "slots": [
         "exam.en"

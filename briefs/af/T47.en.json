@@ -527,7 +527,7 @@
       ]
     },
     "tgraph-level4#53": {
-      "en": "This is her cut-line-and-paint method with one extra thing to watch. Start as usual: find where the two graphs meet, because those are the places where the answer can switch from true to false. Solving tan x = 1 gives 45°, and since a tangent repeats every 180°, also −135°. But on a tangent graph there is a second kind of boundary that the curves never actually touch: the asymptotes. Between a meeting point and the asymptote to its right, the tangent branch keeps climbing, so it stays above the line the whole way — that is the stretch you want. The subtle part is the brackets. Where the graphs meet, they are equal, and greater-than-or-equal includes equal, so that end is closed. At the asymptote the function has no value at all, so that end must be open. Two stretches, each with one closed and one open end.",
+      "en": "This is the cut-line-and-paint method with one extra thing to watch. Start as usual: find where the two graphs meet, because those are the places where the answer can switch from true to false. Solving tan x = 1 gives 45°, and since a tangent repeats every 180°, also −135°. But on a tangent graph there is a second kind of boundary that the curves never actually touch: the asymptotes. Between a meeting point and the asymptote to its right, the tangent branch keeps climbing, so it stays above the line the whole way — that is the stretch you want. The subtle part is the brackets. Where the graphs meet, they are equal, and greater-than-or-equal includes equal, so that end is closed. At the asymptote the function has no value at all, so that end must be open. Two stretches, each with one closed and one open end.",
       "kind": "string",
       "slots": [
         "exam.en"

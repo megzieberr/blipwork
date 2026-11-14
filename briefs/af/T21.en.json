@@ -47,7 +47,7 @@
       ]
     },
     "eqn-siblings-solution-count#5": {
-      "en": "REMEMBER which of her four words this is. It is <b>no solution</b> — something that can never be negative has been asked to be negative. It is not “undefined”, which is only for dividing by zero, and it is not “non-real”, which is for taking an even root OF a negative number.",
+      "en": "REMEMBER which of the four words this is. It is <b>no solution</b> — something that can never be negative has been asked to be negative. It is not “undefined”, which is only for dividing by zero, and it is not “non-real”, which is for taking an even root OF a negative number.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -57,7 +57,7 @@
       ]
     },
     "eqn-siblings-solution-count#6": {
-      "en": "There is a shortcut here and it is the whole point of the question. A fractional exponent is a root and a power stacked together: the bottom number is the root, the top number is the power. Here the top number is two, so whatever the fifth root of x turns out to be, it gets squared before it is compared with the right-hand side. Squaring anything real gives something that is zero or positive, never negative. So the left-hand side simply cannot reach minus nine, no matter what x is, and there is nothing to solve. Her rule says it faster: an even number on top, with a negative on the right, means no solution.",
+      "en": "There is a shortcut here and it is the whole point of the question. A fractional exponent is a root and a power stacked together: the bottom number is the root, the top number is the power. Here the top number is two, so whatever the fifth root of x turns out to be, it gets squared before it is compared with the right-hand side. Squaring anything real gives something that is zero or positive, never negative. So the left-hand side simply cannot reach minus nine, no matter what x is, and there is nothing to solve. The rule says it faster: an even number on top, with a negative on the right, means no solution.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -97,7 +97,7 @@
       ]
     },
     "eqn-siblings-solution-count#10": {
-      "en": "The bottom of the exponent is seven, which is an odd root, and an odd root is happy with any real number — so nothing is ruled out before you start. The top is four, which is an even power. Undoing an even power is where a plus-or-minus comes from, in exactly the same way that solving x squared equals nine gives both three and minus three. The right-hand side is positive, so both branches survive and there really are two answers. Her rule is the short version: an even numerator gives a ± answer.",
+      "en": "The bottom of the exponent is seven, which is an odd root, and an odd root is happy with any real number — so nothing is ruled out before you start. The top is four, which is an even power. Undoing an even power is where a plus-or-minus comes from, in exactly the same way that solving x squared equals nine gives both three and minus three. The right-hand side is positive, so both branches survive and there really are two answers. The rule is the short version: an even numerator gives a ± answer.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -137,7 +137,7 @@
       ]
     },
     "eqn-siblings-solution-count#14": {
-      "en": "Both numbers in this exponent are odd, and that is the friendly case. The bottom is a cube root, which keeps the sign of whatever is inside it, and the top is an odd power, which also keeps the sign. Nothing anywhere in the chain forces the left-hand side to be positive, so it can reach minus seven — and because odd powers and odd roots each give exactly one answer, there is no plus-or-minus to worry about either. One value of x, and it is a negative one. This is the case her notes cheer about: found one that works.",
+      "en": "Both numbers in this exponent are odd, and that is the friendly case. The bottom is a cube root, which keeps the sign of whatever is inside it, and the top is an odd power, which also keeps the sign. Nothing anywhere in the chain forces the left-hand side to be positive, so it can reach minus seven — and because odd powers and odd roots each give exactly one answer, there is no plus-or-minus to worry about either. One value of x, and it is a negative one. This is the case the notes cheer about: found one that works.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -257,7 +257,7 @@
       ]
     },
     "eqn-siblings-solution-count#26": {
-      "en": "Her method is to undo the exponent in one move by multiplying it by its upside-down twin, because two thirds times three halves is one, and an exponent of one leaves a bare x. Whatever you do to the left you do to the right, so the nine gets the same treatment: nine to the three halves is the square root of nine, cubed, which is twenty-seven. Then comes the part people forget. The exponent you started with had a two on top, an even number, and undoing an even power always opens two doors. So the answer is plus or minus twenty-seven, not just the positive one, and the negative really does check out.",
+      "en": "The method is to undo the exponent in one move by multiplying it by its upside-down twin, because two thirds times three halves is one, and an exponent of one leaves a bare x. Whatever you do to the left you do to the right, so the nine gets the same treatment: nine to the three halves is the square root of nine, cubed, which is twenty-seven. Then comes the part people forget. The exponent you started with had a two on top, an even number, and undoing an even power always opens two doors. So the answer is plus or minus twenty-seven, not just the positive one, and the negative really does check out.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -337,7 +337,7 @@
       ]
     },
     "eqn-siblings-solution-count#34": {
-      "en": "The minus sign is the whole test in this question, and it is allowed to stay. The bottom of the exponent is five, an odd root, and odd roots keep the sign of whatever is inside them. The top is three, an odd power, which also keeps the sign. So nothing in the chain forces the left-hand side to be positive, and a negative x is exactly what is needed. The tidiest route is her reciprocal: raise both sides to five thirds, take the cube root of minus eight to get minus two, then raise that to the fifth power to get minus thirty-two. Check it backwards if you like — the fifth root of minus thirty-two is minus two, and minus two cubed is minus eight.",
+      "en": "The minus sign is the whole test in this question, and it is allowed to stay. The bottom of the exponent is five, an odd root, and odd roots keep the sign of whatever is inside them. The top is three, an odd power, which also keeps the sign. So nothing in the chain forces the left-hand side to be positive, and a negative x is exactly what is needed. The tidiest route is the reciprocal: raise both sides to five thirds, take the cube root of minus eight to get minus two, then raise that to the fifth power to get minus thirty-two. Check it backwards if you like — the fifth root of minus thirty-two is minus two, and minus two cubed is minus eight.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -387,7 +387,7 @@
       ]
     },
     "eqn-siblings-solution-count#39": {
-      "en": "WATCH OUT: raising both sides to ${f(\"2\", \"3\")} anyway hands you x = 9, and 9 does not work — 9<sup>${f(\"3\", \"2\")}</sup> = (√9)³ = 27, which is <b>+</b>27. The reciprocal move hides the minus, exactly the way squaring both sides of a surd equation does. Her rule catches it before you start: an EVEN number anywhere in the exponent, with a negative on the right, means no solution.",
+      "en": "WATCH OUT: raising both sides to ${f(\"2\", \"3\")} anyway hands you x = 9, and 9 does not work — 9<sup>${f(\"3\", \"2\")}</sup> = (√9)³ = 27, which is <b>+</b>27. The reciprocal move hides the minus, exactly the way squaring both sides of a surd equation does. The rule catches it before you start: an EVEN number anywhere in the exponent, with a negative on the right, means no solution.",
       "kind": "template",
       "slots": [
         "exam.en"
@@ -397,7 +397,7 @@
       ]
     },
     "eqn-siblings-solution-count#40": {
-      "en": "This one looks solvable and is not, which is why it is worth two marks rather than three. The bottom of the exponent is two, so the left-hand side starts with a square root, and a square root of a real number is never negative. Cubing something that is never negative still never gives a negative, so the left-hand side can never reach minus twenty-seven. There is no x that works. The dangerous move is to raise both sides to two thirds without thinking — that produces nine, which looks like an answer until you put it back and get plus twenty-seven. Checking your answer in the original equation catches it; her rule catches it sooner.",
+      "en": "This one looks solvable and is not, which is why it is worth two marks rather than three. The bottom of the exponent is two, so the left-hand side starts with a square root, and a square root of a real number is never negative. Cubing something that is never negative still never gives a negative, so the left-hand side can never reach minus twenty-seven. There is no x that works. The dangerous move is to raise both sides to two thirds without thinking — that produces nine, which looks like an answer until you put it back and get plus twenty-seven. Checking your answer in the original equation catches it; the rule catches it sooner.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -447,7 +447,7 @@
       ]
     },
     "eqn-siblings-solution-count#45": {
-      "en": "Putting the two equations side by side is the fastest way to see what her rule is really saying. The exponent has a four on top, which means the last thing that happens on the left-hand side is a fourth power, and a fourth power of any real number is zero or positive. Equation A asks that positive thing to equal minus sixteen, which nothing can do, so A is finished before you touch it. Equation B asks it to equal plus sixteen, which is perfectly reasonable. Nothing about the exponent changed between them — only the sign on the right, and that sign was enough to decide the whole question.",
+      "en": "Putting the two equations side by side is the fastest way to see what the rule is really saying. The exponent has a four on top, which means the last thing that happens on the left-hand side is a fourth power, and a fourth power of any real number is zero or positive. Equation A asks that positive thing to equal minus sixteen, which nothing can do, so A is finished before you touch it. Equation B asks it to equal plus sixteen, which is perfectly reasonable. Nothing about the exponent changed between them — only the sign on the right, and that sign was enough to decide the whole question.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -737,7 +737,7 @@
       ]
     },
     "eqn-siblings-surd-equations#19": {
-      "en": "The left side of this equation is a square root, so it can never come out negative. The right side is x minus two, which is negative whenever x is smaller than two. So before any algebra you already know that any answer below two is going to be trouble. Squaring both sides is still the way forward, but squaring is careless: it treats two and negative two as the same thing, so it can let through an answer that makes the sides opposite rather than equal. That is exactly what zero does here — the root gives two, the other side gives negative two. Seven passes cleanly. Writing N.A. next to the failed one, with the struck equals, is how her memos show that you tested it and rejected it on purpose.",
+      "en": "The left side of this equation is a square root, so it can never come out negative. The right side is x minus two, which is negative whenever x is smaller than two. So before any algebra you already know that any answer below two is going to be trouble. Squaring both sides is still the way forward, but squaring is careless: it treats two and negative two as the same thing, so it can let through an answer that makes the sides opposite rather than equal. That is exactly what zero does here — the root gives two, the other side gives negative two. Seven passes cleanly. Writing N.A. next to the failed one, with the struck equals, is how the memos show that you tested it and rejected it on purpose.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1147,7 +1147,7 @@
       ]
     },
     "eqn-siblings-surd-equations#60": {
-      "en": "The k-method works here because root x squared is just x, so the two x-shaped things in the equation are really one thing and its square. Call root x by the short name K and what is left is an ordinary trinomial you can factorise. Then comes the part that costs marks: K is not what the question asked for. Each K has to be turned back into an x through root x equals K. Three works and gives nine. Negative a half does not, because a square root never comes out negative, so that branch simply has no answer. Her other road — moving the root across and squaring — is equally correct and equally marked; it invents a fake root along the way, so it must finish with both answers tested.",
+      "en": "The k-method works here because root x squared is just x, so the two x-shaped things in the equation are really one thing and its square. Call root x by the short name K and what is left is an ordinary trinomial you can factorise. Then comes the part that costs marks: K is not what the question asked for. Each K has to be turned back into an x through root x equals K. Three works and gives nine. Negative a half does not, because a square root never comes out negative, so that branch simply has no answer. The other road — moving the root across and squaring — is equally correct and equally marked; it invents a fake root along the way, so it must finish with both answers tested.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1217,7 +1217,7 @@
       ]
     },
     "eqn-siblings-surd-equations#67": {
-      "en": "Nothing real, multiplied by itself, gives a negative answer, so a square root of a negative number does not exist among the numbers we work with — she calls that non-real. That means the expression under the root sign has to be zero or more, and writing that down gives an ordinary linear inequality. Solve it exactly like an equation: take the twelve across and divide by three. Since three is positive the inequality sign does not flip; it would only flip if you multiplied or divided by a negative. The answer, x is greater than or equal to negative four, describes every x for which this expression is even allowed to exist.",
+      "en": "Nothing real, multiplied by itself, gives a negative answer, so a square root of a negative number does not exist among the numbers we work with — that is called non-real. That means the expression under the root sign has to be zero or more, and writing that down gives an ordinary linear inequality. Solve it exactly like an equation: take the twelve across and divide by three. Since three is positive the inequality sign does not flip; it would only flip if you multiplied or divided by a negative. The answer, x is greater than or equal to negative four, describes every x for which this expression is even allowed to exist.",
       "kind": "string",
       "slots": [
         "exam.en"

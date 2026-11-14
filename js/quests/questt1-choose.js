@@ -83,7 +83,7 @@ const SKILLS = {
       tap: { mode: "side", correctId: key, targets: [L("AB", "AB"), L("BC", "BC"), L("CA", "CA")] },
       tapHint: L(`Look straight across the triangle from vertex ${target} to the side facing it.`, `Kyk reguit oor die driehoek, van hoekpunt ${target} na die sy oorkant hom.`),
       hint: L("Each side is named after the angle it faces across the triangle.", "Elke sy is vernoem na die hoek oorkant hom in die driehoek."),
-      answerLabel: L(`The side opposite ${target}̂ is ${opp.split("").join("")} — they are “friends”.`, `Die sy teenoor ${target}̂ is ${opp.split("").join("")}: hulle is “vriende”.`),
+      answerLabel: L(`The side opposite ${target}̂ is ${opp.split("").join("")} — they are “friends”.`, `Die sy teenoor ${target}̂ is ${opp.split("").join("")}: hulle is “maatjies”.`),
       solution: [
         { s: L(`${touching[0]} and ${touching[1]} both touch corner ${target}̂`, `${touching[0]} en ${touching[1]} raak albei aan hoek ${target}̂`), r: L("those are the sides NEXT to the angle", "dit is die sye LANGS die hoek") },
         { s: L(`${opp} is the one left over, straight across the triangle from ${target}̂`, `${opp} is die een wat oorbly, reguit oorkant ${target}̂`), r: L(`so ${opp} is opposite ${target}̂ — its “friend”`, `dus is ${opp} teenoor ${target}̂: sy “vriend”`) },

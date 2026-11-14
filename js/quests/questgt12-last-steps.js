@@ -33,7 +33,7 @@ const LETTERS = [afL("θ", "θ"), afL("x", "x"), afL("α", "α"), afL("A", "A")]
 const CIRC = ["①", "②", "③", "④"];
 
 const H_CROSS = afL("Sign first: All Strippers Take Cash says which two quadrants a positive or negative value lives in. Tick those on the cross.", "Eers die teken: All Strippers Take Cash sê in watter twee kwadrante 'n positiewe of negatiewe waarde lê. Merk daardie twee op die kruis.");
-const H_REF = afL("Don't type − into the calculator — the ref ∠ comes from the SIZE of the number. The sign already chose the quadrants for you.", "Moenie − in die sakrekenaar intik nie: die verwysingshoek kom van die GROOTTE van die getal. Die teken het al die kwadrante vir jou gekies.");
+const H_REF = afL("Don't type − into the calculator — the ref ∠ comes from the SIZE of the number. The sign already chose the quadrants for you.", "Moenie − in die sakrekenaar intik nie: die VH kom van die GROOTTE van die getal. Die teken het al die kwadrante vir jou gekies.");
 const H_TAN = afL("tan repeats every 180°, so one line is enough — the second one is a waste of time! Ticking both is right too; ticking only the first is the short cut.", "tan herhaal elke 180°, dus is een reël genoeg: die tweede een is 'n mors van tyd! Om albei te merk is ook reg; om net die eerste te merk is die kortpad.");
 const H_NOREF = afL("Two DIFFERENT angles, so there is nothing to take an inverse of. Make both sides the same function and match the brackets — no reference angle here at all.", "Twee VERSKILLENDE hoeke, dus is daar niks om 'n inverse van te neem nie. Maak albei kante dieselfde funksie en stel die hakies gelyk: glad geen verwysingshoek hier nie.");
 
@@ -79,14 +79,14 @@ function decimalItem(shape) {
       prompt: eqHtml(eq, L),
       steps: [
         crossStep(afL("Tick the quadrants on the cross.", "Merk die kwadrante op die kruis."), quadrants, H_CROSS),
-        calcStep(afL("ref. ∠ = ?", "verwysingshoek = ?"), ref, H_REF, { dp: 2 }),
+        calcStep(afL("ref. ∠ = ?", "VH = ?"), ref, H_REF, { dp: 2 }),
       ],
       hint: H_CROSS,
-      answerLabel: afL(`✓ in ${ticksText(quadrants)} · ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `✓ in ${ticksText(quadrants)} · verwysingshoek = ${negNum(Math.round(ref * 100) / 100)}°`)
-        + afL(`<br><span class="muted small">${f} is ${sign > 0 ? "+" : "−"} in ${ticksText(quadrants)}; the ref ∠ comes from ${negNum(Math.abs(value))}, never from the minus.</span>`, `<br><span class="muted small">${f} is ${sign > 0 ? "+" : "−"} in ${ticksText(quadrants)}; die verwysingshoek kom van ${negNum(Math.abs(value))}, nooit van die minus nie.</span>`),
+      answerLabel: afL(`✓ in ${ticksText(quadrants)} · ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `✓ in ${ticksText(quadrants)} · VH = ${negNum(Math.round(ref * 100) / 100)}°`)
+        + afL(`<br><span class="muted small">${f} is ${sign > 0 ? "+" : "−"} in ${ticksText(quadrants)}; the ref ∠ comes from ${negNum(Math.abs(value))}, never from the minus.</span>`, `<br><span class="muted small">${f} is ${sign > 0 ? "+" : "−"} in ${ticksText(quadrants)}; die VH kom van ${negNum(Math.abs(value))}, nooit van die minus nie.</span>`),
       solution: [
         { s: `${f} ${bracket ? `(${L} − ${bracket}°)` : L} = ${valueText} → ${ticksText(quadrants)}`, r: afL("All Strippers Take Cash.", "All Strippers Take Cash.") },
-        { s: afL(`ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `verwysingshoek = ${negNum(Math.round(ref * 100) / 100)}°`), r: afL("taken from the size of the number, never from the minus.", "uit die grootte van die getal, nooit uit die minus nie.") },
+        { s: afL(`ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `VH = ${negNum(Math.round(ref * 100) / 100)}°`), r: afL("taken from the size of the number, never from the minus.", "uit die grootte van die getal, nooit uit die minus nie.") },
       ],
     };
   };
@@ -109,14 +109,14 @@ function tanItem() {
     prompt: eqHtml(eq, L),
     steps: [
       crossStep(afL("Tick the quadrants on the cross.", "Merk die kwadrante op die kruis."), quadrants, H_TAN, [[quadrants[0]]]),
-      calcStep(afL("ref. ∠ = ?", "verwysingshoek = ?"), ref, H_REF, { dp: 2 }),
+      calcStep(afL("ref. ∠ = ?", "VH = ?"), ref, H_REF, { dp: 2 }),
     ],
     hint: H_TAN,
-    answerLabel: afL(`✓ in ${ticksText(quadrants)} — and ${CIRC[quadrants[0] - 1]} on its own is accepted, because tan repeats every 180° and the second line is a waste of time! · ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `✓ in ${ticksText(quadrants)}, en ${CIRC[quadrants[0] - 1]} alleen word aanvaar, want tan herhaal elke 180° en die tweede reël is 'n mors van tyd! · verwysingshoek = ${negNum(Math.round(ref * 100) / 100)}°`),
+    answerLabel: afL(`✓ in ${ticksText(quadrants)} — and ${CIRC[quadrants[0] - 1]} on its own is accepted, because tan repeats every 180° and the second line is a waste of time! · ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `✓ in ${ticksText(quadrants)}, en ${CIRC[quadrants[0] - 1]} alleen word aanvaar, want tan herhaal elke 180° en die tweede reël is 'n mors van tyd! · VH = ${negNum(Math.round(ref * 100) / 100)}°`),
     solution: [
       { s: afL(`tan ${L} = ${negNum(value)} → ${ticksText(quadrants)}`, `tan ${L} = ${negNum(value)} → ${ticksText(quadrants)}`), r: afL("All Strippers Take Cash.", "All Strippers Take Cash.") },
-      { s: afL(`${L} = ${sign > 0 ? "ref. ∠" : "180° − ref. ∠"} + K.180°`, `${L} = ${sign > 0 ? "verwysingshoek" : "180° − verwysingshoek"} + K.180°`), r: afL("ONE line — tan repeats every 180°.", "EEN reël: tan herhaal elke 180°.") },
-      { s: afL(`ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `verwysingshoek = ${negNum(Math.round(ref * 100) / 100)}°`), r: afL("from the size of the number.", "uit die grootte van die getal.") },
+      { s: afL(`${L} = ${sign > 0 ? "ref. ∠" : "180° − ref. ∠"} + K.180°`, `${L} = ${sign > 0 ? "VH" : "180° − VH"} + K.180°`), r: afL("ONE line — tan repeats every 180°.", "EEN reël: tan herhaal elke 180°.") },
+      { s: afL(`ref. ∠ = ${negNum(Math.round(ref * 100) / 100)}°`, `VH = ${negNum(Math.round(ref * 100) / 100)}°`), r: afL("from the size of the number.", "uit die grootte van die getal.") },
     ],
   };
 }
@@ -139,14 +139,14 @@ function boundaryItem() {
     prompt: eqHtml(eq, L),
     steps: [
       crossStep(afL("Tick the quadrants on the cross.", "Merk die kwadrante op die kruis."), bc.quadrants, afL(`Same rule as always — All Strippers Take Cash. ${negNum(b.value)} is ${b.value < 0 ? "negative" : b.value > 0 ? "positive" : "zero, which counts as +"}, so tick every quadrant where ${b.fn} is ${b.value < 0 ? "negative" : "positive"}.`, `Dieselfde reël as altyd: All Strippers Take Cash. ${negNum(b.value)} is ${b.value < 0 ? "negatief" : b.value > 0 ? "positief" : "nul, wat as + tel"}, dus merk elke kwadrant waar ${b.fn} ${b.value < 0 ? "negatief" : "positief"} is.`)),
-      calcStep(afL("ref. ∠ = ?", "verwysingshoek = ?"), bc.ref, afL("0° or 90°. The ref ∠ of a boundary value is one of those two, and it comes out of the size of the value the same way as any other.", "0° of 90°. Die verwysingshoek van 'n grenswaarde is een van daardie twee, en dit kom net soos enige ander uit die grootte van die waarde."), { dp: 2 }),
+      calcStep(afL("ref. ∠ = ?", "VH = ?"), bc.ref, afL("0° or 90°. The ref ∠ of a boundary value is one of those two, and it comes out of the size of the value the same way as any other.", "0° of 90°. Die VH van 'n grenswaarde is een van daardie twee, en dit kom net soos enige ander uit die grootte van die waarde."), { dp: 2 }),
     ],
     hint: afL("Run the routine even here rather than reading the answer off a graph — that is what keeps it reliable.", "Volg die roetine selfs hier eerder as om die antwoord van 'n grafiek af te lees: dit hou dit betroubaar."),
-    answerLabel: afL(`✓ in ${ticksText(bc.quadrants)} · ref. ∠ = ${bc.ref}°`, `✓ in ${ticksText(bc.quadrants)} · verwysingshoek = ${bc.ref}°`)
+    answerLabel: afL(`✓ in ${ticksText(bc.quadrants)} · ref. ∠ = ${bc.ref}°`, `✓ in ${ticksText(bc.quadrants)} · VH = ${bc.ref}°`)
       + afL(`<br><span class="muted small">Run the routine here too — never read these off a graph.</span>`, `<br><span class="muted small">Volg die roetine hier ook: lees hierdie nooit van 'n grafiek af nie.</span>`),
     solution: [
       { s: `${b.fn} ${L} = ${negNum(b.value)} → ${ticksText(bc.quadrants)}`, r: afL("All Strippers Take Cash — the sign picks the quadrants, even for a boundary value.", "All Strippers Take Cash: die teken kies die kwadrante, selfs vir 'n grenswaarde.") },
-      { s: afL(`ref. ∠ = ${bc.ref}°`, `verwysingshoek = ${bc.ref}°`), r: afL("the boundary reference angle.", "die verwysingshoek van die grenswaarde.") },
+      { s: afL(`ref. ∠ = ${bc.ref}°`, `VH = ${bc.ref}°`), r: afL("the boundary reference angle.", "die verwysingshoek van die grenswaarde.") },
     ],
   };
 }
@@ -178,7 +178,7 @@ function coFnItem() {
     answerLabel: afL("No reference angle. The two angles are different, so you make both sides the same function and match the brackets — there is no inverse to take.", "Geen verwysingshoek nie. Die twee hoeke verskil, dus maak jy albei kante dieselfde funksie en stel die hakies gelyk: daar is geen inverse om te neem nie."),
     solution: [
       { s: afL("Different ∠s on the two sides", "Verskillende ∠e aan die twee kante"), r: afL("that makes it a co-function question — type ⑥.", "dit maak dit 'n ko-funksievraag: tipe ⑥.") },
-      { s: afL("no ref. ∠", "geen verwysingshoek"), r: afL("make both the same function, then match the brackets.", "maak albei dieselfde funksie, stel dan die hakies gelyk.") },
+      { s: afL("no ref. ∠", "geen VH"), r: afL("make both the same function, then match the brackets.", "maak albei dieselfde funksie, stel dan die hakies gelyk.") },
     ],
   };
 }

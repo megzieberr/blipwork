@@ -170,7 +170,7 @@
       "af": "∴ x = 5"
     },
     "exp-level4#15": {
-      "en": "Her four no-answer words each have exactly one job, and undefined is the one reserved for dividing by zero. So this part is not asking you to look at the root at all — it is asking which value of x makes the bottom of the fraction disappear. Set the denominator equal to zero and solve, and x equals five falls straight out. Writing non-real here would be wrong even though there is a root in the question, because non-real belongs to a negative under an even root, which is a different failure altogether. Getting the word right is half of what this kind of question is testing.",
+      "en": "The four no-answer words each have exactly one job, and undefined is the one reserved for dividing by zero. So this part is not asking you to look at the root at all — it is asking which value of x makes the bottom of the fraction disappear. Set the denominator equal to zero and solve, and x equals five falls straight out. Writing non-real here would be wrong even though there is a root in the question, because non-real belongs to a negative under an even root, which is a different failure altogether. Getting the word right is half of what this kind of question is testing.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -178,7 +178,7 @@
       "where": [
         "exp-level4.js:132:13"
       ],
-      "af": "Haar vier geen-antwoord-woorde het elk presies een taak, en onbepaald is die een wat vir deling deur nul gereserveer is. Hierdie deel vra jou dus glad nie om na die wortel te kyk nie: dit vra watter waarde van x die onderste deel van die breuk laat verdwyn. Stel die noemer gelyk aan nul en los op, en x is gelyk aan vyf val dadelik uit. Om nie-reëel hier te skryf, sou verkeerd wees, al is daar 'n wortel in die vraag, want nie-reëel hoort by 'n negatief onder 'n ewe wortel, en dit is heeltemal 'n ander soort mislukking. Om die regte woord te kies, is die helfte van wat hierdie soort vraag toets."
+      "af": "Die vier geen-antwoord-woorde het elk presies een taak, en onbepaald is die een wat vir deling deur nul gereserveer is. Hierdie deel vra jou dus glad nie om na die wortel te kyk nie: dit vra watter waarde van x die onderste deel van die breuk laat verdwyn. Stel die noemer gelyk aan nul en los op, en x is gelyk aan vyf val dadelik uit. Om nie-reëel hier te skryf, sou verkeerd wees, al is daar 'n wortel in die vraag, want nie-reëel hoort by 'n negatief onder 'n ewe wortel, en dit is heeltemal 'n ander soort mislukking. Om die regte woord te kies, is die helfte van wat hierdie soort vraag toets."
     },
     "exp-level4#16": {
       "en": "For which value(s) of x is the expression equal to <b>zero</b>?",
@@ -324,7 +324,7 @@
       "af": "PASOP: weet watter woord watter taak het. <b>Nie-reëel</b> is 'n ewe wortel van 'n negatief; <b>onbepaald</b> is deling deur nul. Hierdie deel moet ALBEI gelyktydig hanteer, en die uitgesluite waarde kom ná 'n kommapunt: x ≥ 2 ; x ≠ 5, nooit net x ≥ 2 nie."
     },
     "exp-level4#29": {
-      "en": "The word real is doing two jobs at once, and that is exactly why this one is starred. For the expression to be a real number, the root has to be real, which needs whatever is under it to be zero or positive, giving x greater than or equal to two. But it also has to exist at all, which needs the bottom not to be zero, giving x not equal to five. Now look carefully at how those two sit together. Five is bigger than two, so it is sitting right inside the interval you just found — the second condition does not come free, it has to be written down separately and punched out of the answer. Her house style puts that restriction after a semicolon, and a marker looks for it.",
+      "en": "The word real is doing two jobs at once, and that is exactly why this one is starred. For the expression to be a real number, the root has to be real, which needs whatever is under it to be zero or positive, giving x greater than or equal to two. But it also has to exist at all, which needs the bottom not to be zero, giving x not equal to five. Now look carefully at how those two sit together. Five is bigger than two, so it is sitting right inside the interval you just found — the second condition does not come free, it has to be written down separately and punched out of the answer. The house style puts that restriction after a semicolon, and a marker looks for it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -332,7 +332,7 @@
       "where": [
         "exp-level4.js:174:13"
       ],
-      "af": "Die woord reëel doen twee take tegelyk, en dit is presies hoekom hierdie een 'n ster het. Sodat die uitdrukking 'n reële getal kan wees, moet die wortel reëel wees, en daarvoor moet dit wat onder die wortel staan, nul of positief wees: dit gee x groter as of gelyk aan twee. Maar dit moet ook in die eerste plek bestaan, en daarvoor mag die onderste deel nie nul wees nie: dit gee x nie gelyk aan vyf nie. Kyk nou mooi hoe daardie twee saam sit. Vyf is groter as twee, dus lê dit reg binne die interval wat jy pas gevind het: die tweede voorwaarde kom nie verniet nie, dit moet apart neergeskryf en uit die antwoord gehaal word. Haar huisstyl sit daardie beperking ná 'n kommapunt, en 'n nasiener soek daarna."
+      "af": "Die woord reëel doen twee take tegelyk, en dit is presies hoekom hierdie een 'n ster het. Sodat die uitdrukking 'n reële getal kan wees, moet die wortel reëel wees, en daarvoor moet dit wat onder die wortel staan, nul of positief wees: dit gee x groter as of gelyk aan twee. Maar dit moet ook in die eerste plek bestaan, en daarvoor mag die onderste deel nie nul wees nie: dit gee x nie gelyk aan vyf nie. Kyk nou mooi hoe daardie twee saam sit. Vyf is groter as twee, dus lê dit reg binne die interval wat jy pas gevind het: die tweede voorwaarde kom nie verniet nie, dit moet apart neergeskryf en uit die antwoord gehaal word. Die huisstyl sit daardie beperking ná 'n kommapunt, en 'n nasiener soek daarna."
     },
     "exp-level4#30": {
       "en": "<em>No calculator.</em><br>Solve for x: &nbsp;√(2<sup>x</sup> + 5) = 2<sup>x</sup> − 1",
@@ -423,7 +423,7 @@
       "af": "ONTHOU: as jy albei kante kwadreer, kan jy wortels skep wat nooit daar was nie, dus toets ALTYD in die OORSPRONKLIKE vergelyking. En kies die regte woord vir die dooie geval: dit is <b>geen oplossing</b> ('n positiewe grondtal kan nie negatief wees nie), nie “onbepaald” nie, wat net vir deling deur nul is."
     },
     "exp-level4#38": {
-      "en": "Two whole topics are folded into one line here, and the way through is to deal with them one at a time rather than both at once. Naming 2 to the x as K removes the exponent problem completely: what is left is an ordinary surd equation, root of K plus five equals K minus one. From there it is her usual routine — the root is already by itself, so square both sides with brackets on both, tidy up into a quadratic and factorise. Then the walk back. K equals four is fine and gives x equals two. K equals minus one is not: a positive base raised to any power stays positive, so that branch is no solution, not a forgotten answer. And because squaring can create false roots, the surviving answer still has to be tested in the equation you started with.",
+      "en": "Two whole topics are folded into one line here, and the way through is to deal with them one at a time rather than both at once. Naming 2 to the x as K removes the exponent problem completely: what is left is an ordinary surd equation, root of K plus five equals K minus one. From there it is the usual routine — the root is already by itself, so square both sides with brackets on both, tidy up into a quadratic and factorise. Then the walk back. K equals four is fine and gives x equals two. K equals minus one is not: a positive base raised to any power stays positive, so that branch is no solution, not a forgotten answer. And because squaring can create false roots, the surviving answer still has to be tested in the equation you started with.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -431,7 +431,7 @@
       "where": [
         "exp-level4.js:214:13"
       ],
-      "af": "Twee hele onderwerpe is hier in een reël saamgevou, en die manier om deur te kom, is om hulle een op 'n slag te hanteer eerder as albei tegelyk. As jy 2 tot die mag x K noem, verdwyn die eksponentprobleem heeltemal: wat oorbly, is 'n gewone wortelvormvergelyking, wortel van K plus vyf is gelyk aan K minus een. Van daar af is dit haar gewone roetine: die wortel staan reeds alleen, dus kwadreer albei kante met hakies om albei, vereenvoudig tot 'n kwadratiese vergelyking en faktoriseer. Vervang dan terug. K is gelyk aan vier is reg en gee x is gelyk aan twee. K is gelyk aan minus een is nie: 'n positiewe grondtal tot enige mag bly positief, dus is daardie geval geen oplossing nie, en nie 'n antwoord wat jy vergeet het nie. En omdat kwadrering vals wortels kan skep, moet die antwoord wat oorleef steeds getoets word in die vergelyking waarmee jy begin het."
+      "af": "Twee hele onderwerpe is hier in een reël saamgevou, en die manier om deur te kom, is om hulle een op 'n slag te hanteer eerder as albei tegelyk. As jy 2 tot die mag x K noem, verdwyn die eksponentprobleem heeltemal: wat oorbly, is 'n gewone wortelvormvergelyking, wortel van K plus vyf is gelyk aan K minus een. Van daar af is dit die gewone roetine: die wortel staan reeds alleen, dus kwadreer albei kante met hakies om albei, vereenvoudig tot 'n kwadratiese vergelyking en faktoriseer. Vervang dan terug. K is gelyk aan vier is reg en gee x is gelyk aan twee. K is gelyk aan minus een is nie: 'n positiewe grondtal tot enige mag bly positief, dus is daardie geval geen oplossing nie, en nie 'n antwoord wat jy vergeet het nie. En omdat kwadrering vals wortels kan skep, moet die antwoord wat oorleef steeds getoets word in die vergelyking waarmee jy begin het."
     },
     "exp-level4#39": {
       "en": "<em>No calculator.</em><br>Show that &nbsp;2<sup>n+2</sup> + 2<sup>n</sup>&nbsp; is divisible by 5 for every natural number n.",
@@ -566,7 +566,7 @@
       "af": "'n Wortel binne 'n wortel <b>vermenigvuldig</b> die twee indekse."
     },
     "exp-level4#51": {
-      "en": "Taking a square root and then a cube root sounds like two separate jobs, and it is really one: the indexes multiply, so a cube root of a square root is a sixth root. Written as an exponent that is 64 to the power one sixth, because the bottom number of a fractional exponent is always the root. From there, prime factors do the rest of the work — 64 is 2 to the sixth, and taking the sixth root of 2 to the sixth simply cancels the six against the sixth, leaving 2. It is also worth noticing that the order does not matter: the square root of the cube root of 64 gives exactly the same 2, which is one of the surd laws written on her page.",
+      "en": "Taking a square root and then a cube root sounds like two separate jobs, and it is really one: the indexes multiply, so a cube root of a square root is a sixth root. Written as an exponent that is 64 to the power one sixth, because the bottom number of a fractional exponent is always the root. From there, prime factors do the rest of the work — 64 is 2 to the sixth, and taking the sixth root of 2 to the sixth simply cancels the six against the sixth, leaving 2. It is also worth noticing that the order does not matter: the square root of the cube root of 64 gives exactly the same 2, which is one of the surd laws.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -574,7 +574,7 @@
       "where": [
         "exp-level4.js:288:13"
       ],
-      "af": "Om eers 'n vierkantswortel en dan 'n derdemagswortel te trek, klink na twee aparte take, maar dit is eintlik een: die indekse word vermenigvuldig, dus is 'n derdemagswortel van 'n vierkantswortel 'n sesdemagswortel. As eksponent geskryf, is dit 64 tot die mag een sesde, want die onderste getal van 'n breukeksponent is altyd die wortel. Van daar af doen priemfaktore die res van die werk: 64 is 2 tot die mag ses, en die sesdemagswortel van 2 tot die mag ses kanselleer eenvoudig die ses teen die sesde, sodat 2 oorbly. Let ook op dat die volgorde nie saak maak nie: die vierkantswortel van die derdemagswortel van 64 gee presies dieselfde 2, en dit is een van die wortelvormwette op haar bladsy."
+      "af": "Om eers 'n vierkantswortel en dan 'n derdemagswortel te trek, klink na twee aparte take, maar dit is eintlik een: die indekse word vermenigvuldig, dus is 'n derdemagswortel van 'n vierkantswortel 'n sesdemagswortel. As eksponent geskryf, is dit 64 tot die mag een sesde, want die onderste getal van 'n breukeksponent is altyd die wortel. Van daar af doen priemfaktore die res van die werk: 64 is 2 tot die mag ses, en die sesdemagswortel van 2 tot die mag ses kanselleer eenvoudig die ses teen die sesde, sodat 2 oorbly. Let ook op dat die volgorde nie saak maak nie: die vierkantswortel van die derdemagswortel van 64 gee presies dieselfde 2, en dit is een van die wortelvormwette."
     },
     "exp-level4#52": {
       "en": "Turn each exponent back into a root and look only at the bottom number — is that root even or odd? A negative sitting under those two kinds of root behaves completely differently.",
@@ -599,7 +599,7 @@
       "af": "Maak van elke eksponent weer 'n wortel: die onderste getal van die breuk is die wortel, en die vraag is of daardie wortel <b>ewe</b> of <b>onewe</b> is."
     },
     "exp-level4#54": {
-      "en": "Part (a) worked because everything in sight was positive. Put a minus in front of the 64 and the two roots part company completely. A sixth root asks for a number that, multiplied by itself six times, gives minus sixty-four — and six is even, so whatever that number was, positive or negative, the answer would come out positive. No real number can do it, so the expression is non-real. A cube root asks for a number multiplied by itself three times, and three is odd, so a negative stays negative: minus four times minus four times minus four really is minus sixty-four. That is the whole of her negatives box in two lines, and the deciding factor is only ever whether the root is even or odd.",
+      "en": "Part (a) worked because everything in sight was positive. Put a minus in front of the 64 and the two roots part company completely. A sixth root asks for a number that, multiplied by itself six times, gives minus sixty-four — and six is even, so whatever that number was, positive or negative, the answer would come out positive. No real number can do it, so the expression is non-real. A cube root asks for a number multiplied by itself three times, and three is odd, so a negative stays negative: minus four times minus four times minus four really is minus sixty-four. That is the whole of the negatives box in two lines, and the deciding factor is only ever whether the root is even or odd.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -607,7 +607,7 @@
       "where": [
         "exp-level4.js:311:13"
       ],
-      "af": "Deel (a) het gewerk omdat alles in sig positief was. Sit 'n minus voor die 64, en die twee wortels gaan heeltemal hul eie paaie. 'n Sesdemagswortel vra vir 'n getal wat, ses keer met homself vermenigvuldig, minus vier-en-sestig gee, en ses is ewe, dus sou die antwoord positief uitkom, of daardie getal nou positief of negatief was. Geen reële getal kan dit doen nie, dus is die uitdrukking nie-reëel. 'n Derdemagswortel vra vir 'n getal wat drie keer met homself vermenigvuldig word, en drie is onewe, dus bly 'n negatief negatief: minus vier maal minus vier maal minus vier is regtig minus vier-en-sestig. Dit is haar hele blokkie oor negatiewe getalle in twee reëls, en al wat ooit saak maak, is of die wortel ewe of onewe is."
+      "af": "Deel (a) het gewerk omdat alles in sig positief was. Sit 'n minus voor die 64, en die twee wortels gaan heeltemal hul eie paaie. 'n Sesdemagswortel vra vir 'n getal wat, ses keer met homself vermenigvuldig, minus vier-en-sestig gee, en ses is ewe, dus sou die antwoord positief uitkom, of daardie getal nou positief of negatief was. Geen reële getal kan dit doen nie, dus is die uitdrukking nie-reëel. 'n Derdemagswortel vra vir 'n getal wat drie keer met homself vermenigvuldig word, en drie is onewe, dus bly 'n negatief negatief: minus vier maal minus vier maal minus vier is regtig minus vier-en-sestig. Dit is die hele blokkie oor negatiewe getalle in twee reëls, en al wat ooit saak maak, is of die wortel ewe of onewe is."
     },
     "exp-level4#55": {
       "en": "Multiply the exponent by its reciprocal to strip it off the x — and do exactly the same to the other side. Then look hard at the TOP of the original exponent before you decide how many answers there are.",
@@ -654,7 +654,7 @@
       "af": "ONTHOU: die TELLER van die oorspronklike eksponent besluit oor die ±. Hier is dit 2, wat ewe is, dus werk ALBEI tekens, en as jy die −125 weglaat, gooi jy die helfte van die antwoord weg. As daardie teller onewe was, sou daar glad geen ± wees nie."
     },
     "exp-level4#59": {
-      "en": "The exponent two over three is a cube root and then a square, and the neatest way to peel it off is to raise both sides to its upside-down version, three over two, because two thirds times three halves is exactly one. That leaves a bare x on the left. The right-hand side becomes 25 to the three over two, which is the square root of 25, cubed, so 125. Now the part that is easy to miss. Because the top of the original exponent is even, the left-hand side squares something at the end, and squaring hides a sign — so a negative x works just as well as a positive one. Her rule is to look at that numerator and nothing else: even numerator, put a ±. The check confirms it, and it is worth writing down.",
+      "en": "The exponent two over three is a cube root and then a square, and the neatest way to peel it off is to raise both sides to its upside-down version, three over two, because two thirds times three halves is exactly one. That leaves a bare x on the left. The right-hand side becomes 25 to the three over two, which is the square root of 25, cubed, so 125. Now the part that is easy to miss. Because the top of the original exponent is even, the left-hand side squares something at the end, and squaring hides a sign — so a negative x works just as well as a positive one. The rule is to look at that numerator and nothing else: even numerator, put a ±. The check confirms it, and it is worth writing down.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -662,7 +662,7 @@
       "where": [
         "exp-level4.js:352:13"
       ],
-      "af": "Die eksponent twee oor drie is 'n derdemagswortel en dan 'n kwadraat, en die netjiesste manier om dit af te skil, is om albei kante te verhef tot sy onderstebo weergawe, drie oor twee, want twee derdes maal drie halwes is presies een. Dan bly net x aan die linkerkant oor. Die regterkant word 25 tot die mag drie oor twee, wat die vierkantswortel van 25 is, en dan tot die mag drie, dus 125. Nou die deel wat maklik gemis word. Omdat die boonste getal van die oorspronklike eksponent ewe is, kwadreer die linkerkant aan die einde iets, en kwadrering verberg 'n teken: 'n negatiewe x werk dus net so goed as 'n positiewe een. Haar reël is om na daardie teller te kyk en na niks anders nie: ewe teller, sit 'n ±. Die kontrole bevestig dit, en dit is die moeite werd om neer te skryf."
+      "af": "Die eksponent twee oor drie is 'n derdemagswortel en dan 'n kwadraat, en die netjiesste manier om dit af te skil, is om albei kante te verhef tot sy onderstebo weergawe, drie oor twee, want twee derdes maal drie halwes is presies een. Dan bly net x aan die linkerkant oor. Die regterkant word 25 tot die mag drie oor twee, wat die vierkantswortel van 25 is, en dan tot die mag drie, dus 125. Nou die deel wat maklik gemis word. Omdat die boonste getal van die oorspronklike eksponent ewe is, kwadreer die linkerkant aan die einde iets, en kwadrering verberg 'n teken: 'n negatiewe x werk dus net so goed as 'n positiewe een. Die reël is om na daardie teller te kyk en na niks anders nie: ewe teller, sit 'n ±. Die kontrole bevestig dit, en dit is die moeite werd om neer te skryf."
     },
     "exp-level4#60": {
       "en": "Read the exponent as two instructions in order: cube root first, then square. Ask what the last of those two can possibly produce.",
@@ -698,7 +698,7 @@
       "af": "ONTHOU: 'n EWE getal in die teller beteken die linkerkant kan nooit negatief wees nie, dus is daar by 'n negatiewe regterkant <b>geen oplossing</b> nie. Nie “onbepaald” nie, wat net vir deling deur nul is, en nie “nie-reëel” nie, wat net vir 'n ewe wortel van 'n negatief is."
     },
     "exp-level4#63": {
-      "en": "Part (a) is the reason this one is easy, if you read the exponent the same way. Two over three means take the cube root first, then square the result. The cube root is perfectly happy with a negative x, so nothing goes wrong there — but the squaring at the end is a one-way door: squares are never negative. So the left-hand side can be zero or positive and nothing else, and asking it to equal minus twenty-five is asking for something impossible. That is her third no-answer word: no solution. Notice how differently the same equation behaves with an odd numerator — x to the one third equals minus twenty-five has a perfectly ordinary answer, because nothing gets squared on the way.",
+      "en": "Part (a) is the reason this one is easy, if you read the exponent the same way. Two over three means take the cube root first, then square the result. The cube root is perfectly happy with a negative x, so nothing goes wrong there — but the squaring at the end is a one-way door: squares are never negative. So the left-hand side can be zero or positive and nothing else, and asking it to equal minus twenty-five is asking for something impossible. That is the third no-answer word: no solution. Notice how differently the same equation behaves with an odd numerator — x to the one third equals minus twenty-five has a perfectly ordinary answer, because nothing gets squared on the way.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -706,7 +706,7 @@
       "where": [
         "exp-level4.js:374:13"
       ],
-      "af": "Deel (a) is die rede waarom hierdie een maklik is, as jy die eksponent op dieselfde manier lees. Twee oor drie beteken: trek eers die derdemagswortel, en kwadreer dan die antwoord. Die derdemagswortel is heeltemal tevrede met 'n negatiewe x, dus gaan niks daar verkeerd nie, maar die kwadrering aan die einde is 'n eenrigtingdeur: kwadrate is nooit negatief nie. Die linkerkant kan dus nul of positief wees en niks anders nie, en om te vra dat dit gelyk is aan minus vyf-en-twintig, is om iets onmoontliks te vra. Dit is haar derde geen-antwoord-woord: geen oplossing. Let op hoe anders dieselfde vergelyking hom gedra met 'n onewe teller: x tot die mag een derde is gelyk aan minus vyf-en-twintig het 'n heel gewone antwoord, want niks word op pad gekwadreer nie."
+      "af": "Deel (a) is die rede waarom hierdie een maklik is, as jy die eksponent op dieselfde manier lees. Twee oor drie beteken: trek eers die derdemagswortel, en kwadreer dan die antwoord. Die derdemagswortel is heeltemal tevrede met 'n negatiewe x, dus gaan niks daar verkeerd nie, maar die kwadrering aan die einde is 'n eenrigtingdeur: kwadrate is nooit negatief nie. Die linkerkant kan dus nul of positief wees en niks anders nie, en om te vra dat dit gelyk is aan minus vyf-en-twintig, is om iets onmoontliks te vra. Dit is die derde geen-antwoord-woord: geen oplossing. Let op hoe anders dieselfde vergelyking hom gedra met 'n onewe teller: x tot die mag een derde is gelyk aan minus vyf-en-twintig het 'n heel gewone antwoord, want niks word op pad gekwadreer nie."
     },
     "exp-siblings-exponent-expressions#1": {
       "en": "Deal with the bracket first — every base inside it gets the outside exponent, the 2 included. Only then take the top away from the bottom, base by base.",
@@ -830,7 +830,7 @@
       "af": "ONTHOU: 5<sup>m−1</sup> beteken 5<sup>m</sup> <i>gedeel</i> deur 5, nie 5<sup>m</sup> <i>minus</i> 5 nie. Egskeiding breek 'n mag op in 'n produk: 'n plus of minus in die eksponent word 'n maal of 'n deel daarbuite."
     },
     "exp-siblings-exponent-expressions#12": {
-      "en": "Cancelling is division, and you may only divide a whole top by a whole bottom. While the top is two separate things with a minus between them, the 5 to the m is not a factor of it and crossing it out would be cheating. Divorcing fixes that in one line: 5 to the m plus one is nothing more mysterious than 5 to the m times 5, and 5 to the m minus one is 5 to the m times a fifth. Now every term on top has a visible 5 to the m, so it can be bracketed out — caged, in her word — and only then is it a genuine factor of the whole top and the whole bottom. What is left is 5 take away a fifth, and the m has vanished completely: the answer is the same twenty-four fifths whatever m happens to be.",
+      "en": "Cancelling is division, and you may only divide a whole top by a whole bottom. While the top is two separate things with a minus between them, the 5 to the m is not a factor of it and crossing it out would be cheating. Divorcing fixes that in one line: 5 to the m plus one is nothing more mysterious than 5 to the m times 5, and 5 to the m minus one is 5 to the m times a fifth. Now every term on top has a visible 5 to the m, so it can be bracketed out — caged, as it is called — and only then is it a genuine factor of the whole top and the whole bottom. What is left is 5 take away a fifth, and the m has vanished completely: the answer is the same twenty-four fifths whatever m happens to be.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -929,7 +929,7 @@
       "af": "PASOP: dit is <b>nie</b> 2(4 + 12) = 32 nie. Om 'n neerslagtige eksponent na die ander kant van die streep te stuur, is 'n reël vir maal en deel; die + tussen die twee terme keer dit heeltemal, en dis presies hoekom die ÷ en die KGV eerste moet kom."
     },
     "exp-siblings-exponent-expressions#21": {
-      "en": "Her notes call this an exam favourite, and the whole page exists to stop one reflex. Seeing 4 to the minus one plus 12 to the minus one underneath, the hand wants to fling both numbers to the top and write 4 plus 12. It cannot: flipping is a multiply-and-divide rule, and a plus sign is standing in the way. So rewrite the fraction as a division — 2 divided by whatever that bracket comes to — turn each depressed exponent into an honest fraction, and add them with a lowest common denominator. A quarter plus a twelfth is a third. Then dividing by a third is keep, flip, change: keep the 2, flip the third into three over one, change the divide into a times. Two times three is six.",
+      "en": "The notes call this an exam favourite, and the whole page exists to stop one reflex. Seeing 4 to the minus one plus 12 to the minus one underneath, the hand wants to fling both numbers to the top and write 4 plus 12. It cannot: flipping is a multiply-and-divide rule, and a plus sign is standing in the way. So rewrite the fraction as a division — 2 divided by whatever that bracket comes to — turn each depressed exponent into an honest fraction, and add them with a lowest common denominator. A quarter plus a twelfth is a third. Then dividing by a third is keep, flip, change: keep the 2, flip the third into three over one, change the divide into a times. Two times three is six.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -937,7 +937,7 @@
       "where": [
         "exp-siblings-exponent-expressions.js:169:13"
       ],
-      "af": "Haar notas noem dit 'n eksamengunsteling, en die hele bladsy bestaan om een refleks te keer. As jy 4 tot die mag minus een plus 12 tot die mag minus een onder sien, wil die hand albei getalle na bo gooi en 4 plus 12 skryf. Dit mag nie: omdraai is 'n maal-en-deel-reël, en 'n plusteken staan in die pad. Skryf die breuk dus oor as 'n deling (2 gedeel deur wat die hakie ook al is), maak van elke neerslagtige eksponent 'n eerlike breuk, en tel hulle op met die KGV. 'n Kwart plus 'n twaalfde is 'n derde. Dan is deel deur 'n derde KFC (keep, flip, change): hou die 2, draai die derde om na drie oor een, verander die deel na 'n maal. Twee maal drie is ses."
+      "af": "Die notas noem dit 'n eksamengunsteling, en die hele bladsy bestaan om een refleks te keer. As jy 4 tot die mag minus een plus 12 tot die mag minus een onder sien, wil die hand albei getalle na bo gooi en 4 plus 12 skryf. Dit mag nie: omdraai is 'n maal-en-deel-reël, en 'n plusteken staan in die pad. Skryf die breuk dus oor as 'n deling (2 gedeel deur wat die hakie ook al is), maak van elke neerslagtige eksponent 'n eerlike breuk, en tel hulle op met die KGV. 'n Kwart plus 'n twaalfde is 'n derde. Dan is deel deur 'n derde KFC (keep, flip, change): hou die 2, draai die derde om na drie oor een, verander die deel na 'n maal. Twee maal drie is ses."
     },
     "exp-siblings-exponent-expressions#22": {
       "en": "Four different bases, but only two primes hiding behind them. Break every base into 2s and 3s first, then hand each bracket its outside exponent before you go anywhere near the subtraction.",
@@ -1017,7 +1017,7 @@
       "af": "PASOP: 12<sup>n+1</sup> is (2² · 3)<sup>n+1</sup>, dus kry <b>albei</b>, die 2² en die 3, die hele eksponent: 2<sup>2n+2</sup> · 3<sup>n+1</sup>. Om die eksponent net aan die eerste faktor te gee, is die duurste fout op hierdie vraag."
     },
     "exp-siblings-exponent-expressions#29": {
-      "en": "Nine, eight, six and twelve look like four different worlds, but they are all built out of twos and threes, and that is the only reason this can be done without a calculator. Prime factors are step one, every time. Once each base is a power of 2 or a power of 3, the brackets can be opened by multiplying exponents, and the whole expression becomes a pile of 2s over a pile of 2s and a pile of 3s over a pile of 3s. Then it is subtraction, and her layout is worth copying exactly: write the exponent arithmetic out on its own line inside the exponent before you work it out, because that is where sign mistakes get caught. The n disappears completely, and what survives is 2 to the minus two times 3, which flips into three quarters.",
+      "en": "Nine, eight, six and twelve look like four different worlds, but they are all built out of twos and threes, and that is the only reason this can be done without a calculator. Prime factors are step one, every time. Once each base is a power of 2 or a power of 3, the brackets can be opened by multiplying exponents, and the whole expression becomes a pile of 2s over a pile of 2s and a pile of 3s over a pile of 3s. Then it is subtraction, and the layout is worth copying exactly: write the exponent arithmetic out on its own line inside the exponent before you work it out, because that is where sign mistakes get caught. The n disappears completely, and what survives is 2 to the minus two times 3, which flips into three quarters.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1025,7 +1025,7 @@
       "where": [
         "exp-siblings-exponent-expressions.js:211:13"
       ],
-      "af": "Nege, agt, ses en twaalf lyk soos vier verskillende wêrelde, maar hulle is almal uit twees en drieë gebou, en dis die enigste rede hoekom dit sonder 'n sakrekenaar kan. Priemfaktore is stap een, elke keer. Sodra elke grondtal 'n mag van 2 of 'n mag van 3 is, kan die hakies oopgemaak word deur eksponente te vermenigvuldig, en die hele uitdrukking word 'n hoop 2'e oor 'n hoop 2'e en 'n hoop 3'e oor 'n hoop 3'e. Dan is dit aftrek, en haar uitleg is die moeite werd om presies na te maak: skryf die eksponent-rekenwerk op sy eie reël binne die eksponent uit voordat jy dit uitwerk, want dis daar waar tekenfoute gevang word. Die n verdwyn heeltemal, en wat oorbly, is 2 tot die mag minus twee maal 3, wat omdraai na driekwart."
+      "af": "Nege, agt, ses en twaalf lyk soos vier verskillende wêrelde, maar hulle is almal uit twees en drieë gebou, en dis die enigste rede hoekom dit sonder 'n sakrekenaar kan. Priemfaktore is stap een, elke keer. Sodra elke grondtal 'n mag van 2 of 'n mag van 3 is, kan die hakies oopgemaak word deur eksponente te vermenigvuldig, en die hele uitdrukking word 'n hoop 2'e oor 'n hoop 2'e en 'n hoop 3'e oor 'n hoop 3'e. Dan is dit aftrek, en die uitleg is die moeite werd om presies na te maak: skryf die eksponent-rekenwerk op sy eie reël binne die eksponent uit voordat jy dit uitwerk, want dis daar waar tekenfoute gevang word. Die n verdwyn heeltemal, en wat oorbly, is 2 tot die mag minus twee maal 3, wat omdraai na driekwart."
     },
     "exp-siblings-rational-exponents-numeric#1": {
       "en": "Prime factors first, as always — what is 25 built out of? Then remember which half of the little fraction is the root and which half is the power.",
@@ -1050,7 +1050,7 @@
       "af": "Priemfaktore eerste, altyd. &nbsp;25 = 5²"
     },
     "exp-siblings-rational-exponents-numeric#3": {
-      "en": "Now read the exponent her way: <b>inside the √ is the top of the fraction, outside the √ is the bottom</b>. The bottom is the root, the top is the power.",
+      "en": "Now read the exponent this way: <b>inside the √ is the top of the fraction, outside the √ is the bottom</b>. The bottom is the root, the top is the power.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1058,10 +1058,10 @@
       "where": [
         "exp-siblings-rational-exponents-numeric.js:77:37"
       ],
-      "af": "Lees nou die eksponent op haar manier: <b>binne die √ is bo in die breuk, buite die √ is onder</b>. Die onderste getal is die wortel, die boonste is die mag."
+      "af": "Lees nou die eksponent so: <b>binne die √ is bo in die breuk, buite die √ is onder</b>. Die onderste getal is die wortel, die boonste is die mag."
     },
     "exp-siblings-rational-exponents-numeric#4": {
-      "en": "A fraction in the exponent is two instructions squashed into one symbol. The bottom number is a root and the top number is a power, so 25 to the three over two means take the square root of 25 and then cube it. Her memory hook is worth saying out loud every time: inside the root sign is the top of the fraction, outside the root sign is the bottom. The reason you break 25 into 5² first is that it turns the whole thing into one clean power law instead of two separate jobs — raising a power to a power just multiplies the exponents, and 2 times three over two is a plain 3. So the answer is 5³. You can also do it the long way, √25 = 5 and then 5³ = 125, and get exactly the same 125.",
+      "en": "A fraction in the exponent is two instructions squashed into one symbol. The bottom number is a root and the top number is a power, so 25 to the three over two means take the square root of 25 and then cube it. The trick is worth saying out loud every time: inside the root sign is the top of the fraction, outside the root sign is the bottom. The reason you break 25 into 5² first is that it turns the whole thing into one clean power law instead of two separate jobs — raising a power to a power just multiplies the exponents, and 2 times three over two is a plain 3. So the answer is 5³. You can also do it the long way, √25 = 5 and then 5³ = 125, and get exactly the same 125.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1069,7 +1069,7 @@
       "where": [
         "exp-siblings-rational-exponents-numeric.js:84:13"
       ],
-      "af": "'n Breuk in die eksponent is twee opdragte in een simbool saamgedruk. Die onderste getal is 'n wortel en die boonste getal is 'n mag, dus beteken 25 tot die mag drie oor twee: trek die vierkantswortel van 25 en verhef dit dan tot die derde mag. Haar geheuetruuk is die moeite werd om elke keer hardop te sê: binne die wortelteken is bo in die breuk, buite die wortelteken is onder. Jy breek 25 eers op in 5², want dit maak van die hele ding een skoon eksponentwet in plaas van twee aparte take: 'n mag tot 'n mag verhef vermenigvuldig net die eksponente, en 2 maal drie oor twee is 'n gewone 3. Die antwoord is dus 5³. Jy kan dit ook die lang pad doen, √25 = 5 en dan 5³ = 125, en presies dieselfde 125 kry."
+      "af": "'n Breuk in die eksponent is twee opdragte in een simbool saamgedruk. Die onderste getal is 'n wortel en die boonste getal is 'n mag, dus beteken 25 tot die mag drie oor twee: trek die vierkantswortel van 25 en verhef dit dan tot die derde mag. Die trick is die moeite werd om elke keer hardop te sê: binne die wortelteken is bo in die breuk, buite die wortelteken is onder. Jy breek 25 eers op in 5², want dit maak van die hele ding een skoon eksponentwet in plaas van twee aparte take: 'n mag tot 'n mag verhef vermenigvuldig net die eksponente, en 2 maal drie oor twee is 'n gewone 3. Die antwoord is dus 5³. Jy kan dit ook die lang pad doen, √25 = 5 en dan 5³ = 125, en presies dieselfde 125 kry."
     },
     "exp-siblings-rational-exponents-numeric#5": {
       "en": "<em>No calculator.</em><br>Evaluate: &nbsp;√(36⁻¹)",
@@ -1138,7 +1138,7 @@
       "af": "ONTHOU: 36⁻¹ is <b>nie</b> −36 nie. 'n Negatiewe eksponent het niks met 'n negatiewe antwoord te doen nie: dit draai die getal om na die ander kant van die breukstreep, en die antwoord bly heeltemal positief."
     },
     "exp-siblings-rational-exponents-numeric#11": {
-      "en": "Two little laws, one after the other, and neither of them is difficult once you stop reading the minus sign as a subtraction. A negative exponent is her depressed exponent: it flips the number over the fraction bar and comes back up positive, so 36 to the minus one is one over 36. Then the square root is allowed to spread over a top and a bottom separately, because a root is really just a power and a power of a quotient hands the exponent to each base. Root of one is one, root of 36 is six, and the answer is one sixth. Notice that nothing anywhere in this question is negative — the sign lives in the exponent, and its only job is to say which way up the number goes.",
+      "en": "Two little laws, one after the other, and neither of them is difficult once you stop reading the minus sign as a subtraction. A negative exponent is a depressed exponent: it flips the number over the fraction bar and comes back up positive, so 36 to the minus one is one over 36. Then the square root is allowed to spread over a top and a bottom separately, because a root is really just a power and a power of a quotient hands the exponent to each base. Root of one is one, root of 36 is six, and the answer is one sixth. Notice that nothing anywhere in this question is negative — the sign lives in the exponent, and its only job is to say which way up the number goes.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1146,7 +1146,7 @@
       "where": [
         "exp-siblings-rational-exponents-numeric.js:121:13"
       ],
-      "af": "Twee wetjies, een na die ander, en nie een is moeilik sodra jy ophou om die minusteken as aftrek te lees nie. 'n Negatiewe eksponent is haar neerslagtige eksponent: dit draai die getal oor die breukstreep om en kom positief terug, dus is 36 tot die mag minus een gelyk aan een oor 36. Dan mag die vierkantswortel apart oor 'n teller en 'n noemer versprei, want 'n wortel is eintlik net 'n mag, en 'n mag van 'n kwosiënt gee die eksponent aan elke grondtal. Die wortel van een is een, die wortel van 36 is ses, en die antwoord is een sesde. Let op dat niks in hierdie vraag negatief is nie: die teken woon in die eksponent, en sy enigste taak is om te sê watter kant bo die getal staan."
+      "af": "Twee wetjies, een na die ander, en nie een is moeilik sodra jy ophou om die minusteken as aftrek te lees nie. 'n Negatiewe eksponent is 'n neerslagtige eksponent: dit draai die getal oor die breukstreep om en kom positief terug, dus is 36 tot die mag minus een gelyk aan een oor 36. Dan mag die vierkantswortel apart oor 'n teller en 'n noemer versprei, want 'n wortel is eintlik net 'n mag, en 'n mag van 'n kwosiënt gee die eksponent aan elke grondtal. Die wortel van een is een, die wortel van 36 is ses, en die antwoord is een sesde. Let op dat niks in hierdie vraag negatief is nie: die teken woon in die eksponent, en sy enigste taak is om te sê watter kant bo die getal staan."
     },
     "exp-siblings-rational-exponents-numeric#12": {
       "en": "Get rid of the minus in the exponent first — flip it and change the sign. Only then worry about what two over three is asking you to do.",
@@ -1336,7 +1336,7 @@
       "af": "= 2² = 4"
     },
     "exp-siblings-rational-exponents-numeric#29": {
-      "en": "WATCH OUT: (3⁻¹ + 6⁻¹)⁻² is <b>not</b> (3 + 6)². A depressed exponent may only be moved when the terms are multiplied — never across a + or a −. That single move is what her whole LCD page exists to stop.",
+      "en": "WATCH OUT: (3⁻¹ + 6⁻¹)⁻² is <b>not</b> (3 + 6)². A depressed exponent may only be moved when the terms are multiplied — never across a + or a −. That single move is what the whole LCD page exists to stop.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1344,10 +1344,10 @@
       "where": [
         "exp-siblings-rational-exponents-numeric.js:234:15"
       ],
-      "af": "PASOP: (3⁻¹ + 6⁻¹)⁻² is <b>nie</b> (3 + 6)² nie. 'n Neerslagtige eksponent mag net verplaas word as die terme vermenigvuldig word, nooit oor 'n + of 'n − nie. Haar hele KGV-bladsy bestaan net om daardie een stap te keer."
+      "af": "PASOP: (3⁻¹ + 6⁻¹)⁻² is <b>nie</b> (3 + 6)² nie. 'n Neerslagtige eksponent mag net verplaas word as die terme vermenigvuldig word, nooit oor 'n + of 'n − nie. Die hele KGV-bladsy bestaan net om daardie een stap te keer."
     },
     "exp-siblings-rational-exponents-numeric#30": {
-      "en": "This is the question her notes call an exam favourite, and the trap is set in the first half second. Seeing 3 to the minus one plus 6 to the minus one, the hand wants to fling both numbers upstairs and write 3 plus 6. It cannot: flipping is a rule about multiplying and dividing, and there is a plus sign sitting in the way. So do the honest thing instead. Write each one as an ordinary fraction, a third and a sixth, find the lowest common denominator, and add them to get a half. Now the bracket holds one single number, the plus sign is gone, and the outside minus two is free to act: a flipped fraction turns a half upside down into two, and squaring gives four.",
+      "en": "This is the question the notes call an exam favourite, and the trap is set in the first half second. Seeing 3 to the minus one plus 6 to the minus one, the hand wants to fling both numbers upstairs and write 3 plus 6. It cannot: flipping is a rule about multiplying and dividing, and there is a plus sign sitting in the way. So do the honest thing instead. Write each one as an ordinary fraction, a third and a sixth, find the lowest common denominator, and add them to get a half. Now the bracket holds one single number, the plus sign is gone, and the outside minus two is free to act: a flipped fraction turns a half upside down into two, and squaring gives four.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1355,7 +1355,7 @@
       "where": [
         "exp-siblings-rational-exponents-numeric.js:238:13"
       ],
-      "af": "Dit is die vraag wat haar notas 'n eksamengunsteling noem, en die slaggat word in die eerste halwe sekonde gestel. As jy 3 tot die mag minus een plus 6 tot die mag minus een sien, wil die hand albei getalle na bo gooi en 3 plus 6 skryf. Dit mag nie: omdraai is 'n reël vir maal en deel, en daar sit 'n plusteken in die pad. Doen dus eerder die eerlike ding. Skryf elkeen as 'n gewone breuk, 'n derde en 'n sesde, kry die KGV, en tel hulle op om 'n helfte te kry. Nou hou die hakie een enkele getal, die plusteken is weg, en die minus twee buite is vry om te werk: 'n omgedraaide breuk draai 'n helfte onderstebo na twee, en kwadreer gee vier."
+      "af": "Dit is die vraag wat die notas 'n eksamengunsteling noem, en die slaggat word in die eerste halwe sekonde gestel. As jy 3 tot die mag minus een plus 6 tot die mag minus een sien, wil die hand albei getalle na bo gooi en 3 plus 6 skryf. Dit mag nie: omdraai is 'n reël vir maal en deel, en daar sit 'n plusteken in die pad. Doen dus eerder die eerlike ding. Skryf elkeen as 'n gewone breuk, 'n derde en 'n sesde, kry die KGV, en tel hulle op om 'n helfte te kry. Nou hou die hakie een enkele getal, die plusteken is weg, en die minus twee buite is vry om te werk: 'n omgedraaide breuk draai 'n helfte onderstebo na twee, en kwadreer gee vier."
     },
     "exp-siblings-rational-exponents-numeric#31": {
       "en": "<em>No calculator.</em><br>Write each term with a positive exponent and then evaluate: <br>&nbsp;4⁻¹ + (−4)⁰ − (1/2)⁻³",
@@ -1545,7 +1545,7 @@
       "af": "PASOP: moenie by die 4 begin en terugwerk nie. 'n “Toon aan dat” gee jou die bestemming, so elke punt is vir die reis: as jy by die antwoord begin, aanvaar jy juis wat jy moes bewys."
     },
     "exp-siblings-surd-proofs#9": {
-      "en": "The reason this comes out so cleanly is that root eighteen and root two are helpings of the same thing. Eighteen is nine times two, the nine is a pair of threes, so a 3 walks out of the root and leaves a root two behind. Now the top reads three root two plus one root two, which is four root two, and dividing by root two leaves a plain 4. Keeping that invisible 1 in front of the second root two is her habit and it is worth copying — it turns the addition into ordinary counting instead of guesswork. The second road is just as good: a root divided by a root is the root of the division, so root eighteen over root two is root nine, which is 3. Same destination, different scenery.",
+      "en": "The reason this comes out so cleanly is that root eighteen and root two are helpings of the same thing. Eighteen is nine times two, the nine is a pair of threes, so a 3 walks out of the root and leaves a root two behind. Now the top reads three root two plus one root two, which is four root two, and dividing by root two leaves a plain 4. Keeping that invisible 1 in front of the second root two is a good habit and it is worth copying — it turns the addition into ordinary counting instead of guesswork. The second road is just as good: a root divided by a root is the root of the division, so root eighteen over root two is root nine, which is 3. Same destination, different scenery.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1553,7 +1553,7 @@
       "where": [
         "exp-siblings-surd-proofs.js:100:13"
       ],
-      "af": "Dit kom so skoon uit omdat wortel agtien en wortel twee porsies van dieselfde ding is. Agtien is nege maal twee, die nege is 'n paar drieë, so 'n 3 stap uit die wortel en los 'n wortel twee agter. Nou staan daar bo drie wortel twee plus een wortel twee, wat vier wortel twee is, en deel deur wortel twee laat 'n gewone 4. Om daardie onsigbare 1 voor die tweede wortel twee te hou, is haar gewoonte en die moeite werd om na te doen: dit maak van die optelling gewone tel in plaas van raaiwerk. Die tweede pad is net so goed: 'n wortel gedeel deur 'n wortel is die wortel van die deling, so wortel agtien oor wortel twee is wortel nege, wat 3 is. Dieselfde bestemming, ander uitsig."
+      "af": "Dit kom so skoon uit omdat wortel agtien en wortel twee porsies van dieselfde ding is. Agtien is nege maal twee, die nege is 'n paar drieë, so 'n 3 stap uit die wortel en los 'n wortel twee agter. Nou staan daar bo drie wortel twee plus een wortel twee, wat vier wortel twee is, en deel deur wortel twee laat 'n gewone 4. Om daardie onsigbare 1 voor die tweede wortel twee te hou, is 'n goeie gewoonte en die moeite werd om na te doen: dit maak van die optelling gewone tel in plaas van raaiwerk. Die tweede pad is net so goed: 'n wortel gedeel deur 'n wortel is die wortel van die deling, so wortel agtien oor wortel twee is wortel nege, wat 3 is. Dieselfde bestemming, ander uitsig."
     },
     "exp-siblings-surd-proofs#10": {
       "en": "<em>No calculator.</em><br>Show that &nbsp;√(11 + 6√2) = 3 + √2",
@@ -2471,7 +2471,7 @@
       "af": "Besluit EERS twee / een / geen, en vermenigvuldig dan die eksponent met sy resiprook: wat jy links doen, doen jy regs."
     },
     "queseq9-solution-count#40": {
-      "en": "her layout — whatever you do to the left, do to the right",
+      "en": "the layout — whatever you do to the left, do to the right",
       "kind": "string",
       "slots": [
         "L"
@@ -2479,7 +2479,7 @@
       "where": [
         "queseq9-solution-count.js:257:14"
       ],
-      "af": "haar uitleg: wat jy links doen, doen jy regs"
+      "af": "die uitleg: wat jy links doen, doen jy regs"
     },
     "queseq9-solution-count#41": {
       "en": "<b>Equations with rational exponents</b><br>\n    Multiply with the <b>reciprocal</b> of the exponent &mdash; switch numerator and denominator.<br>\n    ${sf(3, 4)} × ${sf(4, 3)} = 1 &nbsp;<span style=\"opacity:.75\">(cancels out)</span>",

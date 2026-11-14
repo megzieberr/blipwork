@@ -73,7 +73,7 @@ const SKILLS = {
       { graph: FIG[key](ACC), layout: "grid2",
         hint: L("Surface area adds up every outside face (square units). Curved faces unroll: a cylinder's side becomes a 2πr × h rectangle.", "Buite-oppervlakte tel elke buitenste vlak op (vierkante eenhede). Geboë vlakke rol oop: 'n silinder se sy word 'n reghoek van 2πr × h."),
         answerLabel: L(`Total surface area of a closed ${s.name} = ${s.sa}.`, `Totale buite-oppervlakte van 'n geslote ${s.name} = ${s.sa}.`),
-        solution: [{ s: L(`SA = ${s.sa}`, `SA = ${s.sa}`), r: s.name }] });
+        solution: [{ s: L(`SA = ${s.sa}`, `BO = ${s.sa}`), r: s.name }] });
   },
 
   /* prisms & cylinders: V = base area × height */

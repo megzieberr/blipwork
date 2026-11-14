@@ -3532,7 +3532,7 @@
       ]
     },
     "questgt6-tip-chips#16": {
-      "en": "she writes [−360] above the angle, one per turn",
+      "en": "write [−360] above the angle, one per turn",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -3612,7 +3612,7 @@
       ]
     },
     "questgt6-tip-chips#24": {
-      "en": "she writes [+360] above the angle",
+      "en": "write [+360] above the angle",
       "kind": "string",
       "slots": [
         "solution.r"

@@ -64,17 +64,17 @@ const q1 = {
       marks: 1,
       level: 1,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("x² − 25", "x + 5")}<br><br>Write down the value of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x² − 25", "x + 5")}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("x² − 25", "x + 5")}<br><br>Write down the value of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x² − 25", "x + 5")}<br><br>Skryf die waarde van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
-        en: "A fraction is undefined when its bottom is zero — nothing else can break it. So put the denominator equal to zero and solve.", af: "'n Breuk is onbepaald as sy onderkant nul is: niks anders kan dit breek nie. Stel dus die noemer gelyk aan nul en los op.",
+        en: "A fraction is undefined when its bottom is zero — nothing else can break it. So put the denominator equal to zero and solve.", af: "'n Breuk is ongedefinieerd as sy onderkant nul is: niks anders kan dit breek nie. Stel dus die noemer gelyk aan nul en los op.",
       },
       memo: [
-        { type: "step", text: { en: "A fraction is <b>undefined</b> when the denominator is zero, so set &nbsp;x + 5 = 0.", af: "'n Breuk is <b>onbepaald</b> as die noemer nul is, stel dus &nbsp;x + 5 = 0." } },
+        { type: "step", text: { en: "A fraction is <b>undefined</b> when the denominator is zero, so set &nbsp;x + 5 = 0.", af: "'n Breuk is <b>ongedefinieerd</b> as die noemer nul is, stel dus &nbsp;x + 5 = 0." } },
         { type: "answer", text: { en: "∴&nbsp; x = −5", af: "∴&nbsp; x = −5" }, ticks: ["a"] },
       ],
       esplain: {
-        en: "Dividing by zero is the one thing arithmetic will not do, so any value of x that makes the bottom of a fraction zero has to be thrown out. That is what undefined means — it is not that the answer is big or small, it is that there is no answer at all. Finding it is quick: take the denominator on its own, put it equal to zero, and solve. Here x plus five is zero when x is minus five. Notice you look only at the bottom. It does not matter what the top does at x equals minus five. Here the top happens to be zero there too, but zero over zero is still undefined. A zero on top only makes a fraction zero when the bottom is not zero.", af: "Deel deur nul is die een ding wat rekenkunde nie wil doen nie, dus moet enige waarde van x wat die onderkant van 'n breuk nul maak, uitgegooi word. Dit is wat onbepaald beteken: dit is nie dat die antwoord groot of klein is nie, dit is dat daar glad nie 'n antwoord is nie. Dit is vinnig om te kry: neem die noemer op sy eie, stel dit gelyk aan nul en los op. Hier is x plus vyf nul as x minus vyf is. Let op dat jy net na die onderkant kyk. Dit maak nie saak wat die bokant doen as x minus vyf is nie. Hier is die bokant toevallig ook nul, maar nul oor nul is steeds onbepaald. 'n Nul bo maak 'n breuk net nul as die onderkant nie nul is nie.",
+        en: "Dividing by zero is the one thing arithmetic will not do, so any value of x that makes the bottom of a fraction zero has to be thrown out. That is what undefined means — it is not that the answer is big or small, it is that there is no answer at all. Finding it is quick: take the denominator on its own, put it equal to zero, and solve. Here x plus five is zero when x is minus five. Notice you look only at the bottom. It does not matter what the top does at x equals minus five. Here the top happens to be zero there too, but zero over zero is still undefined. A zero on top only makes a fraction zero when the bottom is not zero.", af: "Deel deur nul is die een ding wat rekenkunde nie wil doen nie, dus moet enige waarde van x wat die onderkant van 'n breuk nul maak, uitgegooi word. Dit is wat ongedefinieerd beteken: dit is nie dat die antwoord groot of klein is nie, dit is dat daar glad nie 'n antwoord is nie. Dit is vinnig om te kry: neem die noemer op sy eie, stel dit gelyk aan nul en los op. Hier is x plus vyf nul as x minus vyf is. Let op dat jy net na die onderkant kyk. Dit maak nie saak wat die bokant doen as x minus vyf is nie. Hier is die bokant toevallig ook nul, maar nul oor nul is steeds ongedefinieerd. 'n Nul bo maak 'n breuk net nul as die onderkant nie nul is nie.",
       },
     },
     {
@@ -91,7 +91,7 @@ const q1 = {
         { type: "step", text: { en: `Factorise the top — it is a difference of two squares: &nbsp;= ${sf("(x − 5)(x + 5)", "x + 5")}`, af: `Faktoriseer bo, dit is 'n verskil van twee vierkante: &nbsp;= ${sf("(x − 5)(x + 5)", "x + 5")}` }, ticks: ["ca"] },
         { type: "answer", text: { en: "The bracket (x + 5) cancels &nbsp;∴&nbsp; x − 5&nbsp;&nbsp;&nbsp;(x ≠ −5)", af: "Die hakie (x + 5) kanselleer &nbsp;∴&nbsp; x − 5&nbsp;&nbsp;&nbsp;(x ≠ −5)" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "WATCH OUT: you may only cancel FACTORS, never terms. In x² − 25 over x + 5 you cannot cross out the x with the x, or the 25 with the 5 — the + and − must be <b>caged</b> inside brackets first, and that is exactly what factorising does.", af: "PASOP: jy mag net FAKTORE kanselleer, nooit terme nie. In x² − 25 oor x + 5 kan jy nie die x teen die x, of die 25 teen die 5, deurstreep nie: die + en − moet eers binne hakies <b>toegesluit</b> word, en dit is presies wat faktorisering doen.",
+          en: "WATCH OUT: you may only cancel FACTORS, never terms. In x² − 25 over x + 5 you cannot cross out the x with the x, or the 25 with the 5 — the + and − must be <b>caged</b> inside brackets first, and that is exactly what factorising does.", af: "PASOP: jy mag net FAKTORE kanselleer, nooit terme nie. In x² − 25 oor x + 5 kan jy nie die x teen die x, of die 25 teen die 5, deurstreep nie: die + en − moet eers binne hakies <b>gehok</b> word, en dit is presies wat faktorisering doen.",
         } },
       ],
       esplain: {
@@ -119,7 +119,7 @@ const q2 = {
       marks: 2,
       level: 1,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("2x + 6", "x² + 5x + 6")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("2x + 6", "x² + 5x + 6")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("2x + 6", "x² + 5x + 6")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("2x + 6", "x² + 5x + 6")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "Factorise the denominator first — a trinomial with two brackets can be zero in two different ways, so expect two answers.", af: "Faktoriseer eers die noemer: 'n drieterm met twee hakies kan op twee maniere nul wees, dus verwag twee antwoorde.",
@@ -178,7 +178,7 @@ const q3 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("x² − 4", "3x + 9")} &nbsp;×&nbsp; ${sf("x² + 6x + 9", "x² + 2x")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x² − 4", "3x + 9")} &nbsp;×&nbsp; ${sf("x² + 6x + 9", "x² + 2x")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("x² − 4", "3x + 9")} &nbsp;×&nbsp; ${sf("x² + 6x + 9", "x² + 2x")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x² − 4", "3x + 9")} &nbsp;×&nbsp; ${sf("x² + 6x + 9", "x² + 2x")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "Both bottoms count, not just the second one. Factorise each denominator and set every bracket equal to zero.", af: "Albei onderkante tel, nie net die tweede een nie. Faktoriseer elke noemer en stel elke hakie gelyk aan nul.",
@@ -238,7 +238,7 @@ const q4 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("x² − 16", "x² − x − 6")} &nbsp;÷&nbsp; ${sf("x + 4", "x − 3")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x² − 16", "x² − x − 6")} &nbsp;÷&nbsp; ${sf("x + 4", "x − 3")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("x² − 16", "x² − x − 6")} &nbsp;÷&nbsp; ${sf("x + 4", "x − 3")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("x² − 16", "x² − x − 6")} &nbsp;÷&nbsp; ${sf("x + 4", "x − 3")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "Two bottoms to check, and one extra thing: you are dividing by the second fraction, so that fraction itself may not be zero either.", af: "Twee onderkante om na te gaan, en een ekstra ding: jy deel deur die tweede breuk, dus mag daardie breuk self ook nie nul wees nie.",
@@ -297,7 +297,7 @@ const q5 = {
       marks: 2,
       level: 1,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("3 − x", "x² − 9")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("3 − x", "x² − 9")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("3 − x", "x² − 9")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("3 − x", "x² − 9")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "Only the bottom decides. It is a difference of two squares, so it has two brackets and therefore two forbidden values.", af: "Net die onderkant besluit. Dit is 'n verskil van twee vierkante, dus het dit twee hakies en daarom twee verbode waardes.",
@@ -307,7 +307,7 @@ const q5 = {
         { type: "answer", text: { en: "∴&nbsp; x = 3&nbsp; or&nbsp; x = −3", af: "∴&nbsp; x = 3&nbsp; of&nbsp; x = −3" }, ticks: ["a"] },
       ],
       esplain: {
-        en: "The top of a fraction is allowed to be zero, so ignore it completely when you are hunting for forbidden values — look only at the bottom. Here the bottom is a difference of two squares, which factorises into x minus three times x plus three, and a product is zero the moment either factor is zero. So three and minus three are both out. It is worth noticing that the top happens to be zero at x equals three as well. That does not rescue anything: zero divided by zero is still undefined, and three stays forbidden.", af: "Die bokant van 'n breuk mag nul wees, dus ignoreer dit heeltemal as jy na verbode waardes soek: kyk net na die onderkant. Hier is die onderkant 'n verskil van twee vierkante, wat faktoriseer in x minus drie maal x plus drie, en 'n produk is nul sodra enige faktor nul is. Drie en minus drie is dus albei uit. Dit is die moeite werd om op te let dat die bokant toevallig ook nul is by x gelyk aan drie. Dit red niks nie: nul gedeel deur nul is steeds onbepaald, en drie bly verbode.",
+        en: "The top of a fraction is allowed to be zero, so ignore it completely when you are hunting for forbidden values — look only at the bottom. Here the bottom is a difference of two squares, which factorises into x minus three times x plus three, and a product is zero the moment either factor is zero. So three and minus three are both out. It is worth noticing that the top happens to be zero at x equals three as well. That does not rescue anything: zero divided by zero is still undefined, and three stays forbidden.", af: "Die bokant van 'n breuk mag nul wees, dus ignoreer dit heeltemal as jy na verbode waardes soek: kyk net na die onderkant. Hier is die onderkant 'n verskil van twee vierkante, wat faktoriseer in x minus drie maal x plus drie, en 'n produk is nul sodra enige faktor nul is. Drie en minus drie is dus albei uit. Dit is die moeite werd om op te let dat die bokant toevallig ook nul is by x gelyk aan drie. Dit red niks nie: nul gedeel deur nul is steeds ongedefinieerd, en drie bly verbode.",
       },
     },
     {
@@ -355,7 +355,7 @@ const q6 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: `Consider the expression &nbsp;${sf("2x² − 8", "x² + x − 6")} &nbsp;÷&nbsp; ${sf("4 − 2x", "x + 3")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("2x² − 8", "x² + x − 6")} &nbsp;÷&nbsp; ${sf("4 − 2x", "x + 3")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>onbepaald</b> is.`,
+        en: `Consider the expression &nbsp;${sf("2x² − 8", "x² + x − 6")} &nbsp;÷&nbsp; ${sf("4 − 2x", "x + 3")}<br><br>Write down the values of x for which the expression is <b>undefined</b>.`, af: `Beskou die uitdrukking &nbsp;${sf("2x² − 8", "x² + x − 6")} &nbsp;÷&nbsp; ${sf("4 − 2x", "x + 3")}<br><br>Skryf die waardes van x neer waarvoor die uitdrukking <b>ongedefinieerd</b> is.`,
       },
       hint: {
         en: "Check both denominators, and then remember the divide sign: the top of the second fraction is about to become a bottom, so it may not be zero either.", af: "Gaan albei noemers na, en onthou dan die deelteken: die bokant van die tweede breuk gaan netnou 'n onderkant word, dus mag dit ook nie nul wees nie.",

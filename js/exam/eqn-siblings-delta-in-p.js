@@ -141,7 +141,7 @@ const q2 = {
       marks: 3,
       level: 2,
       prompt: {
-        en: "Hence determine the nature of the roots of the equation for every real value of p. Give a full reason.", af: "Bepaal gevolglik die aard van die wortels van die vergelyking vir elke reële waarde van p. Gee 'n volledige rede.",
+        en: "Hence determine the nature of the roots of the equation for every real value of p. Give a full reason.", af: "Bepaal vervolgens die aard van die wortels van die vergelyking vir elke reële waarde van p. Gee 'n volledige rede.",
       },
       hint: {
         en: "Run the usual two checks on the number 12 — the sign first, then the perfect-square question. Because Δ has no p in it, one answer covers every p at once.", af: "Doen die gewone twee toetse op die getal 12: eers die teken, dan die vraag of dit 'n volkome vierkant is. Omdat Δ geen p bevat nie, dek een antwoord elke p tegelyk.",
@@ -204,7 +204,7 @@ const q3 = {
       marks: 4,
       level: 3,
       prompt: {
-        en: "By completing the square, write Δ in the form &nbsp;(p − m)² + n, &nbsp;and hence prove that the roots of the equation are real for every real value of p.", af: "Skryf Δ deur voltooiing van die vierkant in die vorm &nbsp;(p − m)² + n, &nbsp;en bewys gevolglik dat die wortels van die vergelyking reëel is vir elke reële waarde van p.",
+        en: "By completing the square, write Δ in the form &nbsp;(p − m)² + n, &nbsp;and hence prove that the roots of the equation are real for every real value of p.", af: "Skryf Δ deur voltooiing van die vierkant in die vorm &nbsp;(p − m)² + n, &nbsp;en bewys vervolgens dat die wortels van die vergelyking reëel is vir elke reële waarde van p.",
       },
       hint: {
         en: "Δ is itself a quadratic — in p this time — so complete the square on IT. Work out b/2 first, then add and subtract its square on the same line, because Δ is an expression and not an equation. Then ask how small a squared bracket can ever be.", af: "Δ is self 'n kwadratiese uitdrukking, hierdie keer in p, so voltooi die vierkant op DIT. Bereken eers b/2, en tel dan sy kwadraat by en trek dit af in dieselfde reël, want Δ is 'n uitdrukking en nie 'n vergelyking nie. Vra dan hoe klein 'n gekwadreerde hakie ooit kan wees.",
@@ -220,7 +220,7 @@ const q3 = {
         } },
       ],
       esplain: {
-        en: "You cannot test every value of p, because there are infinitely many of them, so this question needs a move that covers all of them in one line. Hers is to notice that the discriminant is itself a quadratic, and to complete the square on it. Sketched as a graph of Δ against p, that gives a happy parabola with its turning point at p equals two, Δ equals eight — and the turning point of a happy parabola is its lowest point. So the smallest the discriminant can ever be is eight. Eight is comfortably above zero, so the discriminant is positive no matter what p does, and positive means two real, different roots. One inequality has settled every value of p at once.", af: "Jy kan nie elke waarde van p toets nie, want daar is oneindig baie, so hierdie vraag het 'n stap nodig wat almal in een reël dek. Haar stap is om raak te sien dat die diskriminant self 'n kwadratiese uitdrukking is, en om die vierkant daarop te voltooi. As jy dit as 'n grafiek van Δ teen p skets, kry jy 'n happy parabool met sy draaipunt by p is twee, Δ is agt, en die draaipunt van 'n happy parabool is sy laagste punt. Dus is die kleinste wat die diskriminant ooit kan wees, agt. Agt is gemaklik bo nul, dus is die diskriminant positief, maak nie saak wat p doen nie, en positief beteken twee reële, verskillende wortels. Een ongelykheid het elke waarde van p tegelyk afgehandel.",
+        en: "You cannot test every value of p, because there are infinitely many of them, so this question needs a move that covers all of them in one line. The move is to notice that the discriminant is itself a quadratic, and to complete the square on it. Sketched as a graph of Δ against p, that gives a happy parabola with its turning point at p equals two, Δ equals eight — and the turning point of a happy parabola is its lowest point. So the smallest the discriminant can ever be is eight. Eight is comfortably above zero, so the discriminant is positive no matter what p does, and positive means two real, different roots. One inequality has settled every value of p at once.", af: "Jy kan nie elke waarde van p toets nie, want daar is oneindig baie, so hierdie vraag het 'n stap nodig wat almal in een reël dek. Die stap is om raak te sien dat die diskriminant self 'n kwadratiese uitdrukking is, en om die vierkant daarop te voltooi. As jy dit as 'n grafiek van Δ teen p skets, kry jy 'n happy parabool met sy draaipunt by p is twee, Δ is agt, en die draaipunt van 'n happy parabool is sy laagste punt. Dus is die kleinste wat die diskriminant ooit kan wees, agt. Agt is gemaklik bo nul, dus is die diskriminant positief, maak nie saak wat p doen nie, en positief beteken twee reële, verskillende wortels. Een ongelykheid het elke waarde van p tegelyk afgehandel.",
       },
     },
     {
@@ -228,7 +228,7 @@ const q3 = {
       marks: 2,
       level: 3,
       prompt: {
-        en: "Hence explain why this equation can never have equal roots, whatever real value p takes.", af: "Verduidelik gevolglik waarom hierdie vergelyking nooit gelyke wortels kan hê nie, watter reële waarde p ook al aanneem.",
+        en: "Hence explain why this equation can never have equal roots, whatever real value p takes.", af: "Verduidelik vervolgens waarom hierdie vergelyking nooit gelyke wortels kan hê nie, watter reële waarde p ook al aanneem.",
       },
       hint: {
         en: "Equal roots need Δ to be exactly zero. From (b) you know the smallest Δ can ever be — can it reach zero?", af: "Gelyke wortels vra dat Δ presies nul is. Uit (b) weet jy wat die kleinste is wat Δ ooit kan wees: kan dit nul bereik?",
@@ -237,7 +237,7 @@ const q3 = {
         { type: "step", text: { en: "Equal roots need &nbsp;Δ = 0&nbsp; exactly, but from (b) the smallest Δ can ever be is 8", af: "Gelyke wortels vra &nbsp;Δ = 0&nbsp; presies, maar uit (b) is die kleinste wat Δ ooit kan wees, 8" }, ticks: ["ca"] },
         { type: "answer", text: { en: "∴ Δ can never reach 0, so no real value of p gives equal roots — the equation never has equal roots", af: "∴ Δ kan nooit 0 bereik nie, dus gee geen reële waarde van p gelyke wortels nie: die vergelyking het nooit gelyke wortels nie" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "REMEMBER: p = 2 is where Δ is SMALLEST, not where it is zero. At p = 2 the discriminant is 8, which still gives real and UNEQUAL roots. Handing in p = 2 as “the value that gives equal roots” is the trap this part is built to catch.", af: "ONTHOU: p = 2 is waar Δ die KLEINSTE is, nie waar dit nul is nie. By p = 2 is die diskriminant 8, wat steeds reële en ONGELYKE wortels gee. Om p = 2 in te gee as “die waarde wat gelyke wortels gee”, is die slaggat wat hierdie deel moet vang.",
+          en: "REMEMBER: p = 2 is where Δ is SMALLEST, not where it is zero. At p = 2 the discriminant is 8, which still gives real and UNEQUAL roots. Handing in p = 2 as “the value that gives equal roots” is the trap this part is built to catch.", af: "ONTHOU: p = 2 is waar Δ die KLEINSTE is, nie waar dit nul is nie. By p = 2 is die diskriminant 8, wat steeds reële en ONGELYKE wortels gee. Om p = 2 in te gee as “die waarde wat gelyke wortels gee”, is die uitvangplek wat hierdie deel moet vang.",
         } },
       ],
       esplain: {
@@ -290,7 +290,7 @@ const q4 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: "Hence determine the value of p for which the equation has equal roots, and write down that equal root.", af: "Bepaal gevolglik die waarde van p waarvoor die vergelyking gelyke wortels het, en skryf daardie gelyke wortel neer.",
+        en: "Hence determine the value of p for which the equation has equal roots, and write down that equal root.", af: "Bepaal vervolgens die waarde van p waarvoor die vergelyking gelyke wortels het, en skryf daardie gelyke wortel neer.",
       },
       hint: {
         en: "Equal roots need Δ = 0. A squared bracket is zero only where the bracket itself is zero — and that happens in exactly one place.", af: "Gelyke wortels vra Δ = 0. 'n Gekwadreerde hakie is net nul waar die hakie self nul is, en dit gebeur op presies een plek.",

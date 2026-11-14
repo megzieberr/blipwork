@@ -437,7 +437,7 @@
       ]
     },
     "func-siblings-asymptotes-domain-range#11": {
-      "en": "These two answers are the asymptotes in different clothing. The vertical asymptote said “x may not be 1”, and the domain is precisely the list of x-values that are allowed, so it says the same thing: all the reals, except that one. The horizontal asymptote said “y never becomes 3”, and the range is the list of y-values that actually come out, so again, all the reals except that one. That is why she teaches asymptotes first and domain and range straight afterwards — for a hyperbola the second pair is free once you have the first. Watch the layout, because she marks it: the set of numbers first, then the exclusion riding after a semicolon.",
+      "en": "These two answers are the asymptotes in different clothing. The vertical asymptote said “x may not be 1”, and the domain is precisely the list of x-values that are allowed, so it says the same thing: all the reals, except that one. The horizontal asymptote said “y never becomes 3”, and the range is the list of y-values that actually come out, so again, all the reals except that one. That is why asymptotes come first and domain and range straight afterwards — for a hyperbola the second pair is free once you have the first. Watch the layout, because it earns marks: the set of numbers first, then the exclusion riding after a semicolon.",
       "kind": "string",
       "slots": [
         "exam.en"

@@ -687,7 +687,7 @@
       ]
     },
     "func-siblings-distances#69": {
-      "en": "A hyperbola has no turning point in the parabola sense, but each branch does have one place where it comes closest to the corner where the asymptotes cross — and those are the two points she calls its “TP”. They are always found the same way: start at the corner (p ; q), then step √a to the right and √a up for one of them, and √a to the left and √a down for the other. Everything you need is already sitting in the equation, so the only work is reading a, p and q correctly, remembering that p is the opposite sign of the number in the denominator. The step being a square root is the one place people slip, so say it out loud: a is 4, so the step is 2. A quick honesty check costs five seconds — put your x into h and see whether the y really comes out.",
+      "en": "A hyperbola has no turning point in the parabola sense, but each branch does have one place where it comes closest to the corner where the asymptotes cross — and those are the two points called its “TP”. They are always found the same way: start at the corner (p ; q), then step √a to the right and √a up for one of them, and √a to the left and √a down for the other. Everything you need is already sitting in the equation, so the only work is reading a, p and q correctly, remembering that p is the opposite sign of the number in the denominator. The step being a square root is the one place people slip, so say it out loud: a is 4, so the step is 2. A quick honesty check costs five seconds — put your x into h and see whether the y really comes out.",
       "kind": "string",
       "slots": [
         "exam.en"

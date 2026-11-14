@@ -717,7 +717,7 @@
       ]
     },
     "queseq1-zeroproduct#70": {
-      "en": "her calculator trick: multiply denom to x",
+      "en": "the calculator trick: multiply denom to x",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -1684,7 +1684,7 @@
       ]
     },
     "queseq2-special#33": {
-      "en": "both roads are hers, and they give the same two answers",
+      "en": "both roads are correct, and they give the same two answers",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -2806,7 +2806,7 @@
       ]
     },
     "queseq2-special#139": {
-      "en": "Write it the way she does: ${pw(String(base), \"x\")} ≠ −${C(k)} ∴ no solution",
+      "en": "Write it like this: ${pw(String(base), \"x\")} ≠ −${C(k)} ∴ no solution",
       "kind": "template",
       "slots": [
         "solution.s"

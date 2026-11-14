@@ -287,10 +287,10 @@ const q3 = {
       memo: [
         { type: "step", text: { en: "real and unequal roots need Δ > 0:  16 − 8k > 0", af: "reële en ongelyke wortels benodig Δ > 0:  16 − 8k > 0" }, ticks: ["s/f"] },
         { type: "step", text: { en: "−8k > −16", af: "−8k > −16" }, ticks: ["ca"] },
-        { type: "answer", text: { en: "∴ k < 2   (dividing by a negative flips the sign)", af: "∴ k < 2   (deur 'n negatiewe getal te deel, draai die teken om)" }, ticks: ["a"] },
+        { type: "answer", text: { en: "∴ k < 2   (dividing by a negative flips the sign)", af: "∴ k < 2   (deur 'n negatiewe getal te deel, swaai die bekkie om)" }, ticks: ["a"] },
         { type: "trap", text: {
           en: "REMEMBER: dividing (or multiplying) an inequality by a NEGATIVE number flips the sign. −8k > −16 becomes k < 2, not k > 2 — the exact same rule as solving any other inequality.",
-          af: "ONTHOU: as jy 'n ongelykheid deur 'n NEGATIEWE getal deel (of vermenigvuldig), draai die teken om. −8k > −16 word k < 2, nie k > 2 nie — presies dieselfde reël as om enige ander ongelykheid op te los.",
+          af: "ONTHOU: as jy 'n ongelykheid deur 'n NEGATIEWE getal deel (of vermenigvuldig), swaai die bekkie om. −8k > −16 word k < 2, nie k > 2 nie — presies dieselfde reël as om enige ander ongelykheid op te los.",
         } },
       ],
       esplain: {
@@ -398,8 +398,8 @@ const q4 = {
         { type: "answer", text: { en: "= (p − 2)² + 4", af: "= (p − 2)² + 4" }, ticks: ["a"] },
       ],
       esplain: {
-        en: "This is exactly her completing-the-square method from the Functions/Equations work — let x and b/2 fall into a new bracket, but the square of b/2 gets stuck outside — except this time the 'expression' you're completing the square on is Δ itself, not the original equation. Same method, new target.",
-        af: "Dit is presies haar vierkant-voltooiing-metode van die Funksies/Vergelykings-werk — laat x en b/2 in 'n nuwe hakie val, maar die kwadraat van b/2 bly buite vassteek — behalwe dat die 'uitdrukking' waarop jy die vierkant voltooi hierdie keer Δ self is, nie die oorspronklike vergelyking nie. Dieselfde metode, 'n nuwe teiken.",
+        en: "This is exactly the completing-the-square method from the Functions/Equations work — let x and b/2 fall into a new bracket, but the square of b/2 gets stuck outside — except this time the 'expression' you're completing the square on is Δ itself, not the original equation. Same method, new target.",
+        af: "Dit is presies die vierkant-voltooiing-metode van die Funksies/Vergelykings-werk — laat x en b/2 in 'n nuwe hakie val, maar die kwadraat van b/2 bly buite vassteek — behalwe dat die 'uitdrukking' waarop jy die vierkant voltooi hierdie keer Δ self is, nie die oorspronklike vergelyking nie. Dieselfde metode, 'n nuwe teiken.",
       },
     },
     {
@@ -420,8 +420,8 @@ const q4 = {
         { type: "answer", text: { en: "∴ since Δ is always at least 4, Δ > 0 for every real p, so the equation always has real roots", af: "∴ aangesien Δ altyd ten minste 4 is, is Δ > 0 vir elke reële p, en het die vergelyking altyd reële wortels" }, ticks: ["a"] },
       ],
       esplain: {
-        en: "This is her other distinctive nature-of-roots method: instead of testing values of p one at a time forever, you find the SMALLEST Δ can ever be (by completing the square on it) and check that even that smallest value is still positive. One inequality proves it for every real p at once.",
-        af: "Dit is haar ander kenmerkende aard-van-wortels-metode: in plaas daarvan om vir ewig een vir een waardes van p te toets, vind jy die KLEINSTE wat Δ ooit kan wees (deur die vierkant daarop te voltooi) en kyk of selfs daardie kleinste waarde nog positief is. Een ongelykheid bewys dit vir elke reële p op een slag.",
+        en: "This is the other distinctive nature-of-roots method: instead of testing values of p one at a time forever, you find the SMALLEST Δ can ever be (by completing the square on it) and check that even that smallest value is still positive. One inequality proves it for every real p at once.",
+        af: "Dit is die ander kenmerkende aard-van-wortels-metode: in plaas daarvan om vir ewig een vir een waardes van p te toets, vind jy die KLEINSTE wat Δ ooit kan wees (deur die vierkant daarop te voltooi) en kyk of selfs daardie kleinste waarde nog positief is. Een ongelykheid bewys dit vir elke reële p op een slag.",
       },
     },
     {
@@ -447,8 +447,8 @@ const q4 = {
         } },
       ],
       esplain: {
-        en: "This part is the payoff for (b) and (c): once you know the MINIMUM value Δ can ever take is 4, 'can Δ = 0 happen' becomes a one-line check instead of a fresh calculation. This is exactly why she has you complete the square on Δ itself, not just on the original equation — it turns an abstract 'for every p' question into one concrete number you can reason from.",
-        af: "Hierdie deel is die beloning vir (b) en (c): sodra jy weet die MINIMUM waarde wat Δ ooit kan aanneem 4 is, word 'kan Δ = 0 gebeur' 'n een-lyn-toets in plaas van 'n vars berekening. Dit is presies hoekom sy jou die vierkant op Δ self laat voltooi, nie net op die oorspronklike vergelyking nie — dit verander 'n abstrakte 'vir elke p'-vraag in een konkrete getal waaruit jy kan redeneer.",
+        en: "This part is the payoff for (b) and (c): once you know the MINIMUM value Δ can ever take is 4, 'can Δ = 0 happen' becomes a one-line check instead of a fresh calculation. This is exactly why you complete the square on Δ itself, not just on the original equation — it turns an abstract 'for every p' question into one concrete number you can reason from.",
+        af: "Hierdie deel is die beloning vir (b) en (c): sodra jy weet die MINIMUM waarde wat Δ ooit kan aanneem 4 is, word 'kan Δ = 0 gebeur' 'n een-lyn-toets in plaas van 'n vars berekening. Dit is presies hoekom jy die vierkant op Δ self voltooi, nie net op die oorspronklike vergelyking nie — dit verander 'n abstrakte 'vir elke p'-vraag in een konkrete getal waaruit jy kan redeneer.",
       },
     },
   ],

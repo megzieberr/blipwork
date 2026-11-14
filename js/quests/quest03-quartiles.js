@@ -130,10 +130,10 @@ function genIqr() {
   const ans = q3 - q1;
   return {
     type: "calc", concept: "iqr", dp: 0,
-    prompt: L(`For a data set, <b>Q1 = ${q1}</b> and <b>Q3 = ${q3}</b>. Calculate the interquartile range (IQR).`, `Vir 'n datastel is <b>Q1 = ${q1}</b> en <b>Q3 = ${q3}</b>. Bereken die interkwartielomvang.`),
+    prompt: L(`For a data set, <b>Q1 = ${q1}</b> and <b>Q3 = ${q3}</b>. Calculate the interquartile range (IQR).`, `Vir 'n datastel is <b>Q1 = ${q1}</b> en <b>Q3 = ${q3}</b>. Bereken die interkwartielvariasiewydte (IKV).`),
     expected: ans, answerLabel: `${ans}`,
-    hint: L("The IQR is the spread of the middle half — subtract the lower quartile from the upper.", "Die interkwartielomvang is die spreiding van die middelste helfte: trek die onderste kwartiel van die boonste af."),
-    solution: [{ s: L(`IQR = Q3 − Q1 = ${q3} − ${q1} = ${ans}`, `interkwartielomvang = Q3 − Q1 = ${q3} − ${q1} = ${ans}`), r: L("interquartile range", "interkwartielomvang") }],
+    hint: L("The IQR is the spread of the middle half — subtract the lower quartile from the upper.", "Die IKV is die spreiding van die middelste helfte: trek die onderste kwartiel van die boonste af."),
+    solution: [{ s: L(`IQR = Q3 − Q1 = ${q3} − ${q1} = ${ans}`, `IKV = Q3 − Q1 = ${q3} − ${q1} = ${ans}`), r: L("interquartile range", "interkwartielvariasiewydte") }],
   };
 }
 
@@ -144,12 +144,12 @@ function genIqrFromList() {
   const q1 = quartileValue(data, L("q1", "q1")), q3 = quartileValue(data, L("q3", "q3")), ans = q3 - q1;
   return {
     type: "calc", concept: "iqr", dp: (Number.isInteger(ans) ? 0 : 1),
-    prompt: L(`An ordered data set:<br><span class="num">${list(data)}</span><br>Calculate the IQR.`, `'n Gerangskikte datastel:<br><span class="num">${list(data)}</span><br>Bereken die interkwartielomvang.`),
-    expected: ans, answerLabel: L(`IQR = ${C(ans)}`, `interkwartielomvang = ${C(ans)}`),
-    hint: L("Find Q1 and Q3 from the list first, then IQR = Q3 − Q1.", "Vind eers Q1 en Q3 uit die lys, dan interkwartielomvang = Q3 − Q1."),
+    prompt: L(`An ordered data set:<br><span class="num">${list(data)}</span><br>Calculate the IQR.`, `'n Gerangskikte datastel:<br><span class="num">${list(data)}</span><br>Bereken die IKV.`),
+    expected: ans, answerLabel: L(`IQR = ${C(ans)}`, `IKV = ${C(ans)}`),
+    hint: L("Find Q1 and Q3 from the list first, then IQR = Q3 − Q1.", "Vind eers Q1 en Q3 uit die lys, dan IKV = Q3 − Q1."),
     solution: [
       { s: L(`Q1 = ${C(q1)} and Q3 = ${C(q3)}`, `Q1 = ${C(q1)} en Q3 = ${C(q3)}`), r: R_LABEL.quartiles },
-      { s: L(`IQR = Q3 − Q1 = ${C(q3)} − ${C(q1)} = ${C(ans)}`, `interkwartielomvang = Q3 − Q1 = ${C(q3)} − ${C(q1)} = ${C(ans)}`), r: L("interquartile range", "interkwartielomvang") },
+      { s: L(`IQR = Q3 − Q1 = ${C(q3)} − ${C(q1)} = ${C(ans)}`, `IKV = Q3 − Q1 = ${C(q3)} − ${C(q1)} = ${C(ans)}`), r: L("interquartile range", "interkwartielvariasiewydte") },
     ],
   };
 }
@@ -160,12 +160,12 @@ function genSemiIqr() {
   const iqrV = q3 - q1, ans = iqrV / 2;
   return {
     type: "calc", concept: "iqr", dp: 0,
-    prompt: L(`For a data set, <b>Q1 = ${q1}</b> and <b>Q3 = ${q3}</b>. Calculate the <b>semi-quartile range</b>.`, `Vir 'n datastel is <b>Q1 = ${q1}</b> en <b>Q3 = ${q3}</b>. Bereken die <b>semi-interkwartielomvang</b>.`),
+    prompt: L(`For a data set, <b>Q1 = ${q1}</b> and <b>Q3 = ${q3}</b>. Calculate the <b>semi-quartile range</b>.`, `Vir 'n datastel is <b>Q1 = ${q1}</b> en <b>Q3 = ${q3}</b>. Bereken die <b>semi-interkwartielvariasiewydte</b>.`),
     expected: ans, answerLabel: `${ans}`,
-    hint: L("The semi-quartile range is HALF the interquartile range: (Q3 − Q1) ÷ 2.", "Die semi-interkwartielomvang is die HELFTE van die interkwartielomvang: (Q3 − Q1) ÷ 2."),
+    hint: L("The semi-quartile range is HALF the interquartile range: (Q3 − Q1) ÷ 2.", "Die semi-interkwartielvariasiewydte is die HELFTE van die interkwartielvariasiewydte: (Q3 − Q1) ÷ 2."),
     solution: [
-      { s: L(`IQR = Q3 − Q1 = ${q3} − ${q1} = ${iqrV}`, `interkwartielomvang = Q3 − Q1 = ${q3} − ${q1} = ${iqrV}`), r: L("interquartile range", "interkwartielomvang") },
-      { s: L(`semi-quartile range = IQR / 2 = ${iqrV} / 2 = ${ans}`, `semi-interkwartielomvang = interkwartielomvang / 2 = ${iqrV} / 2 = ${ans}`), r: L("semi-quartile range", "semi-interkwartielomvang") },
+      { s: L(`IQR = Q3 − Q1 = ${q3} − ${q1} = ${iqrV}`, `IKV = Q3 − Q1 = ${q3} − ${q1} = ${iqrV}`), r: L("interquartile range", "interkwartielvariasiewydte") },
+      { s: L(`semi-quartile range = IQR / 2 = ${iqrV} / 2 = ${ans}`, `semi-interkwartielvariasiewydte = IKV / 2 = ${iqrV} / 2 = ${ans}`), r: L("semi-quartile range", "semi-interkwartielvariasiewydte") },
     ],
   };
 }
@@ -199,7 +199,7 @@ function genReadBox() {
     type: "calc", concept: "boxplot", dp: 0, tol: TOL.graphRead, unit: "",
     graph: { type: "box", five, axis: boxAxis(five.max), showValues: false },
     graphCap: L("read the value off the number line", "lees die waarde van die getallelyn af"),
-    prompt: L(`Read the <b>${name}</b> off the box-and-whisker plot.`, `Lees die <b>${name}</b> van die mond-en-snor-diagram af.`),
+    prompt: L(`Read the <b>${name}</b> off the box-and-whisker plot.`, `Lees die <b>${name}</b> van die mond-en-snordiagram af.`),
     expected: map[which], answerLabel: `≈ ${map[which]}`,
     hint: L(`Look at ${where}, then read straight down to the number line.`, `Kyk na ${where} en lees dan reguit af na die getallelyn.`),
     solution: [{ s: L(`The ${name} is ${where} — read it off as ≈ ${map[which]}.`, `Die ${name} is ${where}: lees dit af as ≈ ${map[which]}.`) }],
@@ -212,7 +212,7 @@ function genTapBox() {
   /* keyed by the box plot's tap-region ids (questions.js addBoxHits): the ids stay
      object KEYS so the learner word median below is free to take its twin (audit U37-3 split) */
   const TARGETS = {
-    box: { q: L("Tap the part of the plot that shows the <b>interquartile range</b>.", "Klik op die deel van die diagram wat die <b>interkwartielomvang</b> wys."), a: L("the box — from Q1 to Q3", "die mond, van Q1 tot Q3") },
+    box: { q: L("Tap the part of the plot that shows the <b>interquartile range</b>.", "Klik op die deel van die diagram wat die <b>interkwartielvariasiewydte</b> wys."), a: L("the box — from Q1 to Q3", "die mond, van Q1 tot Q3") },
     median: { q: L("Tap the <b>median</b>.", "Klik op die <b>mediaan</b>."), a: L("the line inside the box", "die lyn binne die mond") },
     whiskerL: { q: L("Tap the section holding the <b>lowest 25%</b> of the data.", "Klik op die deel met die <b>laagste 25%</b> van die data."), a: L("the left whisker (minimum → Q1)", "die linkersnor (minimum → Q1)") },
     whiskerR: { q: L("Tap the section holding the <b>highest 25%</b> of the data.", "Klik op die deel met die <b>hoogste 25%</b> van die data."), a: L("the right whisker (Q3 → maximum)", "die regtersnor (Q3 → maksimum)") },
@@ -223,9 +223,9 @@ function genTapBox() {
     graph: { type: "box", five, axis: boxAxis(five.max), showValues: true },
     tap: { targets: Object.keys(TARGETS), correctId: id },
     prompt: target.q,
-    tapHint: L("Tap the matching part of the box-and-whisker plot.", "Klik op die regte deel van die mond-en-snor-diagram."),
+    tapHint: L("Tap the matching part of the box-and-whisker plot.", "Klik op die regte deel van die mond-en-snordiagram."),
     answerLabel: target.a,
-    hint: L("The box is Q1→Q3 (the IQR); the line inside is the median; each whisker is a 25% tail.", "Die mond is Q1→Q3 (die interkwartielomvang); die lyn binne is die mediaan; elke snor is 'n 25%-stert."),
+    hint: L("The box is Q1→Q3 (the IQR); the line inside is the median; each whisker is a 25% tail.", "Die mond is Q1→Q3 (die IKV); die lyn binne is die mediaan; elke snor is 'n 25%-stert."),
     solution: [{ s: L(`That is ${target.a}. Each of the four sections holds about 25% of the data.`, `Dit is ${target.a}. Elk van die vier dele bevat sowat 25% van die data.`) }],
   };
 }
@@ -252,29 +252,29 @@ function genOutBound() {
     type: "steps", concept: "outliers",
     prompt: L(`A data set has <b>Q1 = ${q1}</b> and <b>Q3 = ${q3}</b>. Calculate the <b>${which} boundary</b> for outliers.`, `'n Datastel het <b>Q1 = ${q1}</b> en <b>Q3 = ${q3}</b>. Bereken die <b>${which}grens</b> vir uitskieters.`),
     steps: [
-      calcStep(L("First the IQR.", "Eers die interkwartielomvang."), range, L("IQR = Q3 − Q1", "Interkwartielomvang = Q3 − Q1"), { dp: 0 }),
+      calcStep(L("First the IQR.", "Eers die IKV."), range, L("IQR = Q3 − Q1", "IKV = Q3 − Q1"), { dp: 0 }),
       {
         kind: "tokenpad",
         prompt: L("Build the boundary. Tap a piece to drop it into the next box.", "Bou die grens. Klik op 'n stuk om dit in die volgende blokkie te plaas."),
         frame: [L("boundary", "grens"), "=", SLOT, isLower ? "−" : "+", "1,5", "×", SLOT],
         keys: shuffleChips([String(q1), String(q3), String(range)]),
         expected: joinThin([String(boundaryVal), String(range)]),
-        hint: L("Below Q1 for the lower boundary, above Q3 for the upper — always 1,5 × IQR.", "Onder Q1 vir die ondergrens, bo Q3 vir die bogrens: altyd 1,5 × interkwartielomvang."),
+        hint: L("Below Q1 for the lower boundary, above Q3 for the upper — always 1,5 × IQR.", "Onder Q1 vir die ondergrens, bo Q3 vir die bogrens: altyd 1,5 × IKV."),
       },
       calcStep(dp === 1 ? L("Now calculate the boundary itself (1 decimal).", "Bereken nou die grens self (1 desimale plek).") : L("Now calculate the boundary itself.", "Bereken nou die grens self."), ans,
         isLower
-          ? L(`lower = Q1 − 1,5 × IQR = ${q1} − 1,5 × ${range}.`, `ondergrens = Q1 − 1,5 × interkwartielomvang = ${q1} − 1,5 × ${range}.`)
-          : L(`upper = Q3 + 1,5 × IQR = ${q3} + 1,5 × ${range}.`, `bogrens = Q3 + 1,5 × interkwartielomvang = ${q3} + 1,5 × ${range}.`),
+          ? L(`lower = Q1 − 1,5 × IQR = ${q1} − 1,5 × ${range}.`, `ondergrens = Q1 − 1,5 × IKV = ${q1} − 1,5 × ${range}.`)
+          : L(`upper = Q3 + 1,5 × IQR = ${q3} + 1,5 × ${range}.`, `bogrens = Q3 + 1,5 × IKV = ${q3} + 1,5 × ${range}.`),
         { dp, allowNeg: true, tol: 0.001 }),
     ],
     expected: ans, dp, allowNeg: true,
     answerLabel: C(ans),
-    hint: L("Find the IQR first, then go 1,5 × IQR beyond the quartile (below Q1, or above Q3).", "Vind eers die interkwartielomvang en gaan dan 1,5 × interkwartielomvang verby die kwartiel (onder Q1, of bo Q3)."),
+    hint: L("Find the IQR first, then go 1,5 × IQR beyond the quartile (below Q1, or above Q3).", "Vind eers die IKV en gaan dan 1,5 × IKV verby die kwartiel (onder Q1, of bo Q3)."),
     solution: [
-      { s: L(`IQR = Q3 − Q1 = ${q3} − ${q1} = ${range}`, `interkwartielomvang = Q3 − Q1 = ${q3} − ${q1} = ${range}`), r: L("interquartile range", "interkwartielomvang") },
+      { s: L(`IQR = Q3 − Q1 = ${q3} − ${q1} = ${range}`, `IKV = Q3 − Q1 = ${q3} − ${q1} = ${range}`), r: L("interquartile range", "interkwartielvariasiewydte") },
       isLower
-        ? { s: L(`lower = Q1 − 1,5 × IQR = ${q1} − 1,5 × ${range} = ${C(lower)}`, `ondergrens = Q1 − 1,5 × interkwartielomvang = ${q1} − 1,5 × ${range} = ${C(lower)}`), r: L("lower boundary", "ondergrens") }
-        : { s: L(`upper = Q3 + 1,5 × IQR = ${q3} + 1,5 × ${range} = ${C(upper)}`, `bogrens = Q3 + 1,5 × interkwartielomvang = ${q3} + 1,5 × ${range} = ${C(upper)}`), r: L("upper boundary", "bogrens") },
+        ? { s: L(`lower = Q1 − 1,5 × IQR = ${q1} − 1,5 × ${range} = ${C(lower)}`, `ondergrens = Q1 − 1,5 × IKV = ${q1} − 1,5 × ${range} = ${C(lower)}`), r: L("lower boundary", "ondergrens") }
+        : { s: L(`upper = Q3 + 1,5 × IQR = ${q3} + 1,5 × ${range} = ${C(upper)}`, `bogrens = Q3 + 1,5 × IKV = ${q3} + 1,5 × ${range} = ${C(upper)}`), r: L("upper boundary", "bogrens") },
     ],
   };
 }
@@ -295,9 +295,9 @@ function genIsOutlier() {
     type: "yesno", concept: "outliers", yes: isOut,
     prompt: L(`A data set has <b>Q1 = ${q1}</b> and <b>Q3 = ${q3}</b>. Is the value <b>${x}</b> an outlier?`, `'n Datastel het <b>Q1 = ${q1}</b> en <b>Q3 = ${q3}</b>. Is die waarde <b>${x}</b> 'n uitskieter?`),
     answerLabel: isOut ? L("Yes — it lies outside the boundaries", "Ja, dit lê buite die grense") : L("No — it lies within the boundaries", "Nee, dit lê binne die grense"),
-    hint: L("Find the boundaries Q1 − 1,5×IQR and Q3 + 1,5×IQR. A value beyond them is an outlier.", "Vind die grense Q1 − 1,5×interkwartielomvang en Q3 + 1,5×interkwartielomvang. 'n Waarde buite hulle is 'n uitskieter."),
+    hint: L("Find the boundaries Q1 − 1,5×IQR and Q3 + 1,5×IQR. A value beyond them is an outlier.", "Vind die grense Q1 − 1,5×IKV en Q3 + 1,5×IKV. 'n Waarde buite hulle is 'n uitskieter."),
     solution: [
-      { s: L(`IQR = ${q3} − ${q1} = ${range}`, `interkwartielomvang = ${q3} − ${q1} = ${range}`), r: L("IQR", "interkwartielomvang") },
+      { s: L(`IQR = ${q3} − ${q1} = ${range}`, `IKV = ${q3} − ${q1} = ${range}`), r: L("IQR", "IKV") },
       { s: L(`lower = ${C(lower)} and upper = ${C(upper)}`, `ondergrens = ${C(lower)} en bogrens = ${C(upper)}`), r: L("boundaries", "grense") },
       { s: L(`${x} lies ${isOut ? "outside" : "inside"} [${C(lower)} ; ${C(upper)}] → ${isOut ? "an outlier" : "not an outlier"}`, `${x} lê ${isOut ? "buite" : "binne"} [${C(lower)} ; ${C(upper)}] → ${isOut ? "'n uitskieter" : "nie 'n uitskieter nie"}`) },
     ],

@@ -1,117 +1,34 @@
-# Project status — updated 2026-10-22 01:05 (🚀 sw v103 `a669d14` LIVE 01:04: T94 + T95 + S11 shipped (Afrikaans leftovers, finance compounding labels, the seven dice test pages read the English twin), harness finance 692 / dice 146 / exam 678 green EN + AF, 0 unpushed; the Afrikaans queue has NO open rows, only G2 (after 16 Nov) waits, the 22:00 night routine now logs 'waiting' and stops; before that: 🔔 send-push v3 DEPLOYED 12:52 with CORS, Verify JWT off: the admin "tell the kids NOW" button can reach the function for the first time; 🚀 sw v102 `9e4fda6` LIVE 12:08: the audit's FIX ROUND shipped, 146 teaching-text fixes in both languages + f8 overflow + admin pinned to English; 0 unpushed; her calls: 49 skipped items in `_docs/BLIPWORK-AUDIT-2026-10-18/HER-CALLS.md`, cron.sql re-run after exams; 🔍 FULL AUDIT 6/10 overnight: report `_docs/BLIPWORK-AUDIT-2026-10-18.md`; before that: 🚀 sw v101 `f7d832b` LIVE 01:22: the WHOLE Afrikaans translation is on the live site, switch still HIDDEN, 0 unpushed; twins 12 071 of 12 074; open: T94 small leftovers (the routine takes it Sun 22:10), S11 dice test pages (her call), G2 her wording sweep; her play-through with ?lang=af can start)
-
-## How this file works (since 2026-08-30)
-Head only. The full session-by-session history — every old entry, every old
-Decisions list — lives VERBATIM in **STATUS-ARCHIVE.md** (append-only, newest at
-the top). Keep THIS file short: when an entry here stops being current, move it to
-the archive. Durable laws also live in CLAUDE.md and the auto-memory.
+# Project status — updated 2026-11-14
+Blipwork is live on sw mhq-v108; G2 rounds 1 AND 2 (the whole build list) are applied UNCOMMITTED in the working tree, all checks green; what is left is the commit + sw bump, then her "show it". Read next: ▶ G2 finish
 
 ## Where we are
-- **🔔 Sun 2026-10-18 12:52: send-push v3 DEPLOYED (her 12:49 "Deploy send-push … Verify JWT stays off, then prove the admin
-  NOW button works").** Deployed through the Supabase MCP from the repo file (the deployed source was re-read and matches
-  byte for byte; Verify JWT false, as before). Proof without sending a push: the browser preflight (OPTIONS from
-  megzieberr.github.io with the app's request headers) now answers 200 with `Access-Control-Allow-Origin: *`; a POST with a
-  wrong admin password answers 401 "forbidden" WITH the CORS headers, so the browser now reads the reply instead of a CORS
-  block (before: the preflight got 401 and the real POST never left the browser). Not exercised: a real announce with her
-  password (the active assignment p2 is already announced, so a real call today would return `already_announced`); her next
-  homework save inside 07:00–19:00 is the live test, and the push should land at once. The 17:00 and 07:00 cron runs use the
-  unchanged secret path.
-- **🚀 Sun 2026-10-18 11:36–12:08: the audit FIX ROUND, shipped as sw v102 `9e4fda6` (her "Run it: the audit fix round, one
-  Opus worker per chapter …, then one ship").** One Workflow inside the session: 15 Opus fix workers (one per chapter, the
-  hub alone at the end), an Opus reviewer per chapter (2 repair passes: gtrig's LCD rule, one missed midline string), then
-  unit D (f8 jug margin, t5 hint, super-special table: sweep D = 0 in EN and AF) and unit E (admin.html always English,
-  never writes `mhq.lang`). 146 findings fixed, 49 skipped on purpose (unsure / her teaching or marking choice / her own
-  words) → `_docs/BLIPWORK-AUDIT-2026-10-18/HER-CALLS.md`. Full gate before the push: 34 EN pages + 16 AF pages ALL GOOD,
-  node checks green, af_check 12 075 / 12 072 / 0 errors, lazy_playthrough 18/18, sweep A = D = 0; sw_check OK; pushed
-  12:08, 18 chapter/fix commits + the bump. Cost: 36 workers, 4.05M tokens. ⚠️ Her phone: close and reopen the app twice
-  to pick up v102. NOT done (her yes): deploy send-push (the NOW button), re-run cron.sql on live, S12–S14 (before "show it").
-- **🔍 Sun 2026-10-18 01:28–02:50: the FULL AUDIT (Fable, her bedtime /go: read-only + background fixes).** 94 workers,
-  42 min, 13.7M worker tokens (weekly meter 84% → 89%). Report: `Desktop/Claude Code Projects/_docs/BLIPWORK-AUDIT-2026-10-18.md`
-  (scorecard 6/10 = "fix this week"; appendices, per-chapter `fix-lists/` and `FIX-ROUND-BRIEF.md` in the folder of the
-  same name). VERIFIED CLEAN: every answer key verifies (34 EN + 15 AF pages green), Supabase security clean, live = HEAD.
-  FINDINGS: A the teaching text carries 70 skeptic-confirmed maths slips + 58 misleading sentences + 5 mistranslations +
-  22 AF term clashes (4 serious), fix round = one Opus worker per chapter (14, ~3M) then ONE ship; B send-push has no CORS,
-  so the admin "tell the kids NOW" button has never worked (CORS now in the repo file, deploy = her yes); C the cloud
-  keepalive ping missed Blipwork on 16 + 17 Oct while WhenWorks got both (endpoint 200, Blipwork safe, watch Mon 05:00);
-  D f8 overflows at 375 px (6 EN / 11 AF lines); E admin.html follows the phone language (her Android remembers ?lang=af:
-  homework set from the phone would push Afrikaans titles); F before "show it": Stats id-as-label leaks, reload on language
-  change, AF ordinals/fraction words in ui.js, Fun Functions tile titles (proposed rows S12–S14); G housekeeping her call.
-  BACKGROUND FIXES in this commit: CLAUDE.md/README/this file/SITES.md stale lines, duplicate `.claude/.claude/launch.json`
-  removed, verify-exam-modules' stale EN-only guard retired, verify-feedback-snapshot cap 900 → 1400 (the Paper 1 hub is
-  bigger), cron.sql `timeout_milliseconds := 60000` (file only), send-push CORS (file only). Nothing under js/ or css/.
-- **🇿🇦 Sat 2026-10-17 22:24 – Sun 00:20: the SECOND PUSH (Fable foreman, Opus workers three at a time, her "Run it: the
-  whole queue tonight").** All 33 open rows done: S8 (af_check allow-list), S10 (verify-gtrig language-aware), S7 (the finance
-  twin harness: AF card built from recorded draws, English twin in a hidden frame, every check reads the twin; the foreman fixed
-  its em-dash rule), T15, T54, T63–T65 (General Trig + 2D Trig complete), T67–T72 (Euclidean, from Circle Quest's words + the
-  SAG Appendix G reasons, her 22:39 instruction), T74–T79 (Algebraic Expressions), T80–T88 (Finance, Stats, Prob, Measurement
-  concepts + rounds), T90–T92 (helpers, exam tiles, libs) and T93 in three halves (leftovers: 295 hand-wrapped strings, two
-  visible AF bugs fixed on the way: np7's answer in English, 'Skeefright'). 37 commits on main, nothing pushed, no sw bump.
-  Final sweep: all 36 pages green at 00:11 (14 chapter pages EN + ?lang=af incl. verify-exam 678/678, verify-gtrig 1043485 / 1043535, verify-wrap 56594 / 55014; the 8 dice pages EN). Repo-wide af_check: 12 074 items / 12 071 twins / 0 errors / 88 WARN. New queue rows: T94
-  (leftovers of the leftovers, 7 small items, ☐) and S11 (seven dice test pages parse English, red under ?lang=af since before
-  tonight, ⏸ her call). AF-LOG.md from the 22:27 line down holds every row's wording list, GLOSSARY CALLs and MATHS SLIPs.
-  Full write-up: STATUS-ARCHIVE.md 2026-10-17 22:24.
-- **🇿🇦 Sat 2026-10-17 19:14–21:43: the Afrikaans SATURDAY PUSH (Fable foreman, Opus workers three at a time inside
-  this one session, her "Run it, up to 60 rows").** 60 translation rows green: Exponents, Equations (except T15),
-  Patterns, Analytical, Functions, 2D Trig, Trig Graphs COMPLETE; General Trig except rounds 1–9 (T54, see S10).
-  Every row: extract → Opus translate → inject → af_check exit 0 → the chapter's verify page ALL GOOD in EN and
-  `?lang=af`; one commit per row on main (Opus trailer); shipped as sw v100 at 22:16. Two tool fixes on her yes:
-  af_inject keeps the code inside `${...}` verbatim (`e62d038`) and S9 made verify-exam's hub checks language-aware
-  (678/678 in both languages, `bc105aa`). AF-LOG.md holds one line per row: her wording list ("for your list"),
-  the glossary conflicts between rows ("GLOSSARY CALL"), six English maths slips ("MATHS SLIP"), and the
-  leftovers ("FOLLOW-UP ROW", collected into queue row T93). The foreman kit is in `tools/af-push/` (README).
-  Full write-up: STATUS-ARCHIVE.md 2026-10-17 19:05.
-- **🚀 Live site = sw v101 `f7d832b` (2026-10-18 01:22):** the whole Afrikaans translation (both pushes, 93 rows) is LIVE,
-  hidden (Pages built within 20 s; live sw.js reads mhq-v101; live js/lang.js SHOW_TOGGLE = false; index 200; live euclid-siblings-cyclic-quads.js and skills.js sha1 = local, live questf12-build-timeline.js sha1 = the committed blob b565c53fac56); before it sw v100 `d983c83` (22:16) carried the Saturday push. Still: `SHOW_TOGGLE` false, default "en", a phone shows Afrikaans only after it visited `?lang=af` once (her
-  phone did, at the 18:36 tile sign-off) and `?lang=en` flips it back; learners see English. Hub tiles T89 + S1–S6 +
-  the pilot since v99; hub tabs Paper 1 / Paper 2 since v97; f8–f13 live and OPEN (live read 2026-10-18: all 99 quests
-  open). 0 unpushed; the routine's nightly `AF:` commits (T94 next) ride with whatever ship comes next.
-- 🧮 Calculator Builds 9 + 10 live (v94), 📥 Inbox (v95), 💰 Finance part 2 f8–f13 (v96): STATUS-ARCHIVE.md.
-  12 hub chapters + 2 exam-only; 📝 Exam Focus 7 chapters / 360 cards; 🔔 push live; roster 19 (live read 2026-10-18, nobody hidden).
+- **14 Nov 10:43 to 12:45: G2 ROUND 2 DONE, UNCOMMITTED (her "run it" 10:49; 8 Opus workers, one at a time, each proved against a snapshot; about 1,47M worker tokens, week 78% to 81%).** Her a to h answers first (glossary rows 14 Nov: TAT-ASS for SOHCAHTOA, T / A / S for O / A / H everywhere, IKV for IQR; (c) (f) (g) OK as built, (d) plain lines stay plain, (h) "The last deposit"). W5 Blueprint (7 EN + 4 AF lines). W6 squish (22 EN sides, proved squash→squish only; 47 AF spots trek uit / squish; 7 "squash = join into one" left). W7 TAT-ASS table on gt1 (new AF-only `tatAssTable()` in js/quests/_gtrig.js) + T / A / S on 29 AF sides. W8 algebra phrases (bekkie 72, vervolgens 45, wortel oor albei kante 28, agtertoe 10, opgemaakte wortel 7, gedefinieerd 6, saammerk punte 3, doodgetrekte = 3). W9 graph / trig phrases (VH 47, opdeling 38, kurwe 17, sleutelpunte 13, styg op / land 11, hoekjag 6). W10 Euclid reasons (31 AF sides, her exact short forms). W11 BO, 10%-pad, verminderde-saldo-metode, the deposit line EN + AF (one entry added to briefs/af/allow.json for the 10%-pad placeholder, with a note). W12 leftovers (masker identiteit 34, reguitlyne 5, kolletjies 6, seg.. 6, IKV 46, other retired stems 27). FINISH CHECKS (foreman, 12:33 to 12:44): af_check --all 0 errors / 3 missing / 76 warns; verify-lazy-load 52/52; all 34 verify pages EN + `?lang=af` green except verify-feedback-papers' 4 known stale fails (same in both languages); foreman's own 360 px look at gt1 TAT-ASS, gt3, q3 IKV. Reports `briefs/af/G2-W5..W12-REPORT.md`; worker rules `briefs/af/G2-ROUND2-RULES.md`; proof tool `tools/_out/g2r2-proof.mjs` + `g2r2-snap.sh`; full run `tools/_out/g2r2-harness-full.txt`. 317 files dirty; no commit, no sw bump; test server stopped. ⚠ ANOTHER SESSION changed js/calculator.js at 10:52 (the zoomed-cursor fix): it is in this tree and is NOT part of G2, so the G2 commit must leave it out or her word must cover it. FOUND, not changed (both languages, on live): the gt1 hint's fraction drawer swallows "is" ("sine is O/H" shows "is O" over "H").
+- **13 Nov 12:02 to 13:05: G2 ROUND 1 DONE, UNCOMMITTED (her "Run round 1"; 4 Opus workers, one at a time, each checked).** W1 auto-replace: 1531 + 14 hand-fixes + 7 onbepaald forms (kar/bak traps all fine). W2 TASsie table on AF sides (9 files). W3 'hy lieg' sentences (21 in 8 files). W4 teacher "her/she" dropped on learner text, EN + AF (143 lines, 57 files). af_check 0 errors / 3 missing / 91 warns; English proof = only W4's edits + W2's lang switch in _gtrig.js; verify pages green EN + AF. Reports: `briefs/af/G2-W1..W4-REPORT.md`; proofs `tools/_out/w1-en-proof.mjs`, `w4-en-proof.mjs`. 259 files dirty; no commit, no sw bump, test server may still run on 5191.
+- **13 Nov 10:28 to 11:45: G2 RULED (her word on every flagged Afrikaans word).** 86 glossary rows tagged "✅ Megan G2 13 Nov 2026" in AF-GLOSSARY.md; the build list is `briefs/af/G2-BUILD-LIST.md`; the skim page `_docs/BLIPWORK-G2-SKIM.html`. af_glossary_apply DRY run: 1531 replacements in 191 files; NOTHING applied, nothing committed. Her 49 audit calls are still open (she chose G2 first today).
+- **13 Nov 09:52: sw mhq-v108 `75ed290` LIVE: the calculator's screen text 2.4x bigger** (her ask in a PenWorks session: "my kids are struggling to see on the screen"; her "yes, size is perfect, you can ship" 09:51; her phone look 09:57 "it looks good"). CSS only: every LCD size multiplies by `--lcd-k` on `.calc-lcd` in css/styles.css; js/calculator.js untouched; verify-calc-casio 1055/1055 (its text-height limits now scale with `--lcd-k`), verify-calculator 77/77, verify-calc-sum-edit 30/30. The push carried the seven nightly AF log commits. Spec: `..\_docs\LCD-BIG-SPEC.md`. OPEN, on her yes only: in PenWorks' zoomed copy the cursor slips under the ◀ marker on a long line (calculator.js mixes zoomed and unzoomed sizes); the fix is made HERE first, then the byte copy. Not tried: iPhones on iOS 15 or older (the answer line may show too big).
+- Still: `SHOW_TOGGLE` false, default "en", a phone shows Afrikaans only after it visited `?lang=af` once (her
+  phone did, at the 18:36 tile sign-off) and `?lang=en` flips it back; learners see English.
+- 12 hub chapters + 2 exam-only; 📝 Exam Focus 7 chapters / 360 cards; 🔔 push live; roster 19 (live read 2026-10-18, nobody hidden).
 - ⚠️ **EVERY SHIP: `python tools/sw_check.py` must print OK before the push** (it counts only a COMMITTED bump).
   Her own Chrome on localhost:5191 holds code 7 days (CLAUDE.md gotcha 10); the headless tools start clean.
   The harness needs `PYTHONUTF8=1` and `python -m http.server 5191` in the repo root.
 
-## Decisions (append-only; entries before 2026-10-17 are in STATUS-ARCHIVE.md)
-- 2026-10-17 (hers, 00:13 / 00:17): sw v97 shipped, Paper 1 / Paper 2 hub signed off.
-- 2026-10-17 (hers, 06:38): keep the em-dashes in her August nature-of-roots Afrikaans; new translations avoid
-  them; S8 (an af_check allow-list) runs before T15.
-- 2026-10-17 (hers, 18:20 / 18:33 / 18:36 / 18:56): sw v98 shipped; hub tiles T89 run FIRST; G1 passes; T89
-  shipped as v99 and signed off on her Android (Chrome, never Safari).
-- 2026-10-17 (hers, 19:14): "Run it: the probe first, then waves of three, up to 60 rows tonight" (the Saturday
-  push on the week's leftover budget; workers inside this one session, not worktree sessions).
-- 2026-10-17 (hers, 19:17): after exams she plays Blipwork start to finish and gives feedback for fixes; the
-  work stays invisible to learners meanwhile.
+## Decisions (last 15; the full list is in PROJECT-HISTORY.md)
 - 2026-10-17 (hers, 19:33): "yes please": fix af_inject (nested backtick templates inside `${...}`).
 - 2026-10-17 (hers, 19:46): "yes, add it tonight": S9, verify-exam's hub checks read chapter names by id.
-- 2026-10-17 (foreman, flagged, default keep): T04–T07 were accepted under an interim "exactly the 12 known AF
-  failures" rule before S9 and are covered by S9's 678/678 run; eqn#32 keeps its `&mdash;` entity in the
-  Afrikaans (the English writes the dash as an entity, af_check's tags rule); `??term??` is an af_check ERROR, so
-  translators write the plainest safe word and LIST the term; S8 + T15 skipped tonight (S8 edits the checker
-  every worker calls); S10 added before T54 after verify-gtrig parsed English step wording (2 862 AF failures,
-  T54's 560-key table saved, inject-only after S10); rows with leftovers ticked "done, PARTIAL" and the
-  leftovers collected in T93; the routine's next first open row is S8, then T15, S10, T54, T63 onwards.
-- 2026-10-17 (hers, 22:14 / 22:15): the Afrikaans on her phone is that device's remembered `?lang=af`, learners see
-  English (js/lang.js, live = local); "Ship sw v100: bump, sw_check, push. The Afrikaans switch stays hidden."
-  Shipped `d983c83` 22:16, live-verified.
-- 2026-10-17 (hers, 22:20 / 22:24): anything needed from her goes in a `Waiting on you:` block at the END of every message
-  (CLAUDE.md + memory); "Run it: the whole queue tonight, S8 alone first, then waves of three, same kit as last night."
-- 2026-10-17 (hers, 22:39): Euclid rows read Circle Quest's js/i18n.js first, then the Afrikaans SAGs (Appendix G reasons via
-  her SAG-REDES-DIGEST.md), then the glossary.
-- 2026-10-17/18 (foreman, flagged, default keep): S8 + S10 + S7 ran together (disjoint files; S10 / S7 never call af_check);
-  T54 injected by the foreman for S10's test; the S7 twin check no longer counts em-dashes (her no-em-dash rule); T93 ran as
-  three halves under one queue row; S11 added as a GATED row (her call), T94 as an open row; Circle Quest's reason bank won
-  over the SAG where they differ (logged as GLOSSARY CALLs for G2); five workers overlapped for ten minutes at 22:33 (wave 1's
-  setup rows + wave 2), three at a time after that.
-- 2026-10-18 (hers, 01:20): "Ship sw v101: bump, sw_check, push. The Afrikaans switch stays hidden." Shipped `f7d832b`,
-  live-verified 01:22.
-- 2026-10-18 (hers, 01:36, bedtime): "here is my /go ahead … audit is read only, but you can make fixes that don't need my
-  input, i.e. background things I don't see or interact with"; 01:44 "shut my laptop down when you're done" (the shutdown
-  command failed from the Bash tool; laptop stayed on).
-- 2026-10-18 (hers, 11:36): "Run it: the audit fix round, one Opus worker per chapter from … FIX-ROUND-BRIEF.md, then one
-  ship." Shipped sw v102 `9e4fda6` 12:08.
-- 2026-10-18 (hers, 12:49): "Deploy send-push: redeploy the edge function with the CORS fix (Verify JWT stays off), then
-  prove the admin NOW button works." Deployed v3 12:52; preflight + CORS proven, no push sent.
-- 2026-10-18 (audit, live read): f8–f13 are already OPEN on live (all 99 quests open); the Term toggle is ON since 2026-10-06. Both pending lines settled.
+- 2026-10-17 (foreman, default keep): `??term??` is an af_check ERROR, so translators write the plainest safe word and LIST the term.
+- 2026-10-17 (hers, 22:14): the Afrikaans on her phone is that device's remembered `?lang=af`; learners see English; the switch stays hidden.
+- 2026-10-17 (hers, 22:20): anything needed from her goes in a `Waiting on you:` block at the END of every message.
+- 2026-10-17 (hers, 22:39): Euclid rows read Circle Quest's js/i18n.js first, then the AF SAGs (SAG-REDES-DIGEST.md), then the glossary.
+- 2026-10-17/18 (foreman, default keep): Circle Quest's reason bank wins over the SAG where they differ (GLOSSARY CALLs for G2).
+- 2026-10-18 (hers, 01:20): "Ship sw v101 … The Afrikaans switch stays hidden." Shipped `f7d832b`.
+- 2026-10-18 (hers, 01:36): audit is read only; fixes only where they need no input from her (background things she doesn't see).
+- 2026-10-18 (hers, 11:36): the audit fix round, one Opus worker per chapter from FIX-ROUND-BRIEF.md, then one ship (sw v102 `9e4fda6`).
+- 2026-10-18 (hers, 12:49): redeploy send-push with the CORS fix, Verify JWT stays off (v3 deployed 12:52).
+- 2026-10-18 (audit, live read): f8–f13 are OPEN on live (all 99 quests open); the Term toggle is ON since 2026-10-06.
+- 2026-11-05 (hers, 14:40 / 15:16): SHIFT FACT back ON (4 Oct ruling reversed for FACT only); the emulator overrules the manual.
+- 2026-11-13 (hers, 10:28 to 11:45): G2 RULED in one sitting: 6 batches + the 261-word skim; written into AF-GLOSSARY.md; build list briefs/af/G2-BUILD-LIST.md.
+- 2026-11-14 (hers, 10:49): Afrikaans uses TAT-ASS, never SOHCAHTOA; T / A / S everywhere, no O / A / H on an Afrikaans side; IKV for IQR; plain "werk nie" lines stay plain; "stappe" (not skuiwe); "The last deposit".
 
 ## ⏳ Pending on Megan
 - ⛔ **FIRST, next Blipwork session, before ANY building** (her ruling 2026-10-18 12:57; her word 2026-10-22 07:41: she looks at these AFTER this exam week, so not before Tue 27 Oct) 💻 ~10 min per batch: rule on the
@@ -129,8 +46,10 @@ the archive. Durable laws also live in CLAUDE.md and the auto-memory.
   tell a session every word you dislike; close and reopen the app twice first so the phone picks up v101.
 - 📱 1 tap [whenever]: your phone remembers Afrikaans from tonight's test; open
   megzieberr.github.io/blipwork/?lang=en once to flip it back (or keep it on for the play-through).
-- 💻 5 min [Sunday]: read AF-LOG.md from the 19:23 line down (both pushes, one line per row); the "for your list" and
-  "GLOSSARY CALL" words are your G2 input, the "MATHS SLIP" lines are English fixes for one Opus worker.
+- ☑ 13 Nov: G2 wording ruled (replaces the AF-LOG reading item).
+- ☑ 14 Nov 10:49: the round 1 word questions a to h answered and built.
+- 💻 5 min [whenever, before the G2 ship; silence keeps what is built]: 18 small round 2 word choices, `briefs/af/G2-ROUND2-QUESTIONS.md` (say the number + your word).
+- 💻 1 word [next]: "commit" = one local commit of G2 rounds 1 + 2 with the sw bump, no push (js/calculator.js from the other session stays out unless you say so). Then your "show it" turns the switch on and ships.
 - 📱 [whenever]: any Afrikaans word you dislike as you play → tell a session the word and your word; it
   becomes a glossary row and `tools/af_glossary_apply.mjs --write` back-fills every chapter.
 - 📱 3 min [whenever]: 📝 Exam Focus → one card: your Blip's outline in his body colour; the exponential card
@@ -140,6 +59,7 @@ the archive. Durable laws also live in CLAUDE.md and the auto-memory.
 
 ## Next up
 - ⛔ **FIRST: her 49 calls** (top line of Pending on Megan): the session opens with them before anything below is built.
+- **▶ G2 finish (the build list is DONE, both rounds in the working tree; NEVER stash/revert):** on her word: one local commit of the G2 files (leave js/calculator.js to its own session), sw bump committed, `python -X utf8 tools/sw_check.py` OK, `graphify update .`. Her "show it" then turns `SHOW_TOGGLE` on and ships. Her 18 small word choices (`briefs/af/G2-ROUND2-QUESTIONS.md`) can land before or after; each is a one-line af edit + its table row. Small open fix on her yes: the gt1 hint fraction ("is O" over "H"), EN + AF.
 - **🇿🇦 Afrikaans queue (AFRIKAANS-PLAN.md + QUEUE.md + tools/AF-TOOLS.md + tools/af-push/):** TRANSLATION DONE.
   Open: T94 (seven small leftovers: the Level 4 sub-line behind verify-exam.html:934, quest02/quest03 reason labels tied to
   ids, two tgraph 'period = …' labels, finlib COMPOUNDING keys vs labels, np7's L('quadratic','quadratic') option, the two
@@ -167,3 +87,10 @@ the archive. Durable laws also live in CLAUDE.md and the auto-memory.
   Probability dice chapters UNBLOCKED; Measurement / Trig Graphs dice blockers; carried nits (CRON_SECRET,
   dice-gtrig.js header, verify-dice-exp double banner, verify-feedback-papers 4 stale fails, gt2 lone "Cash").
 - DECEMBER: the Gr12 layer planning session (not started; no plan file yet).
+
+## How this file works (since 2026-08-30)
+Head only. The full session-by-session history — every old entry, every old
+Decisions list — lives VERBATIM in **STATUS-ARCHIVE.md** (append-only, newest at
+the top). Keep THIS file short: when an entry here stops being current, move it to
+the archive. Durable laws also live in CLAUDE.md and the auto-memory.
+Diary (dated history and the full Decisions list) moved verbatim to PROJECT-HISTORY.md (git-ignored) on 2026-11-07.

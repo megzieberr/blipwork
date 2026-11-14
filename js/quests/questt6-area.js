@@ -155,7 +155,7 @@ const SKILLS = {
       answerLabel: L("Area = ½·b·c·sinÂ — two sides and the sine of their included angle.", "Oppervlakte = ½·b·c·sinÂ: twee sye en die sin van hulle ingeslote hoek."),
       solution: [
         { s: L("Area of any triangle = ½ × base × height, so take b as the base", "Oppervlakte van enige driehoek = ½ × basis × hoogte, dus neem b as die basis") },
-        { s: L("Drop the height from the top corner: h = c·sinÂ", "Laat die hoogte val van die boonste hoekpunt: h = c·sinÂ"), r: L("sinÂ = O/H in the little right triangle", "sinÂ = O/H in die klein reghoekige driehoek") },
+        { s: L("Drop the height from the top corner: h = c·sinÂ", "Laat die hoogte val van die boonste hoekpunt: h = c·sinÂ"), r: L("sinÂ = O/H in the little right triangle", "sinÂ = T/S in die klein reghoekige driehoek") },
         { s: L("Area = ½·b·h = ½·b·c·sinÂ", "Oppervlakte = ½·b·h = ½·b·c·sinÂ"), r: L("that is where the sine comes from — never cos, never tan", "daar kom die sin vandaan: nooit cos nie, nooit tan nie") },
       ] }),
 

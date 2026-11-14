@@ -27,7 +27,7 @@ const SKILLS = {
       L(`What is the constant second difference of <b>${list(seq)}</b>?`, `Wat is die konstante tweede verskil van <b>${list(seq)}</b>?`),
       sd,
       { graph: pyramid(seq, { showFirst: true, showSecond: true, blankSecond: true, accent: ACC }),
-        hint: L("Take the differences of the first differences (bottom row of the pyramid).", "Kry die verskille van die eerste verskille (onderste ry van die piramide)."),
+        hint: L("Take the differences of the first differences (bottom row of the Blueprint).", "Kry die verskille van die eerste verskille (onderste ry van die Blueprint)."),
         answerLabel: L(`The second difference is ${C(sd)}.`, `Die tweede verskil is ${C(sd)}.`),
         solution: [
           { s: L(`First differences: ${list(fd)}`, `Eerste verskille: ${list(fd)}`), r: L("next − previous", "volgende − vorige") },
@@ -43,10 +43,10 @@ const SKILLS = {
       L(`For <b>${list(seq)}</b>, use 2a = second difference to find <b>a</b>.`, `Vir <b>${list(seq)}</b>: gebruik 2a = tweede verskil om <b>a</b> te vind.`),
       a,
       { graph: full(seq),
-        hint: L("Read the second difference off the pyramid, then halve it.", "Lees die tweede verskil van die piramide af en halveer dit dan."),
+        hint: L("Read the second difference off the Blueprint, then halve it.", "Lees die tweede verskil van die Blueprint af en halveer dit dan."),
         answerLabel: L(`2a = ${C(2 * a)}, so a = ${C(a)}.`, `2a = ${C(2 * a)}, dus a = ${C(a)}.`),
         solution: [
-          { s: L(`Second difference = ${C(2 * a)}`, `Tweede verskil = ${C(2 * a)}`), r: L("bottom row of the pyramid", "onderste ry van die piramide") },
+          { s: L(`Second difference = ${C(2 * a)}`, `Tweede verskil = ${C(2 * a)}`), r: L("bottom row of the Blueprint", "onderste ry van die Blueprint") },
           { s: L(`2a = ${C(2 * a)}  →  a = ${C(a)}`, `2a = ${C(2 * a)}  →  a = ${C(a)}`), r: L("halve it", "halveer dit") },
         ] });
   },

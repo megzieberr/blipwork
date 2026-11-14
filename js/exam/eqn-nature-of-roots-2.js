@@ -92,7 +92,7 @@ const q5 = {
       marks: 3,
       level: 2,
       prompt: {
-        en: "Hence write Δ as a perfect square, and determine the value of m for which the equation has equal roots.", af: "Skryf gevolglik Δ as 'n volkome vierkant, en bepaal die waarde van m waarvoor die vergelyking gelyke wortels het.",
+        en: "Hence write Δ as a perfect square, and determine the value of m for which the equation has equal roots.", af: "Skryf vervolgens Δ as 'n volkome vierkant, en bepaal die waarde van m waarvoor die vergelyking gelyke wortels het.",
       },
       hint: {
         en: "Look at 4m² and 9 — what would each of them be the square of? Check whether the middle term matches, and then remember what Δ has to equal for roots to be equal.", af: "Kyk na 4m² en 9: waarvan is elkeen die kwadraat? Kyk of die middelterm pas, en onthou dan wat Δ moet wees vir gelyke wortels.",

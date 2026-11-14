@@ -44,12 +44,12 @@ const SKILLS = {
   noB: () => {
     const k = randInt(2, 7);
     const items = [
-      { q: L(`<b>x² − ${C(k * k)} = 0</b> has no middle (b) term. Which methods work?`, `<b>x² − ${C(k * k)} = 0</b> het geen middelterm (b) nie. Watter metodes werk?`), correct: L("Difference of squares, OR square-root both sides keeping ±", "Verskil van twee vierkante, OF vierkantswortel van albei kante en hou die ±"), wrongs: [L("Only the quadratic formula", "Net die kwadratiese formule"), L("Take out the common factor x", "Haal die gemene faktor x uit"), L("Complete the square — nothing else works", "Voltooi die vierkant: niks anders werk nie")], ans: L(`(x + ${C(k)})(x − ${C(k)}) = 0, or square-root both sides: x = ±${C(k)}. Both give the same two answers.`, `(x + ${C(k)})(x − ${C(k)}) = 0, of neem die vierkantswortel van albei kante: x = ±${C(k)}. Albei gee dieselfde twee antwoorde.`),
+      { q: L(`<b>x² − ${C(k * k)} = 0</b> has no middle (b) term. Which methods work?`, `<b>x² − ${C(k * k)} = 0</b> het geen middelterm (b) nie. Watter metodes werk?`), correct: L("Difference of squares, OR square-root both sides keeping ±", "Verskil van twee vierkante, OF sit 'n wortel oor albei kante en hou die ±"), wrongs: [L("Only the quadratic formula", "Net die kwadratiese formule"), L("Take out the common factor x", "Haal die gemene faktor x uit"), L("Complete the square — nothing else works", "Voltooi die vierkant: niks anders werk nie")], ans: L(`(x + ${C(k)})(x − ${C(k)}) = 0, or square-root both sides: x = ±${C(k)}. Both give the same two answers.`, `(x + ${C(k)})(x − ${C(k)}) = 0, of sit 'n wortel oor albei kante: x = ±${C(k)}. Albei gee dieselfde twee antwoorde.`),
         sol: [{ s: L(`No middle term, and ${C(k * k)} is a perfect square, so it is a diff in □'s`, `Geen middelterm nie, en ${C(k * k)} is 'n volkome vierkant, so dit is 'n verskil van twee vierkante`) },
               { s: L(`x² − ${C(k * k)} = (x + ${C(k)})(x − ${C(k)}) = 0  →  x = −${C(k)} or x = ${C(k)}`, `x² − ${C(k * k)} = (x + ${C(k)})(x − ${C(k)}) = 0  →  x = −${C(k)} of x = ${C(k)}`) },
-              { s: L(`OR go straight for the root: x² = ${C(k * k)}  →  x = ±${C(k)}`, `OF gaan reguit vir die wortel: x² = ${C(k * k)}  →  x = ±${C(k)}`), r: L("both roads are hers, and they give the same two answers", "albei paaie is hare, en hulle gee dieselfde twee antwoorde") }] },
-      { q: L(`Solve <b>x² = ${C(k * k)}</b>.`, `Los <b>x² = ${C(k * k)}</b> op.`), correct: L(`x = ±${C(k)}`, `x = ±${C(k)}`), wrongs: [L(`x = ${C(k)} only`, `net x = ${C(k)}`), L(`x = −${C(k)} only`, `net x = −${C(k)}`), L(`x = ${C(k * k)} or x = −${C(k * k)}`, `x = ${C(k * k)} of x = −${C(k * k)}`)], ans: L(`Square-rooting BOTH sides of an equation gives both signs: x = ±${C(k)}, because (${C(k)})² and (−${C(k)})² both equal ${C(k * k)}.`, `As jy die vierkantswortel van ALBEI kante van 'n vergelyking neem, kry jy albei tekens: x = ±${C(k)}, want (${C(k)})² en (−${C(k)})² is albei gelyk aan ${C(k * k)}.`),
-        sol: [{ s: L(`x² = ${C(k * k)}, so take the square root of BOTH sides`, `x² = ${C(k * k)}, so neem die vierkantswortel van ALBEI kante`) },
+              { s: L(`OR go straight for the root: x² = ${C(k * k)}  →  x = ±${C(k)}`, `OF gaan reguit vir die wortel: x² = ${C(k * k)}  →  x = ±${C(k)}`), r: L("both roads are correct, and they give the same two answers", "albei paaie is korrek, en hulle gee dieselfde twee antwoorde") }] },
+      { q: L(`Solve <b>x² = ${C(k * k)}</b>.`, `Los <b>x² = ${C(k * k)}</b> op.`), correct: L(`x = ±${C(k)}`, `x = ±${C(k)}`), wrongs: [L(`x = ${C(k)} only`, `net x = ${C(k)}`), L(`x = −${C(k)} only`, `net x = −${C(k)}`), L(`x = ${C(k * k)} or x = −${C(k * k)}`, `x = ${C(k * k)} of x = −${C(k * k)}`)], ans: L(`Square-rooting BOTH sides of an equation gives both signs: x = ±${C(k)}, because (${C(k)})² and (−${C(k)})² both equal ${C(k * k)}.`, `As jy 'n wortel oor ALBEI kante van 'n vergelyking sit, kry jy albei tekens: x = ±${C(k)}, want (${C(k)})² en (−${C(k)})² is albei gelyk aan ${C(k * k)}.`),
+        sol: [{ s: L(`x² = ${C(k * k)}, so take the square root of BOTH sides`, `x² = ${C(k * k)}, so sit 'n wortel oor ALBEI kante`) },
               { s: L(`x = ±${C(k)}`, `x = ±${C(k)}`), r: L("the ± appears the moment an even root is taken in an EQUATION", "die ± verskyn sodra 'n ewe wortel in 'n VERGELYKING geneem word") },
               { s: L(`Check both: (${C(k)})² = ${C(k * k)} and (−${C(k)})² = ${C(k * k)}`, `Toets albei: (${C(k)})² = ${C(k * k)} en (−${C(k)})² = ${C(k * k)}`), r: L("both really work, so both are answers", "albei werk regtig, so albei is antwoorde") }] },
     ];
@@ -66,14 +66,14 @@ const SKILLS = {
         L(`A learner solves x² = ${C(k * k)} and writes only <b>x = ${C(k)}</b>. Is that full marks?`, `'n Leerder los x² = ${C(k * k)} op en skryf net <b>x = ${C(k)}</b>. Is dit vol punte?`),
         false,
         { hint: L(`Does (−${C(k)})² also equal ${C(k * k)}?`, `Is (−${C(k)})² ook gelyk aan ${C(k * k)}?`),
-          answerLabel: L(`No — (−${C(k)})² = ${C(k * k)} too. When you square-root both sides of an EQUATION you must keep both signs: x = ±${C(k)}.`, `Nee: (−${C(k)})² = ${C(k * k)} ook. As jy die vierkantswortel van albei kante van 'n VERGELYKING neem, moet jy albei tekens hou: x = ±${C(k)}.`),
+          answerLabel: L(`No — (−${C(k)})² = ${C(k * k)} too. When you square-root both sides of an EQUATION you must keep both signs: x = ±${C(k)}.`, `Nee: (−${C(k)})² = ${C(k * k)} ook. As jy 'n wortel oor albei kante van 'n VERGELYKING sit, moet jy albei tekens hou: x = ±${C(k)}.`),
           solution: [
             { s: L(`Test the other sign: (−${C(k)})² = ${C(k * k)}, which fits the equation just as well`, `Toets die ander teken: (−${C(k)})² = ${C(k * k)}, wat net so goed in die vergelyking pas`) },
             { s: L(`So the equation really has TWO solutions, and only one has been written down`, `Die vergelyking het dus regtig TWEE oplossings, en net een is neergeskryf`) },
             { s: L(`x = ±${C(k)}`, `x = ±${C(k)}`), r: L("the ± is not decoration — it is the second answer, and it carries a mark", "die ± is nie versiering nie: dit is die tweede antwoord, en dit dra 'n punt") },
           ] }),
       ynQ(SPEC,
-        L("When you square-root both sides of an equation, you must write ± on the answer. True?", "As jy die vierkantswortel van albei kante van 'n vergelyking neem, moet jy ± by die antwoord skryf. Waar?"),
+        L("When you square-root both sides of an equation, you must write ± on the answer. True?", "As jy 'n wortel oor albei kante van 'n vergelyking sit, moet jy ± by die antwoord skryf. Waar?"),
         true,
         { hint: L("Two different numbers can have the same square.", "Twee verskillende getalle kan dieselfde kwadraat hê."),
           answerLabel: L("True — both the positive and the negative value square to the same thing, so both are solutions.", "Waar: die positiewe en die negatiewe waarde gee albei dieselfde kwadraat, so albei is oplossings."),
@@ -175,7 +175,7 @@ const SKILLS = {
       L(`Write ${C(v)} as ${pw(String(base), String(k))}, then equate exponents: x = ${C(k)}`, `Skryf ${C(v)} as ${pw(String(base), String(k))}, stel dan die eksponente gelyk: x = ${C(k)}`),
       /* the count is a WORD, as she wrote it ("…by 2 four times…") — two
          numerals in a row read as one number ("by 3 3 times") on the phone */
-      [L(`Divide both sides by ${C(base)} ${TIMES[k]} and count`, `Deel albei kante deur ${C(base)}, ${TIMES[k]}, en tel`), L("Square-root both sides", "Neem √ van albei kante"), L(`x = ${C(half)}, because ${C(v)} ÷ ${C(base)} = ${C(half)}`, `x = ${C(half)}, want ${C(v)} ÷ ${C(base)} = ${C(half)}`)],
+      [L(`Divide both sides by ${C(base)} ${TIMES[k]} and count`, `Deel albei kante deur ${C(base)}, ${TIMES[k]}, en tel`), L("Square-root both sides", "Sit 'n wortel oor albei kante"), L(`x = ${C(half)}, because ${C(v)} ÷ ${C(base)} = ${C(half)}`, `x = ${C(half)}, want ${C(v)} ÷ ${C(base)} = ${C(half)}`)],
       { hint: L("Make the bases the SAME (prime factors / powers), then equate the exponents.", "Maak die grondtalle DIESELFDE (priemfaktore / magte), stel dan die eksponente gelyk."),
         answerLabel: L(`${C(v)} = ${C(base)}${supDigits(k)}, so ${pw(String(base), "x")} = ${pw(String(base), String(k))} → x = ${C(k)}. Same base, then the bases fall away.`, `${C(v)} = ${C(base)}${supDigits(k)}, so ${pw(String(base), "x")} = ${pw(String(base), String(k))} → x = ${C(k)}. Dieselfde grondtal, dan val die grondtalle weg.`),
         solution: [
@@ -201,7 +201,7 @@ const SKILLS = {
           solution: [
             { s: L(`${base} is a positive base, and a positive base raised to any real power stays positive`, `${base} is 'n positiewe grondtal, en 'n positiewe grondtal tot enige reële mag bly positief`) },
             { s: L(`So no x makes ${pw(String(base), "x")} equal −${C(k)}`, `Geen x maak ${pw(String(base), "x")} dus gelyk aan −${C(k)} nie`) },
-            { s: L(`Write it the way she does: ${pw(String(base), "x")} ≠ −${C(k)} ∴ no solution`, `Skryf dit soos sy dit doen: ${pw(String(base), "x")} ≠ −${C(k)} ∴ geen oplossing`), r: L("the other bracket still gives its own answer", "die ander hakie gee steeds sy eie antwoord") },
+            { s: L(`Write it like this: ${pw(String(base), "x")} ≠ −${C(k)} ∴ no solution`, `Skryf dit so: ${pw(String(base), "x")} ≠ −${C(k)} ∴ geen oplossing`), r: L("the other bracket still gives its own answer", "die ander hakie gee steeds sy eie antwoord") },
           ] }),
     ];
     const it = pick(items);

@@ -33,7 +33,7 @@ export const CONCEPTS_EXP = {
       <div class="eg">bv. (2x³)² = 4x⁶: die 2 word ook gekwadreer. En 3⁻² = 1/3² = 1/9 (positief!).</div>`),
   },
   expTraps: {
-    title: L("The classic exponent traps", "Die klassieke eksponentslaggate"),
+    title: L("The classic exponent traps", "Die klassieke eksponent uitvangplekke"),
     body: L(`
       <ul>
         <li><b>The base never changes.</b> 2³ · 2² = 2⁵, NOT 4⁵.</li>
@@ -71,11 +71,11 @@ export const CONCEPTS_EXP = {
         <li><b>Net × en ÷ (een groot term):</b> vermenigvuldig hakies uit, tel dan die eksponente van dieselfde grondtal op of trek hulle af, en vereenvoudig.</li>
         <li><b>'n + of − tussen terme:</b> jy mag NIE net eksponente optel nie, jy moet eers <b>faktoriseer</b> (gewoonlik 'n gemene faktor uithaal).</li>
       </ol>
-      <p><b>Kanselleerreël:</b> jy kan net 'n faktor kanselleer wat die <b>hele</b> teller en die <b>hele</b> noemer deel, d.w.s. dit sit as 'n gemene faktor in hakies vasgekeer. Kanselleer nooit 'n enkele term uit 'n som nie.</p>
+      <p><b>Kanselleerreël:</b> jy kan net 'n faktor kanselleer wat die <b>hele</b> teller en die <b>hele</b> noemer deel, d.w.s. dit sit as 'n gemene faktor in hakies gehok. Kanselleer nooit 'n enkele term uit 'n som nie.</p>
       <div class="eg">2ˣ + 2ˣ = 2·2ˣ (net soos x + x = 2x): GELYKSOORTIGE magte tel op soos gelyksoortige terme.</div>`),
   },
   divorceTypes: {
-    title: L("Which factorising (“divorce”) is it?", "Watter faktorisering (“egskeiding”) is dit?"),
+    title: L("Which factorising (“divorce”) is it?", "Watter faktorisering (“divorce”) is dit?"),
     body: L(`
       <p>When there is a <b>+</b> or <b>−</b> between exponential terms you split (“divorce”) the powers, then factorise. Count the terms and look at the shape:</p>
       <ul>
@@ -87,7 +87,7 @@ export const CONCEPTS_EXP = {
       <p>The substitution <b>let k = (the base)ˣ</b> turns a difference-of-squares or trinomial into an ordinary quadratic.</p>
       <p>Roots work the same way: for x − √x − 6, <b>let k = √x</b> (the smaller power — the other term is then k²).</p>
       <div class="eg">After factorising, remember (the base)ˣ can never be negative or zero — a root like 2ˣ = −4 is rejected.</div>`, `
-      <p>As daar 'n <b>+</b> of <b>−</b> tussen eksponensiële terme staan, skei (“egskeiding”) jy die magte en faktoriseer dan. Tel die terme en kyk na die vorm:</p>
+      <p>As daar 'n <b>+</b> of <b>−</b> tussen eksponensiële terme staan, skei (“divorce”) jy die magte en faktoriseer dan. Tel die terme en kyk na die vorm:</p>
       <ul>
         <li><b>Gemene faktor</b>: elke term deel 'n mag, bv. 3ˣ⁺² − 3ˣ. Haal die kleinste mag uit (3ˣ).</li>
         <li><b>Verskil van twee vierkante</b>: twee terme, 'n aftrekking, albei volkome vierkante, bv. 2²ˣ − 9. Stel k = 2ˣ → k² − 9 = (k−3)(k+3).</li>
@@ -130,19 +130,19 @@ export const CONCEPTS_EXP = {
       <ul>
         <li><b>(−x)^ewe = positief</b>; (−x)^onewe = negatief. Dus (−5)² = 25, maar (−5)³ = −125.</li>
         <li><b>ewe√(negatief) = nie-reëel</b> (bv. √(−4) het geen reële waarde nie). onewe√(negatief) is in orde en negatief (³√(−8) = −2).</li>
-        <li><b>'n Ewe wortel van 'n positiewe getal → twee antwoorde.</b> Los x² = 9 op: x = ±3. (Die simbool √9 op sy eie beteken die positiewe wortel, 3; die ± verskyn wanneer jy die wortel van albei kante van 'n vergelyking trek.)</li>
+        <li><b>'n Ewe wortel van 'n positiewe getal → twee antwoorde.</b> Los x² = 9 op: x = ±3. (Die simbool √9 op sy eie beteken die positiewe wortel, 3; die ± verskyn wanneer jy 'n wortel oor albei kante van 'n vergelyking sit.)</li>
       </ul>
       <div class="eg">x² = 25 → x = ±5. Maar √(−25) is nie-reëel, so dit het geen reële antwoord nie.</div>`),
   },
   conjugates: {
-    title: L("The conjugate", "Die toegevoegde wortelvorm"),
+    title: L("The conjugate", "Die toegevoegde wortel"),
     body: L(`
       <p>The <b>conjugate</b> of a two-term surd is the same two terms with the <b>middle sign flipped</b>.</p>
       <div class="formula">conjugate of (√a + b) is (√a − b)<br>conjugate of (√a − √b) is (√a + √b)</div>
       <p>Why it’s useful: a surd times its conjugate is a <b>difference of squares</b>, so the root disappears:</p>
       <div class="formula">(√a + b)(√a − b) = (√a)² − b² = a − b²</div>
       <div class="eg">(√2 + 1)(√2 − 1) = 2 − 1 = 1. No surd left.</div>`, `
-      <p>Die <b>toegevoegde wortelvorm</b> van 'n wortelvorm met twee terme is dieselfde twee terme met die <b>middelste teken omgedraai</b>.</p>
+      <p>Die <b>toegevoegde wortel</b> van 'n wortelvorm met twee terme is dieselfde twee terme met die <b>middelste teken omgedraai</b>.</p>
       <div class="formula">toegevoegde van (√a + b) is (√a − b)<br>toegevoegde van (√a − √b) is (√a + √b)</div>
       <p>Hoekom dit handig is: 'n wortelvorm maal sy toegevoegde is 'n <b>verskil van twee vierkante</b>, so die wortel verdwyn:</p>
       <div class="formula">(√a + b)(√a − b) = (√a)² − b² = a − b²</div>
@@ -227,7 +227,7 @@ export const CONCEPTS_EXP = {
       <ol>
         <li><b>Isoleer die wortel</b>: kry √(…) alleen aan een kant.</li>
         <li><b>Kwadreer albei kante</b> (wys die stap). Kwadrering maak die wortel ongedaan.</li>
-        <li><b>Toets ALTYD albei antwoorde</b> in die oorspronklike vergelyking: kwadrering kan <b>ekstra</b> antwoorde skep wat nie regtig werk nie.</li>
+        <li><b>Toets ALTYD albei antwoorde</b> in die oorspronklike vergelyking: kwadrering kan 'n antwoord gee wat <b>nie werk nie</b>: hy lieg!</li>
       </ol>
       <p>Twee vinnige toetse vir geen oplossing: 'n wortel kan nooit gelyk wees aan 'n negatiewe getal nie (√(x−1) = −3 → geen oplossing), en √x bestaan net vir x ≥ 0.</p>
       <div class="eg">√(2 − 7x) = −2x → kwadreer → 2 − 7x = 4x²; los op en toets albei: verwerp enige antwoord wat −2x negatief maak ('n wortel kan nooit gelyk wees aan 'n negatiewe getal nie). Hier werk x = −2 en x = ¼ word verwerp.</div>`),

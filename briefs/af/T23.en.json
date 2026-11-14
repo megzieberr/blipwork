@@ -1108,7 +1108,7 @@
       ]
     },
     "questnp3-quadratic#2": {
-      "en": "Take the differences of the first differences (bottom row of the pyramid).",
+      "en": "Take the differences of the first differences (bottom row of the Blueprint).",
       "kind": "string",
       "slots": [
         "hint"
@@ -1188,7 +1188,7 @@
       ]
     },
     "questnp3-quadratic#10": {
-      "en": "Read the second difference off the pyramid, then halve it.",
+      "en": "Read the second difference off the Blueprint, then halve it.",
       "kind": "string",
       "slots": [
         "hint"
@@ -1218,7 +1218,7 @@
       ]
     },
     "questnp3-quadratic#13": {
-      "en": "bottom row of the pyramid",
+      "en": "bottom row of the Blueprint",
       "kind": "string",
       "slots": [
         "solution.r"

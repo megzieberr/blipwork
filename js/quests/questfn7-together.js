@@ -77,7 +77,7 @@ const SKILLS = {
         w: [L("two unequal roots (Δ &gt; 0)", "twee ongelyke wortels (Δ &gt; 0)"), L("non-real roots (Δ &lt; 0)", "nie-reële wortels (Δ &lt; 0)"), L("no turning point", "geen draaipunt nie")],
         sol: [{ s: L("The roots ARE the x-intercepts, so count how many times the curve meets the x-axis", "Die wortels IS die x-afsnitte, dus tel hoeveel keer die kurwe die x-as tref") },
               { s: L("Touching at exactly one point means the two roots have landed on top of each other", "Raak dit by presies een punt, het die twee wortels bo-op mekaar beland") },
-              { s: L("That is Δ = 0", "Dit is Δ = 0"), r: L("her wording: real, rational, equal — only the turning point touches the axis", "haar woorde: reëel, rasionaal, gelyk. Net die draaipunt raak die as") }] },
+              { s: L("That is Δ = 0", "Dit is Δ = 0"), r: L("the wording: real, rational, equal — only the turning point touches the axis", "die woorde: reëel, rasionaal, gelyk. Net die draaipunt raak die as") }] },
       { p: L("A parabola that <b>cuts</b> the x-axis at two points has…", "'n Parabool wat die x-as by twee punte <b>sny</b>, het…"), c: L("two real, unequal roots (Δ &gt; 0)", "twee reële, ongelyke wortels (Δ &gt; 0)"),
         w: [L("two equal roots (Δ = 0)", "twee gelyke wortels (Δ = 0)"), L("non-real roots (Δ &lt; 0)", "nie-reële wortels (Δ &lt; 0)"), L("no y-intercept", "geen y-afsnit nie")],
         sol: [{ s: L("The roots ARE the x-intercepts, so count how many times the curve meets the x-axis", "Die wortels IS die x-afsnitte, dus tel hoeveel keer die kurwe die x-as tref") },

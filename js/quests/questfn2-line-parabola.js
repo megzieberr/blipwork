@@ -75,7 +75,7 @@ const SKILLS = {
     return mc("parabolaShape", L(`The parabola <b>${eqStr(cv, "f(x)")}</b> is…`, `Die parabool <b>${eqStr(cv, "f(x)")}</b> is…`),
       happy ? L("“happy” (opens up) — it has a minimum", "“happy” (oop na bo): dit het 'n minimum") : L("“sad” (opens down) — it has a maximum", "“sad” (oop na onder): dit het 'n maksimum"),
       [happy ? L("“sad” (opens down) — it has a maximum", "“sad” (oop na onder): dit het 'n maksimum") : L("“happy” (opens up) — it has a minimum", "“happy” (oop na bo): dit het 'n minimum"),
-       L("a straight line", "'n reguit lyn"), L("always increasing", "altyd stygend")],
+       L("a straight line", "'n reguitlyn"), L("always increasing", "altyd stygend")],
       { graph: g.spec,
         hint: L("a &gt; 0 → opens up (minimum); a &lt; 0 → opens down (maximum).", "a &gt; 0 → oop na bo (minimum); a &lt; 0 → oop na onder (maksimum)."),
         answerLabel: L(`a = ${C(paraStd(cv).a)}, so ${happy ? "happy → minimum" : "sad → maximum"}.`, `a = ${C(paraStd(cv).a)}, dus ${happy ? "happy → minimum" : "sad → maksimum"}.`),

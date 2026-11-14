@@ -249,7 +249,7 @@ const q3 = {
         { type: "step", text: { en: "now use the second point (2 ; 4): &nbsp;4 = 2·b² − 4 &nbsp;⟹&nbsp; 2b² = 8 &nbsp;⟹&nbsp; b² = 4", af: "gebruik nou die tweede punt (2 ; 4): &nbsp;4 = 2·b² − 4 &nbsp;⟹&nbsp; 2b² = 8 &nbsp;⟹&nbsp; b² = 4" }, ticks: ["s/f"] },
         { type: "answer", text: { en: "b = 2 &nbsp;&nbsp;∴&nbsp; a = 2, &nbsp;b = 2, &nbsp;q = −4 &nbsp;&nbsp;(so g(x) = 2·2ˣ − 4)", af: "b = 2 &nbsp;&nbsp;∴&nbsp; a = 2, &nbsp;b = 2, &nbsp;q = −4 &nbsp;&nbsp;(so g(x) = 2·2ˣ − 4)" }, ticks: ["a"] },
         { type: "trap", text: {
-          en: "WATCH OUT: taking the square root of b² = 4 usually gives ±2, but the base of an exponential is ALWAYS positive — a negative base is not an exponential graph at all. So b = 2 only, and the −2 is thrown away.", af: "PASOP: die vierkantswortel van b² = 4 gee gewoonlik ±2, maar die grondtal van 'n eksponensiële grafiek is ALTYD positief: 'n negatiewe grondtal is glad nie 'n eksponensiële grafiek nie. Dus net b = 2, en die −2 word weggegooi.",
+          en: "WATCH OUT: taking the square root of b² = 4 usually gives ±2, but the base of an exponential is ALWAYS positive — a negative base is not an exponential graph at all. So b = 2 only, and the −2 is thrown away.", af: "PASOP: as jy 'n wortel oor albei kante van b² = 4 sit, kry jy gewoonlik ±2, maar die grondtal van 'n eksponensiële grafiek is ALTYD positief: 'n negatiewe grondtal is glad nie 'n eksponensiële grafiek nie. Dus net b = 2, en die −2 word weggegooi.",
         } },
       ],
       esplain: {
@@ -261,7 +261,7 @@ const q3 = {
       marks: 2,
       level: 2,
       prompt: {
-        en: "Hence write the equation of g in the form &nbsp;y = b<sup>x − p</sup> + q.", af: "Skryf gevolglik die vergelyking van g in die vorm &nbsp;y = b<sup>x − p</sup> + q.",
+        en: "Hence write the equation of g in the form &nbsp;y = b<sup>x − p</sup> + q.", af: "Skryf vervolgens die vergelyking van g in die vorm &nbsp;y = b<sup>x − p</sup> + q.",
       },
       hint: {
         en: "Look at your a and your b — they are the same number. Write the a as that number to the power 1, and then use the exponent law for multiplying two powers of the same base.", af: "Kyk na jou a en jou b: hulle is dieselfde getal. Skryf die a as daardie getal tot die mag 1, en gebruik dan die eksponentwet vir die vermenigvuldiging van twee magte met dieselfde grondtal.",

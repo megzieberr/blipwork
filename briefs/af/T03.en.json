@@ -1651,7 +1651,7 @@
       ]
     },
     "queses8-nosolution#23": {
-      "en": "her word for this one: no solution — not undefined, not non-real",
+      "en": "the word for this one: no solution — not undefined, not non-real",
       "kind": "string",
       "slots": [
         "solution.r"
@@ -2271,7 +2271,7 @@
       ]
     },
     "queses8-nosolution#82": {
-      "en": "her words: ALWAYS test both answers!! — it is a marked step, not an optional check",
+      "en": "the rule: ALWAYS test both answers!! — it is a marked step, not an optional check",
       "kind": "string",
       "slots": [
         "solution.r"

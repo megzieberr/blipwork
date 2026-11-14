@@ -72,7 +72,7 @@ const SKILLS = {
   hpType: () => mc(CL,
     L("Hire purchase uses which type of interest?", "Watter soort rente gebruik huurkoop?"),
     L("Simple interest", "Enkelvoudige rente"),
-    [L("Compound interest", "Saamgestelde rente"), L("Reducing-balance", "Verminderde saldo"), L("Effective interest", "Effektiewe rente")],
+    [L("Compound interest", "Saamgestelde rente"), L("Reducing-balance", "Verminderde-saldo-metode"), L("Effective interest", "Effektiewe rente")],
     { hint: L("Hire purchase is the simple-interest case: A = P(1 + i·n).", "Huurkoop is die geval van enkelvoudige rente: A = P(1 + i·n)."), answerLabel: L("Simple interest", "Enkelvoudige rente") }),
 
   /* steps, 2026-08-30 audit-day split (Session 2) — prompt, numbers and

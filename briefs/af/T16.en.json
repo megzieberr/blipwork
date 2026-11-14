@@ -397,7 +397,7 @@
       ]
     },
     "eqn-siblings-delta-in-p#40": {
-      "en": "You cannot test every value of p, because there are infinitely many of them, so this question needs a move that covers all of them in one line. Hers is to notice that the discriminant is itself a quadratic, and to complete the square on it. Sketched as a graph of Δ against p, that gives a happy parabola with its turning point at p equals two, Δ equals eight — and the turning point of a happy parabola is its lowest point. So the smallest the discriminant can ever be is eight. Eight is comfortably above zero, so the discriminant is positive no matter what p does, and positive means two real, different roots. One inequality has settled every value of p at once.",
+      "en": "You cannot test every value of p, because there are infinitely many of them, so this question needs a move that covers all of them in one line. The move is to notice that the discriminant is itself a quadratic, and to complete the square on it. Sketched as a graph of Δ against p, that gives a happy parabola with its turning point at p equals two, Δ equals eight — and the turning point of a happy parabola is its lowest point. So the smallest the discriminant can ever be is eight. Eight is comfortably above zero, so the discriminant is positive no matter what p does, and positive means two real, different roots. One inequality has settled every value of p at once.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -637,7 +637,7 @@
       ]
     },
     "eqn-siblings-fraction-equations#4": {
-      "en": "The limits line is the first thing on the page, before any solving happens, and it is a mark of its own in every one of her memos. It comes from the denominators and nowhere else: any value of x that would make a denominator zero has to be ruled out, because dividing by zero is undefined. Here there are two denominators. The 2 is a plain number and can never be zero, so it contributes nothing. The x can be zero, so it does — x may not be zero. Write it at the top of your page now, even when it looks obvious, because at the end you have to check your answer against it.",
+      "en": "The limits line is the first thing on the page, before any solving happens, and it is a mark of its own in every one of the memos. It comes from the denominators and nowhere else: any value of x that would make a denominator zero has to be ruled out, because dividing by zero is undefined. Here there are two denominators. The 2 is a plain number and can never be zero, so it contributes nothing. The x can be zero, so it does — x may not be zero. Write it at the top of your page now, even when it looks obvious, because at the end you have to check your answer against it.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -768,7 +768,7 @@
       ]
     },
     "eqn-siblings-fraction-equations#17": {
-      "en": "WATCH OUT: 2 − x is NOT the same as x − 2 — it is the negative of it. Taking the −1 out and carrying it up into the numerator is where the sign is won or lost, and it is the step she highlights in colour on her own page.",
+      "en": "WATCH OUT: 2 − x is NOT the same as x − 2 — it is the negative of it. Taking the −1 out and carrying it up into the numerator is where the sign is won or lost, and it is the step worth highlighting in colour.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1128,7 +1128,7 @@
       ]
     },
     "eqn-siblings-fraction-equations#53": {
-      "en": "REMEMBER: a fraction equation with exactly ONE fraction on each side may be cross-multiplied, and that is what the LCD step comes to here. The moment there are THREE terms, cross-multiplying stops working and the LCD is the only safe road — which is why her method always writes the LCD line, whatever the shape.",
+      "en": "REMEMBER: a fraction equation with exactly ONE fraction on each side may be cross-multiplied, and that is what the LCD step comes to here. The moment there are THREE terms, cross-multiplying stops working and the LCD is the only safe road — which is why the method always writes the LCD line, whatever the shape.",
       "kind": "string",
       "slots": [
         "exam.en"

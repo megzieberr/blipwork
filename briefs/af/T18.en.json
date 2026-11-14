@@ -297,7 +297,7 @@
       ]
     },
     "eqn-siblings-k-for-nature#30": {
-      "en": "Two different quadratics are living in this question and keeping them apart is the whole skill. The first is the equation you were given, whose unknown is x. The second is the discriminant, whose unknown is k — and it is that second one you are now sketching. Everything her TIP Chips checklist says still applies, just with k where x usually goes: get it all on the left, check there is no minus in front of the squared term, factorise, and set each bracket equal to zero to find the critical points. Because the k squared is positive, the picture is a happy parabola crossing at minus two and ten, and a happy parabola only dips below the axis between its two crossings. Below zero therefore means between them: the inside of the bowl.",
+      "en": "Two different quadratics are living in this question and keeping them apart is the whole skill. The first is the equation you were given, whose unknown is x. The second is the discriminant, whose unknown is k — and it is that second one you are now sketching. Everything the TIP Chips checklist says still applies, just with k where x usually goes: get it all on the left, check there is no minus in front of the squared term, factorise, and set each bracket equal to zero to find the critical points. Because the k squared is positive, the picture is a happy parabola crossing at minus two and ten, and a happy parabola only dips below the axis between its two crossings. Below zero therefore means between them: the inside of the bowl.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -577,7 +577,7 @@
       ]
     },
     "eqn-siblings-k-for-nature#58": {
-      "en": "REMEMBER her rule about writing it down: never hand in the calculator's form “k ≤ 0 ; 8 ≤ k”. Rewrite it with k on the left in both pieces and the word <b>or</b> between them, because the answer really is two separate stretches of the number line.",
+      "en": "REMEMBER the rule about writing it down: never hand in the calculator's form “k ≤ 0 ; 8 ≤ k”. Rewrite it with k on the left in both pieces and the word <b>or</b> between them, because the answer really is two separate stretches of the number line.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -587,7 +587,7 @@
       ]
     },
     "eqn-siblings-k-for-nature#59": {
-      "en": "Compare this with the non-real card and the pair teaches the whole method. There the sign was less than zero and the answer was the dip between the two crossings; here the sign is greater than or equal to zero and the answer is everything else — the two arms that climb away on either side. Both come from the same picture, so once the critical points are down, choosing the right region is just a matter of looking. Two details earn marks. The equals-sign is included, because Δ exactly zero still counts as real (equal roots are real roots). And the answer is written as two pieces joined by “or”, with k on the left both times, which is her ruling about never handing in the calculator's semicolon version.",
+      "en": "Compare this with the non-real card and the pair teaches the whole method. There the sign was less than zero and the answer was the dip between the two crossings; here the sign is greater than or equal to zero and the answer is everything else — the two arms that climb away on either side. Both come from the same picture, so once the critical points are down, choosing the right region is just a matter of looking. Two details earn marks. The equals-sign is included, because Δ exactly zero still counts as real (equal roots are real roots). And the answer is written as two pieces joined by “or”, with k on the left both times, which is the rule about never handing in the calculator's semicolon version.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -747,7 +747,7 @@
       ]
     },
     "eqn-siblings-nature-chain#16": {
-      "en": "Δ = 0 is the easiest line in the whole table because it answers everything at once. The roots are real, because Δ is not negative. They are equal, because the ± in the formula has nothing left to add or subtract — the square root of zero is zero. And they are rational, because zero is a perfect square, so no surd ever appears. That is why her table writes all three words on that one row. Picture it: the parabola has slid down until its turning point rests exactly on the x-axis, touching at one point and never crossing. If you factorise this equation you get a perfect square bracket, which is the algebra saying the same thing.",
+      "en": "Δ = 0 is the easiest line in the whole table because it answers everything at once. The roots are real, because Δ is not negative. They are equal, because the ± in the formula has nothing left to add or subtract — the square root of zero is zero. And they are rational, because zero is a perfect square, so no surd ever appears. That is why the table writes all three words on that one row. Picture it: the parabola has slid down until its turning point rests exactly on the x-axis, touching at one point and never crossing. If you factorise this equation you get a perfect square bracket, which is the algebra saying the same thing.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -1207,7 +1207,7 @@
       ]
     },
     "eqn-siblings-nature-chain#62": {
-      "en": "The nature table has three doors and a negative discriminant opens the last one. To find a root you have to take the square root of Δ, and no real number multiplied by itself ever gives a negative answer — so there is nothing real to find. Her word for that is non-real, sometimes imaginary, and it is the end of the answer, not the start of another check. The picture makes it obvious. A parabola cuts the x-axis wherever the equation equals zero, so no real roots means no crossings at all. Here a is root five, which is positive, so the parabola is happy and the whole curve floats above the axis without ever touching it.",
+      "en": "The nature table has three doors and a negative discriminant opens the last one. To find a root you have to take the square root of Δ, and no real number multiplied by itself ever gives a negative answer — so there is nothing real to find. The word for that is non-real, sometimes imaginary, and it is the end of the answer, not the start of another check. The picture makes it obvious. A parabola cuts the x-axis wherever the equation equals zero, so no real roots means no crossings at all. Here a is root five, which is positive, so the parabola is happy and the whole curve floats above the axis without ever touching it.",
       "kind": "string",
       "slots": [
         "exam.en"

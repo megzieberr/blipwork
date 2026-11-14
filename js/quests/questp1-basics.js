@@ -31,9 +31,9 @@ const SKILLS = {
     const N = pick([6, 8, 10, 12]);
     return {
       type: "calc", concept: BASICS, dp: 0,
-      prompt: L(`A fair <b>${N}-sided</b> die is rolled once. How many outcomes are in the sample space, <b>n(S)</b>?`, `'n Regverdige <b>${N}-kantige</b> dobbelsteen word een keer gegooi. Hoeveel uitkomste is in die uitkomsruimte, <b>n(S)</b>?`),
+      prompt: L(`A fair <b>${N}-sided</b> die is rolled once. How many outcomes are in the sample space, <b>n(S)</b>?`, `'n Regverdige <b>${N}-kantige</b> dobbelsteen word een keer gegooi. Hoeveel uitkomste is in die steekproefruimte, <b>n(S)</b>?`),
       expected: N,
-      hint: L("The sample space is every value the die could land on.", "Die uitkomsruimte is elke waarde waarop die dobbelsteen kan land."),
+      hint: L("The sample space is every value the die could land on.", "Die steekproefruimte is elke waarde waarop die dobbelsteen kan land."),
       answerLabel: L(`n(S) = ${N}`, `n(S) = ${N}`),
       solution: [{ s: L(`S = {1; 2; … ; ${N}}, so n(S) = ${N}.`, `S = {1; 2; … ; ${N}}, dus n(S) = ${N}.`) }],
     };

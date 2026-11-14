@@ -5042,7 +5042,7 @@
       ]
     },
     "questfn6-transformations#81": {
-      "en": "0 &lt; k &lt; 1 would squash it towards the axis instead",
+      "en": "0 &lt; k &lt; 1 would squish it towards the axis instead",
       "kind": "string",
       "slots": [
         "solution.r"

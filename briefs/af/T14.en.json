@@ -197,7 +197,7 @@
       ]
     },
     "eqn-level4#20": {
-      "en": "There are two layers here and both have to be seen. The first is that “real and unequal” is a statement about the discriminant being strictly greater than zero. The second is what the discriminant turns out to be: not a number, but a quadratic in k. So the moment you write Δ greater than zero you are holding a quadratic inequality, and the method for that is her TIP Chips routine — everything on the left, nothing negative in front of the squared term, factorise, and set each factor equal to zero to get the critical points. Seven and negative one. Then the picture decides: a happy parabola is above the axis on the two outside arms, so the answer is k below negative one or k above seven, joined by the word or.",
+      "en": "There are two layers here and both have to be seen. The first is that “real and unequal” is a statement about the discriminant being strictly greater than zero. The second is what the discriminant turns out to be: not a number, but a quadratic in k. So the moment you write Δ greater than zero you are holding a quadratic inequality, and the method for that is the TIP Chips routine — everything on the left, nothing negative in front of the squared term, factorise, and set each factor equal to zero to get the critical points. Seven and negative one. Then the picture decides: a happy parabola is above the axis on the two outside arms, so the answer is k below negative one or k above seven, joined by the word or.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -597,7 +597,7 @@
       ]
     },
     "eqn-level4#60": {
-      "en": "This is the question she calls an exam favourite, and it runs backwards to the usual one. Normally you factorise to find the roots; here you are handed the roots and have to rebuild the equation. The link is that a root is the value that makes its bracket zero, so a root of four comes from the bracket x minus four, and a root of negative six comes from x plus six. Multiply the two brackets out and you have the equation itself, with everything in the right place. Reading p and q off it is then just a matter of comparing your line with the one in the question, term by term. Watch the sign on q — it is negative twenty four, not twenty four.",
+      "en": "This is an exam favourite, and it runs backwards to the usual one. Normally you factorise to find the roots; here you are handed the roots and have to rebuild the equation. The link is that a root is the value that makes its bracket zero, so a root of four comes from the bracket x minus four, and a root of negative six comes from x plus six. Multiply the two brackets out and you have the equation itself, with everything in the right place. Reading p and q off it is then just a matter of comparing your line with the one in the question, term by term. Watch the sign on q — it is negative twenty four, not twenty four.",
       "kind": "string",
       "slots": [
         "exam.en"
@@ -737,7 +737,7 @@
       ]
     },
     "eqn-level4#74": {
-      "en": "REMEMBER: <b>undefined</b> is the right word for a zero denominator — she calls it the ghost under the bed. It is NOT “no solution” (that is for something like 3<sup>x</sup> = −1) and NOT “non-real” (that is for an even root of a negative).",
+      "en": "REMEMBER: <b>undefined</b> is the right word for a zero denominator — think of it as the ghost under the bed. It is NOT “no solution” (that is for something like 3<sup>x</sup> = −1) and NOT “non-real” (that is for an even root of a negative).",
       "kind": "string",
       "slots": [
         "exam.en"

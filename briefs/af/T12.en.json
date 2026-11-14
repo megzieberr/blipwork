@@ -308,7 +308,7 @@
       ]
     },
     "queseq9-solution-count#28": {
-      "en": "her layout — whatever you do to the left, do to the right",
+      "en": "the layout — whatever you do to the left, do to the right",
       "kind": "string",
       "slots": [
         "solution.r"

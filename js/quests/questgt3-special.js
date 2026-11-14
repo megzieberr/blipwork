@@ -74,17 +74,17 @@ function pickValueQ() {
   /* the two O-A-H letters SOHCAHTOA hands you, then the cell values —
      tan 45° comes out as 1/1 and tan 60° as √3/1, written as fractions
      off the table exactly as she does (METHODS-trig C7) */
-  const LETTERS = { sin: [L("O", "O"), L("H", "H")], cos: [L("A", "A"), L("H", "H")], tan: [L("O", "O"), L("A", "A")] }[fn];
+  const LETTERS = { sin: [L("O", "T"), L("H", "S")], cos: [L("A", "A"), L("H", "S")], tan: [L("O", "T"), L("A", "A")] }[fn];
   /* cellTop / cellBot, never `top` — her standing rule against a `top`
      binding anywhere in this app's JS, even a function-scoped one */
   const cellTop = OAH_TABLE[LETTERS[0]][angle], cellBot = OAH_TABLE[LETTERS[1]][angle];
   const raw = `${cellTop}/${cellBot}`;
   return mc(CON, `<div class="q-oah">${oahTable(5)}</div>${fn} ${angle}° = ?`, correct.text, wrongs,
-    { hint: L("Pick the two letters SOHCAHTOA gives you, then read them off the table.", "Kies die twee letters wat SOHCAHTOA vir jou gee, lees hulle dan van die tabel af."),
-      answerLabel: L(`${fn} ${angle}° = ${correct.text} (from the O-A-H table).`, `${fn} ${angle}° = ${correct.text} (uit die O-A-H-tabel).`),
+    { hint: L("Pick the two letters SOHCAHTOA gives you, then read them off the table.", "Kies die twee letters wat TAT-ASS vir jou gee, lees hulle dan van die tabel af."),
+      answerLabel: L(`${fn} ${angle}° = ${correct.text} (from the O-A-H table).`, `${fn} ${angle}° = ${correct.text} (uit my TASsie vol trig).`),
       solution: [
-        { s: `${fn === L("sin", "sin") ? L("SOH", "SOH") : fn === L("cos", "cos") ? L("CAH", "CAH") : L("TOA", "TOA")}: ${fn} = ${LETTERS[0]}/${LETTERS[1]}`, r: L("SOHCAHTOA picks the two letters", "SOHCAHTOA kies die twee letters") },
-        { s: L(`In the ${angle}° column: ${LETTERS[0]} = ${cellTop} and ${LETTERS[1]} = ${cellBot}`, `In die ${angle}°-kolom: ${LETTERS[0]} = ${cellTop} en ${LETTERS[1]} = ${cellBot}`), r: L("read the two cells off the O-A-H table", "lees die twee selle van die O-A-H-tabel af") },
+        { s: `${fn === L("sin", "sin") ? L("SOH", "TAT-ASS") : fn === L("cos", "cos") ? L("CAH", "TAT-ASS") : L("TOA", "TAT-ASS")}: ${fn} = ${LETTERS[0]}/${LETTERS[1]}`, r: L("SOHCAHTOA picks the two letters", "TAT-ASS kies die twee letters") },
+        { s: L(`In the ${angle}° column: ${LETTERS[0]} = ${cellTop} and ${LETTERS[1]} = ${cellBot}`, `In die ${angle}°-kolom: ${LETTERS[0]} = ${cellTop} en ${LETTERS[1]} = ${cellBot}`), r: L("read the two cells off the O-A-H table", "lees die twee selle uit my TASsie vol trig af") },
         { s: raw === correct.text ? `${fn} ${angle}° = ${raw}` : `${fn} ${angle}° = ${raw} = ${correct.text}` },
       ] });
 }
@@ -123,7 +123,7 @@ const MASK_ITEMS = [
       { s: L("sin²θ + cos²θ = (y² + x²)/r², and x² + y² = r²", "sin²θ + cos²θ = (y² + x²)/r², en x² + y² = r²"), r: L("(pyth)", "(pyth)") },
       { s: L("So sin²θ + cos²θ = r²/r² = 1", "Dus sin²θ + cos²θ = r²/r² = 1"), r: L("true for every θ, which is why it is THE identity", "waar vir elke θ, daarom is dit DIE identiteit") },
     ] },
-  { prompt: L("Which of these is a masked identity?", "Watter een hiervan is 'n gemaskerde identiteit?"), correct: L("cos²θ = 1 − sin²θ", "cos²θ = 1 − sin²θ"),
+  { prompt: L("Which of these is a masked identity?", "Watter een hiervan is 'n masker identiteit?"), correct: L("cos²θ = 1 − sin²θ", "cos²θ = 1 − sin²θ"),
     wrongs: [L("tan²θ = 1 − sin²θ", "tan²θ = 1 − sin²θ"), L("sin²θ = 1 + cos²θ", "sin²θ = 1 + cos²θ"), L("sin²θ − cos²θ = 1", "sin²θ − cos²θ = 1")],
     hint: L("Rearrange sin²θ + cos²θ = 1 — swap one squared term for “1 minus the other”.", "Herrangskik sin²θ + cos²θ = 1: ruil een kwadraatterm vir “1 minus die ander”."),
     sol: [
@@ -131,7 +131,7 @@ const MASK_ITEMS = [
       { s: L("Take sin²θ across to the other side: cos²θ = 1 − sin²θ", "Bring sin²θ oor na die ander kant: cos²θ = 1 − sin²θ"), r: L("the same identity wearing a mask", "dieselfde identiteit met 'n masker op") },
       { s: L("The wrong ones bring in tan, or get the sign wrong", "Die verkeerdes bring tan in, of kry die teken verkeerd"), r: L("only one term ever moves, and it changes sign", "net een term skuif ooit, en dit verander van teken") },
     ] },
-  { prompt: L("Which of these is a masked identity?", "Watter een hiervan is 'n gemaskerde identiteit?"), correct: L("sin²θ = 1 − cos²θ", "sin²θ = 1 − cos²θ"),
+  { prompt: L("Which of these is a masked identity?", "Watter een hiervan is 'n masker identiteit?"), correct: L("sin²θ = 1 − cos²θ", "sin²θ = 1 − cos²θ"),
     wrongs: [L("tan²θ = 1 − cos²θ", "tan²θ = 1 − cos²θ"), L("cos²θ = 1 + sin²θ", "cos²θ = 1 + sin²θ"), L("cos²θ − sin²θ = 1", "cos²θ − sin²θ = 1")],
     hint: L("Rearrange sin²θ + cos²θ = 1 the other way round.", "Herrangskik sin²θ + cos²θ = 1 andersom."),
     sol: [
@@ -140,7 +140,7 @@ const MASK_ITEMS = [
       { s: L("Crossing the = always flips the sign, so it is 1 MINUS the other one", "Oor die = draai die teken altyd om, dus is dit 1 MINUS die ander een"), r: L("never 1 + …", "nooit 1 + … nie") },
     ] },
   { prompt: L("1 − sin²θ = ?", "1 − sin²θ = ?"), correct: L("cos²θ", "cos²θ"), wrongs: [L("sin²θ", "sin²θ"), L("1 + cos²θ", "1 + cos²θ"), L("−cos²θ", "−cos²θ")],
-    hint: L("A masked identity — swap it back to sin²θ + cos²θ = 1.", "'n Gemaskerde identiteit: ruil dit terug na sin²θ + cos²θ = 1."),
+    hint: L("A masked identity — swap it back to sin²θ + cos²θ = 1.", "'n Masker identiteit: ruil dit terug na sin²θ + cos²θ = 1."),
     sol: [
       { s: L("sin²θ + cos²θ = 1, so cos²θ = 1 − sin²θ", "sin²θ + cos²θ = 1, dus cos²θ = 1 − sin²θ") },
       { s: L("Read that backwards: wherever you see 1 − sin²θ you may write cos²θ", "Lees dit agterstevoor: waar jy ook al 1 − sin²θ sien, mag jy cos²θ skryf"), r: L("spotting the mask is the whole skill", "om die masker raak te sien, is die hele vaardigheid") },
@@ -161,13 +161,13 @@ const SKILLS = {
 
   /* C3 — Oats Are Healthy, built in her order */
   oahRead: () => {
-    const rows = [L("O", "O"), L("A", "A"), L("H", "H")], cols = [30, 45, 60];
+    const rows = [L("O", "T"), L("A", "A"), L("H", "S")], cols = [30, 45, 60];
     const row = pick(rows), col = pick(cols);
     const correct = OAH_TABLE[row][col];
     const decoys = ALL_SIDES.filter(v => v !== correct);
     return reveal(
       mc(CON, L(`Read the table: the ${row} value for ${col}° is…`, `Lees die tabel: die ${row}-waarde vir ${col}° is…`), correct, decoys,
-        { hint: L("Oats Are Healthy — O, A, H down the side; 30°, 45°, 60° across the top.", "Oats Are Healthy: O, A, H langs die kant af; 30°, 45°, 60° bo dwarsoor."), answerLabel: L(`${row} at ${col}° = ${correct}.`, `${row} by ${col}° = ${correct}.`) }),
+        { hint: L("Oats Are Healthy — O, A, H down the side; 30°, 45°, 60° across the top.", "Kyk na my TASsie vol trig: T, A, S langs die kant af; 30°, 45°, 60° bo dwarsoor."), answerLabel: L(`${row} at ${col}° = ${correct}.`, `${row} by ${col}° = ${correct}.`) }),
       OAH_FRAMES, "replace");
   },
 
@@ -182,7 +182,7 @@ const SKILLS = {
   reciprocals: () => { const it = pick(RECIP_ITEMS); return mc(CON, it.prompt, it.correct, it.wrongs, { hint: it.hint, answerLabel: `${it.prompt.replace("?", "")}${it.correct}.` }); },
 
   /* C6 — masked identities */
-  masked: () => { const it = pick(MASK_ITEMS); return mc(CON, it.prompt, it.correct, it.wrongs, { hint: it.hint, answerLabel: L(`${it.prompt.replace("?", "")}${it.correct} — a masked identity.`, `${it.prompt.replace("?", "")}${it.correct}: 'n gemaskerde identiteit.`), solution: it.sol }); },
+  masked: () => { const it = pick(MASK_ITEMS); return mc(CON, it.prompt, it.correct, it.wrongs, { hint: it.hint, answerLabel: L(`${it.prompt.replace("?", "")}${it.correct} — a masked identity.`, `${it.prompt.replace("?", "")}${it.correct}: 'n masker identiteit.`), solution: it.sol }); },
 };
 
 export const questGt3 = {
