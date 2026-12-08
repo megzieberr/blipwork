@@ -1,7 +1,7 @@
 """Does the hidden EN/AF switch work end to end? (AFRIKAANS-PLAN.md, QUEUE.md row S1, 2026-10-16)
 
 js/lang.js keeps the device's maths language in localStorage "mhq.lang". Its header
-button is hidden (SHOW_TOGGLE = false) until the whole translation is done, so the
+button was hidden until the whole translation was done (SHOW_TOGGLE on since 2026-12-08); the
 address bar is the switch: ?lang=af sets the device to Afrikaans and it sticks,
 ?lang=en flips it back. This drives the real app at 375 x 812 against
 http://localhost:5191/?local=1 with the demo learner and proves it:
@@ -92,14 +92,16 @@ async def main():
         ctx = await b.new_context(viewport={"width": 375, "height": 812})
         await ctx.add_init_script(NO_SW)
 
-        # ---- 1. ?lang=af sets the device; no toggle button ---------------------
+        # ---- 1. ?lang=af sets the device; ONE toggle button offering EN -------
+        # (SHOW_TOGGLE on since 2026-12-08, her "show it")
         page = await open_app(ctx, errs, "&lang=af")
         k = await key(page)
         await login_to_hub(page)
         btns = await lang_buttons(page)
-        step(k == "af" and not btns,
-             "1  /?local=1&lang=af sets mhq.lang to \"af\" and no language button renders (hub)",
-             f"key={k!r}, toggles={btns}")
+        lbl = await page.evaluate("() => [...document.querySelectorAll('.lang-btn')].map(b => b.textContent.trim())")
+        step(k == "af" and lbl == ["EN"] and len(btns) == 1,
+             "1  /?local=1&lang=af sets mhq.lang to \"af\" and ONE header button offers EN (hub)",
+             f"key={k!r}, labels={lbl}, toggles={btns}")
 
         # ---- 2. the Fun Functions mount receives "af" ---------------------------
         texts = await funfun_round_chrome(page) or []
@@ -124,6 +126,22 @@ async def main():
         step(k == "en" and bool(en) and not af,
              "4  /?local=1&lang=en sets mhq.lang to \"en\" and the same round shows English chrome",
              f"key={k!r}, en={en}, af={af}, buttons={texts[:6]}")
+        await page.close()
+
+        # ---- 5. the header button flips it: AF on an English device, then EN ----
+        page = await open_app(ctx, errs, "&lang=en")
+        await login_to_hub(page)
+        before = await page.evaluate("() => [...document.querySelectorAll('.lang-btn')].map(b => b.textContent.trim())")
+        await page.click(".lang-btn")
+        await page.wait_for_timeout(800)
+        k1 = await key(page)
+        after = await page.evaluate("() => [...document.querySelectorAll('.lang-btn')].map(b => b.textContent.trim())")
+        await page.click(".lang-btn")
+        await page.wait_for_timeout(800)
+        k2 = await key(page)
+        step(before == ["AF"] and k1 == "af" and after == ["EN"] and k2 == "en",
+             "5  the header button reads AF on an English device, a tap sets \"af\" and it reads EN, a second tap flips back",
+             f"before={before}, key={k1!r}, after={after}, key={k2!r}")
         await page.close()
 
         step(not errs, f"   no page errors across the run ({len(errs)})", "; ".join(errs[:2]))

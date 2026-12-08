@@ -51,8 +51,9 @@ let LANG = (() => {
   try { return norm(localStorage.getItem(KEY)); } catch { return "en"; }
 })();
 
-/* Hidden until the translation is complete (her ruling 2026-10-16). */
-export const SHOW_TOGGLE = false;
+/* Hidden until the translation was complete (her ruling 2026-10-16).
+   ON since 2026-12-08: her "show it" after the G2 wording round. */
+export const SHOW_TOGGLE = true;
 
 export function getLang() { return LANG; }
 

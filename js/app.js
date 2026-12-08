@@ -119,14 +119,14 @@ function chrome(app) {
   brand.addEventListener("click", () => app.go("blip"));
   c.querySelector(".hud").addEventListener("click", () => app.go("blip"));
   c.querySelector(".logout").addEventListener("click", () => app.logout());
-  // EN/AF button (js/lang.js): draws nothing while SHOW_TOGGLE is false.
+  // EN/AF button (js/lang.js): on since 2026-12-08 (her "show it"); draws nothing if SHOW_TOGGLE is false.
   mountLangToggle(c.querySelector(".chrome-right"), c.querySelector(".logout"));
   return c;
 }
 
 /* A language flip redraws the CURRENT screen through go(), the one choke
    point (it also tears down a live Fun Functions mount first). Only the
-   hidden header button calls setLang(), so nothing fires this today. */
+   header button calls setLang(). */
 onLangChange(() => app.go(app.screen, app.params));
 
 app.boot();
