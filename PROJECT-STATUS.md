@@ -1,8 +1,8 @@
 # Project status — updated 2026-12-08
-G2 + calculator cursor fix + the EN/AF switch ON are committed locally (`4fb1a24`, sw v111), waiting on her yes to push; live is still v108. Read next: ▶ push
+LIVE 8 Dec 11:33: sw v111 (G2 + calculator cursor fix + the EN/AF switch ON), pushed on her "push it" (`a67fff9`); live check: sw.js v111, SHOW_TOGGLE true, page loads with no errors, 19 names on the picker.
 
 ## Where we are
-- **8 Dec 11:14, her words: "Finish it / show it / later".** Done the same morning, all local, NOT pushed:
+- **8 Dec 11:14, her words: "Finish it / show it / later".** Done the same morning, pushed 11:33:
   `a789d32` calculator cursor fix (zoomed screens; probe: old code hid the cursor under ◀ 62x at zoom 1.6, new 0x;
   calc pages 1055 + 77 + 30 green; also the night-log lines 26 Nov to 7 Dec). `4b9ea16` SHOW_TOGGLE = true, sw v110
   (lang_smoke now 6/6 with a tap-both-ways step). `4fb1a24` header fix, sw v111: the AF/EN button is a 13px chip,
@@ -38,7 +38,7 @@ G2 + calculator cursor fix + the EN/AF switch ON are committed locally (`4fb1a24
 - 2026-11-14 (hers, 10:49): Afrikaans uses TAT-ASS, never SOHCAHTOA; T / A / S everywhere, no O / A / H on an Afrikaans side; IKV for IQR; plain "werk nie" lines stay plain; "stappe" (not skuiwe); "The last deposit".
 
 ## ⏳ Pending on Megan
-- 💻 1 word: "push it" = Blipwork v111 goes live (GitHub only); learners see the AF button after two app reopens.
+- ☑ 8 Dec 11:33: v111 pushed on her "push it".
 - ⏸ **LATER (her word 2026-12-08 11:14: "later"; building may go on meanwhile)** 💻 ~10 min per batch: rule on the
   49 audit items that need your word, `Desktop/Claude Code Projects/_docs/BLIPWORK-AUDIT-2026-10-18/HER-CALLS.md`
   (teaching and marking choices, your device words, "unsure" maths). How the session does it: open with this list, show
