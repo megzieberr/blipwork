@@ -2,6 +2,9 @@
 LIVE 8 Dec 11:33: sw v111 (G2 + calculator cursor fix + the EN/AF switch ON), pushed on her "push it" (`a67fff9`); live check: sw.js v111, SHOW_TOGGLE true, page loads with no errors, 19 names on the picker.
 
 ## Where we are
+- **NEXT: early January 2027, her word (8 Dec 11:38).** She looks at Blipwork again then, and the 2027 Grade 11s get loaded.
+  Nothing is due before that. The night task `blipwork-afrikaans-night` is SWITCHED OFF (8 Dec, her "switch it off"):
+  its job ended (107 rows done, G2 live). Give it a new prompt before switching it on again.
 - **8 Dec 11:14, her words: "Finish it / show it / later".** Done the same morning, pushed 11:33:
   `a789d32` calculator cursor fix (zoomed screens; probe: old code hid the cursor under ◀ 62x at zoom 1.6, new 0x;
   calc pages 1055 + 77 + 30 green; also the night-log lines 26 Nov to 7 Dec). `4b9ea16` SHOW_TOGGLE = true, sw v110
