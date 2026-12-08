@@ -1,12 +1,20 @@
-# Project status — updated 2026-11-14
-G2 (her Afrikaans wording, rounds 1 + 2) is committed locally as `27cf236`, sw v109, NOT pushed; live is still v108 and the switch is hidden. Read next: ▶ G2 ship
+# Project status — updated 2026-12-08
+G2 + calculator cursor fix + the EN/AF switch ON are committed locally (`4fb1a24`, sw v111), waiting on her yes to push; live is still v108. Read next: ▶ push
 
 ## Where we are
+- **8 Dec 11:14, her words: "Finish it / show it / later".** Done the same morning, all local, NOT pushed:
+  `a789d32` calculator cursor fix (zoomed screens; probe: old code hid the cursor under ◀ 62x at zoom 1.6, new 0x;
+  calc pages 1055 + 77 + 30 green; also the night-log lines 26 Nov to 7 Dec). `4b9ea16` SHOW_TOGGLE = true, sw v110
+  (lang_smoke now 6/6 with a tap-both-ways step). `4fb1a24` header fix, sw v111: the AF/EN button is a 13px chip,
+  level and gems never wrap, the xp bar shrinks on phones up to 400px (measured 360 + 375, EN + AF, fresh learner and
+  Lv 19 / 9 999 gems; live max gold today 459). sw_check OK. Byte copy of calculator.js into PenWorks NOT done yet.
+- **verify-store: 6 fails from December on, a calendar thing in the TEST, not the app.** Same code passes with the clock
+  on 14 Nov and fails on 4 and 8 Dec: the Blip sickness steps (skipDays loop, line ~2348) never reach stage 2. Not fixed.
 - **14 Nov 14:27 to 14:40: G2 COMMITTED LOCALLY, `27cf236` "AF: G2 wording round, rounds 1 + 2 (sw mhq-v109)" (her "Yes, finish G2").** 313 files: js content, briefs/af, AF-GLOSSARY.md, QUEUE.md, the status files, sw.js v108 → v109. NOT pushed (main is 2 ahead of origin with the 13 Nov night log). Left OUT on purpose and still uncommitted: `js/calculator.js` (another session's zoomed-cursor fix, 10:52), the graphify set-up files (.gitignore, CLAUDE.md, .claude/), AFRIKAANS-PLAN.md, FINANCE-ROUNDS-2-PLAN.md. ⚠ `python -X utf8 tools/sw_check.py` does NOT print OK yet: it names js/calculator.js as changed since the bump. Before any push: that fix is committed (or put back) by its own session, then ONE more bump (v110) and sw_check OK. `graphify update .` run after the commit.
 - **G2 build list fully applied** (12 Opus workers over 13 + 14 Nov, one at a time; reports `briefs/af/G2-W1..W12-REPORT.md`; her rulings in AF-GLOSSARY.md, rows tagged 13 and 14 Nov). Last checks, 14 Nov 12:44: af_check --all 0 errors / 3 missing / 76 warns; verify-lazy-load 52/52; all 34 verify pages green in EN and `?lang=af`, bar verify-feedback-papers' 4 known stale fails. Found, NOT fixed (both languages, on live): the gt1 hint's fraction drawer swallows "is" ("sine is O/H" shows "is O" over "H").
 - **13 Nov 09:52: sw mhq-v108 `75ed290` LIVE: the calculator's screen text 2.4x bigger** (her ask in a PenWorks session: "my kids are struggling to see on the screen"; her "yes, size is perfect, you can ship" 09:51; her phone look 09:57 "it looks good"). CSS only: every LCD size multiplies by `--lcd-k` on `.calc-lcd` in css/styles.css; js/calculator.js untouched; verify-calc-casio 1055/1055 (its text-height limits now scale with `--lcd-k`), verify-calculator 77/77, verify-calc-sum-edit 30/30. The push carried the seven nightly AF log commits. Spec: `..\_docs\LCD-BIG-SPEC.md`. OPEN, on her yes only: in PenWorks' zoomed copy the cursor slips under the ◀ marker on a long line (calculator.js mixes zoomed and unzoomed sizes); the fix is made HERE first, then the byte copy. Not tried: iPhones on iOS 15 or older (the answer line may show too big).
-- Still: `SHOW_TOGGLE` false, default "en", a phone shows Afrikaans only after it visited `?lang=af` once (her
-  phone did, at the 18:36 tile sign-off) and `?lang=en` flips it back; learners see English.
+- Live (v108) until the push: `SHOW_TOGGLE` false, default "en", `?lang=af` / `?lang=en` set a device. From v111:
+  `SHOW_TOGGLE` true, default still "en", the header button flips it per device.
 - 12 hub chapters + 2 exam-only; 📝 Exam Focus 7 chapters / 360 cards; 🔔 push live; roster 19 (live read 2026-10-18, nobody hidden).
 - ⚠️ **EVERY SHIP: `python tools/sw_check.py` must print OK before the push** (it counts only a COMMITTED bump).
   Her own Chrome on localhost:5191 holds code 7 days (CLAUDE.md gotcha 10); the headless tools start clean.
@@ -30,7 +38,8 @@ G2 (her Afrikaans wording, rounds 1 + 2) is committed locally as `27cf236`, sw v
 - 2026-11-14 (hers, 10:49): Afrikaans uses TAT-ASS, never SOHCAHTOA; T / A / S everywhere, no O / A / H on an Afrikaans side; IKV for IQR; plain "werk nie" lines stay plain; "stappe" (not skuiwe); "The last deposit".
 
 ## ⏳ Pending on Megan
-- ⛔ **FIRST, next Blipwork session, before ANY building** (her ruling 2026-10-18 12:57; her word 2026-10-22 07:41: she looks at these AFTER this exam week, so not before Tue 27 Oct) 💻 ~10 min per batch: rule on the
+- 💻 1 word: "push it" = Blipwork v111 goes live (GitHub only); learners see the AF button after two app reopens.
+- ⏸ **LATER (her word 2026-12-08 11:14: "later"; building may go on meanwhile)** 💻 ~10 min per batch: rule on the
   49 audit items that need your word, `Desktop/Claude Code Projects/_docs/BLIPWORK-AUDIT-2026-10-18/HER-CALLS.md`
   (teaching and marking choices, your device words, "unsure" maths). How the session does it: open with this list, show
   it in batches of about 10 grouped by chapter, you say the id + your word (or "leave it"), one Opus worker applies each
@@ -47,9 +56,9 @@ G2 (her Afrikaans wording, rounds 1 + 2) is committed locally as `27cf236`, sw v
   megzieberr.github.io/blipwork/?lang=en once to flip it back (or keep it on for the play-through).
 - ☑ 13 Nov: G2 wording ruled (replaces the AF-LOG reading item).
 - ☑ 14 Nov 10:49: the round 1 word questions a to h answered and built.
-- 💻 5 min [whenever, before the G2 ship; silence keeps what is built]: 18 small round 2 word choices, `briefs/af/G2-ROUND2-QUESTIONS.md` (say the number + your word).
+- ☑ 8 Dec: the 18 round 2 word choices: silence kept what is built.
 - ☑ 14 Nov 14:27: G2 committed locally (`27cf236`, sw v109), not pushed.
-- 💻 1 word [your call]: "show it" = turn the Afrikaans switch on and ship. Before the push, js/calculator.js (the other session's fix) must be committed or set aside, then one more bump.
+- ☑ 8 Dec 11:14: "show it" + "Finish it" (calculator fix) built, see Where we are.
 - 📱 [whenever]: any Afrikaans word you dislike as you play → tell a session the word and your word; it
   becomes a glossary row and `tools/af_glossary_apply.mjs --write` back-fills every chapter.
 - 📱 3 min [whenever]: 📝 Exam Focus → one card: your Blip's outline in his body colour; the exponential card
@@ -58,7 +67,7 @@ G2 (her Afrikaans wording, rounds 1 + 2) is committed locally as `27cf236`, sw v
 - 💻 1 line [whenever]: remove the stale worktree `.claude/worktrees/recursing-payne-2f126b` (137 MB).
 
 ## Next up
-- ⛔ **FIRST: her 49 calls** (top line of Pending on Megan): the session opens with them before anything below is built.
+- ⏸ her 49 calls: "later" (8 Dec); building may go on meanwhile.
 - **▶ G2 ship (on her "show it" only):** G2 is committed locally (`27cf236`, sw v109). Steps: settle `js/calculator.js` with its own session (commit its fix, or leave it out), commit the graphify set-up files if they ride along, set `SHOW_TOGGLE` true, bump to v110, `python -X utf8 tools/sw_check.py` must print OK, full harness EN + `?lang=af`, push, confirm live. Her 18 small word choices (`briefs/af/G2-ROUND2-QUESTIONS.md`) can land before or after; each is a one-line af edit + its table row. Small open fix on her yes: the gt1 hint fraction ("is O" over "H"), EN + AF.
 - **🇿🇦 Afrikaans queue (AFRIKAANS-PLAN.md + QUEUE.md + tools/AF-TOOLS.md + tools/af-push/):** TRANSLATION DONE.
   Open: T94 (seven small leftovers: the Level 4 sub-line behind verify-exam.html:934, quest02/quest03 reason labels tied to
