@@ -998,6 +998,17 @@ h2{font-size:20px} h3{font-size:17px}
 .hud-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;box-shadow:0 0 6px color-mix(in srgb,var(--accent) 65%,transparent)}
 .goldchip{font-size:13px;color:var(--ink)}
 .goldchip b{color:var(--warn)}
+/* The EN/AF header button (js/lang.js, on since 2026-12-08). A small chip, not the 20px
+   link size: at 360px the full-size word pushed "Lv 1" onto two lines. Level and gems
+   never break inside; the xp bar is what gives way on a narrow phone. */
+.hud-level,.goldchip{white-space:nowrap}
+.link-btn.lang-btn{font-family:var(--font-num);font-size:13px;font-weight:700;letter-spacing:.5px;min-width:36px;min-height:44px;padding:4px 6px;line-height:1}
+@media (max-width:400px){
+  .hud-bar{min-width:0}          /* the bar may shrink to nothing ...       */
+  .chrome-right{gap:4px;min-width:0}   /* ... so these must be allowed to shrink too */
+  .hud{gap:6px;padding:6px 10px;min-width:0}
+  .chrome{gap:8px}               /* the badge never touches the Blipwork word */
+}
 
 /* ---------- hub Blip button (room build S1, 2026-08-08) ----------
    Replaces the old rectangular "tap to visit Blip" card entirely — a
