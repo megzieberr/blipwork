@@ -1,5 +1,5 @@
 /* Hub (chapter blocks), chapter (quest map, gated by open/closed) and results. */
-import { CHAPTERS, chapterById, questAccent, PASS, CQ_URL, DICE_CHAPTERS, FUNFUN_ENABLED, PAPERS_ENABLED, EXAM_CHAPTERS, examChapters, examChapterById } from "./config.js";
+import { CHAPTERS, chapterById, chapterGrade, questAccent, PASS, CQ_URL, DICE_CHAPTERS, FUNFUN_ENABLED, PAPERS_ENABLED, EXAM_CHAPTERS, examChapters, examChapterById } from "./config.js";
 /* LAZY CONTENT (fix day Build 6, 2026-09-06). This file used to import
    js/quests/index.js, js/quests/dice-pools.js, js/exam/index.js and three
    js/funfun/ modules at the top: 93 quest modules, 8 dice pools and every
@@ -194,7 +194,18 @@ const TABS = [
   // additionally gated on PAPERS_ENABLED, so it does not exist at all
   // until the edge functions are deployed and she has uploaded one.
   { id: "papers", label: "📄 Papers", sub: "Practice + past papers" },
+  // GR12 CLASSES (GR12-SETUP-SPEC.md R3, unit C5): two tabs only a Grade 12
+  // learner gets. A Grade 11 hub never lists them (renderHub picks the list).
+  { id: "g11", label: "Grade 11", sub: "All your Grade 11 rounds" },
+  { id: "xpapers", label: "📄 Exam Papers", sub: "Grade 12 papers and memos" },
 ];
+/* The tab ids a Grade 12 learner sees, in order (spec R3 / R4): no Exam
+   Focus and no Grade 11 Papers tab. Nothing is deleted for them, the two
+   tabs are simply not in this list. */
+const GR12_TAB_IDS = ["p1", "p2", "g11", "cgeo", "xpapers"];
+/* The Grade 12 paper tabs' own sub-lines (the Grade 11 ones name Grade 11
+   topics). Extend them as Grade 12 chapters are added. */
+const GR12_TAB_SUBS = { p1: "Sequences, inverses, logs", p2: "Trigonometry" };
 /* which chapters each paper tab lists, in the paper's own order (her ruling
    2026-10-16): Paper 1 runs algebra, patterns, functions, finance,
    probability; Paper 2 runs statistics, analytical, trig (general, graphs,
@@ -205,6 +216,18 @@ const PAPER_TABS = {
   p1: { paper: "Paper 1", order: ["exp", "eqn", "pat", "func", "finance", "prob"] },
   p2: { paper: "Paper 2", order: ["stats", "analytical", "gtrig", "tgraph", "trig", "meas"] },
 };
+/* GR12 CLASSES (C5): the Grade 12 paper tabs, Term 1 in her teaching
+   order. Later chapters append their ids here (calculus, finance and
+   counting on Paper 1; analytical, stats, trig graphs and 3D on Paper 2);
+   one left off still shows, after these, like PAPER_TABS above. */
+const PAPER_TABS_GR12 = {
+  p1: { paper: "Paper 1", order: ["seq12", "inv12", "log12"] },
+  p2: { paper: "Paper 2", order: ["trig12"] },
+};
+/* Is this learner on the Grade 12 layout? Their class comes from their own
+   state (mhq_get_state's `cohort`), never from the ?class= link. A play-
+   tester's row is Grade 12, so he lands here too. */
+export const isGr12 = app => !!(app && app.state && app.state.cohort === "gr12");
 let hubTab = "p1";                                      // remembered across hub visits
 
 function chapterCard(app, ch, open) {
@@ -274,6 +297,18 @@ function papersCard(app) {
   return card;
 }
 
+/* ---------------- HUB · Exam Papers tab (Grade 12 only, spec R3) ----------
+   A plain static card in the Papers card's shape. No fetch and no server
+   call: the Grade 12 papers arrive in 2027. */
+function examPapersCard() {
+  const card = el("div", "card pp-card xp-card");
+  card.innerHTML = `
+    <div class="ico">📄</div>
+    <h2>Exam Papers</h2>
+    <p>Your Grade 12 exam papers and memos will be added here in 2027.</p>`;
+  return card;
+}
+
 /* ---------------- HUB · Exam Focus tab (EXAM-FOCUS-PLAN.md, session 0;
    gating widened session E, 2026-08-21) ---------------- One card per
    ELIGIBLE chapter (examChapterEligible() above) — session 0 shipped
@@ -304,7 +339,8 @@ export function renderHub(app, host) {
   setTheme("#3aa0ff", "#3aa0ff"); // hub neutral = the system's own electric blue
   const name = ((app.state && app.state.student && app.state.student.name) || "").split(" ")[0];
   const head = el("div", "hub-head");
-  head.innerHTML = `<span class="eyebrow">Grade 11 Maths</span>
+  const gr12 = isGr12(app);   // GR12 CLASSES (C5): the learner's own class, from their state
+  head.innerHTML = `<span class="eyebrow">${gr12 ? "Grade 12 Maths" : "Grade 11 Maths"}</span>
     <div class="hub-head-row"><h1>Hi, ${name || "there"}&nbsp;👋</h1></div>
     <p class="muted small">Pick a chapter to practise.</p>`;
   host.appendChild(head);
@@ -363,13 +399,21 @@ export function renderHub(app, host) {
   // CHAPTERS, so Euclidean / Algebraic Expressions can never land here),
   // filtered by the chapter's `paper` field and sorted into PAPER_TABS'
   // paper order; ids not listed there keep their CHAPTERS order, after.
-  const byPaper = (t) => {
-    const tab = PAPER_TABS[t];
+  // GR12 CLASSES (C5): each grade's paper tabs list ONLY that grade's
+  // chapters (a missing `grade` is 11), so the Grade 12 shells can never
+  // reach a Grade 11 hub, and a Grade 12 learner's Paper 1 / Paper 2 hold
+  // only the new rounds.
+  const paperTabs = (t, grade) => {
+    const tab = (grade === 12 ? PAPER_TABS_GR12 : PAPER_TABS)[t];
     if (!tab) return [];
     const rank = ch => { const i = tab.order.indexOf(ch.id); return i < 0 ? tab.order.length : i; };
-    return CHAPTERS.map((ch, i) => [ch, i]).filter(x => x[0].paper === tab.paper)
+    return CHAPTERS.map((ch, i) => [ch, i]).filter(x => x[0].paper === tab.paper && chapterGrade(x[0]) === grade)
       .sort((a, b) => (rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(x => x[0]);
   };
+  const byPaper = (t) => paperTabs(t, gr12 ? 12 : 11);
+  // the Grade 12 learner's "Grade 11" tab: exactly the Grade 11 hub's Paper 1
+  // list, then its Paper 2 list, same cards, same progress
+  const grade11All = () => paperTabs("p1", 11).concat(paperTabs("p2", 11));
 
   // only show tabs that actually have chapters — except Circle Geo, which
   // isn't chapter-based and always shows (CQ-BRIDGE-PLAN.md Part 2); Exam
@@ -383,7 +427,10 @@ export function renderHub(app, host) {
   // its build flag alone — but its clause goes on the END: the
   // `t.id === "cgeo" || byPaper(t.id).length` prefix is kept byte-for-byte
   // because verify-store.html regex-checks that exact substring.
-  const tabs = TABS.filter(t => t.id === "cgeo" || byPaper(t.id).length || (t.id === "exam" && examChapters().some(ch => examChapterEligible(app, ch))) || (t.id === "papers" && PAPERS_ENABLED));
+  // GR12 CLASSES (C5): a Grade 12 learner gets GR12_TAB_IDS, always all
+  // five; the Grade 11 line below is today's, untouched.
+  const tabs = gr12 ? GR12_TAB_IDS.map(id => TABS.find(t => t.id === id)).map(t => GR12_TAB_SUBS[t.id] ? { ...t, sub: GR12_TAB_SUBS[t.id] } : t)
+    : TABS.filter(t => t.id === "cgeo" || byPaper(t.id).length || (t.id === "exam" && examChapters().some(ch => examChapterEligible(app, ch))) || (t.id === "papers" && PAPERS_ENABLED));
   if (!tabs.some(t => t.id === hubTab)) hubTab = tabs[0] ? tabs[0].id : "p1";
 
   const tabbar = el("div", "hub-tabs");
@@ -392,6 +439,9 @@ export function renderHub(app, host) {
     clear(cards);
     if (hubTab === "cgeo") { cards.appendChild(circleGeoCard(app)); return; }
     if (hubTab === "papers") { cards.appendChild(papersCard(app)); return; }
+    // GR12 CLASSES (C5): the two Grade 12 only tabs
+    if (hubTab === "xpapers") { cards.appendChild(examPapersCard()); return; }
+    if (hubTab === "g11") { grade11All().forEach(ch => cards.appendChild(chapterCard(app, ch, open))); return; }
     // EXAM-ONLY CHAPTERS (2026-08-22): examChapters() = CHAPTERS + the
     // exam-only list, so Euclidean shows HERE and only here. byPaper()
     // below still reads CHAPTERS, so it can never reach a Paper 1 or

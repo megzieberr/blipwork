@@ -12,7 +12,7 @@ import { closeActiveTour } from "./companion/tour.js";
 import { renderGallery } from "./gallery.js";
 import { registerServiceWorker } from "./pwa.js";
 import { mountFeedback } from "./feedback.js";
-import { onLangChange, mountLangToggle } from "./lang.js";   // core: runs the ?lang= override at startup (AFRIKAANS-PLAN.md, S1)
+import { onLangChange, mountLangToggle, setEnglishOnly } from "./lang.js";   // core: runs the ?lang= override at startup (AFRIKAANS-PLAN.md, S1)
 
 const app = {
   root: null, state: null, screen: "login", params: {},
@@ -30,8 +30,13 @@ const app = {
   async refresh() {
     const s = getSession();
     if (!s) return false;
-    try { const r = await api.getState(s.username, s.password); if (!r || !r.ok) return false; this.state = r; return true; }
+    let r;
+    try { r = await api.getState(s.username, s.password); if (!r || !r.ok) return false; this.state = r; }
     catch { return false; }
+    // GR12 CLASSES (R10): a reload has started, so keep the caller waiting
+    // rather than draw one screen in the wrong language first.
+    if (classLanguage(r)) return new Promise(() => {});
+    return true;
   },
 
   // Room tutorial fix (session 6, 2026-08-21): the tour overlay mounts on
@@ -120,8 +125,29 @@ function chrome(app) {
   c.querySelector(".hud").addEventListener("click", () => app.go("blip"));
   c.querySelector(".logout").addEventListener("click", () => app.logout());
   // EN/AF button (js/lang.js): on since 2026-12-08 (her "show it"); draws nothing if SHOW_TOGGLE is false.
-  mountLangToggle(c.querySelector(".chrome-right"), c.querySelector(".logout"));
+  // GR12 CLASSES (R10, her ruling 12 Dec 2026): never drawn for a Grade 12 learner.
+  if (app.state.cohort !== "gr12") mountLangToggle(c.querySelector(".chrome-right"), c.querySelector(".logout"));
   return c;
+}
+
+/* GR12 CLASSES (GR12-SETUP-SPEC.md R10): English only for Grade 12. Runs on
+   every learner state. A Grade 12 state turns the device's English-only
+   flag on (js/lang.js); if this page load already resolved its chapter names
+   in Afrikaans, the page reloads ONCE so js/config.js resolves them again
+   in English. Two locks make a reload loop impossible: setEnglishOnly()
+   only asks for a reload when the flag is really stored (so the next load
+   reads English), and a per-tab sessionStorage mark allows one reload at
+   most. A Grade 11 state clears the flag and never reloads. Returns true
+   when a reload has started. */
+const RELOAD_MARK = "mhq.enOnlyReload";
+function classLanguage(state) {
+  if (!setEnglishOnly(!!state && state.cohort === "gr12")) return false;
+  try {
+    if (sessionStorage.getItem(RELOAD_MARK) === "1") return false;
+    sessionStorage.setItem(RELOAD_MARK, "1");
+  } catch { return false; }
+  location.reload();
+  return true;
 }
 
 /* A language flip redraws the CURRENT screen through go(), the one choke

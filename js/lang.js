@@ -38,10 +38,24 @@ const KEY = "mhq.lang";
 const norm = (l) => (l === "af" ? "af" : "en");
 const listeners = new Set();
 
+/* GR12 CLASSES (GR12-SETUP-SPEC.md R10, her ruling 12 Dec 2026): the EN/AF
+   button is OFF for Grade 12, and a Grade 12 learner sees English
+   everywhere, the Grade 11 tab included. Chapter names are resolved when
+   js/config.js loads, which is before any learner state arrives, so the
+   class has to be known HERE, at load. This device-level flag says "the
+   last learner state on this phone was Grade 12": js/app.js sets it on a
+   Grade 12 state and clears it on a Grade 11 one (setEnglishOnly below).
+   While it is set, this file reads "en" whatever mhq.lang or ?lang= says.
+   mhq.lang itself is never overwritten, so a Grade 11 learner who logs in
+   later on the same phone gets their own stored choice back. */
+const EN_ONLY_KEY = "mhq.enOnly";
+const readEnOnly = () => { try { return localStorage.getItem(EN_ONLY_KEY) === "1"; } catch { return false; } };
+
 let LANG = (() => {
   /* admin.html is always English and never writes mhq.lang: a phone that remembers ?lang=af
      would save Afrikaans titles into assignments and push text (audit finding E, 2026-10-18). */
   try { if (/\/admin\.html$/.test(location.pathname)) return "en"; } catch { /* no location (not a page) */ }
+  if (readEnOnly()) return "en";   // GR12 CLASSES: a Grade 12 phone is English only
   let fromUrl = null;
   try { fromUrl = new URLSearchParams(location.search).get("lang"); } catch { /* no location (not a page) */ }
   if (fromUrl === "en" || fromUrl === "af") {
@@ -64,6 +78,23 @@ export function setLang(l) {
   listeners.forEach(fn => {
     try { fn(LANG); } catch (e) { console.warn("onLangChange listener failed", e); }
   });
+}
+
+/* GR12 CLASSES (R10): called by js/app.js with every learner state.
+   on = true (a Grade 12 state): remembers English-only for this device and
+   answers whether the page must RELOAD once, which is only when this load
+   already resolved its maths strings in Afrikaans. It answers false when the
+   flag could not be stored (private mode): a reload would then come back in
+   Afrikaans and ask again, so it never reloads without the flag in place.
+   on = false (a Grade 11 state): clears the flag; nothing reloads, the
+   learner's stored choice applies again from the next app load. */
+export function setEnglishOnly(on) {
+  if (!on) {
+    try { localStorage.removeItem(EN_ONLY_KEY); } catch { /* private mode */ }
+    return false;
+  }
+  try { localStorage.setItem(EN_ONLY_KEY, "1"); } catch { /* private mode */ }
+  return LANG !== "en" && readEnOnly();
 }
 
 /* Returns the unsubscribe. */

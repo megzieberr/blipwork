@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two classes · verification</title>
+<link rel="stylesheet" href="./css/styles.css">
+<style>
+  body{font-family:"JetBrains Mono",monospace;padding:24px;max-width:1100px;margin:0 auto}
+  #banner{font-weight:700;font-size:18px;padding:14px 18px;border-radius:14px;margin:14px 0 22px;border:1px solid var(--brd)}
+  #banner.pass{background:var(--good-bg);color:var(--good)} #banner.fail{background:var(--bad-bg);color:var(--bad)}
+  pre{white-space:pre-wrap;font-size:12px;color:var(--muted);background:rgba(255,255,255,.03);padding:12px;border-radius:10px;border:1px solid var(--brd)}
+  h2{font-size:15px;margin:22px 0 10px}
+  ul.fails{list-style:none;font-size:12px;line-height:1.6;color:var(--bad);margin-top:8px}
+  #frame{width:375px;height:812px;border:1px solid var(--brd);border-radius:10px;background:#070b16}
+</style>
+</head>
+<body>
+<h1 style="font-family:'Space Grotesk',sans-serif">Two classes · verification</h1>
+<p class="muted small">GR12-SETUP-SPEC.md unit C5 (12 Dec 2026): the learner's hub for two classes. This page drives
+  the REAL <code>index.html?local=1</code> in a 375 px iframe as the local fixtures (Grade 11, Grade 12, the
+  play-tester) and reads the hub back: tab ids, the chapter ids on every tab, the eyebrow, the EN/AF chip, the
+  Exam Papers card, and English-only for Grade 12 even when the phone has Afrikaans stored. It adds its own
+  learners (tagged with a random token) and never clears anything else. Expected Grade 11 lists were captured
+  from the code BEFORE unit C5 changed it.</p>
+<div id="banner">running…</div>
+
+<h2>1 · config: the four Grade 12 shells</h2>
+<pre id="cfg">…</pre>
+<h2>2 · Grade 11 learner: exactly today's hub</h2>
+<pre id="g11">…</pre>
+<h2>3 · Grade 12 learner: five tabs, English, no chip</h2>
+<pre id="g12">…</pre>
+<h2>4 · Grade 12 with Afrikaans stored: one reload, then English</h2>
+<pre id="af">…</pre>
+<h2>5 · the play-tester: Grade 12 layout</h2>
+<pre id="tester">…</pre>
+<h2>6 · moved to Grade 12: Grade 11 progress still shows</h2>
+<pre id="move">…</pre>
+
+<h2>failures</h2>
+<ul class="fails" id="failList"></ul>
+
+<iframe id="frame" title="learner app under test"></iframe>
+
+<script type="module">
+import { LocalBackend as B } from "./js/local-backend.js";
+import { CHAPTERS, chapterGrade, chaptersFor } from "./js/config.js";
+
+let total = 0, passed = 0; const fails = [];
+const tick = (cond, label) => { total++; if (cond) passed++; else fails.push(label); return cond; };
+const out = (id, lines) => { document.getElementById(id).textContent = lines.join("\n"); };
+const J = JSON.stringify;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const waitFor = async (fn, ms = 6000) => { const t0 = Date.now(); for (;;) { let v; try { v = fn(); } catch { v = null; } if (v) return v; if (Date.now() - t0 > ms) return null; await sleep(25); } };
+const same = (a, b) => J(a) === J(b);
+
+/* the Grade 11 hub, captured from the unedited code (HEAD b06568f, fixture
+   lerato_test, ?local=1) before unit C5 touched js/screens.js */
+const BASE_TABS = ["p1", "p2", "exam", "cgeo", "papers"];
+const BASE = {
+  p1: ["exp", "eqn", "pat", "func", "finance", "prob"],
+  p2: ["stats", "analytical", "gtrig", "tgraph", "trig", "meas"],
+  exam: ["algx", "exp", "eqn", "func", "tgraph", "gtrig", "euclid"],
+};
+const GR12_TABS = ["p1", "p2", "g11", "cgeo", "xpapers"];
+const LABEL_TO_ID = { "Paper 1": "p1", "Paper 2": "p2", "📝 Exam Focus": "exam", "⭕ Circle Geo": "cgeo",
+  "📄 Papers": "papers", "Grade 11": "g11", "📄 Exam Papers": "xpapers" };
+const XP_TEXT = "Your Grade 12 exam papers and memos will be added here in 2027.";
+
+const ADMIN = "admin", PW = "pw12";
+const TOK = Math.random().toString(36).slice(2, 8);
+await B.adminLogin(ADMIN);   // runs the local seed
+
+/* ============================================================
+   1 · config
+   ============================================================ */
+{
+  const lines = [];
+  const want = { seq12: "Paper 1", inv12: "Paper 1", log12: "Paper 1", trig12: "Paper 2" };
+  const shells = CHAPTERS.filter(c => chapterGrade(c) === 12);
+  tick(same(shells.map(c => c.id), Object.keys(want)), `the Grade 12 chapters are exactly seq12, inv12, log12, trig12, got ${J(shells.map(c => c.id))}`);
+  shells.forEach(c => {
+    tick(c.grade === 12 && c.open === true && Array.isArray(c.quests), `${c.id}: grade 12, open, has a quests array`);
+    tick(c.paper === want[c.id], `${c.id} sits on ${want[c.id]}, got ${c.paper}`);
+    tick(typeof c.name === "string" && typeof c.blurb === "string" && c.name && c.blurb, `${c.id}: plain English name and blurb`);
+    tick(!/\u2014/.test(c.name + c.blurb), `${c.id}: no em-dash in its text`);
+    tick(/^#[0-9a-f]{6}$/i.test(c.signature) && !!c.icon, `${c.id}: a palette colour and an icon`);
+    lines.push(`${c.id.padEnd(7)} ${c.paper}  ${c.icon}  ${c.signature}  "${c.name}"  rounds: ${c.quests.length}`);
+  });
+  const p1 = shells.filter(c => c.paper === "Paper 1");
+  tick(p1.every((c, i) => i === 0 || c.signature !== p1[i - 1].signature), "no two neighbouring Grade 12 chapters share a colour family");
+  tick(chaptersFor(11).length === CHAPTERS.length - 4 && chaptersFor(11).every(c => c.grade === undefined), "chaptersFor(11) is every chapter without a grade (the twelve Grade 11 ones)");
+  tick(new Set(CHAPTERS.map(c => c.id)).size === CHAPTERS.length, "chapter ids stay unique");
+  out("cfg", lines);
+}
+
+/* ---------------- the real app in the frame ---------------- */
+const frame = document.getElementById("frame");
+let W = null, D = null, APP = null, loads = 0;
+frame.addEventListener("load", () => { loads++; });
+
+async function boot(username, password, opts = {}) {
+  localStorage.setItem("mhq.session", JSON.stringify({ username, password }));
+  localStorage.setItem("mhq.forceLocal", "1");
+  if (opts.lang) localStorage.setItem("mhq.lang", opts.lang); else localStorage.removeItem("mhq.lang");
+  if (opts.freshDevice) { localStorage.removeItem("mhq.enOnly"); sessionStorage.removeItem("mhq.enOnlyReload"); }
+  loads = 0;
+  await new Promise(res => { frame.addEventListener("load", res, { once: true }); frame.src = "./index.html?local=1&t=" + Date.now(); });
+  // (a reload, if one comes, swaps contentWindow; the old window never leaves "login")
+  APP = await waitFor(() => { const w = frame.contentWindow; const a = w && w.__APP__; return a && a.state && a.screen !== "login" && a.state.student && a.state.student.username === username && a; }, 15000);
+  W = frame.contentWindow; D = frame.contentDocument;
+  return APP;
+}
+/* the hub as the learner sees it: tab ids in order, and per tab the chapter ids
+   of its cards (names read off the cards and resolved through the FRAME's own
+   config, which is the copy the app drew from) */
+async function readHub() {
+  APP.go("hub");
+  await sleep(60);
+  const cfg = await W.eval('import("./js/config.js")');
+  const nameToId = n => (cfg.CHAPTERS.concat(cfg.EXAM_ONLY_CHAPTERS).find(c => c.name === n) || {}).id || ("?" + n);
+  const tabEls = [...D.querySelectorAll("#app .hub-tab")];
+  const tabs = tabEls.map(b => LABEL_TO_ID[b.childNodes[0].textContent.trim()] || ("?" + b.childNodes[0].textContent.trim()));
+  const per = {}, names = {}, text = {};
+  for (let i = 0; i < tabEls.length; i++) {
+    D.querySelectorAll("#app .hub-tab")[i].click();
+    await sleep(30);
+    const h2s = [...D.querySelectorAll("#app .chapter-cards .ch-card h2")].map(h => { const c = h.cloneNode(true); c.querySelectorAll(".pill").forEach(p => p.remove()); return c.textContent.trim(); });
+    names[tabs[i]] = h2s;
+    per[tabs[i]] = h2s.map(nameToId);
+    text[tabs[i]] = (D.querySelector("#app .chapter-cards") || {}).innerText || "";
+  }
+  const chip = D.querySelector(".chrome .lang-btn");
+  return {
+    tabs, per, names, text, cfg,
+    eyebrow: (D.querySelector("#app .hub-head .eyebrow") || {}).textContent,
+    chip: chip ? chip.textContent : null,
+    subs: tabEls.map(b => (b.querySelector(".ht-sub") || {}).textContent),
+    tabsWide: tabEls.every(b => b.getBoundingClientRect().right <= D.documentElement.clientWidth + 0.5),
+  };
+}
+const gradeOf = (cfg, id) => { const c = cfg.CHAPTERS.find(x => x.id === id); return c ? cfg.chapterGrade(c) : null; };
+
+/* ============================================================
+   2 · Grade 11 learner (fixture lerato_test), a fresh device, English
+   ============================================================ */
+{
+  const lines = [];
+  tick(!!(await boot("lerato_test", "demo1234", { freshDevice: true })), "Grade 11 fixture boots into the app");
+  const h = await readHub();
+  tick(APP.state.cohort === "gr11", `Grade 11 fixture's state says cohort gr11, got ${APP.state.cohort}`);
+  tick(same(h.tabs, BASE_TABS), `Grade 11 tab ids are exactly the baseline ${J(BASE_TABS)}, got ${J(h.tabs)}`);
+  for (const t of ["p1", "p2", "exam"]) tick(same(h.per[t], BASE[t]), `Grade 11 tab ${t} lists exactly the baseline ${J(BASE[t])}, got ${J(h.per[t])}`);
+  tick(/Open Circle Quest/.test(h.text.cgeo || ""), "the Circle Geo tab still draws its card");
+  const all12 = Object.values(h.per).flat().filter(id => gradeOf(h.cfg, id) === 12);
+  tick(all12.length === 0, `no Grade 12 chapter anywhere in the Grade 11 hub, found ${J(all12)}`);
+  tick(!/Sequences and Series|Inverse Functions|Log Laws/.test(Object.values(h.text).join("\n")), "no Grade 12 chapter name in any Grade 11 tab's text");
+  tick(h.eyebrow === "Grade 11 Maths", `Grade 11 eyebrow unchanged, got "${h.eyebrow}"`);
+  tick(h.chip === "AF", `the EN/AF chip is drawn for Grade 11 (reads AF on an English device), got ${J(h.chip)}`);
+  tick(!h.tabs.includes("g11") && !h.tabs.includes("xpapers"), "no Grade 11 learner ever gets the g11 or Exam Papers tab");
+  tick(localStorage.getItem("mhq.enOnly") === null, "a Grade 11 state leaves the English-only flag off");
+  lines.push(`tabs: ${J(h.tabs)}`, ...["p1", "p2", "exam"].map(t => `  ${t}: ${J(h.per[t])}`), `eyebrow: ${h.eyebrow} · chip: ${h.chip}`);
+  out("g11", lines);
+}
+
+/* ============================================================
+   3 · Grade 12 learner (fixture naledi_test), English stored
+   ============================================================ */
+let grade11Order = BASE.p1.concat(BASE.p2);
+{
+  const lines = [];
+  tick(!!(await boot("naledi_test", "demo1234", { freshDevice: true })), "Grade 12 fixture boots into the app");
+  await sleep(300);
+  tick(loads === 1, `an English Grade 12 device never reloads, saw ${loads} loads`);
+  const h = await readHub();
+  tick(APP.state.cohort === "gr12", `Grade 12 fixture's state says cohort gr12, got ${APP.state.cohort}`);
+  tick(same(h.tabs, GR12_TABS), `Grade 12 tab ids are exactly ${J(GR12_TABS)}, got ${J(h.tabs)}`);
+  tick(same(h.per.p1, ["seq12", "inv12", "log12"]), `Grade 12 Paper 1 = seq12, inv12, log12, got ${J(h.per.p1)}`);
+  tick(same(h.per.p2, ["trig12"]), `Grade 12 Paper 2 = trig12, got ${J(h.per.p2)}`);
+  tick(same(h.per.g11, grade11Order), `the Grade 11 tab = the Grade 11 Paper 1 list then its Paper 2 list, got ${J(h.per.g11)}`);
+  tick(!h.tabs.includes("exam") && !h.tabs.includes("papers"), "no Exam Focus and no Papers tab for Grade 12");
+  tick((h.text.xpapers || "").includes("Exam Papers") && (h.text.xpapers || "").includes(XP_TEXT), `the Exam Papers card reads "${XP_TEXT}"`);
+  tick(h.eyebrow === "Grade 12 Maths", `Grade 12 eyebrow, got "${h.eyebrow}"`);
+  tick(h.chip === null, "NO EN/AF chip for Grade 12");
+  tick(/Opening soon/.test(h.text.p1) && /Opening soon/.test(h.text.p2), "the empty shells show the existing Opening soon card");
+  tick(h.tabsWide, "every Grade 12 tab fits inside the 375 px screen");
+  tick(localStorage.getItem("mhq.enOnly") === "1", "a Grade 12 state switches the device to English only");
+  // every empty shell opens without a crash: heading drawn, the no-rounds line shown
+  for (const id of ["seq12", "inv12", "log12", "trig12"]) {
+    APP.go("chapter", { chapterId: id });
+    await sleep(30);
+    const head = (D.querySelector("#app .chap-head .eyebrow") || {}).textContent || "";
+    tick(APP.screen === "chapter" && head.includes(h.cfg.chapterById(id).name) && /No quests open yet/.test(D.querySelector("#app .view").innerText), `opening the empty ${id} shell shows its heading and the no-rounds line`);
+  }
+  lines.push(`tabs: ${J(h.tabs)}  subs: ${J(h.subs)}`, ...GR12_TABS.slice(0, 3).map(t => `  ${t}: ${J(h.per[t])}`), `xpapers: ${J((h.text.xpapers || "").trim())}`, `eyebrow: ${h.eyebrow} · chip: ${h.chip}`);
+  out("g12", lines);
+}
+
+/* ============================================================
+   4 · Grade 12 on a phone with Afrikaans stored, never seen Grade 12 before
+   ============================================================ */
+{
+  const lines = [];
+  const errs = [];
+  tick(!!(await boot("naledi_test", "demo1234", { lang: "af", freshDevice: true })), "Grade 12 fixture boots with mhq.lang = af");
+  W.addEventListener("error", e => errs.push(String(e.message)));
+  await sleep(1500);                                // room for a second reload, if there were one
+  tick(loads === 2, `exactly ONE reload (two loads), saw ${loads}`);
+  const settled = await waitFor(() => frame.contentWindow.__APP__ && frame.contentWindow.__APP__.state, 3000);
+  tick(!!settled, "the page settles with the learner's state");
+  const h = await readHub();
+  const lang = await W.eval('import("./js/lang.js")');
+  tick(lang.getLang() === "en", `the app runs in English, got ${lang.getLang()}`);
+  const en = { stats: "Statistics", prob: "Probability", func: "Functions", meas: "Measurement" };
+  tick(Object.entries(en).every(([id, n]) => h.cfg.chapterById(id).name === n), "the Grade 11 chapter names resolved in English");
+  tick(h.names.g11.includes("Statistics") && !h.names.g11.includes("Statistiek"), `the Grade 11 tab shows English names, got ${J(h.names.g11.slice(0, 4))}`);
+  tick(same(h.per.g11, grade11Order), "the Grade 11 tab still lists every Grade 11 chapter in order");
+  tick(h.chip === null, "no EN/AF chip");
+  tick(localStorage.getItem("mhq.lang") === "af", "the stored mhq.lang is left as it was (a Grade 11 learner on this phone gets it back)");
+  const before = loads; await sleep(800);
+  tick(loads === before, "no further reloads: the page has settled");
+  tick(errs.length === 0, `no page errors, got ${J(errs)}`);
+  lines.push(`loads: ${loads} · lang: ${lang.getLang()} · stored mhq.lang: ${localStorage.getItem("mhq.lang")} · enOnly: ${localStorage.getItem("mhq.enOnly")}`, `g11 names: ${J(h.names.g11)}`);
+
+  // now a Grade 11 learner logs in on this same phone
+  await boot("lerato_test", "demo1234", { lang: "af" });
+  await sleep(300);
+  let g = await readHub();
+  tick(loads === 1, `a Grade 11 learner on that phone never reloads, saw ${loads}`);
+  tick(g.chip !== null, "the chip is back for the Grade 11 learner");
+  tick(localStorage.getItem("mhq.enOnly") === null, "the Grade 11 state cleared the English-only flag");
+  await boot("lerato_test", "demo1234", { lang: "af" });
+  g = await readHub();
+  tick(g.chip === "EN" && g.cfg.chapterById("stats").name === "Statistiek", `next app load: the Grade 11 learner's stored Afrikaans is back (chip ${g.chip}, stats = ${g.cfg.chapterById("stats").name})`);
+  tick(same(g.per.p1, BASE.p1) && same(g.per.p2, BASE.p2), "Grade 11 in Afrikaans: the same chapter lists");
+  lines.push(`then Grade 11 on the same phone: chip ${g.chip}, stats = "${g.cfg.chapterById("stats").name}"`);
+  localStorage.removeItem("mhq.lang");
+  out("af", lines);
+}
+
+/* ============================================================
+   5 · the play-tester: our own hidden tester row, Grade 12 layout
+   ============================================================ */
+{
+  const lines = [];
+  const T = `verify_cls_t_${TOK}`;
+  tick((await B.signup(T, "Tester Row", PW)).ok === true, "setup: a tester row");
+  // the local store's own row, flipped to what the play-tester row is on live
+  const st = JSON.parse(localStorage.getItem("mhq.students"));
+  const row = Object.values(st).find(s => s.username === T);
+  Object.assign(row, { hidden: true, tester: true, cohort: "gr12" });
+  localStorage.setItem("mhq.students", JSON.stringify(st));
+  tick(!!(await boot(T, PW, { freshDevice: true })), "the tester boots");
+  const h = await readHub();
+  tick(APP.state.tester === true && APP.state.cohort === "gr12", "the tester's state: tester true, cohort gr12");
+  tick(same(h.tabs, GR12_TABS), `the tester gets the Grade 12 tabs, got ${J(h.tabs)}`);
+  tick(same(h.per.p1, ["seq12", "inv12", "log12"]) && same(h.per.p2, ["trig12"]) && same(h.per.g11, grade11Order), "the tester's tabs list the same chapters");
+  tick(h.eyebrow === "Grade 12 Maths" && h.chip === null, "Grade 12 eyebrow and no chip for the tester");
+  lines.push(`tabs: ${J(h.tabs)} · eyebrow: ${h.eyebrow} · chip: ${h.chip}`);
+  out("tester", lines);
+}
+
+/* ============================================================
+   6 · progress made in Grade 11 survives the move to Grade 12
+   ============================================================ */
+{
+  const lines = [];
+  const M = `verify_cls_m_${TOK}`;
+  tick((await B.signup(M, "Mover Row", PW)).ok === true, "setup: a Grade 11 learner");
+  const r = await B.submitQuest(M, PW, "q2", { score: 0.9, xp: 100 });
+  tick(r && r.ok !== false, "setup: the learner passes Statistics round q2 while in Grade 11");
+  const s0 = await B.getState(M, PW);
+  tick(s0.cohort === "gr11" && s0.progress.q2 && s0.progress.q2.passed, "before the move: Grade 11, q2 passed");
+  const mv = await B.adminSetCohort(ADMIN, s0.student.id, "gr12");
+  tick(mv.ok && mv.moved === true, `adminSetCohort moved the learner, got ${J(mv)}`);
+  tick(!!(await boot(M, PW, { freshDevice: true })), "the moved learner boots");
+  const h = await readHub();
+  tick(APP.state.cohort === "gr12" && APP.state.progress.q2 && APP.state.progress.q2.passed, "after the move: Grade 12, q2 still passed");
+  tick(same(h.tabs, GR12_TABS), "the moved learner gets the Grade 12 tabs");
+  D.querySelectorAll("#app .hub-tab")[GR12_TABS.indexOf("g11")].click();
+  await sleep(30);
+  const stats = [...D.querySelectorAll("#app .chapter-cards .ch-card")].find(c => /Statistics/.test(c.querySelector("h2").textContent));
+  const meta = stats ? stats.querySelector(".ch-meta .num").textContent : "";
+  tick(/^1 \/ \d+ done$/.test(meta), `the Grade 11 tab's Statistics card shows the progress, got "${meta}"`);
+  lines.push(`moved: ${J(mv)}`, `Grade 11 tab, Statistics: ${meta}`);
+  out("move", lines);
+}
+
+/* tidy: leave the device as a fresh Grade 11 English one */
+localStorage.removeItem("mhq.session");
+localStorage.removeItem("mhq.enOnly");
+sessionStorage.removeItem("mhq.enOnlyReload");
+frame.src = "about:blank";
+
+/* ---------------- banner ---------------- */
+const banner = document.getElementById("banner");
+if (!fails.length) { banner.textContent = `✓ ALL GOOD: ${passed}/${total} checks passed`; banner.className = "pass"; }
+else {
+  banner.textContent = `✗ ${fails.length} check(s) failed: ${passed}/${total} checks passed`; banner.className = "fail";
+  const ul = document.getElementById("failList");
+  fails.forEach(f => { const li = document.createElement("li"); li.textContent = "✗ " + f; ul.appendChild(li); });
+}
+</script>
+</body>
+</html>

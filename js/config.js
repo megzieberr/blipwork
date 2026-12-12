@@ -230,7 +230,50 @@ export const CHAPTERS = [
       { id: "gt13", n: 13, title: L("Undefined values", "Ongedefinieerde waardes"), blurb: L("Which terms must be equated to zero.", "Watter terme aan nul gelykgestel moet word."), built: true },
     ],
   },
+  /* ---- GRADE 12 (GR12-SETUP-SPEC.md R3, unit C5, 12 Dec 2026) ----
+     Four chapter SHELLS, Term 1, her teaching order. `grade: 12` keeps them
+     off every Grade 11 list (chaptersFor() below, and the hub's byPaper()
+     filter); a chapter with no `grade` is Grade 11. Plain English strings,
+     no L() twin: the EN/AF button is off for Grade 12 (her ruling, 12 Dec).
+     `quests: []` until the round workers add rounds (spec R11); a shell
+     with nothing open shows the hub's own "Opening soon" card.
+     Colours: no PALETTE entry is free, so each shell borrows the family of
+     the Grade 11 chapter it grows out of, and no two Grade 12 neighbours
+     share one: Sequences = gold (Number Patterns), Inverse Functions =
+     blue (Functions), Log Laws = fuchsia (Exponents), Trigonometry =
+     violet (General Trig). */
+  {
+    id: "seq12", name: "Sequences and Series", paper: "Paper 1", icon: "Σ", term: "term1", grade: 12,
+    signature: PALETTE.gold, open: true,
+    blurb: "Arithmetic and geometric sequences, sigma notation and the sum of a series.",
+    quests: [],
+  },
+  {
+    id: "inv12", name: "Inverse Functions", paper: "Paper 1", icon: "f⁻¹", term: "term1", grade: 12,
+    signature: PALETTE.blue, open: true,
+    blurb: "Swap x and y: the inverse, its graph in the line y = x, and when it is a function.",
+    quests: [],
+  },
+  {
+    id: "log12", name: "Log Laws", paper: "Paper 1", icon: "log", term: "term1", grade: 12,
+    signature: PALETTE.fuchsia, open: true,
+    blurb: "A log is an exponent: the definition, the laws, and solving with them.",
+    quests: [],
+  },
+  {
+    id: "trig12", name: "Trigonometry", paper: "Paper 2", icon: "θ", term: "term1", grade: 12,
+    signature: PALETTE.violet, open: true,
+    blurb: "Compound and double angles, identities and general solutions.",
+    quests: [],
+  },
 ];
+
+/* GR12 CLASSES (C5): which grade a chapter belongs to (a missing `grade`
+   means 11), and the chapters of one grade in CHAPTERS order. Learner-side
+   lists use these so a Grade 11 learner never sees or counts a Grade 12
+   shell. */
+export function chapterGrade(ch) { return (ch && ch.grade) === 12 ? 12 : 11; }
+export function chaptersFor(grade) { return CHAPTERS.filter(ch => chapterGrade(ch) === grade); }
 
 /* ============================================================
    EXAM-FOCUS-ONLY CHAPTERS (her ruling, morning of 2026-08-22 —
