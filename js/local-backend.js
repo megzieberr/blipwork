@@ -516,9 +516,19 @@ const VALID_SLOTS = ["hat", "ears", "glasses", "wings", "arms", "back", "effects
    REST; the local mirror has no second database to model, so it keeps the
    fake total on the same row. See collectCq() below and __BLIP_DEV__
    .setCqTotal() for the verify-store round-trip. */
+/* GR12 CLASSES (2026-12-12, GR12-SETUP-SPEC.md C3): every fixture carries a
+   class (`cohort`, mirrors students.cohort) and the play-tester flag
+   (`tester`, mirrors students.tester). Thabo and Lerato are Grade 11, as
+   before. Naledi is the Grade 12 learner (linked to a fake CQ total so
+   Collect works on the Grade 12 layout too). Tester Test mirrors the
+   play-tester row: hidden from BOTH pickers, Grade 12 layout, no password
+   yet, so the classic ?u=1 form's needsReset -> setPassword path is
+   exercisable offline. */
 const FAKE_ROSTER = [
-  { username: "thabo_test", display_name: "Thabo Test", password: null, cq_name: null, cq_total: 0 },
-  { username: "lerato_test", display_name: "Lerato Test", password: "demo1234", cq_name: "Lerato Test", cq_total: 250 },
+  { username: "thabo_test", display_name: "Thabo Test", password: null, cq_name: null, cq_total: 0, cohort: "gr11" },
+  { username: "lerato_test", display_name: "Lerato Test", password: "demo1234", cq_name: "Lerato Test", cq_total: 250, cohort: "gr11" },
+  { username: "naledi_test", display_name: "Naledi Test", password: "demo1234", cq_name: "Naledi Test", cq_total: 180, cohort: "gr12" },
+  { username: "tester_test", display_name: "Tester Test", password: null, cq_name: null, cq_total: 0, cohort: "gr12", hidden: true, tester: true },
 ];
 const CQ_RATE = 30; // mirrors app_config.cq_rate's seeded value (migration-cq-bridge.sql)
 
@@ -607,17 +617,41 @@ function questChapterId(questId) {
   for (const ch of CHAPTERS) if ((ch.quests || []).some(q => q.id === questId)) return ch.id;
   return null;
 }
-function activeAssignment() { return read(LS.meta, {}).assignment || null; }
+/* GR12 CLASSES (2026-12-12): mirrors _mhq_cohort(). "gr12" (any case, any
+   padding) is Grade 12; anything else, missing included, is Grade 11. */
+function normCohort(p) { return String(p ?? "").trim().toLowerCase() === "gr12" ? "gr12" : "gr11"; }
+/* Which grade a ROUND belongs to: its chapter's `grade` field in js/config.js
+   (added with the Grade 12 chapter shells). A missing `grade`, or a round in
+   no chapter, means Grade 11. */
+function questGrade(questId) {
+  for (const ch of CHAPTERS) if ((ch.quests || []).some(q => q.id === questId)) return ch.grade === 12 ? 12 : 11;
+  return 11;
+}
+/* One homework slot per class (mirrors assignments.cohort + the
+   one-active-per-cohort index). meta.assignment STAYS the Grade 11 slot,
+   exactly where it always was (verify pages read it); Grade 12 lives beside
+   it in meta.assignment_gr12. */
+function assignmentSlot(cohort) { return normCohort(cohort) === "gr12" ? "assignment_gr12" : "assignment"; }
+function activeAssignment(cohort = "gr11") { return read(LS.meta, {})[assignmentSlot(cohort)] || null; }
 /* Identity of one assignment, used as the box-grant key. Includes the day it
    was set, so re-assigning the same quest next week is a NEW assignment and
    legitimately earns a second box — matching the server, where a fresh row
-   means a fresh assignment_id. */
-function assignmentKey(a) { return a ? `${a.quest_id}@${a.assigned_on}` : null; }
+   means a fresh assignment_id.
+   GR12 CLASSES: a Grade 12 assignment's key also carries its class, so the
+   same quest set for both classes on the same day stays two assignments (two
+   rows on the server). The Grade 11 key is unchanged, so every grant already
+   stored in a browser still matches. */
+function assignmentKey(a) {
+  if (!a) return null;
+  return normCohort(a.cohort) === "gr12" ? `${a.quest_id}@${a.assigned_on}@gr12` : `${a.quest_id}@${a.assigned_on}`;
+}
 /* Mirrors mhq_get_state's `assignment` key. `done` reads the grant, NOT
    progress.passed — passed stays true forever once earned, so it cannot say
-   whether THIS assignment was completed. */
-function assignmentView(rec) {
-  const a = activeAssignment();
+   whether THIS assignment was completed.
+   GR12 CLASSES: reads the slot of the record's own class; with no record
+   (the admin views) the class is passed in, Grade 11 when left out. */
+function assignmentView(rec, cohort) {
+  const a = activeAssignment(cohort !== undefined ? cohort : normCohort(rec && rec.cohort));
   if (!a || !a.quest_id) return null;
   const grants = (rec && Array.isArray(rec.box_grants)) ? rec.box_grants : [];
   return {
@@ -774,7 +808,21 @@ function seed() {
   // create the quests store, and merge in any quest ids added since (e.g. a new chapter)
   const q = read(LS.quests, null) || {};
   let changed = !read(LS.quests, null);
-  QUEST_IDS.forEach((id, i) => { if (!q[id]) { q[id] = { is_open: DEFAULT_OPEN.includes(id), sort: i + 1 }; changed = true; } });
+  /* GR12 CLASSES (2026-12-12): every round also carries `open_gr12` (mirrors
+     quests.open_gr12). A Grade 12 round (its chapter has grade: 12) seeds
+     open for Grade 12 only: local mode opens everything, but never on the
+     Grade 11 side, so a Grade 11 hub stays exactly as it is. */
+  QUEST_IDS.forEach((id, i) => {
+    if (q[id]) return;
+    q[id] = questGrade(id) === 12
+      ? { is_open: false, open_gr12: true, sort: i + 1 }
+      : { is_open: DEFAULT_OPEN.includes(id), open_gr12: DEFAULT_OPEN.includes(id), sort: i + 1 };
+    changed = true;
+  });
+  // Rows stored before the Grade 12 classes existed: open_gr12 = is_open,
+  // ONCE (only while the key is missing), exactly like the migration's
+  // guarded back-fill, so a later Grade 12 choice is never overwritten.
+  Object.values(q).forEach((row) => { if (row && !("open_gr12" in row)) { row.open_gr12 = !!row.is_open; changed = true; } });
   if (changed) write(LS.quests, q);
   if (!read(LS.progress, null)) write(LS.progress, {});
   if (!read(LS.struggles, null)) write(LS.struggles, {});
@@ -785,7 +833,8 @@ function seed() {
   if (!("term_running" in meta)) { meta.term_running = false; metaChanged = true; }   // starts OFF, like live
   if (!("term_on_since" in meta)) { meta.term_on_since = null; metaChanged = true; }
   if (!("dayOffset" in meta)) { meta.dayOffset = 0; metaChanged = true; }
-  if (!("assignment" in meta)) { meta.assignment = null; metaChanged = true; }   // Phase 3
+  if (!("assignment" in meta)) { meta.assignment = null; metaChanged = true; }   // Phase 3 (the Grade 11 slot)
+  if (!("assignment_gr12" in meta)) { meta.assignment_gr12 = null; metaChanged = true; }   // GR12 CLASSES
   if (metaChanged) write(LS.meta, meta);
   if (!read(LS.blips, null)) write(LS.blips, {});
 
@@ -800,7 +849,9 @@ function seed() {
       if (Object.values(stR).some((s) => s.username === r.username)) return;
       const id = "s" + (Math.max(0, ...Object.keys(stR).map((k) => +k.slice(1) || 0)) + 1);
       stR[id] = {
-        id, username: r.username, display_name: r.display_name, password: r.password, hidden: false,
+        id, username: r.username, display_name: r.display_name, password: r.password, hidden: !!r.hidden,
+        // GR12 CLASSES: the fixture's class and play-tester flag.
+        cohort: normCohort(r.cohort), tester: !!r.tester,
         last_active_at: null,
         gold: 0, xp: 0, blip_name: "Blip", blip_colour: "blue", owned_items: [], equipped: {},
         last_fed_day: null, last_cookie_day: null, care_streak: 0, last_care_day: null, pantry: {},
@@ -819,6 +870,10 @@ function seed() {
   Object.values(st).forEach((s) => {
     const wasMigrated = typeof s.gold === "number";
     if (ensureBlipFields(s)) stChanged = true;
+    // GR12 CLASSES: rows stored before the classes existed land in Grade 11,
+    // not a tester (the SQL column defaults).
+    if (typeof s.cohort !== "string") { s.cohort = "gr11"; stChanged = true; }
+    if (typeof s.tester !== "boolean") { s.tester = false; stChanged = true; }
     if (!wasMigrated) {
       const sum = Object.values(progress[s.id] || {}).reduce((a, p) => a + (p.total_xp || 0), 0);
       if (s.xp === 0 && sum > 0) { s.xp = sum; stChanged = true; }
@@ -830,7 +885,16 @@ function seed() {
 const findByUser = u => Object.values(read(LS.students, {})).find(s => s.username === String(u).toLowerCase()) || null;
 function verify(u, pw) { const s = findByUser(u); return (s && s.password != null && s.password === pw) ? s : null; }
 function touch(id) { const st = read(LS.students, {}); if (st[id]) { st[id].last_active_at = Date.now(); write(LS.students, st); } }
-const openQuests = () => { const q = read(LS.quests, {}); return Object.keys(q).filter(id => q[id].is_open).sort((a, b) => q[a].sort - q[b].sort); };
+/* GR12 CLASSES (2026-12-12): mirrors mhq_get_state's open list. A tester
+   gets EVERY round (closed ones too); Grade 12 reads open_gr12; Grade 11
+   (and no argument) is the old is_open line, unchanged. */
+const openQuests = (cohort = "gr11", tester = false) => {
+  const q = read(LS.quests, {});
+  const pick = tester ? () => true
+    : normCohort(cohort) === "gr12" ? (id) => !!q[id].open_gr12
+    : (id) => q[id].is_open;
+  return Object.keys(q).filter(pick).sort((a, b) => q[a].sort - q[b].sort);
+};
 function shopCatalogue() { return SHOP_ITEMS.map(it => ({ id: it.id, slot: it.slot, price: it.price, minLevel: it.minLevel })); }
 /* S4: `minLevel` joins the payload (mhq_get_state's foodShop select) so a
    food card can say "Unlocks at Lv N" and the grocery tiers can be shown
@@ -929,11 +993,16 @@ globalThis.__BLIP_DEV__ = {
 
 export const LocalBackend = {
   // ---- Roster login (2026-08-21) — mirrors mhq_list_students / mhq_first_login ----
-  async listStudents() {
+  /* GR12 CLASSES (2026-12-12): one class's picker. No argument (or anything
+     but "gr12") is Grade 11, mirroring the old mhq_list_students(); "gr12"
+     mirrors mhq_list_students_for. Testers are in neither. Row keys stay
+     exactly username, display_name, has_password (verify-store demands it). */
+  async listStudents(cohort = "gr11") {
     seed();
+    const want = normCohort(cohort);
     const st = read(LS.students, {});
     return Object.values(st)
-      .filter((s) => !s.hidden)
+      .filter((s) => !s.hidden && !s.tester && normCohort(s.cohort) === want)
       .map((s) => ({ username: s.username, display_name: s.display_name, has_password: s.password != null }))
       .sort((a, b) => a.display_name.localeCompare(b.display_name));
   },
@@ -965,6 +1034,7 @@ export const LocalBackend = {
     const id = "s" + (Math.max(0, ...Object.keys(st).map(k => +k.slice(1) || 0)) + 1);
     st[id] = {
       id, username: u, display_name: String(name).trim(), password, last_active_at: Date.now(),
+      cohort: "gr11", tester: false,   // GR12 CLASSES: the SQL column defaults
       gold: 0, xp: 0, blip_name: "Blip", blip_colour: "blue", owned_items: [], equipped: {},
       last_fed_day: null, last_cookie_day: null, care_streak: 0, last_care_day: null, pantry: {},
     };
@@ -1016,8 +1086,10 @@ export const LocalBackend = {
     // grocery (which sets last_fed_day) leaves the free cookie waiting.
     const canFeedToday = health.stage < 2 && (rec.last_cookie_day == null || rec.last_cookie_day < today());
     const canCareToday = health.stage >= 2 && isQualDay() && (rec.last_care_day == null || rec.last_care_day < today());
+    // GR12 CLASSES (2026-12-12): the caller's class and play-tester flag.
+    const cohort = normCohort(rec.cohort), tester = rec.tester === true;
     return {
-      ok: true, student: { id: s.id, name: s.display_name, username: s.username }, progress, totalXp, openQuests: openQuests(),
+      ok: true, student: { id: s.id, name: s.display_name, username: s.username }, progress, totalXp, openQuests: openQuests(cohort, tester),
       gold: rec.gold, xp: rec.xp, levelInfo: levelInfo(rec.xp),
       blip: slot1 ? { name: slot1.name, colour: slot1.colour, owned: slot1.owned, equipped: slot1.equipped } : { name: "Blip", colour: "blue", owned: [], equipped: {} },
       blips, shop: shopCatalogue(), foodShop: foodCatalogue(), furnitureShop: furnitureCatalogue(),
@@ -1031,8 +1103,10 @@ export const LocalBackend = {
       // DICE-PLAN.md (session 0b): { [chapterId]: { plays, metKinds, save } }
       // — mirrors mhq_get_state's additive `dice` field.
       dice: read(LS.dicePlays, {})[s.id] || {},
-      // Phase 3
-      assignment: assignmentView(rec),
+      // Phase 3 (GR12 CLASSES: the homework of the caller's own class)
+      assignment: assignmentView(rec, cohort),
+      // GR12 CLASSES: mirrors mhq_get_state's two new keys.
+      cohort, tester,
       // S2: `pending` is the TOTAL number of unopened boxes so the existing
       // 🎁 badge keeps working untouched; `mystery` is how many of those are
       // milestone boxes, which is what titles the modal (milestone boxes are
@@ -1067,8 +1141,10 @@ export const LocalBackend = {
     // Phase 3: one treasure box the first time she PASSES the assigned quest.
     // The grant list is the dedupe (mirrors the server's box_grants primary
     // key), so replays award nothing.
+    // GR12 CLASSES: only the learner's OWN class homework can grant the box,
+    // so a Grade 11 pass never claims a Grade 12 box on a shared quest id.
     let boxAwarded = false;
-    const asg = activeAssignment();
+    const asg = activeAssignment(normCohort(rec.cohort));
     if (passed && asg && asg.quest_id === quest) {
       const key = assignmentKey(asg);
       if (!rec.box_grants.includes(key)) {
@@ -1964,6 +2040,104 @@ export const LocalBackend = {
     return { ok: true };
   },
 
+  /* ---- GR12 CLASSES (2026-12-12): the admin Gr11 / Gr12 switch ----
+     Mirrors supabase/migration-gr12-classes.sql section D, same return
+     shapes and error codes. The one-class calls above stay the Grade 11
+     calls (old cached admin pages only ever meant Grade 11). */
+  async adminClassData(pw) {
+    if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
+    const students = read(LS.students, {}), quests = read(LS.quests, {}), struggles = read(LS.struggles, {});
+    const isTester = (sid) => !!(students[sid] && students[sid].tester === true);
+    const cohortOf = (sid) => normCohort(students[sid] && students[sid].cohort);
+    const list = Object.values(students)
+      .slice().sort((a, b) => String(a.display_name).localeCompare(String(b.display_name)))
+      .map((s) => ({ id: s.id, cohort: normCohort(s.cohort), tester: s.tester === true }));
+    const openGr12 = {};
+    Object.keys(quests).forEach((id) => { openGr12[id] = !!quests[id].open_gr12; });
+    const asgFor = (c) => {
+      const a = activeAssignment(c);
+      if (!a || !a.quest_id) return null;
+      const key = assignmentKey(a);
+      return {
+        questId: a.quest_id, note: a.note || null, assignedOn: isoDay(a.assigned_on), dueOn: a.due_on || null,
+        doneCount: Object.values(students).filter((s) => s.tester !== true && Array.isArray(s.box_grants) && s.box_grants.includes(key)).length,
+      };
+    };
+    // struggles: one row per (class, concept), testers left out.
+    const byKey = {};
+    Object.entries(struggles).forEach(([sid, byC]) => {
+      if (isTester(sid)) return;
+      const c = cohortOf(sid);
+      Object.entries(byC || {}).forEach(([concept, v]) => {
+        const g = byKey[c + "|" + concept] || (byKey[c + "|" + concept] = { cohort: c, concept, count: 0, students: 0 });
+        g.count += (v && v.count) || 0; g.students += 1;
+      });
+    });
+    const dicePlays = { gr11: {}, gr12: {} };
+    Object.entries(read(LS.dicePlays, {})).forEach(([sid, byChapter]) => {
+      if (isTester(sid)) return;
+      const bucket = dicePlays[cohortOf(sid)];
+      Object.entries(byChapter || {}).forEach(([chId, row]) => {
+        bucket[chId] = (bucket[chId] || 0) + ((row && row.plays) || 0);
+      });
+    });
+    return { ok: true, students: list, openGr12,
+      assignments: { gr11: asgFor("gr11"), gr12: asgFor("gr12") },
+      struggles: Object.values(byKey).sort((a, b) => b.count - a.count), dicePlays };
+  },
+  async adminSetQuestOpenFor(pw, quest, open, cohort) {
+    if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
+    const q = read(LS.quests, {});
+    if (!q[quest]) return { ok: false, error: "unknown_quest" };
+    if (normCohort(cohort) === "gr12") q[quest].open_gr12 = !!open; else q[quest].is_open = !!open;
+    write(LS.quests, q);
+    return { ok: true };
+  },
+  async adminSetAssignmentFor(pw, questId, due, note, cohort) {
+    if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
+    const c = normCohort(cohort);
+    const q = read(LS.quests, {});
+    if (!q[questId]) return { ok: false, error: "unknown_quest" };
+    if (!(c === "gr12" ? q[questId].open_gr12 : q[questId].is_open)) return { ok: false, error: "quest_closed" };
+    const m = read(LS.meta, {});
+    m[assignmentSlot(c)] = {
+      quest_id: questId,
+      note: note ? String(note).trim().slice(0, 80) || null : null,
+      due_on: due ? String(due).slice(0, 10) : null,
+      assigned_on: today(),
+      cohort: c,
+    };
+    write(LS.meta, m);
+    const a = assignmentView(null, c);
+    return { ok: true, assignment: { questId: a.questId, note: a.note, assignedOn: a.assignedOn, dueOn: a.dueOn, cohort: c } };
+  },
+  async adminClearAssignmentFor(pw, cohort) {
+    if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
+    const m = read(LS.meta, {}); m[assignmentSlot(cohort)] = null; write(LS.meta, m);
+    return { ok: true };
+  },
+  /* Nothing to store offline (the push note is read only by the send-push
+     edge function), but `updated` is honest: like the SQL row count, it is
+     false when that class has no active homework to write the note onto. */
+  async adminSetAnnounceFor(pw, title, chapter, cohort) {
+    if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
+    return { ok: true, updated: !!activeAssignment(cohort), local: true };
+  },
+  /* The "Move to Gr12 / Gr11" button: touches ONLY the class label, so Blip,
+     diamonds, progress and the CQ link all stay on the same record. */
+  async adminSetCohort(pw, studentId, cohort) {
+    if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
+    const c = normCohort(cohort);
+    const st = read(LS.students, {});
+    const s = st[studentId];
+    if (!s) return { ok: false, error: "no_such_student" };
+    const from = normCohort(s.cohort);
+    if (from === c) return { ok: true, moved: false, cohort: c };
+    s.cohort = c;
+    write(LS.students, st);
+    return { ok: true, moved: true, from, cohort: c };
+  },
+
   /* Push is a no-op offline: ?local=1 has no push service and no VAPID key,
      so the reminder card stays hidden. Honest {ok:true} keeps every caller
      from needing a backend check of its own. */
@@ -1979,7 +2153,8 @@ export const LocalBackend = {
     if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
     return { ok: true, updated: true, local: true };
   },
-  async announceHomework(pw) {
+  // GR12 CLASSES: takes the class like the Supabase call; still a no-op here.
+  async announceHomework(pw, cohort) {
     if (read(LS.meta, {}).adminPassword !== pw) return { ok: false, error: "auth" };
     return { ok: true, local: true, held: true, sent: 0 };
   },

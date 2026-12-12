@@ -36,7 +36,13 @@ async function invokeFn(name, body) {
 
 export const SupabaseBackend = {
   // Picker payload — {username, display_name, has_password}[], non-hidden rows only.
-  async listStudents() { return rpc("mhq_list_students"); },
+  // GR12 CLASSES (2026-12-12): "gr12" asks the new per-class picker; ANYTHING
+  // else makes today's exact call (the old no-argument RPC, which now answers
+  // Grade 11, non-testers only: the same rows it always gave).
+  async listStudents(cohort) {
+    if (cohort === "gr12") return rpc("mhq_list_students_for", { p_cohort: "gr12" });
+    return rpc("mhq_list_students");
+  },
   // Sets a password only if the row's is currently NULL (first login, or after
   // a teacher reset). Returns {ok:true, username} on success — the client uses
   // that username for every subsequent call, exactly like a normal login.
@@ -120,7 +126,42 @@ export const SupabaseBackend = {
   async adminSetAnnounce(pw, title, chapter) {
     return rpc("mhq_admin_set_announce", { p_admin_password: pw, p_title: title || null, p_chapter: chapter || null });
   },
-  async announceHomework(pw) { return invokeFn("send-push", { admin_pw: pw, mode: "homework" }); },
+  // GR12 CLASSES: `cohort` says which class's homework to announce (and to
+  // whom). Missing means Grade 11, which is all the old edge function knew.
+  async announceHomework(pw, cohort) { return invokeFn("send-push", { admin_pw: pw, mode: "homework", cohort: cohort || "gr11" }); },
+
+  /* ---- GR12 CLASSES (2026-12-12, supabase/migration-gr12-classes.sql D) ----
+     The admin Gr11 / Gr12 switch. Distinct `_for` names, never overloads
+     (PostgREST's "function is not unique" trap). The old one-class admin
+     calls above stay as they are and act on Grade 11 only. Every `cohort`
+     argument: "gr12" means Grade 12, anything else means Grade 11. */
+  // { ok, students:[{id,cohort,tester}], openGr12:{questId:bool},
+  //   assignments:{gr11:obj|null, gr12:obj|null}, struggles:[{cohort,concept,count,students}],
+  //   dicePlays:{gr11:{chapter:n}, gr12:{chapter:n}} }; assignment obj =
+  //   {questId,note,assignedOn,dueOn,doneCount}. Testers never counted.
+  async adminClassData(pw) { return rpc("mhq_admin_class_data", { p_admin_password: pw }); },
+  // {ok} | {ok:false,error:"auth"|"unknown_quest"}. gr11 flips is_open, gr12 open_gr12.
+  async adminSetQuestOpenFor(pw, quest, open, cohort) {
+    return rpc("mhq_admin_set_quest_open_for", { p_admin_password: pw, p_quest: quest, p_open: !!open, p_cohort: cohort || "gr11" });
+  },
+  // Same null-not-"" rule as adminSetAssignment. {ok, assignment:{questId,note,
+  // assignedOn,dueOn,cohort}} | {ok:false,error:"auth"|"unknown_quest"|"quest_closed"}.
+  async adminSetAssignmentFor(pw, questId, due, note, cohort) {
+    return rpc("mhq_admin_set_assignment_for", { p_admin_password: pw, p_quest_id: questId, p_due: due || null, p_note: note || null, p_cohort: cohort || "gr11" });
+  },
+  async adminClearAssignmentFor(pw, cohort) {
+    return rpc("mhq_admin_clear_assignment_for", { p_admin_password: pw, p_cohort: cohort || "gr11" });
+  },
+  // {ok, updated}: updated is false when that class has no active homework.
+  async adminSetAnnounceFor(pw, title, chapter, cohort) {
+    return rpc("mhq_admin_set_announce_for", { p_admin_password: pw, p_title: title || null, p_chapter: chapter || null, p_cohort: cohort || "gr11" });
+  },
+  // The "Move to Gr12 / Gr11" button. Touches only the class label.
+  // {ok:true,moved:true,from,cohort} | {ok:true,moved:false,cohort} |
+  // {ok:false,error:"auth"|"no_such_student"}.
+  async adminSetCohort(pw, studentId, cohort) {
+    return rpc("mhq_admin_set_cohort", { p_admin_password: pw, p_student_id: studentId, p_cohort: cohort || "gr11" });
+  },
 
   // ---- DICE-PLAN.md: generative practice rounds (session 0b, 2026-08-21) ----
   // diceSave persists/clears the in-progress round blob (resume checkpoint);

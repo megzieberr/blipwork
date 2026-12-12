@@ -8,11 +8,22 @@
 
    `api` IS the chosen backend object, so every method a backend
    exposes is available on `api` unchanged. Surface (both backends):
-     auth/quests: listStudents, firstLogin, login, getState, submitQuest,
-                  logStruggle
+     auth/quests: listStudents(cohort), firstLogin, login, setPassword,
+                  getState, submitQuest, logStruggle
                   (roster login, 2026-08-21 — self sign-up is gone;
                   listStudents is the picker payload, firstLogin sets a
                   password the first time / after a teacher reset)
+                  GR12 CLASSES (2026-12-12): listStudents(cohort) — "gr12"
+                    lists Grade 12 (mhq_list_students_for); no argument or
+                    anything else is Grade 11 and makes the OLD no-argument
+                    mhq_list_students call. Rows keep exactly {username,
+                    display_name, has_password}; hidden rows and play-testers
+                    are in neither list.
+                  getState() carries two more keys: `cohort` ("gr11"|"gr12")
+                    and `tester` (bool). openQuests is that class's open list
+                    (a tester gets EVERY round, closed ones too) and
+                    `assignment` is that class's homework. submitQuest grants
+                    the homework box only for the learner's own class.
      blip:        buyItem(u,p,item,slot=1)  — item may be a cosmetic id
                     OR a food id ('soup','medicine','treat', or any of the
                     44 groceries added in S4)
@@ -45,9 +56,38 @@
                     display title + chapter name onto the active assignment
                     so the send-push edge function can word the "📚 New
                     homework!" notification without js/config.js,
-                  announceHomework(pw) — asks send-push to tell the kids now.
-                    Returns {held:true} instead of sending when it is outside
-                    07:00–19:00 SA; the 07:00 cron job delivers those.
+                  announceHomework(pw,cohort) — asks send-push to tell the
+                    kids now. Returns {held:true} instead of sending when it
+                    is outside 07:00–19:00 SA; the 07:00 cron job delivers
+                    those. `cohort` picks the class (missing = "gr11").
+                  The one-class calls above (adminSetQuestOpen,
+                    adminSetAssignment, adminClearAssignment, adminSetAnnounce)
+                    act on Grade 11 only since GR12 CLASSES. adminData is
+                    unchanged and class-blind: never take homework from it.
+     classes:     (GR12 CLASSES, 2026-12-12, migration-gr12-classes.sql D;
+                  every `cohort`: "gr12" is Grade 12, anything else Grade 11)
+                  adminClassData(pw) — { ok, students:[{id,cohort,tester}],
+                    openGr12:{questId:bool}, assignments:{gr11:obj|null,
+                    gr12:obj|null}, struggles:[{cohort,concept,count,
+                    students}], dicePlays:{gr11:{chapterId:n},
+                    gr12:{chapterId:n}} }; assignment obj = {questId, note,
+                    assignedOn, dueOn, doneCount}. Testers are left out of
+                    doneCount, struggles and dicePlays.
+                  adminSetQuestOpenFor(pw,quest,open,cohort) — {ok} or
+                    {ok:false,error:"unknown_quest"}. gr11 flips is_open,
+                    gr12 flips open_gr12.
+                  adminSetAssignmentFor(pw,questId,due,note,cohort) — {ok,
+                    assignment:{questId,note,assignedOn,dueOn,cohort}};
+                    errors "unknown_quest" | "quest_closed" (closed for THAT
+                    class). Replaces only that class's homework.
+                  adminClearAssignmentFor(pw,cohort) — {ok}.
+                  adminSetAnnounceFor(pw,title,chapter,cohort) — {ok,updated};
+                    updated is false when that class has no homework.
+                  adminSetCohort(pw,studentId,cohort) — the Move button.
+                    {ok:true,moved:true,from,cohort} | {ok:true,moved:false,
+                    cohort} (already there) | {ok:false,error:
+                    "no_such_student"}. Only the class label changes.
+                  Every admin call also answers {ok:false,error:"auth"}.
      dice:        diceSave(u,p,chapter,save) — persist/clear the in-progress
                     round blob (resume checkpoint; save may be null to clear)
                   submitDice(u,p,chapter) — pays out the round. Takes NO xp;
