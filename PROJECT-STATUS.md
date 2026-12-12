@@ -1,5 +1,5 @@
 # Project status — updated 2026-12-12
-Gr12 two-class setup SHIPPED 12 Dec as sw v112: database change live, send-push v4 deployed, client pushed. Read next: ▶ Gr12 live steps
+Gr12 two-class setup LIVE 12 Dec (sw v112, send-push v4, play-tester login working); next is Janko's page, then the Gr12 rounds. Read next: ▶ Gr12 live steps
 
 ## Where we are
 - **12 Dec: GRADE 12 SETUP SHIPPED (sw v112, her yes 13:08).** Plan = `GR12-LAYER-PLAN.md` (100 rounds, Term 1 = 42),
@@ -20,7 +20,6 @@ Gr12 two-class setup SHIPPED 12 Dec as sw v112: database change live, send-push 
   The harness needs `PYTHONUTF8=1` and `python -m http.server 5191` in the repo root.
 
 ## Decisions (last 15; the full list is in PROJECT-HISTORY.md)
-- 2026-12-08 (hers, 11:14): "show it": SHOW_TOGGLE on for everyone; default stays English.
 - 2026-12-08 (hers, 11:14): "later" on the 49 HER-CALLS items; they no longer block building.
 - 2026-12-08 (hers, 11:31): "push it": v111 live.
 - 2026-12-08 (hers, 11:38): night task blipwork-afrikaans-night switched off; Blipwork rests till early January 2027.
@@ -35,10 +34,9 @@ Gr12 two-class setup SHIPPED 12 Dec as sw v112: database change live, send-push 
 - 2026-12-12 (hers, 11:41): the EN/AF button is OFF for Grade 12 (English everywhere for them); Gr11 keeps it.
 - 2026-12-12 (hers, 11:41 to 11:51): "build it", "run the migration, carry on": setup units C1 to C6 built, migration live.
 - 2026-12-12 (hers, 12:34 / 13:05): "worker 7" (push per class, file only); the 3 live steps go to a fresh session.
+- 2026-12-12 (hers, 13:08 / 13:26): yes to all three live steps; "ready" for the play-tester's row. All three done.
 
 ## ⏳ Pending on Megan
-- 💻 1 min [blocking the Gr12 work]: paste the next-session prompt (deploy push, ship, the play-tester's row).
-- 📱 2 min [at step 3 of that session]: the play-tester opens the link the session gives and picks his password at once.
 - 💻 [January]: load the 2027 Grade 11s (with a session).
 - 💻 ~10 min a batch [later, her word 8 Dec]: the 49 audit calls, `_docs/BLIPWORK-AUDIT-2026-10-18/HER-CALLS.md`.
 - 💻 your call, after exams: re-run `supabase/cron.sql` on live (the 60 s timeout for the two push jobs).
@@ -52,10 +50,18 @@ Gr12 two-class setup SHIPPED 12 Dec as sw v112: database change live, send-push 
 - 💻 1 line [whenever]: remove the stale worktree `.claude/worktrees/recursing-payne-2f126b` (137 MB).
 
 ## Next up
-- **▶ Gr12 live steps (the setup is BUILT; three live steps are left, each needs her yes in that session's message):**
-  read `GR12-SETUP-SPEC.md` sections 2, 6 and 7 first. State: migration LIVE since 12 Dec 11:58 (proven, see HISTORY);
-  local commits, NOT pushed: C1 `673d25d`, C3 `39fec92`, C4 `b06568f`, C5 `9027c5a`, C6 `567da93`, C7 `a17dcc8`;
-  `sw.js` still `mhq-v111`; live `send-push` still v3 (the old one, identical to `a17dcc8~1`). In order:
+- **▶ Gr12 live steps (ALL THREE DONE 12 Dec 13:11 to 13:28 on her yes of 13:08; NEXT = Janko's page, then the rounds, see "Then:" below):**
+  DONE 3: the play-tester's row went in 13:26:52 on her "ready"; he picked his password on his phone at 13:28. Proof:
+  1 tester row, hidden, tester, gr12, password set, last active 13:28; students 20; Gr11 name list still 19, Gr12 list 0.
+  Undo if ever needed: spec section 7, C9. No private seed file was written (`supabase/seed-tester-private.sql` is
+  NOT gitignored in this public repo); the line lives in the untracked spec, R9.
+  DONE 1: `send-push` v4 live, Verify JWT off, deployed source byte-identical to the repo file (32 342 bytes, same
+  sha256), a POST with no password answers 401 forbidden, preflight 200. DONE 2: sweep green (verify-classes 85/85,
+  verify-store 4070, inbox 220 / 86 / 131, funfun 160, exam 678, exam-skills 41, lazy-load 56/56, push 140/140, login
+  98 requests, no new file), CACHE `mhq-v112` in `6f62781`, `sw_check.py` OK, pushed, Pages built 13:15; live Gr11 name
+  list = 19 names (database: 19) plus "Grade 12 learner? Tap here"; live `?class=gr12` list is empty with "Grade 11
+  learner? Tap here". Small things seen on the Gr12 list: the empty-class line reads "No names match" and the tab title
+  still says "Grade 11". The original three steps, for the record:
   1. **Deploy `send-push` (Supabase only):** the committed `supabase/functions/send-push/index.ts`, Verify JWT OFF.
      Then fetch the deployed source and diff it against the file with a real diff tool; then one POST with no password
      must answer the auth error, not a boot error. Undo: redeploy `git show a17dcc8~1:supabase/functions/send-push/index.ts`.
