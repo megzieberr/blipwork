@@ -1,7 +1,12 @@
-# Project status — updated 2026-12-08
-v111 LIVE since 8 Dec (G2 + calculator fix + EN/AF button on); paused till early January 2027, when the new Gr11s get loaded. Read next: ▶ January
+# Project status — updated 2026-12-12
+Gr12 two-class setup SHIPPED 12 Dec as sw v112: database change live, send-push v4 deployed, client pushed. Read next: ▶ Gr12 live steps
 
 ## Where we are
+- **12 Dec: GRADE 12 SETUP SHIPPED (sw v112, her yes 13:08).** Plan = `GR12-LAYER-PLAN.md` (100 rounds, Term 1 = 42),
+  spec = `GR12-SETUP-SPEC.md` (both untracked, local). The database change is LIVE on Supabase (classes, per-class open
+  rounds and homework, play-tester flag); all 19 learners sit in Gr11 and see no change. `send-push` v4 (per class)
+  deployed 13:11, byte-identical to the repo file, Verify JWT off. The client (login, hub, admin) went out with v112.
+  No Gr12 round exists yet, so a Gr12 learner would see empty chapter shells; nobody is in Gr12 before January.
 - **8 Dec: sw v111 LIVE (`a67fff9`, her "push it" 11:33):** G2 Afrikaans wording, the calculator cursor fix for zoomed
   screens, and the EN/AF header button ON (a 13px chip; default stays English). PenWorks' byte copy of calculator.js NOT done.
 - **NEXT: early January 2027, her word (8 Dec 11:38).** She looks at Blipwork again then, and the 2027 Grade 11s get loaded.
@@ -15,23 +20,25 @@ v111 LIVE since 8 Dec (G2 + calculator fix + EN/AF button on); paused till early
   The harness needs `PYTHONUTF8=1` and `python -m http.server 5191` in the repo root.
 
 ## Decisions (last 15; the full list is in PROJECT-HISTORY.md)
-- 2026-10-17 (hers, 22:39): Euclid rows read Circle Quest's js/i18n.js first, then the AF SAGs (SAG-REDES-DIGEST.md), then the glossary.
-- 2026-10-17/18 (foreman, default keep): Circle Quest's reason bank wins over the SAG where they differ (GLOSSARY CALLs for G2).
-- 2026-10-18 (hers, 01:20): "Ship sw v101 … The Afrikaans switch stays hidden." Shipped `f7d832b`.
-- 2026-10-18 (hers, 01:36): audit is read only; fixes only where they need no input from her (background things she doesn't see).
-- 2026-10-18 (hers, 11:36): the audit fix round, one Opus worker per chapter from FIX-ROUND-BRIEF.md, then one ship (sw v102 `9e4fda6`).
-- 2026-10-18 (hers, 12:49): redeploy send-push with the CORS fix, Verify JWT stays off (v3 deployed 12:52).
-- 2026-10-18 (audit, live read): f8–f13 are OPEN on live (all 99 quests open); the Term toggle is ON since 2026-10-06.
-- 2026-11-05 (hers, 14:40 / 15:16): SHIFT FACT back ON (4 Oct ruling reversed for FACT only); the emulator overrules the manual.
-- 2026-11-13 (hers, 10:28 to 11:45): G2 RULED in one sitting: 6 batches + the 261-word skim; written into AF-GLOSSARY.md; build list briefs/af/G2-BUILD-LIST.md.
-- 2026-11-14 (hers, 10:49): Afrikaans uses TAT-ASS, never SOHCAHTOA; T / A / S everywhere, no O / A / H on an Afrikaans side; IKV for IQR; plain "werk nie" lines stay plain; "stappe" (not skuiwe); "The last deposit".
-- 2026-12-08 (hers, 11:14): "Finish it": keep the zoomed-cursor fix in calculator.js (then the PenWorks byte copy).
 - 2026-12-08 (hers, 11:14): "show it": SHOW_TOGGLE on for everyone; default stays English.
 - 2026-12-08 (hers, 11:14): "later" on the 49 HER-CALLS items; they no longer block building.
 - 2026-12-08 (hers, 11:31): "push it": v111 live.
 - 2026-12-08 (hers, 11:38): night task blipwork-afrikaans-night switched off; Blipwork rests till early January 2027.
+- 2026-12-12 (hers, 09:51): Gr12 layer = two classes like Circle Quest; Gr12 tabs: Paper 1, Paper 2, Grade 11 (rounds only), Circle Geo, Exam Papers.
+- 2026-12-12 (hers, 09:51): Gr12 rounds are English only; she has no Afrikaans Gr12s in 2027.
+- 2026-12-12 (hers, 09:55): Janko acts as her on this laptop for the Gr12 work while she is away from 21 Dec.
+- 2026-12-12 (hers, 10:50): Janko ships; no round opens to learners while she is away; he gets a play-test login for his phone.
+- 2026-12-12 (hers, 10:52): build order = setup, then Sequences, Inverses, Trig, Logs (teaching order); Term 1 = 42 rounds.
+- 2026-12-12 (hers, 10:54 to 11:05): whole Gr12 year mapped, 100 rounds, every list kept as proposed; the Exam Papers upload waits for 2027.
+- 2026-12-12 (hers, 11:05): Proportionality stays in Circle Quest; no Blipwork rounds for it.
+- 2026-12-12 (hers, 11:41): Gr11 name list gets "Grade 12 learner? Tap here"; Blip gallery per class; learners move to Gr12 in January.
+- 2026-12-12 (hers, 11:41): the EN/AF button is OFF for Grade 12 (English everywhere for them); Gr11 keeps it.
+- 2026-12-12 (hers, 11:41 to 11:51): "build it", "run the migration, carry on": setup units C1 to C6 built, migration live.
+- 2026-12-12 (hers, 12:34 / 13:05): "worker 7" (push per class, file only); the 3 live steps go to a fresh session.
 
 ## ⏳ Pending on Megan
+- 💻 1 min [blocking the Gr12 work]: paste the next-session prompt (deploy push, ship, the play-tester's row).
+- 📱 2 min [at step 3 of that session]: the play-tester opens the link the session gives and picks his password at once.
 - 💻 [January]: load the 2027 Grade 11s (with a session).
 - 💻 ~10 min a batch [later, her word 8 Dec]: the 49 audit calls, `_docs/BLIPWORK-AUDIT-2026-10-18/HER-CALLS.md`.
 - 💻 your call, after exams: re-run `supabase/cron.sql` on live (the 60 s timeout for the two push jobs).
@@ -45,6 +52,27 @@ v111 LIVE since 8 Dec (G2 + calculator fix + EN/AF button on); paused till early
 - 💻 1 line [whenever]: remove the stale worktree `.claude/worktrees/recursing-payne-2f126b` (137 MB).
 
 ## Next up
+- **▶ Gr12 live steps (the setup is BUILT; three live steps are left, each needs her yes in that session's message):**
+  read `GR12-SETUP-SPEC.md` sections 2, 6 and 7 first. State: migration LIVE since 12 Dec 11:58 (proven, see HISTORY);
+  local commits, NOT pushed: C1 `673d25d`, C3 `39fec92`, C4 `b06568f`, C5 `9027c5a`, C6 `567da93`, C7 `a17dcc8`;
+  `sw.js` still `mhq-v111`; live `send-push` still v3 (the old one, identical to `a17dcc8~1`). In order:
+  1. **Deploy `send-push` (Supabase only):** the committed `supabase/functions/send-push/index.ts`, Verify JWT OFF.
+     Then fetch the deployed source and diff it against the file with a real diff tool; then one POST with no password
+     must answer the auth error, not a boot error. Undo: redeploy `git show a17dcc8~1:supabase/functions/send-push/index.ts`.
+     Not type-checked (no deno on the laptop); `node verify-push.mjs` is 140/140.
+  2. **Ship (C8, GitHub):** verify sweep first (spec R2 proof 1 list, `verify-classes.html` 85/85, `node verify-push.mjs`,
+     `node verify-lazy-load.mjs` 56/56), bump `CACHE` to `mhq-v112`, commit by explicit path (this status file rides
+     along; never `git add -A`), `python tools/sw_check.py` OK, push. After: the live site serves v112 and the Gr11
+     name list shows the same names plus the one small line. `verify-feedback-papers` has 4 OLD stale fails.
+  3. **The play-tester's row (C9, Supabase, one SQL line):** the line is in spec R9, his login name in spec section 2
+     answer 5 (NOT in this public file). Insert it only when he has his phone in hand and picks his password at once
+     at `?u=1&class=gr12`: a row with an empty password can be claimed by whoever types the name first. Proof query: spec section 6, C9.
+  Then: Janko's page (how he works with a session), then the rounds in teaching order (Sequences and Series first), ONE
+  round per worker, checklist = spec R11, every round seeded closed, Janko play-tests each.
+  Her calls, whenever: the four chapter colours (gold, blue, fuchsia, violet, borrowed: none was free); the "Enter
+  chapter" button on an "Opening soon" card (old behaviour); the gap under the Trigonometry card in the Gr12 admin grid.
+  Known: "Resolve" on a struggle clears it for both classes; `mhq_admin_data` has no class filter (the admin reads
+  homework from `mhq_admin_class_data` only). Local fixtures: Gr12 `naledi_test` / `demo1234`, tester `tester_test`.
 - **▶ January (her word 8 Dec 11:38):** load the 2027 Gr11 learners (how: ask her; the roster is 19 today). Small jobs that
   wait for then: the PenWorks byte copy of js/calculator.js (`a789d32`); verify-store's December calendar fail (test only:
   the Blip sickness skipDays loop near line 2348 never reaches stage 2 from Dec on; passes with the clock on 14 Nov);
@@ -76,7 +104,6 @@ v111 LIVE since 8 Dec (G2 + calculator fix + EN/AF button on); paused till early
   schema.sql cannot rebuild the DB from scratch (a mirror-back build or the next audit); Analytical and
   Probability dice chapters UNBLOCKED; Measurement / Trig Graphs dice blockers; carried nits (CRON_SECRET,
   dice-gtrig.js header, verify-dice-exp double banner, verify-feedback-papers 4 stale fails, gt2 lone "Cash").
-- DECEMBER: the Gr12 layer planning session (not started; no plan file yet).
 
 ## How this file works (since 2026-08-30)
 Head only. The full session-by-session history — every old entry, every old
