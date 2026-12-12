@@ -9,7 +9,7 @@
    so it works against Supabase (live) or the local backend (?local=1).
    ============================================================ */
 import { api } from "./api.js";
-import { CHAPTERS, DICE_CHAPTERS, FUNFUN_ENABLED, FEEDBACK_ENABLED, PAPERS_ENABLED } from "./config.js";
+import { CHAPTERS, DICE_CHAPTERS, FUNFUN_ENABLED, FEEDBACK_ENABLED, PAPERS_ENABLED, chaptersFor } from "./config.js";
 import { CONCEPTS } from "./concepts.js";
 import { el, clear, pwToggle } from "./ui.js";
 import { dueLine } from "./assignment.js";
@@ -21,6 +21,17 @@ import { VAPID_PUBLIC_KEY } from "./push-config.js";
 
 const root = () => document.getElementById("admin");
 let pw = null;
+
+/* GR12 CLASSES (C6, GR12-SETUP-SPEC.md R8): the Gr11 / Gr12 switch.
+   Remembered per laptop; anything but "gr12" reads as Grade 11, so a
+   fresh browser opens on exactly the page she had before. */
+const ADMIN_CLASS_KEY = "mhq.adminClass";
+let adminClass = (() => { try { return localStorage.getItem(ADMIN_CLASS_KEY) === "gr12" ? "gr12" : "gr11"; } catch { return "gr11"; } })();
+const CLASS_LABEL = { gr11: "Gr11", gr12: "Gr12" };
+/* The chapters a per-class section lists. Grade 11 view: Grade 11 only
+   (the four Grade 12 shells never show). Grade 12 view: Grade 12 first,
+   then every Grade 11 chapter (Grade 12 learners keep their Grade 11 tab). */
+const chaptersForClass = cls => cls === "gr12" ? [...chaptersFor(12), ...chaptersFor(11)] : chaptersFor(11);
 
 const questTitle = id => { for (const ch of CHAPTERS) for (const q of (ch.quests || [])) if (q.id === id) return `${q.n}. ${q.title}`; return id; };
 /* The chapter's DISPLAY name ("2D Trigonometry"), not its id ("trig") — this
@@ -81,11 +92,26 @@ async function dashboard() {
   clear(root());
   const view = el("main", "view adm");
   root().appendChild(view);
-  view.appendChild(el("div", "adm-head", "<h1>Admin dashboard</h1>"));
+  const headEl = el("div", "adm-head", "<h1>Admin dashboard</h1>");
+  view.appendChild(headEl);
   const status = el("p", "muted small", "Loading…"); view.appendChild(status);
+  // GR12 CLASSES: the class data (who is in which class, the Grade 12 open
+  // flags, each class's homework, per-class struggles and dice) comes from
+  // its own RPC, fetched alongside. mhq_admin_data stays untouched (the
+  // copy-forward rule below). A failure (old database, network) only costs
+  // the Grade 12 side: the page then runs as the plain Grade 11 admin.
+  const classP = (async () => {
+    try { const c = await api.adminClassData(pw); return c && c.ok ? c : null; } catch { return null; }
+  })();
   let data;
   try { data = await api.adminData(pw); } catch { status.textContent = "Can’t load. Check your connection."; return; }
   if (!data || !data.ok) { status.textContent = "Couldn’t load the dashboard."; return; }
+  const classData = await classP;
+  const cls = classData ? adminClass : "gr11";
+  const cohortById = {}, testerById = {};
+  if (classData) (classData.students || []).forEach(s => { cohortById[s.id] = s.cohort === "gr12" ? "gr12" : "gr11"; testerById[s.id] = s.tester === true; });
+  const ctx = { cls, classData, cohortOf: id => cohortById[id] || "gr11", isTester: id => !!testerById[id] };
+  headEl.appendChild(classSwitch(ctx));
   // FUNFUN-PART2-BRIEF.md D10: the 📈 chip's numbers come from their own RPC
   // (mhq_admin_funfun), NOT a new field on mhq_admin_data — that function is
   // deliberately never re-created (brief D3, the copy-forward danger). Loaded
@@ -97,7 +123,7 @@ async function dashboard() {
   }
   status.remove();
   view.appendChild(termSection(!!data.termRunning));
-  view.appendChild(assignmentSection(data));
+  view.appendChild(assignmentSection(data, ctx));
   // FEEDBACK-PAPERS-BRIEF.md (2026-08-24). Both sections are appended
   // EMPTY and fill themselves in — each has its own call (mhq_admin_feedback
   // / the paper-admin edge function) and neither is a field on
@@ -106,11 +132,36 @@ async function dashboard() {
   // the whole dashboard behind two extra round trips.
   if (FEEDBACK_ENABLED) view.appendChild(feedbackSection());
   if (PAPERS_ENABLED) view.appendChild(papersSection());
-  view.appendChild(questSection(data.quests || [], data.dicePlays || {}, funfunPlays));
-  view.appendChild(struggleSection(data.struggles || []));
-  view.appendChild(learnerSection(data.rows || [], data.inactiveDays || 7));
+  // Dice totals per class when the class data is there; else today's numbers.
+  const dicePlays = classData ? ((classData.dicePlays || {})[cls] || {}) : (data.dicePlays || {});
+  view.appendChild(questSection(data.quests || [], dicePlays, funfunPlays, ctx));
+  const struggles = classData ? (classData.struggles || []).filter(s => (s.cohort === "gr12" ? "gr12" : "gr11") === cls) : (data.struggles || []);
+  view.appendChild(struggleSection(struggles));
+  view.appendChild(learnerSection(data.rows || [], data.inactiveDays || 7, ctx));
 }
 const reload = () => dashboard();
+
+/* The Gr11 / Gr12 switch in the header. Without class data the Grade 12
+   button is off, with one plain line saying why. */
+function classSwitch(ctx) {
+  const wrap = el("div", "adm-class");
+  wrap.appendChild(el("span", "muted small", "Class"));
+  ["gr11", "gr12"].forEach(c => {
+    const b = el("button", `btn small adm-class-btn ${c === ctx.cls ? "primary" : "ghost"}`, CLASS_LABEL[c]);
+    b.dataset.cls = c;
+    b.setAttribute("aria-pressed", c === ctx.cls ? "true" : "false");
+    if (c === "gr12" && !ctx.classData) b.disabled = true;
+    b.addEventListener("click", () => {
+      if (c === ctx.cls) return;
+      adminClass = c;
+      try { localStorage.setItem(ADMIN_CLASS_KEY, c); } catch { /* still switches for this visit */ }
+      reload();
+    });
+    wrap.appendChild(b);
+  });
+  if (!ctx.classData) wrap.appendChild(el("span", "muted small adm-class-note", "Grade 12 is not available right now: the class data did not load. This is the Grade 11 view."));
+  return wrap;
+}
 
 // The term toggle IS the sickness pause. While OFF, no blip gets ill (weekends
 // are always excluded too). Turning it ON forgives any accrued sickness — the
@@ -149,15 +200,24 @@ function termSection(running) {
 
    There is no penalty for missing it and no overdue state anywhere in
    the learner UI — the due date is a soft "by Friday" line only. */
-function assignmentSection(data) {
-  const a = data.assignment || null;
+function assignmentSection(data, ctx) {
+  /* GR12 CLASSES (foreman review, GR12-SETUP-SPEC.md section 8): the homework
+     shown here comes ONLY from the class data, never from adminData's
+     `assignment`. mhq_admin_data has no class filter, so once both classes
+     have homework it can hand back either one. Without class data the
+     current homework is simply not shown (setting still works, Grade 11). */
+  const cls = ctx.cls, classData = ctx.classData;
+  const a = classData ? ((classData.assignments || {})[cls] || null) : null;
   const sec = el("div", "card adm-section");
   sec.appendChild(el("h2", "", "Today’s homework"));
   sec.appendChild(el("p", "muted small", "Pins one quest to the top of every learner’s hub. Only quests you’ve already opened can be set — setting homework never opens a closed quest. There’s no penalty for missing it: the due date shows as a gentle “by Friday” line, never a countdown or a late warning. One at a time; setting a new one replaces the old."));
+  if (cls === "gr12") sec.appendChild(el("p", "muted small", "This is the Grade 12 homework. Grade 11 has its own, on the Gr11 switch."));
 
   // current state
   const cur = el("div", "adm-qrow");
-  if (a && a.questId) {
+  if (!classData) {
+    cur.innerHTML = `<span class="muted">Couldn’t load the current homework. Reload the page to try again.</span>`;
+  } else if (a && a.questId) {
     const bits = [];
     if (a.dueOn) bits.push(`due ${a.dueOn}`);
     if (a.note) bits.push(`“${a.note}”`);
@@ -166,7 +226,7 @@ function assignmentSection(data) {
     clr.addEventListener("click", async () => {
       if (!confirm("Clear the homework card from everyone’s hub? Their progress on that quest is untouched.")) return;
       clr.disabled = true;
-      try { await api.adminClearAssignment(pw); } catch { /* reload shows the true state */ }
+      try { await api.adminClearAssignmentFor(pw, cls); } catch { /* reload shows the true state */ }
       reload();
     });
     cur.appendChild(clr);
@@ -202,14 +262,16 @@ function assignmentSection(data) {
     sec.appendChild(dl);
   }
 
-  // picker — open quests only, grouped by chapter
-  const openIds = new Set((data.quests || []).filter(q => q.is_open).map(q => q.quest_id));
+  // picker: open quests only (open for THIS class), grouped by chapter
+  const openIds = cls === "gr12"
+    ? new Set(Object.entries(classData.openGr12 || {}).filter(([, v]) => v).map(([id]) => id))
+    : new Set((data.quests || []).filter(q => q.is_open).map(q => q.quest_id));
   const select = el("select", "login-input");
   select.style.marginBottom = "0";
   select.appendChild(el("option", "", "Choose a quest…"));
   select.firstChild.value = "";
   let anyOpen = false;
-  CHAPTERS.forEach(ch => {
+  chaptersForClass(cls).forEach(ch => {
     const qs = (ch.quests || []).filter(q => openIds.has(q.id));
     if (!qs.length) return;
     anyOpen = true;
@@ -254,8 +316,13 @@ function assignmentSection(data) {
     save.disabled = true;
     let saved = false;
     try {
-      const r = await api.adminSetAssignment(pw, select.value, due.value || null, note.value.trim() || null);
+      // With class data: that class's own call. Without it: the old call,
+      // which only ever acts on Grade 11 (the only view shown then).
+      const r = classData
+        ? await api.adminSetAssignmentFor(pw, select.value, due.value || null, note.value.trim() || null, cls)
+        : await api.adminSetAssignment(pw, select.value, due.value || null, note.value.trim() || null);
       saved = !!(r && r.ok);
+      if (r && !r.ok && r.error === "quest_closed") alert("That quest is closed for this class. Open it below first.");
     } catch { /* reload shows the true state */ }
 
     // 🔔 Tell the kids (2026-08-27). Strictly AFTER the homework itself is
@@ -265,8 +332,9 @@ function assignmentSection(data) {
     // an alert on every save would be pure noise (PUSH-SETUP.md).
     if (saved && VAPID_PUBLIC_KEY) {
       try {
-        await api.adminSetAnnounce(pw, questTitle(select.value), chapterNameOf(select.value));
-        const r = await api.announceHomework(pw);
+        if (classData) await api.adminSetAnnounceFor(pw, questTitle(select.value), chapterNameOf(select.value), cls);
+        else await api.adminSetAnnounce(pw, questTitle(select.value), chapterNameOf(select.value));
+        const r = await api.announceHomework(pw, cls);
         if (r && r.ok && r.held) {
           alert("Homework set 👍\n\nIt's late, so the kids won't be buzzed now — the notification goes out at 7am.");
         } else if (r && r.ok && r.sent > 0) {
@@ -426,21 +494,32 @@ async function homeworkCardPng(a) {
    existing adminSetQuestOpen over that chapter's quests, one reload() at
    the end. A quest id the payload carries but config.js doesn't know about
    (shouldn't happen) is appended in a plain "Other" block, not dropped. */
-function questSection(quests, dicePlays, funfunPlays) {
+function questSection(quests, dicePlays, funfunPlays, ctx) {
+  /* GR12 CLASSES: Gr11 view = Grade 11 chapters and the Grade 11 switch
+     (is_open, the old call), exactly as before. Gr12 view = Grade 12
+     chapters first, then Grade 11, showing and flipping open_gr12. */
+  const cls = ctx.cls;
   const sec = el("div", "card adm-section");
   sec.appendChild(el("h2", "", "Quests — open / close"));
   sec.appendChild(el("p", "muted small", "Learners only see open quests. Open each one once you’ve taught it."));
+  if (cls === "gr12") sec.appendChild(el("p", "muted small", "Grade 12 switches: these only change what Grade 12 learners see. Grade 12 chapters first, then their Grade 11 chapters."));
   if (!quests || !quests.length) {
     sec.appendChild(el("p", "muted small", "No quests found."));
     return sec;
   }
-  const openById = {}; quests.forEach(q => { openById[q.quest_id] = !!q.is_open; });
+  const openById = {};
+  if (cls === "gr12") Object.entries(ctx.classData.openGr12 || {}).forEach(([id, v]) => { openById[id] = !!v; });
+  else quests.forEach(q => { openById[q.quest_id] = !!q.is_open; });
+  const setOpen = (qid, open) => cls === "gr12"
+    ? api.adminSetQuestOpenFor(pw, qid, open, "gr12")
+    : api.adminSetQuestOpen(pw, qid, open);
 
   function questRow(qid) {
     const row = el("div", "adm-qrow", `<span>${questTitle(qid)}</span>`);
     const sw = el("label", "switch");
     const cb = el("input"); cb.type = "checkbox"; cb.checked = !!openById[qid];
-    cb.addEventListener("change", async () => { cb.disabled = true; await api.adminSetQuestOpen(pw, qid, cb.checked); reload(); });
+    cb.dataset.quest = qid;
+    cb.addEventListener("change", async () => { cb.disabled = true; await setOpen(qid, cb.checked); reload(); });
     sw.appendChild(cb); sw.appendChild(el("span", "slider"));
     row.appendChild(sw);
     return row;
@@ -448,7 +527,14 @@ function questSection(quests, dicePlays, funfunPlays) {
 
   function buildChapterBlock(ch) {
     const built = (ch.quests || []).filter(q => q.built);
-    if (!built.length) return null;
+    if (!built.length) {
+      // A Grade 12 chapter with no rounds yet: one plain line, not an empty box.
+      if (ch.grade !== 12) return null;
+      const shell = el("div", "adm-qchap");
+      shell.appendChild(el("div", "adm-qchead", `<span class="adm-qctitle">${ch.icon} ${ch.name}</span>`));
+      shell.appendChild(el("p", "muted small", "No rounds built yet."));
+      return shell;
+    }
     const block = el("div", "adm-qchap");
     const openCount = built.filter(q => openById[q.id]).length;
     // DICE-PLAN.md 🎲 + play count — additive, one small cell, gated by the
@@ -460,7 +546,8 @@ function questSection(quests, dicePlays, funfunPlays) {
     // FUNFUN-PART2-BRIEF.md D10 📈 — class total plays across all 15 Fun
     // Functions quests, on the Functions row only. Nothing per student.
     const ffTotal = Object.values(funfunPlays || {}).reduce((a, n) => a + (Number(n) || 0), 0);
-    const funfunCell = (FUNFUN_ENABLED && ch.id === "func")
+    // Whole-school total with no class split, so it stays on the Gr11 view only.
+    const funfunCell = (FUNFUN_ENABLED && ch.id === "func" && cls === "gr11")
       ? `<span class="muted small adm-qcount" title="Fun Functions quests played, whole class, all 15 quests">📈 ${ffTotal}</span>` : "";
     const head = el("div", "adm-qchead",
       `<span class="adm-qctitle">${ch.icon} ${ch.name}</span><span class="muted small adm-qcount">${openCount} / ${built.length} open</span>${diceCell}${funfunCell}`);
@@ -469,7 +556,7 @@ function questSection(quests, dicePlays, funfunPlays) {
     const closeAll = el("button", "btn ghost small", "Close all");
     async function bulkSet(open) {
       openAll.disabled = true; closeAll.disabled = true;
-      for (const q of built) { await api.adminSetQuestOpen(pw, q.id, open); }
+      for (const q of built) { await setOpen(q.id, open); }
       reload();
     }
     openAll.addEventListener("click", () => bulkSet(true));
@@ -487,9 +574,9 @@ function questSection(quests, dicePlays, funfunPlays) {
   // to each other as compact cards instead of full-width stacked strips.
   const grid = el("div", "adm-qgrid");
   sec.appendChild(grid);
-  CHAPTERS.forEach(ch => { const block = buildChapterBlock(ch); if (block) grid.appendChild(block); });
+  chaptersForClass(cls).forEach(ch => { const block = buildChapterBlock(ch); if (block) grid.appendChild(block); });
 
-  const otherIds = quests.map(q => q.quest_id).filter(id => !KNOWN_QUEST_IDS.has(id));
+  const otherIds = (cls === "gr12" ? Object.keys(openById) : quests.map(q => q.quest_id)).filter(id => !KNOWN_QUEST_IDS.has(id));
   if (otherIds.length) {
     const block = el("div", "adm-qchap");
     block.appendChild(el("div", "adm-qchead", `<span class="adm-qctitle">Other</span>`));
@@ -709,7 +796,9 @@ function papersSection() {
   const chapter = el("select", "login-input");
   chapter.style.marginBottom = "0";
   const general = el("option", "", "General"); general.value = ""; chapter.appendChild(general);
-  CHAPTERS.forEach(ch => { const o = el("option", "", `${ch.icon} ${ch.name}`); o.value = ch.id; chapter.appendChild(o); });
+  // Grade 11 chapters only: the Papers tab is a Grade 11 tab (Grade 12 has
+  // its own Exam Papers card), so the Grade 12 shells never belong here.
+  chaptersFor(11).forEach(ch => { const o = el("option", "", `${ch.icon} ${ch.name}`); o.value = ch.id; chapter.appendChild(o); });
 
   const file = el("input", "login-input");
   file.type = "file"; file.accept = "application/pdf,.pdf"; file.style.marginBottom = "0";
@@ -812,11 +901,18 @@ function struggleSection(struggles) {
   return sec;
 }
 
-function learnerSection(rows, inactiveDays) {
+function learnerSection(allRows, inactiveDays, ctx) {
+  /* GR12 CLASSES: only the switched class's learners; play-testers never sit
+     in the table or its count (they get their own block below). Without
+     class data every row is treated as Grade 11, not a tester. */
+  const cls = ctx.cls;
+  const testers = ctx.classData ? allRows.filter(r => ctx.isTester(r.id)) : [];
+  const learners = ctx.classData ? allRows.filter(r => !ctx.isTester(r.id)) : allRows;
+  const rows = learners.filter(r => ctx.cohortOf(r.id) === cls);
   const sec = el("div", "card adm-section");
   const head = el("div", "adm-lhead", `<h2>Learners (${rows.length})</h2>`);
   const csv = el("button", "btn ghost small", "Export CSV");
-  csv.addEventListener("click", () => exportCsv(rows));
+  csv.addEventListener("click", () => exportCsv(learners, ctx));
   head.appendChild(csv);
   sec.appendChild(head);
 
@@ -848,7 +944,7 @@ function learnerSection(rows, inactiveDays) {
         <div class="rgrid">${round.map(chipFor).join("")}</div>
       </div>`;
     };
-    const clusters = CHAPTERS.map(clusterFor).join("");
+    const clusters = chaptersForClass(cls).map(clusterFor).join("");
     const tr = el("tr");
     tr.innerHTML = `
       <td>${r.name}</td>
@@ -866,20 +962,64 @@ function learnerSection(rows, inactiveDays) {
     const rm = el("button", "btn ghost small danger", "Remove");
     rm.addEventListener("click", async () => { if (!confirm(`Remove ${r.name}? This deletes their progress.`)) return; await api.adminRemoveStudent(pw, r.id); reload(); });
     act.appendChild(rpw); act.appendChild(rsc); act.appendChild(rm);
+    // Move between classes (needs the class data: without it there is no
+    // way to know or change the class, so no button).
+    if (ctx.classData) {
+      const to = cls === "gr12" ? "gr11" : "gr12";
+      const mv = el("button", "btn ghost small adm-move", `Move to ${CLASS_LABEL[to]}`);
+      mv.dataset.to = to;
+      mv.addEventListener("click", async () => {
+        if (!confirm(`Move ${r.name} to Grade ${to === "gr12" ? 12 : 11}?\n\nTheir Blip, diamonds and progress stay. Only their class changes.`)) return;
+        mv.disabled = true;                          // disable BEFORE the await
+        let res = null;
+        try { res = await api.adminSetCohort(pw, r.id, to); } catch { /* handled below */ }
+        if (!res || !res.ok) {
+          const code = res && res.error;
+          alert(code === "no_such_student" ? "That learner is no longer in the list. The page will reload."
+            : code === "auth" ? "Admin password rejected. Reload and log in again."
+            : "Couldn’t move them. Nothing changed. Try again.");
+        }
+        reload();
+      });
+      act.appendChild(mv);
+    }
     tr.appendChild(act);
     tb.appendChild(tr);
   });
   table.appendChild(tb);
   const wrap = el("div", "adm-tablewrap"); wrap.appendChild(table);
   sec.appendChild(wrap);
+  if (testers.length) sec.appendChild(testerBlock(testers));
   return sec;
 }
 
-function exportCsv(rows) {
-  const lines = [["Name", "Username", "Total XP", "Last active", "Passed quests"].join(",")];
+/* Play-testers (GR12-SETUP-SPEC.md R9): not on any name list, not in any
+   class count. Name, username, password state and "Reset pw" only. */
+function testerBlock(testers) {
+  const box = el("div", "adm-testers");
+  box.appendChild(el("h3", "", `Play-testers (${testers.length})`));
+  box.appendChild(el("p", "muted small", "They see every Grade 12 round, even closed ones, and are left out of the class numbers. Reset pw lets them choose a new password at their next login."));
+  // Flex rows (the Papers list style), not a table: fits a phone width.
+  const list = el("div", "adm-quests adm-tlist");
+  testers.forEach(r => {
+    const row = el("div", "adm-qrow adm-trow",
+      `<span><b>${r.name}</b> <span class="mono muted">${r.username}</span><div class="small">${r.hasPassword ? '<span class="muted">Password •••• set</span>' : '<span class="adm-inactive">Password not set yet</span>'}</div></span>`);
+    const rpw = el("button", "btn ghost small", "Reset pw");
+    rpw.addEventListener("click", async () => { if (!confirm(`Reset ${r.name}'s password? They'll set a new one next login.`)) return; await api.adminResetPassword(pw, r.id); reload(); });
+    row.appendChild(rpw);
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+  return box;
+}
+
+/* Both classes in one file (play-testers left out), with a Class column. */
+function exportCsv(rows, ctx) {
+  const lines = [["Name", "Username", "Class", "Total XP", "Last active", "Passed quests"].join(",")];
   rows.forEach(r => {
     const passed = Object.entries(r.quests || {}).filter(([, p]) => p.passed).map(([q]) => q).join(" ");
-    const cells = [r.name, r.username, r.totalXp || 0, r.lastActive ? new Date(r.lastActive).toISOString() : "", passed];
+    const cls = ctx.cohortOf(r.id) === "gr12" ? "Grade 12" : "Grade 11";
+    const cells = [r.name, r.username, cls, r.totalXp || 0, r.lastActive ? new Date(r.lastActive).toISOString() : "", passed];
     lines.push(cells.map(c => `"${String(c).replace(/"/g, '""')}"`).join(","));
   });
   const blob = new Blob([lines.join("\n")], { type: "text/csv" });

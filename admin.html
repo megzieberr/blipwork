@@ -15,7 +15,14 @@
   /* Her ruling 2026-08-21: admin is a laptop-only page — use the width.
      (The app's own .view stays phone-first at 520px; this page only.) */
   .view.adm{max-width:min(96vw,1500px)}
-  .adm-head{margin-bottom:14px}
+  .adm-head{margin-bottom:14px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+  /* GR12 CLASSES: the Gr11 / Gr12 switch next to the title */
+  .adm-class{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .adm-class-btn{min-width:72px;font-size:14px}
+  .adm-class-note{flex-basis:100%}
+  .adm-testers{margin-top:18px;padding-top:12px;border-top:1px solid var(--brd)}
+  .adm-testers h3{font-size:15px;margin-bottom:4px}
+  .adm-tlist{max-width:640px}
   .adm-section{margin-bottom:16px}
   .adm-section h2{font-size:18px;margin-bottom:4px}
   .adm-quests,.adm-strug{display:flex;flex-direction:column;margin-top:10px}
