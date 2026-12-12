@@ -76,7 +76,8 @@ const block = src.slice(src.indexOf(START) + START.length, src.indexOf(END));
 // instead of dropping out of the suite unnoticed.
 const WANTED = ["saNow", "today", "addDays", "insidePoliteHours", "outranksDailyBudget",
                 "messageFor", "levelForDaysUnfed", "dueLine", "homeworkMessage", "nudgeMessage",
-                "SA_OFFSET_HOURS", "ANNOUNCE_FROM_HOUR", "ANNOUNCE_UNTIL_HOUR"];
+                "SA_OFFSET_HOURS", "ANNOUNCE_FROM_HOUR", "ANNOUNCE_UNTIL_HOUR",
+                "COHORTS", "cohortOf", "activeRowsFor", "learnersInClass", "eachClass"];
 for (const w of WANTED) {
   if (!new RegExp(`\\b(function|const)\\s+${w}\\b`).test(block)) {
     console.error(`\n✗ '${w}' is not in ${SRC}'s pure block any more.\n` +
@@ -269,6 +270,96 @@ ok("the nudge names the quest", n.body.includes("2. Sine rule: sides"));
 ok("the nudge says due tomorrow", n.body.includes("due tomorrow"));
 ok("the nudge has a fallback name", M.nudgeMessage(base).body.includes("your homework quest"));
 ok("the nudge is softer than the announcement", n.title !== "📚 New homework!");
+
+/* ---------- 9. two classes (GR12 CLASSES, 2026-12-12) ---------- */
+// The handler glue is: rows = activeRowsFor(active, mode, cohortOf(body.cohort)),
+// then eachClass(rows, asg => send homeworkMessage/nudgeMessage(asg) to
+// learnersInClass(ids, cohortById, cohortOf(asg.cohort))). `deliver` below is
+// that same composition, with a fake send that records who got what.
+eq("no cohort means Grade 11", M.cohortOf(undefined), "gr11");
+eq("null cohort means Grade 11", M.cohortOf(null), "gr11");
+eq("'gr11' is Grade 11", M.cohortOf("gr11"), "gr11");
+eq("'gr12' is Grade 12", M.cohortOf("gr12"), "gr12");
+eq("a typo ('GR12') falls back to Grade 11", M.cohortOf("GR12"), "gr11");
+eq("Grade 11 runs first", M.COHORTS.join(","), "gr11,gr12");
+
+const IDS = ["a11", "c12", "b11", "d12", "t12"];           // t12 = a play-tester, just a Grade 12 member
+const COH = new Map([["a11", "gr11"], ["b11", "gr11"], ["c12", "gr12"], ["d12", "gr12"], ["t12", "gr12"]]);
+const R11 = { ...base, id: "r11", quest_id: "q11", cohort: "gr11", announce_title: "Gr11 round", due_on: "2026-08-28" };
+const R12 = { ...base, id: "r12", quest_id: "q12", cohort: "gr12", announce_title: "Gr12 round", due_on: "2026-08-28" };
+
+async function deliver(active, mode, bodyCohort, { failCohort = null, ids = IDS, coh = COH } = {}) {
+  const got = new Map();                                    // learner -> [bodies]
+  const rows = M.activeRowsFor(active, mode, M.cohortOf(bodyCohort));
+  const results = await M.eachClass(rows, async (asg) => {
+    if (failCohort && M.cohortOf(asg.cohort) === failCohort) throw new Error("boom");
+    const msg = mode === "daily" ? M.nudgeMessage(asg) : M.homeworkMessage(asg, at);
+    for (const id of M.learnersInClass(ids, coh, M.cohortOf(asg.cohort))) {
+      got.set(id, [...(got.get(id) ?? []), msg.body]);
+    }
+    return { ok: true, cohort: M.cohortOf(asg.cohort) };
+  });
+  return { rows, results, got };
+}
+const only = (got, ids) => [...got.keys()].sort().join(",") === [...ids].sort().join(",");
+const allSay = (got, word, notWord) => [...got.values()].every((b) => b.length === 1 && b[0].includes(word) && !b[0].includes(notWord));
+
+let d = await deliver([R11, R12], "homework", "gr12");
+ok("homework gr12 reaches only Grade 12 devices", only(d.got, ["c12", "d12", "t12"]), [...d.got.keys()].join(","));
+ok("homework gr12 sends the Grade 12 round", allSay(d.got, "Gr12 round", "Gr11 round"));
+ok("the Grade 12 play-tester gets his class's note like anyone else", d.got.has("t12"));
+d = await deliver([R12, R11], "homework", undefined);
+ok("homework, no cohort (old client): only Grade 11 devices", only(d.got, ["a11", "b11"]), [...d.got.keys()].join(","));
+ok("homework, no cohort: the Grade 11 round", allSay(d.got, "Gr11 round", "Gr12 round"));
+d = await deliver([R11, R12], "homework", "gr11");
+ok("homework gr11: only Grade 11 devices, Grade 11 round", only(d.got, ["a11", "b11"]) && allSay(d.got, "Gr11 round", "Gr12 round"));
+
+d = await deliver([R12, R11], "morning", undefined);
+eq("morning takes both classes, Grade 11 first", d.rows.map((r) => r.id).join(","), "r11,r12");
+ok("morning: every learner told exactly once", only(d.got, IDS));
+ok("morning: Grade 11 learners get the Grade 11 round", ["a11", "b11"].every((id) => d.got.get(id)[0].includes("Gr11 round")));
+ok("morning: Grade 12 learners get the Grade 12 round", ["c12", "d12", "t12"].every((id) => d.got.get(id)[0].includes("Gr12 round")));
+ok("morning: nobody hears the other class's round",
+  ["a11", "b11"].every((id) => !d.got.get(id)[0].includes("Gr12")) && ["c12", "d12"].every((id) => !d.got.get(id)[0].includes("Gr11")));
+
+d = await deliver([R11, R12], "daily", undefined);
+ok("evening nudge: each class nudged about its own round",
+  ["a11", "b11"].every((id) => d.got.get(id)[0].includes("Gr11 round")) &&
+  ["c12", "d12", "t12"].every((id) => d.got.get(id)[0].includes("Gr12 round")) && only(d.got, IDS));
+
+d = await deliver([R11], "homework", "gr12");
+eq("homework gr12 with no Grade 12 homework: no rows (the no_active_assignment reply)", d.rows.length, 0);
+ok("...and nobody is sent anything", d.got.size === 0);
+d = await deliver([R11], "morning", undefined);
+ok("morning with only Grade 11 homework: Grade 11 only, no error",
+  d.rows.length === 1 && only(d.got, ["a11", "b11"]) && d.results.every((r) => r.ok));
+d = await deliver([], "morning", undefined);
+ok("morning with no homework at all: nothing, no error", d.rows.length === 0 && d.got.size === 0);
+
+d = await deliver([R11, R12], "morning", undefined, { failCohort: "gr11" });
+ok("Grade 11 throwing: Grade 12 is still told", only(d.got, ["c12", "d12", "t12"]));
+ok("Grade 11 throwing: reported as an error entry for gr11",
+  d.results[0].ok === false && d.results[0].cohort === "gr11" && d.results[0].error === "boom");
+d = await deliver([R11, R12], "daily", undefined, { failCohort: "gr12" });
+ok("Grade 12 nudge throwing: Grade 11 still nudged", only(d.got, ["a11", "b11"]) && d.results[1].ok === false);
+
+ok("two active rows for one class (index gone): still only one announced",
+  M.activeRowsFor([R11, { ...R11, id: "r11b" }], "morning", "gr11").length === 1);
+ok("a learner missing from the class map counts as Grade 11 (the column default)",
+  M.learnersInClass(["x"], new Map(), "gr11").length === 1 && M.learnersInClass(["x"], new Map(), "gr12").length === 0);
+
+// TODAY'S DATA: one Grade 11 row (no cohort key, as on an old row) and only
+// Grade 11 learners. Every mode must pick that row and every subscribed
+// learner, in the same order, with the same text as the old function did.
+const TODAY_IDS = ["s1", "s2", "s3"];
+const TODAY_COH = new Map(TODAY_IDS.map((i) => [i, "gr11"]));
+const OLD = { ...full };
+for (const [mode, c] of [["homework", undefined], ["homework", "gr11"], ["morning", undefined], ["daily", undefined]]) {
+  const rows = M.activeRowsFor([OLD], mode, M.cohortOf(c));
+  ok(`today's data, ${mode}${c ? " " + c : ""}: the same single row`, rows.length === 1 && rows[0] === OLD);
+  eq(`today's data, ${mode}${c ? " " + c : ""}: the same learners in the same order`,
+    M.learnersInClass(TODAY_IDS, TODAY_COH, M.cohortOf(rows[0].cohort)).join(","), TODAY_IDS.join(","));
+}
 
 /* ---------- done ---------- */
 rmSync(dir, { recursive: true, force: true });

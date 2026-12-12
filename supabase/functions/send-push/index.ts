@@ -79,6 +79,15 @@
 //                          held overnight. Usually does nothing at all.
 //    { type: "daily" }     cron 17:00 SA. The evening nudge, then Blip.
 //                          (An empty body {} means this, as before.)
+//
+//  ------------------------------------------------------------
+//  TWO CLASSES (GR12 CLASSES, 2026-12-12)
+//  Each class (students.cohort / assignments.cohort: "gr11" or "gr12") has
+//  its own active homework, and a note only ever goes to that class's
+//  devices. "homework" takes an optional { cohort } (missing or anything
+//  but "gr12" = "gr11", so an old cached admin page acts as before);
+//  "morning" and the evening nudge loop over each class's active row, one
+//  class failing never stopping the other. Blip and test are class-blind.
 // ============================================================
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -117,6 +126,7 @@ type AsgRow = {
   announce_title: string | null;
   announce_chapter: string | null;
   announced_at: string | null;
+  cohort?: string | null;
 };
 
 // ============================================================
@@ -296,6 +306,56 @@ function nudgeMessage(asg: AsgRow): { title: string; body: string } {
   };
 }
 
+// ---- The two classes (GR12 CLASSES, 2026-12-12) ---------------------------
+// Grade 11 first, always, so a two-class run is in a fixed order.
+const COHORTS = ["gr11", "gr12"];
+
+// Anything that is not exactly "gr12" is Grade 11: a missing body field (an
+// old cached admin page), a null column, a typo. That default is what keeps
+// today's all-Grade-11 behaviour byte for byte the same.
+function cohortOf(v: unknown): string {
+  return v === "gr12" ? "gr12" : "gr11";
+}
+
+// Which active homework rows a run is about. "homework" (her Save click)
+// is about ONE class; "morning" and "daily" are about every class. At most
+// one row per class even if the one-active-per-class index were ever gone.
+function activeRowsFor(rows: AsgRow[], mode: string, cohort: string): AsgRow[] {
+  const seen = new Set<string>();
+  return [...rows]
+    .sort((a, b) => COHORTS.indexOf(cohortOf(a.cohort)) - COHORTS.indexOf(cohortOf(b.cohort)))
+    .filter((r) => {
+      const c = cohortOf(r.cohort);
+      if (mode === "homework" && c !== cohort) return false;
+      if (seen.has(c)) return false;
+      seen.add(c);
+      return true;
+    });
+}
+
+// The learners (from the subscribed ids, order kept) who are in this class.
+// A learner is in exactly one class, so no learner is in two of these lists.
+function learnersInClass(ids: string[], cohortById: Map<string, string>, cohort: string): string[] {
+  return ids.filter((id) => cohortOf(cohortById.get(id)) === cohort);
+}
+
+// Run one class at a time; a class that throws becomes an error entry and
+// the next class still runs.
+async function eachClass<T>(
+  rows: AsgRow[],
+  run: (asg: AsgRow) => Promise<T>,
+): Promise<Array<T | { ok: false; cohort: string; error: string }>> {
+  const out: Array<T | { ok: false; cohort: string; error: string }> = [];
+  for (const asg of rows) {
+    try {
+      out.push(await run(asg));
+    } catch (err) {
+      out.push({ ok: false, cohort: cohortOf(asg.cohort), error: String((err as Error)?.message ?? err) });
+    }
+  }
+  return out;
+}
+
 // ============================================================
 //  >>> PURE-BLOCK END <<<
 // ============================================================
@@ -348,7 +408,7 @@ function json(body: unknown, status = 200) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  let body: { test?: boolean; mode?: string; type?: string; admin_pw?: string } = {};
+  let body: { test?: boolean; mode?: string; type?: string; admin_pw?: string; cohort?: string } = {};
   try { body = await req.json(); } catch { body = {}; }
 
   // ---- WHO IS CALLING ----------------------------------------------------
@@ -419,14 +479,25 @@ Deno.serve(async (req) => {
     return json({ ok: true, mode: "test", today: day, devices: subs.length, sent, removed });
   }
 
-  // ---- The active assignment, needed by two of the three modes -----------
+  // ---- The active assignments (one per class), needed by two of the three modes
   const { data: asgRows, error: asgErr } = await admin
     .from("assignments")
-    .select("id, quest_id, note, due_on, announce_title, announce_chapter, announced_at")
-    .eq("active", true)
-    .limit(1);
+    .select("id, quest_id, note, due_on, announce_title, announce_chapter, announced_at, cohort")
+    .eq("active", true);
   if (asgErr) return json({ ok: false, error: asgErr.message }, 500);
-  const asg = ((asgRows ?? [])[0] ?? null) as AsgRow | null;
+  const active = (asgRows ?? []) as AsgRow[];
+
+  // Which class each subscribed learner is in (push_subscriptions -> students).
+  const cohort = cohortOf(body.cohort);
+  const cohortById = new Map<string, string>();
+  if (ids.length) {
+    const { data: cohRows, error: cohErr } = await admin
+      .from("students").select("id, cohort").in("id", ids);
+    if (cohErr) return json({ ok: false, error: cohErr.message }, 500);
+    for (const r of (cohRows ?? []) as Array<{ id: string; cohort: string | null }>) {
+      cohortById.set(r.id, cohortOf(r.cohort));
+    }
+  }
 
   // ========================================================================
   //  HOMEWORK — the announcement.
@@ -437,30 +508,53 @@ Deno.serve(async (req) => {
   //  one body: morning IS the late path arriving.
   // ========================================================================
   if (mode === "homework" || mode === "morning") {
-    if (!asg) return json({ ok: true, mode, today: day, skipped: "no_active_assignment", sent: 0 });
+    const rows = activeRowsFor(active, mode, cohort);
+    if (!rows.length) return json({ ok: true, mode, today: day, skipped: "no_active_assignment", sent: 0 });
+    // One class: the reply is exactly what it always was. Two (morning only):
+    // each class's reply, side by side.
+    const results = await eachClass(rows, (asg) => announceClass(asg));
+    if (results.length === 1) {
+      const only = results[0] as Record<string, unknown>;
+      return json(only, only.ok === false ? 500 : 200);
+    }
+    const all = results as Array<Record<string, unknown>>;
+    return json({
+      ok: all.every((r) => r.ok !== false), mode, today: day,
+      sent: all.reduce((n, r) => n + Number(r.sent ?? 0), 0),
+      removed: all.reduce((n, r) => n + Number(r.removed ?? 0), 0),
+      classes: all.map((r, i) => ({ cohort: cohortOf(rows[i].cohort), ...r })),
+    });
+  }
+
+  // One class's announcement. Returns the reply body instead of a Response
+  // so a two-class morning can gather both.
+  async function announceClass(asg: AsgRow): Promise<Record<string, unknown>> {
+    const c = cohortOf(asg.cohort);
     if (asg.announced_at) {
-      return json({ ok: true, mode, today: day, skipped: "already_announced", sent: 0 });
+      return { ok: true, mode, today: day, skipped: "already_announced", sent: 0 };
     }
     if (mode === "homework" && !insidePoliteHours()) {
       // HELD. Nothing is written: announced_at staying null IS the queue,
       // and the 07:00 run is what drains it.
-      return json({
+      return {
         ok: true, mode, today: day, held: true, sent: 0,
         note: `outside ${ANNOUNCE_FROM_HOUR}:00–${ANNOUNCE_UNTIL_HOUR}:00 SA — the kids will be told in the morning`,
-      });
+      };
     }
     if (!subs.length) {
       // Nobody has reminders switched on yet. Still stamp it: there is no
       // announcement owed to an empty room, and leaving it null would make
       // every future morning run retry a message nobody can receive.
       await admin.from("assignments").update({ announced_at: new Date().toISOString() }).eq("id", asg.id);
-      return json({ ok: true, mode, today: day, sent: 0, note: "no subscriptions" });
+      return { ok: true, mode, today: day, sent: 0, note: "no subscriptions" };
     }
 
     const msg = homeworkMessage(asg);
     let sent = 0, removed = 0;
     const told: string[] = [];
-    for (const id of ids) {
+    // THIS class's learners only. A Grade 12 note never reaches a Grade 11
+    // phone, and the other way round.
+    for (const id of learnersInClass(ids, cohortById, c)) {
       // Homework OUTRANKS everything (outranksDailyBudget), so it does not
       // check pushedToday — it is the one kind allowed to be somebody's
       // notification for the day even if Blip got in first at an earlier
@@ -473,7 +567,7 @@ Deno.serve(async (req) => {
       if (res.sent) told.push(id);
     }
     await admin.from("assignments").update({ announced_at: new Date().toISOString() }).eq("id", asg.id);
-    return json({ ok: true, mode, today: day, quest: asg.quest_id, learners: told.length, sent, removed });
+    return { ok: true, mode, today: day, quest: asg.quest_id, learners: told.length, sent, removed };
   }
 
   // ========================================================================
@@ -503,14 +597,19 @@ Deno.serve(async (req) => {
   //
   // It needs no "already nudged" column: due_on = tomorrow is true on
   // precisely one day, and the daily budget stops a re-run doubling up.
-  if (asg && asg.due_on === addDays(day, 1)) {
+  //
+  // Per class: each class's learners hear only about their own class's
+  // homework. A class whose run fails gets nothing more tonight (not even
+  // Blip, as the whole run used to stop), and the other class carries on.
+  const dueTomorrow = activeRowsFor(active, "daily", cohort).filter((a) => a.due_on === addDays(day, 1));
+  const nudged = await eachClass(dueTomorrow, async (asg) => {
     const { data: doneRows, error: doneErr } = await admin
       .from("box_grants").select("student_id").eq("assignment_id", asg.id);
-    if (doneErr) return json({ ok: false, error: doneErr.message }, 500);
+    if (doneErr) throw new Error(doneErr.message);
     const done = new Set((doneRows ?? []).map((r) => (r as { student_id: string }).student_id));
 
     const msg = nudgeMessage(asg);
-    for (const id of ids) {
+    for (const id of learnersInClass(ids, cohortById, cohortOf(asg.cohort))) {
       if (done.has(id)) continue;
       if (!outranksDailyBudget("nudge") && pushedToday.has(id)) {
         detail.push({ student: id, kind: "nudge", skipped: "already_pushed_today" }); continue;
@@ -521,6 +620,13 @@ Deno.serve(async (req) => {
       if (res.delivered.length) pushedToday.add(id);       // spends the budget for Blip below
       detail.push({ student: id, kind: "nudge", sent: res.sent });
     }
+    return { ok: true };
+  });
+  for (const r of nudged) {
+    if (r.ok !== false) continue;
+    const failed = r as { ok: false; cohort: string; error: string };
+    for (const id of learnersInClass(ids, cohortById, failed.cohort)) pushedToday.add(id);
+    detail.push({ kind: "nudge", cohort: failed.cohort, error: failed.error });
   }
 
   // ---- 2. BLIP ------------------------------------------------------------
