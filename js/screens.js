@@ -247,9 +247,14 @@ function chapterCard(app, ch, open) {
       <div class="ch-meta"><span>${total ? `${total} quest${total > 1 ? "s" : ""} open` : "Opening soon"}</span>${total ? `<span class="num">${done} / ${total} done</span>` : ""}</div>
       ${total ? `<div class="ch-prog" style="--p:${pct}%"><i></i></div>` : ""}
       <div class="ch-foot"></div>`;
-    const btn = el("button", "btn primary", "Enter chapter →");
-    btn.addEventListener("click", () => app.go("chapter", { chapterId: ch.id }));
-    card.querySelector(".ch-foot").appendChild(btn);
+    // her ruling (12 Dec 2026, 14:02): no "Enter chapter" button on a
+    // chapter with nothing open for this learner (both classes). The card
+    // still says "Opening soon"; there is just no door to an empty map.
+    if (total) {
+      const btn = el("button", "btn primary", "Enter chapter →");
+      btn.addEventListener("click", () => app.go("chapter", { chapterId: ch.id }));
+      card.querySelector(".ch-foot").appendChild(btn);
+    }
   } else {
     card.innerHTML = `<div class="ico">${ch.icon}</div><h2>${ch.name} <span class="pill soon">Soon</span></h2><p>Opens once we’ve covered it in class.</p>`;
   }

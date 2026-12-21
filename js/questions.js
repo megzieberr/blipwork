@@ -183,10 +183,33 @@ export function mountQuestion(host, q, handlers = {}) {
 
   // hint + I'm lost
   const hintBox = el("div", "hint-box"); hintBox.hidden = true;
-  hintBox.innerHTML = `<span class="tag">HINT</span>${fmt(q.hint) || "Work through the method step by step."}`;
   const helpRow = el("div", "help-row");
   const hintBtn = el("button", "btn ghost small", "💡 Hint");
-  hintBtn.addEventListener("click", () => { hintBox.hidden = false; hintBtn.disabled = true; });
+  /* STEP-BY-STEP HINTS (Grade 12 rounds, 21 Dec 2026; additive, opt-in):
+     q.hints = [step, step, …] opens ONE small step per tap, numbered, in
+     a list that grows ("💡 Next hint 2/6"), so a learner takes only as
+     much help as they need. A question without q.hints (every Grade 11
+     round) keeps the single hint box exactly as before. */
+  const hintSteps = Array.isArray(q.hints) ? q.hints.filter(h => h != null && String(h).trim()) : [];
+  if (hintSteps.length) {
+    hintBox.classList.add("hint-stepped");
+    const tag = el("span", "tag", "HINT");
+    const list = el("ol", "hint-steps");
+    hintBox.appendChild(tag); hintBox.appendChild(list);
+    let shown = 0;
+    hintBtn.addEventListener("click", () => {
+      if (shown >= hintSteps.length) return;
+      list.appendChild(el("li", null, fmt(hintSteps[shown])));
+      shown++;
+      hintBox.hidden = false;
+      tag.textContent = `HINT ${shown} of ${hintSteps.length}`;
+      if (shown < hintSteps.length) hintBtn.textContent = `💡 Next hint ${shown + 1}/${hintSteps.length}`;
+      else { hintBtn.textContent = "💡 All hints shown"; hintBtn.disabled = true; }
+    });
+  } else {
+    hintBox.innerHTML = `<span class="tag">HINT</span>${fmt(q.hint) || "Work through the method step by step."}`;
+    hintBtn.addEventListener("click", () => { hintBox.hidden = false; hintBtn.disabled = true; });
+  }
   const lostBtn = el("button", "btn ghost small hbtn-lost", "🆘 I’m lost");
   lostBtn.addEventListener("click", () => handlers.onLost && handlers.onLost());
   helpRow.appendChild(hintBtn); helpRow.appendChild(lostBtn);

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 12 Sequences and Series · verification</title>
+<link rel="stylesheet" href="./css/styles.css">
+<style>
+  body{font-family:"JetBrains Mono",monospace;padding:24px;max-width:1100px;margin:0 auto}
+  #banner{font-weight:700;font-size:18px;padding:14px 18px;border-radius:14px;margin:14px 0 22px;border:1px solid var(--brd)}
+  #banner.pass{background:var(--good-bg);color:var(--good)} #banner.fail{background:var(--bad-bg);color:var(--bad)}
+  pre{white-space:pre-wrap;font-size:12px;color:var(--muted);background:rgba(255,255,255,.03);padding:12px;border-radius:10px;border:1px solid var(--brd)}
+  h2{font-size:15px;margin:22px 0 10px}
+  #stage{position:absolute;left:-9999px;top:0;width:360px}
+</style>
+</head>
+<body>
+<h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Sequences and Series · verification</h1>
+<div id="banner">running…</div>
+<p class="muted small">One section per round. sq1 was the first (21 Dec 2026); rounds sq2 to sq12 add a ROUNDS entry below, with their own independent recomputation.</p>
+
+<h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
+<pre id="wiring">…</pre>
+<h2>Rounds</h2>
+<pre id="rounds">…</pre>
+<div id="stage"></div>
+
+<script type="module">
+/* ============================================================
+   HOW THIS PAGE CHECKS (built with round sq1)
+   ------------------------------------------------------------
+   For every round, every skill is generated many times under fixed
+   seeds (js/dice.js withSeed, so a failure can be replayed), and each
+   question is re-solved HERE from the words on the screen: the terms
+   are read back out of the prompt and the answer is worked out again
+   with plain arithmetic, never by calling the quest's own helpers.
+   Then the house rules: decimal comma, real minus signs, no NaN or
+   undefined in anything a learner reads, step-by-step hints that never
+   hold the answer, a worked solution of several lines, and fresh
+   numbers on a sibling. Last, a few of each are mounted with the real
+   question component and played: every hint opened, a right answer
+   and a wrong one typed on the real keypad.
+   ============================================================ */
+import { CHAPTERS, chapterById } from "./js/config.js";
+import { questDef } from "./js/quests/index.js";
+import { QUEST_MODULES, loadQuest } from "./js/quests/load.js";
+import { getConcept } from "./js/concepts.js";
+import { withSeed } from "./js/dice.js";
+import { answerCorrect } from "./js/check.js";
+import { mountQuestion } from "./js/questions.js";
+
+let total = 0, passed = 0; const fails = [];
+const tick = (cond, label) => { total++; if (cond) passed++; else if (fails.length < 300) fails.push(label); return !!cond; };
+
+/* ---------- independent helpers (no app code) ---------- */
+const strip = (h) => String(h == null ? "" : h).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+const num = (s) => Number(String(s).trim().replace(/−/g, "-").replace(",", "."));
+const near = (x, y) => Math.abs(x - y) < 1e-6;
+/* how a number must look on screen: decimal comma, real minus, no float dust */
+const show = (x) => String(Math.round(x * 1e6) / 1e6).replace(".", ",").replace("-", "−");
+const SUB = { "₀": 0, "₁": 1, "₂": 2, "₃": 3, "₄": 4, "₅": 5, "₆": 6, "₇": 7, "₈": 8, "₉": 9 };
+const unsub = (s) => Number([...s].map((c) => SUB[c]).join(""));
+/* the bold bits of a prompt, in order */
+const bolds = (html) => [...String(html).matchAll(/<b>(.*?)<\/b>/g)].map((m) => strip(m[1]));
+/* "4 ; 7 ; 10 ; …" → [4, 7, 10] */
+const termsOf = (s) => s.split(";").map((x) => x.trim()).filter((x) => x && x !== "…").map(num);
+/* a whole-token search: "21" is not inside "121", "2,1" or "−21" */
+function hasToken(text, token) {
+  const s = strip(text), t = String(token);
+  for (let i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) {
+    const b = s[i - 1], a = s[i + t.length];
+    const dig = (c) => c != null && /[0-9]/.test(c);
+    if (dig(b) || b === "−" || (b === "," && dig(s[i - 2]))) continue;
+    if (dig(a) || (a === "," && dig(s[i + t.length + 1]))) continue;
+    return true;
+  }
+  return false;
+}
+/* every string a learner can read in this question */
+const learnerText = (q) => [q.prompt, q.answerLabel, q.hint, ...(q.hints || []),
+  ...(q.options || []).map((o) => o.label), ...(q.solution || []).flatMap((s) => [s.s, s.r])].filter((x) => x != null).map(String);
+
+/* ---------- the house-rule checks every Grade 12 question gets ---------- */
+function houseRules(q, answerText, issue) {
+  const texts = learnerText(q);
+  for (const t of texts) {
+    const p = strip(t);
+    if (/NaN|undefined|null|\[object|Infinity/.test(p)) issue(`bad text: "${p.slice(0, 80)}"`);
+    if (/\d\.\d/.test(p)) issue(`decimal POINT (house rule: comma): "${p.slice(0, 80)}"`);
+    if (/-/.test(p)) issue(`ASCII hyphen (house rule: real minus −): "${p.slice(0, 80)}"`);
+  }
+  if (!q.prompt || !strip(q.prompt).trim()) issue("empty prompt");
+  if (!getConcept(q.concept)) issue(`concept "${q.concept}" has no card`);
+  // step-by-step hints: several, the first never holds the answer, and none do
+  if (!Array.isArray(q.hints) || q.hints.length < 3) issue(`hints: want 3+ steps, got ${q.hints ? q.hints.length : 0}`);
+  else {
+    if (hasToken(q.hints[0], answerText)) issue(`first hint holds the answer ${answerText}`);
+    q.hints.forEach((h, i) => { if (hasToken(h, answerText)) issue(`hint ${i + 1} holds the answer ${answerText}: "${strip(h)}"`); });
+  }
+  // the worked solution: several lines, and it reaches the answer
+  const sol = q.solution || [];
+  if (sol.length < 3) issue(`worked solution: want 3+ lines, got ${sol.length}`);
+  if (!sol.some((s) => hasToken(s.s, answerText) || strip(s.s).includes(answerText))) issue(`worked solution never reaches ${answerText}`);
+  if (q.type === "calc") {
+    if (!Number.isFinite(q.expected)) issue("non-finite expected");
+    else if (!answerCorrect(q.expected, q.expected, { dp: q.dp, tol: q.tol })) issue("expected fails its own check");
+    const digits = show(q.expected).replace(/[−,]/g, "").length;
+    if (digits > 6) issue(`answer has ${digits} digits (keypad takes 6)`);
+    if (q.expected < 0 && !q.allowNeg) issue("negative answer but the keypad has no ±");
+  }
+  if (q.type === "mc") {
+    const labels = q.options.map((o) => o.label);
+    if (q.options.filter((o) => o.correct).length !== 1) issue("not exactly one correct option");
+    if (new Set(labels).size !== labels.length) issue("duplicate option labels");
+    if (q.options.length < 3) issue("fewer than 3 options");
+  }
+}
+
+/* ============================================================
+   ROUNDS. One entry per round: for each skill id, a function that
+   re-solves the question from its prompt and returns the answer as
+   the learner sees it (for the hint / solution checks), or reports.
+   ============================================================ */
+const ROUNDS = {
+  /* ---------------- sq1 · Arithmetic: general term ---------------- */
+  sq1: {
+    chapter: "seq12", skillCount: 7,
+    solve: {
+      constDiff(q, issue) {
+        const t = termsOf(bolds(q.prompt)[0]);
+        const d = t[1] - t[0];
+        if (!near(t[2] - t[1], d)) issue(`not arithmetic: ${t.join(" ; ")}`);
+        if (near(d, 0)) issue("d = 0");
+        if (!near(q.expected, d)) issue(`expected ${q.expected}, recomputed d = ${d}`);
+        return show(d);
+      },
+      pickAD(q, issue) {
+        const t = termsOf(bolds(q.prompt)[0]);
+        const a = t[0], d = t[1] - t[0];
+        if (!near(t[2] - t[1], d)) issue("not arithmetic");
+        const want = `a = ${show(a)} and d = ${show(d)}`;
+        const right = q.options.find((o) => o.correct);
+        if (!right || right.label !== want) issue(`correct option "${right && right.label}", recomputed "${want}"`);
+        q.options.filter((o) => !o.correct).forEach((o) => {
+          const m = o.label.match(/^a = (\S+) and d = (\S+)$/);
+          if (!m) issue(`decoy not readable: ${o.label}`);
+          else if (near(num(m[1]), a) && near(num(m[2]), d)) issue(`decoy equals the answer by value: ${o.label}`);
+        });
+        return want;
+      },
+      simplestForm(q, issue) {
+        const t = termsOf(bolds(q.prompt)[0]);
+        const a = t[0], d = t[1] - t[0], c = a - d;
+        const read = (lab) => {
+          const m = lab.match(/^Tₙ = (−?[\d,]*)n(?: ([+−]) ([\d,]+))?$/);
+          if (!m) return null;
+          const p = m[1] === "" ? 1 : m[1] === "−" ? -1 : num(m[1]);
+          const k = m[2] ? (m[2] === "−" ? -1 : 1) * num(m[3]) : 0;
+          return [p, k];
+        };
+        const right = q.options.find((o) => o.correct);
+        const r = right && read(right.label);
+        if (!r) issue(`correct option not readable: ${right && right.label}`);
+        else {
+          if (!near(r[0], d) || !near(r[1], c)) issue(`correct ${right.label}, recomputed ${d}n + ${c}`);
+          [1, 2, 3].forEach((n) => { if (!near(r[0] * n + r[1], t[n - 1])) issue(`T${n} from the formula ≠ the term shown`); });
+        }
+        q.options.filter((o) => !o.correct).forEach((o) => {
+          const w = read(o.label);
+          if (!w) issue(`decoy not readable: ${o.label}`);
+          else if (near(w[0], d) && near(w[1], c)) issue(`decoy equals the answer by value: ${o.label}`);
+        });
+        return right ? right.label : "?";
+      },
+      findTerm(q, issue) { return ROUNDS.sq1.solve._term(q, issue, false); },
+      findTermDec(q, issue) { return ROUNDS.sq1.solve._term(q, issue, true); },
+      _term(q, issue, dec) {
+        const p = strip(q.prompt);
+        const t = termsOf(bolds(q.prompt)[0]);
+        const d = t[1] - t[0];
+        if (!near(t[2] - t[1], d)) issue("not arithmetic");
+        const m = p.match(/the (\d+)(st|nd|rd|th) term, T([₀-₉]+),/);
+        if (!m) { issue(`term number not readable: ${p}`); return "?"; }
+        const k = Number(m[1]);
+        if (unsub(m[3]) !== k) issue(`T-subscript ${m[3]} ≠ ${k}`);
+        const sfx = k % 100 >= 11 && k % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[k % 10] || "th");
+        if (m[2] !== sfx) issue(`ordinal ${k}${m[2]}`);
+        if (k <= t.length) issue("asks for a term already shown");
+        const ans = t[0] + (k - 1) * d;
+        if (!near(q.expected, ans)) issue(`expected ${q.expected}, recomputed T${k} = ${ans}`);
+        if (dec && t.every(Number.isInteger)) issue("decimal skill dealt whole numbers");
+        if (!dec && !t.every(Number.isInteger)) issue("whole-number skill dealt decimals");
+        return show(ans);
+      },
+      whichTerm(q, issue) { return ROUNDS.sq1.solve._which(q, issue, false); },
+      whichTermNeg(q, issue) { return ROUNDS.sq1.solve._which(q, issue, true); },
+      _which(q, issue, neg) {
+        const b = bolds(q.prompt);
+        const t = termsOf(b[0]);
+        const d = t[1] - t[0];
+        if (!near(t[2] - t[1], d)) issue("not arithmetic");
+        const V = num(b[1]);
+        const n = (V - t[0]) / d + 1;
+        // the number must be a real term: n a natural number (1, 2, 3, …)
+        if (!near(n, Math.round(n)) || Math.round(n) < 1) issue(`n = ${n} is not a natural number`);
+        if (!near(q.expected, n)) issue(`expected ${q.expected}, recomputed n = ${n}`);
+        if (t.some((x) => near(x, V))) issue("the value is one of the terms shown");
+        if (neg && !(V < 0 && d < 0 && t[0] > 0)) issue(`negative skill: V = ${V}, d = ${d}`);
+        if (q.allowNeg) issue("n is never negative, the ± key should be off");
+        const sol = (q.solution || []).map((s) => strip(s.s)).join(" ");
+        if (!/whole number/.test(sol)) issue("worked solution does not say why n is a whole number");
+        return show(Math.round(n));
+      },
+    },
+  },
+};
+
+/* ---------- wiring ---------- */
+const wl = [];
+const ch = chapterById("seq12");
+tick(ch && ch.grade === 12 && ch.paper === "Paper 1", "seq12 shell: grade 12, Paper 1") && wl.push("✓ seq12 is a Grade 12 Paper 1 chapter");
+Object.entries(ROUNDS).forEach(([id, R]) => {
+  const meta = ch && ch.quests.find((x) => x.id === id);
+  const ok1 = tick(!!meta && meta.built === true && typeof meta.title === "string" && typeof meta.blurb === "string", `${id}: config entry, plain English strings, built`);
+  const def = questDef(id);
+  const ok2 = tick(!!def && def.id === id && def.skills.length === R.skillCount, `${id}: registry def with ${R.skillCount} skills`);
+  const ok3 = tick(!!QUEST_MODULES[id], `${id}: in the lazy loader`);
+  const cons = def ? [...new Set(def.skills.map((s) => s.concept))] : [];
+  const ok4 = tick(cons.length && cons.every((c) => { const k = getConcept(c); return k && typeof k.title === "string" && typeof k.body === "string" && k.body.length > 100; }), `${id}: every concept card exists, English only`);
+  const conText = cons.map((c) => getConcept(c)).filter(Boolean).map((k) => k.title + " " + k.body).join(" ");
+  const ok5 = tick(!/NaN|undefined|\d\.\d/.test(strip(conText)) && !/-/.test(strip(conText)), `${id}: concept cards: comma decimals, real minus, no NaN`);
+  wl.push(`${ok1 && ok2 && ok3 && ok4 && ok5 ? "✓" : "✗"} ${id}: config, registry (${def ? def.skills.length : 0} skills), loader, ${cons.length} concept card(s): ${cons.join(", ")}`);
+});
+// the loader hands back the very same def
+for (const id of Object.keys(ROUNDS)) {
+  try { const d = await loadQuest(id); tick(d === questDef(id), `${id}: loadQuest returns the registry def`); wl.push(`✓ ${id}: loadQuest gives the registry def`); }
+  catch (e) { tick(false, `${id}: loadQuest threw ${e.message}`); }
+}
+// local mode: Grade 12 sees the round open, Grade 11 never does
+{
+  const { LocalBackend: B } = await import("./js/local-backend.js");
+  await B.adminLogin("admin");   // runs the local seed
+  const g12 = await B.getState("naledi_test", "demo1234");
+  const g11 = await B.getState("lerato_test", "demo1234");
+  for (const id of Object.keys(ROUNDS)) {
+    const a = tick(g12 && g12.openQuests && g12.openQuests.includes(id), `${id}: local mode opens it for the Grade 12 fixture`);
+    const b = tick(g11 && g11.openQuests && !g11.openQuests.includes(id), `${id}: local mode never opens it for the Grade 11 fixture`);
+    wl.push(`${a && b ? "✓" : "✗"} ${id}: local mode: open for Grade 12, closed for Grade 11`);
+  }
+}
+document.getElementById("wiring").textContent = wl.join("\n");
+
+/* ---------- rounds: seeded fuzz, re-solve, house rules ---------- */
+const RUNS = 500, SIB = 200, DOM_PER_SKILL = 6;
+const lines = [];
+let gens = 0, genFails = 0;
+const stage = document.getElementById("stage");
+
+function typeOnKeypad(host, value) {
+  const keys = [...host.querySelectorAll(".keypad .key")];
+  const key = (lab) => keys.find((k) => k.textContent.trim() === lab);
+  const s = show(value);
+  for (const ch of s.replace("−", "")) { const k = key(ch); if (!k) return false; k.click(); }
+  if (s.startsWith("−")) { const k = key("±"); if (!k) return false; k.click(); }
+  const sub = keys.find((k) => k.classList.contains("submit")); if (!sub) return false;
+  sub.click(); return true;
+}
+
+for (const [rid, R] of Object.entries(ROUNDS)) {
+  const def = questDef(rid);
+  const out = [];
+  for (const skill of def.skills) {
+    const issues = new Map();
+    const issue = (seed) => (m) => { if (!issues.has(m)) issues.set(m, seed); };
+    const solver = R.solve[skill.id];
+    if (!solver) { issues.set("no re-solver for this skill in verify-seq12.html", 0); }
+    for (let seed = 1; seed <= RUNS && solver; seed++) {
+      let q;
+      try { q = withSeed(seed * 7919 + 13, () => skill.gen()); }
+      catch (e) { issue(seed)("threw: " + e.message); continue; }
+      gens++;
+      const before = issues.size;
+      const ans = solver(q, issue(seed));
+      houseRules(q, ans, issue(seed));
+      if (q.concept !== skill.concept) issue(seed)(`q.concept ${q.concept} ≠ skill concept ${skill.concept}`);
+      if (issues.size > before) genFails++;
+      // the same seed rolls the same question (dice-ready)
+      if (seed <= 20) {
+        const again = withSeed(seed * 7919 + 13, () => skill.gen());
+        if (again.prompt !== q.prompt) issue(seed)("same seed gave a different question");
+      }
+    }
+    // siblings: "Try a similar one" calls gen() again — fresh numbers
+    let same = 0;
+    for (let i = 0; i < SIB; i++) { const a = skill.gen(), b = skill.gen(); if (a.prompt === b.prompt) same++; }
+    if (same > SIB * 0.05) issues.set(`siblings repeat too often: ${same}/${SIB} identical pairs`, 0);
+    // the real question component: open every hint, answer right, answer wrong
+    for (let i = 0; i < DOM_PER_SKILL; i++) {
+      const q = skill.gen();
+      for (const right of [true, false]) {
+        stage.innerHTML = "";
+        let result = null;
+        mountQuestion(stage, q, { onResult: (ok) => { result = ok; }, onContinue() {}, onSibling() {}, onLost() {} });
+        const hb = [...stage.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+        let clicks = 0;
+        while (hb && !hb.disabled && clicks < 20) { hb.click(); clicks++; }
+        const lis = stage.querySelectorAll(".hint-box .hint-steps li").length;
+        if (lis !== q.hints.length) issues.set(`DOM: ${lis} hint lines shown for ${q.hints.length} hints`, 0);
+        if (!hb || !/All hints shown/.test(hb.textContent)) issues.set("DOM: hint button does not end on 'All hints shown'", 0);
+        const tag = stage.querySelector(".hint-box .tag");
+        if (!tag || tag.textContent !== `HINT ${q.hints.length} of ${q.hints.length}`) issues.set(`DOM: hint tag reads "${tag && tag.textContent}"`, 0);
+        if (q.type === "mc") {
+          const btns = [...stage.querySelectorAll(".q-options .opt")];
+          const idx = q.options.findIndex((o) => o.correct === right);
+          btns[idx].click();
+        } else if (q.type === "calc") {
+          if (!typeOnKeypad(stage, right ? q.expected : q.expected + 1)) issues.set("DOM: could not type the answer on the keypad", 0);
+        }
+        if (result !== right) issues.set(`DOM: typing the ${right ? "right" : "wrong"} answer was marked ${result}`, 0);
+        const fb = stage.querySelector(".feedback");
+        if (!right && fb && fb.querySelectorAll(".sol-step").length < 3) issues.set("DOM: wrong answer shows fewer than 3 worked lines", 0);
+        if (/NaN|undefined|\[object/.test(stage.textContent)) issues.set("DOM: NaN/undefined on screen", 0);
+      }
+    }
+    stage.innerHTML = "";
+    const ok = issues.size === 0;
+    tick(ok, `${rid}.${skill.id}: ${[...issues.keys()].slice(0, 3).join(" | ")}`);
+    out.push(`  ${ok ? "✓" : "✗"} ${skill.id.padEnd(14)} ${RUNS} seeds · ${SIB} sibling pairs · ${DOM_PER_SKILL * 2} played in the real component`
+      + (ok ? "" : "\n      " + [...issues.entries()].slice(0, 6).map(([m, s]) => `${m}${s ? `  (seed ${s})` : ""}`).join("\n      ")));
+  }
+  lines.push(`${rid}  ${chapterById(R.chapter).quests.find((x) => x.id === rid).title}\n` + out.join("\n"));
+}
+document.getElementById("rounds").textContent = `${gens} generations re-solved · ${genFails} with a problem\n\n` + lines.join("\n\n");
+
+const banner = document.getElementById("banner");
+const ok = passed === total && genFails === 0;
+banner.className = ok ? "pass" : "fail";
+banner.textContent = ok
+  ? `✓ ALL GOOD: ${passed}/${total} checks passed, ${gens} generations re-solved clean`
+  : `✗ ${total - passed} check(s) failed — ${passed}/${total} checks passed, ${genFails} generation problems`;
+window.__VERIFY__ = { total, passed, gens, genFails, ok, fails };
+console.log(`[verify-seq12] ${passed}/${total}, generations ${gens}, problems ${genFails} — ${ok ? "OK" : "FAIL"}`);
+if (fails.length) console.log("FAILS:\n" + fails.slice(0, 40).join("\n"));
+</script>
+</body>
+</html>

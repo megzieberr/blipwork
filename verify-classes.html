@@ -186,12 +186,37 @@ let grade11Order = BASE.p1.concat(BASE.p2);
   tick(/Opening soon/.test(h.text.p1) && /Opening soon/.test(h.text.p2), "the empty shells show the existing Opening soon card");
   tick(h.tabsWide, "every Grade 12 tab fits inside the 375 px screen");
   tick(localStorage.getItem("mhq.enOnly") === "1", "a Grade 12 state switches the device to English only");
-  // every empty shell opens without a crash: heading drawn, the no-rounds line shown
+  // her ruling 12 Dec 14:02: a chapter card with nothing open for this
+  // learner has NO "Enter chapter" button; one with an open round keeps it
+  // (added 21 Dec 2026 with round sq1, the first Grade 12 round)
+  const openNow = new Set(APP.state.openQuests || []);
+  const hasOpen = id => (h.cfg.chapterById(id).quests || []).some(q => openNow.has(q.id));
+  {
+    APP.go("hub"); await sleep(40);
+    const cardsOn = async (tabId) => {
+      D.querySelectorAll("#app .hub-tab")[GR12_TABS.indexOf(tabId)].click(); await sleep(30);
+      return [...D.querySelectorAll("#app .chapter-cards .ch-card")].map(c => {
+        const h2 = c.querySelector("h2").cloneNode(true); h2.querySelectorAll(".pill").forEach(p => p.remove());
+        const id = (h.cfg.CHAPTERS.find(x => x.name === h2.textContent.trim()) || {}).id;
+        return { id, btn: [...c.querySelectorAll("button")].some(b => /Enter chapter/.test(b.textContent)) };
+      });
+    };
+    const cards = [...await cardsOn("p1"), ...await cardsOn("p2")];
+    tick(cards.length === 4 && cards.every(c => c.btn === hasOpen(c.id)) && cards.some(c => c.btn) && cards.some(c => !c.btn), `Grade 12 cards: "Enter chapter" only where a round is open, got ${J(cards)}`);
+    const g11cards = await cardsOn("g11");
+    tick(g11cards.length > 0 && g11cards.every(c => c.btn === hasOpen(c.id)), "Grade 11 tab cards: \"Enter chapter\" only where a round is open");
+    lines.push(`Enter chapter buttons: ${J(cards)}`);
+  }
+  // every shell opens without a crash: heading drawn; an empty one shows the
+  // no-rounds line, one with an open round shows a card per open round
   for (const id of ["seq12", "inv12", "log12", "trig12"]) {
     APP.go("chapter", { chapterId: id });
     await sleep(30);
     const head = (D.querySelector("#app .chap-head .eyebrow") || {}).textContent || "";
-    tick(APP.screen === "chapter" && head.includes(h.cfg.chapterById(id).name) && /No quests open yet/.test(D.querySelector("#app .view").innerText), `opening the empty ${id} shell shows its heading and the no-rounds line`);
+    const view = D.querySelector("#app .view").innerText;
+    const nOpen = (h.cfg.chapterById(id).quests || []).filter(q => openNow.has(q.id)).length;
+    if (nOpen) tick(APP.screen === "chapter" && head.includes(h.cfg.chapterById(id).name) && !/No quests open yet/.test(view) && D.querySelectorAll("#app .quest-grid .quest:not(.dice-card)").length === nOpen, `opening ${id} shows its heading and its ${nOpen} open round(s)`);
+    else tick(APP.screen === "chapter" && head.includes(h.cfg.chapterById(id).name) && /No quests open yet/.test(view), `opening the empty ${id} shell shows its heading and the no-rounds line`);
   }
   lines.push(`tabs: ${J(h.tabs)}  subs: ${J(h.subs)}`, ...GR12_TABS.slice(0, 3).map(t => `  ${t}: ${J(h.per[t])}`), `xpapers: ${J((h.text.xpapers || "").trim())}`, `eyebrow: ${h.eyebrow} · chip: ${h.chip}`);
   out("g12", lines);

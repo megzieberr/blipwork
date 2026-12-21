@@ -246,7 +246,9 @@ export const CHAPTERS = [
     id: "seq12", name: "Sequences and Series", paper: "Paper 1", icon: "Σ", term: "term1", grade: 12,
     signature: PALETTE.gold, open: true,
     blurb: "Arithmetic and geometric sequences, sigma notation and the sum of a series.",
-    quests: [],
+    quests: [
+      { id: "sq1", n: 1, title: "Arithmetic: general term", blurb: "Find a term, and find which term equals a number, with Tₙ = a + (n − 1)d.", built: true },
+    ],
   },
   {
     id: "inv12", name: "Inverse Functions", paper: "Paper 1", icon: "f⁻¹", term: "term1", grade: 12,
