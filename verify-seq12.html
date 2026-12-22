@@ -96,6 +96,11 @@ function houseRules(q, answerText, issue) {
   else {
     if (hasToken(q.hints[0], answerText)) issue(`first hint holds the answer ${answerText}`);
     q.hints.forEach((h, i) => { if (hasToken(h, answerText)) issue(`hint ${i + 1} holds the answer ${answerText}: "${strip(h)}"`); });
+    // play-test, 22 Dec 2026: a decimal in a hint sits on its own maths line, never
+    // inside a sentence or against a full stop ("= 1,5." read as a sentence break)
+    q.hints.forEach((h, i) => String(h).split(/<br\s*\/?>/i).forEach((ln) => {
+      if (/\d,\d/.test(ln) && /[.!?](\s|$)/.test(strip(ln))) issue(`hint ${i + 1}: decimal inside a sentence: "${strip(ln)}"`);
+    }));
   }
   // the worked solution: several lines, and it reaches the answer
   const sol = q.solution || [];

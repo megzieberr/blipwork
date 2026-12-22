@@ -36,6 +36,12 @@ const CON_WHICH = "sqArithWhich";
    for any older tool that reads q.hint */
 const withHints = (q, hints) => Object.assign(q, { hints, hint: hints[0] });
 
+/* One hint = a short sentence, then each piece of maths on its OWN line with
+   no full stop behind it. Play-test note (Janko, 22 Dec 2026): in a running
+   sentence "d = 6,25 − 4,75 = 1,5." the decimal comma read as a pause or a
+   list. The comma itself stays (house rule, and it is the keypad key). */
+const hintLines = (say, ...maths) => [say, ...maths].join("<br>");
+
 /* ---------- 1. the constant difference d ---------- */
 function constDiff() {
   return guarded(() => {
@@ -56,7 +62,7 @@ function constDiff() {
       "In an arithmetic sequence you add the same number every time. That number is d.",
       "To find d, take a term and subtract the term just before it.",
       "Use the first two terms: d = T₂ − T₁.",
-      `T₂ = ${C(t2)} and T₁ = ${C(t1)}. Work out ${C(t2)} − ${P(t1)}.`,
+      hintLines("Put in the two terms, then work it out:", `T₂ = ${C(t2)}`, `T₁ = ${C(t1)}`, `d = ${C(t2)} − ${P(t1)}`),
     ]);
   });
 }
@@ -128,10 +134,10 @@ function simplestForm() {
           { s: ch.simple, r: "add the plain numbers: simplest form" },
         ] });
     return withHints(q, [
-      `Write down the formula: ${ch.formula}.`,
-      `Find a and d. ${ch.aLine} (the first term) and ${ch.dLine}.`,
-      `Substitute a and d: ${ch.subst}.`,
-      `Multiply out the bracket: ${ch.bracket}.`,
+      hintLines("Write down the formula:", ch.formula),
+      hintLines("Find a and d:", `${ch.aLine} (the first term)`, ch.dLine),
+      hintLines("Substitute a and d:", ch.subst),
+      hintLines("Multiply out the bracket:", ch.bracket),
       "Now add the plain numbers together. Keep the n term in front.",
     ]);
   });
@@ -161,11 +167,11 @@ function findTerm(kind) {
       ans,
       { dp: 2, allowNeg: true, answerLabel: `${T(k)} = ${C(ans)}`, solution: steps });
     return withHints(q, [
-      `Write down the formula: ${ch.formula}.`,
-      `Find a and d. ${ch.aLine} (the first term) and ${ch.dLine}.`,
-      `Substitute a and d: ${ch.subst}.`,
-      `Multiply out the bracket: ${ch.expanded}.`,
-      `Add the plain numbers to get the simplest form: ${ch.simple}.`,
+      hintLines("Write down the formula:", ch.formula),
+      hintLines("Find a and d:", `${ch.aLine} (the first term)`, ch.dLine),
+      hintLines("Substitute a and d:", ch.subst),
+      hintLines("Multiply out the bracket:", ch.expanded),
+      hintLines("Add the plain numbers to get the simplest form:", ch.simple),
       `You want the ${ord(k)} term, so n = ${k}. Put ${k} in the place of n.`,
     ]);
   });
@@ -204,12 +210,12 @@ function whichTerm(kind) {
       n,
       { dp: 0, allowNeg: false, answerLabel: `n = ${n}: ${C(V)} is the ${ord(n)} term.`, solution: steps });
     return withHints(q, [
-      `Write down the formula: ${ch.formula}.`,
-      `Find a and d. ${ch.aLine} (the first term) and ${ch.dLine}.`,
-      `Substitute a and d: ${ch.subst}.`,
-      `Multiply out the bracket: ${ch.expanded}.`,
-      `Add the plain numbers to get the simplest form: ${ch.simple}.`,
-      `The term must be ${C(V)}. So write ${ch.simpleRhs} = ${C(V)}.`,
+      hintLines("Write down the formula:", ch.formula),
+      hintLines("Find a and d:", `${ch.aLine} (the first term)`, ch.dLine),
+      hintLines("Substitute a and d:", ch.subst),
+      hintLines("Multiply out the bracket:", ch.expanded),
+      hintLines("Add the plain numbers to get the simplest form:", ch.simple),
+      hintLines(`We want to see what value of n gives the value ${C(V)}. So we set our equation equal to ${C(V)} and keep n unknown:`, `${ch.simpleRhs} = ${C(V)}`),
       // one small step per hint (foreman review, 21 Dec): the old last hint
       // packed "get the n term alone" AND "divide" into one line
       ...(s.c !== 0

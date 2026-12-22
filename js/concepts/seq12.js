@@ -25,7 +25,7 @@ export const CONCEPTS_SEQ12 = {
     body: `
       <p>One formula gives you any term of an arithmetic sequence:</p>
       <div class="formula">Tₙ = a + (n − 1)d</div>
-      <p>a = the first term · d = the constant difference · n = the number of the term (its place in the line).</p>
+      <p><b>a</b> = the first term<br><b>d</b> = the constant difference<br><b>n</b> = the number of the term (its place in the line)</p>
       <p><b>Always get the formula in its simplest form first.</b> Go one step at a time:</p>
       <ol style="margin:0 0 12px 22px">
         <li>Write down the formula.</li>
