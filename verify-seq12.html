@@ -53,7 +53,10 @@ let total = 0, passed = 0; const fails = [];
 const tick = (cond, label) => { total++; if (cond) passed++; else if (fails.length < 300) fails.push(label); return !!cond; };
 
 /* ---------- independent helpers (no app code) ---------- */
-const strip = (h) => String(h == null ? "" : h).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+/* an exponent reads "^(5)" and a log base "_(2)" (sq3), so 2 with the exponent 5 is
+   never "25"; the B, A, P letters above a line are dropped */
+const strip = (h) => String(h == null ? "" : h).replace(/<i class="bl">.*?<\/i>/g, "")
+  .replace(/<sup[^>]*>/g, "^(").replace(/<sub[^>]*>/g, "_(").replace(/<\/su[bp]>/g, ")").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
 const num = (s) => Number(String(s).trim().replace(/−/g, "-").replace(",", "."));
 const near = (x, y) => Math.abs(x - y) < 1e-6;
 /* how a number must look on screen: decimal comma, real minus, no float dust */
@@ -64,6 +67,7 @@ const unsub = (s) => Number([...s].map((c) => SUB[c]).join(""));
 const bolds = (html) => [...String(html).matchAll(/<b>(.*?)<\/b>/g)].map((m) => strip(m[1]));
 /* "4 ; 7 ; 10 ; …" → [4, 7, 10] */
 const termsOf = (s) => s.split(";").map((x) => x.trim()).filter((x) => x && x !== "…").map(num);
+const N_1 = "n − 1";
 /* a whole-token search: "21" is not inside "121", "2,1" or "−21" */
 function hasToken(text, token) {
   const s = strip(text), t = String(token);
@@ -148,6 +152,62 @@ function eqLinesTrue(q, env, issue) {
   }
   if (seen < 3) issue(`only ${seen} equation lines could be checked`);
 }
+/* ---------- sq3: powers, fractions and logs, read off the screen ---------- */
+const close = (x, y) => Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= 1e-9 * Math.max(1e-6, Math.abs(x), Math.abs(y));
+function valueG(text, env) {
+  let s = strip(text).replace(/\((the|given)[^()]*\)/g, "")
+    .replace(/T([₀-₉]+)/g, (_, k) => (env.T ? `(${env.T(unsub(k))})` : "@")).replace(/Tₙ/g, () => (env.T && env.n != null ? `(${env.T(env.n)})` : "@"));
+  s = s.replace(/−/g, "-").replace(/,/g, ".").replace(/·/g, "*").replace(/\^/g, "**");
+  s = s.replace(/log_\(([^()]+)\)\(([^()]+)\)/g, "L[$1;$2]");
+  s = s.replace(/[anr]/g, (v) => (env[v] == null ? "@" : `(${env[v]})`));
+  if (!/^[\d\s.+*()\/L;[\]-]+$/.test(s)) return NaN;
+  s = s.replace(/L\[([^;]+);([^\]]+)\]/g, "(Math.log($2)/Math.log($1))");
+  try { return Function(`"use strict";return (${s});`)(); } catch { return NaN; }
+}
+/* the sequence in a prompt: whole terms, a constant ratio (checked by cross
+   multiplying, so no rounding), r never 0 or 1 */
+function geoOf(q, issue) {
+  const raw = bolds(q.prompt)[0], t = termsOf(raw);
+  if (t.length !== 3 || !t.every(Number.isInteger)) issue(`want 3 whole terms: ${raw}`);
+  if (t[1] * t[1] !== t[0] * t[2]) issue(`not geometric: ${raw}`);
+  const r = t[1] / t[0];
+  if (!Number.isFinite(r) || r === 0 || r === 1) issue(`r = ${r}`);
+  return { t, a: t[0], r, T: (k) => t[0] * r ** (k - 1) };
+}
+/* every equation line in the hints and the worked solution is TRUE; for a line
+   with a free n (Tₙ = …) both sides are tried at n = 1 to 5 */
+function geoLinesTrue(q, env, issue, min = 3) {
+  let seen = 0;
+  const lines = [...(q.hints || []), ...(q.solution || []).map((s) => s.s)].flatMap((t) => String(t).split(/<br\s*\/?>/i))
+    .flatMap((t) => strip(t).replace(/^Check: /, "").split(" and "));
+  for (const ln of lines) {
+    const parts = ln.split("=");
+    if (parts.length < 2) continue;
+    for (const n of env.n != null && !/Tₙ/.test(ln) ? [env.n] : [1, 2, 3, 4, 5]) {
+      const v = parts.map((p) => valueG(p, { ...env, n }));
+      if (v.some((x) => !Number.isFinite(x))) continue;
+      seen++;
+      if (env.n == null && /n/.test(ln) && !/Tₙ/.test(ln)) continue;
+      if (v.some((x) => !close(x, v[0]))) issue(`untrue line: "${ln}"`);
+    }
+  }
+  if (seen < min) issue(`only ${seen} equation lines could be checked`);
+}
+/* no log with a base that is negative, 0 or 1, or of a number that is not positive */
+function logsLegal(q, issue) {
+  for (const t of learnerText(q)) for (const m of strip(t).matchAll(/log_\(([^()]+)\)\(([^()]+)\)/g)) {
+    const b = valueG(m[1], {}), x = valueG(m[2], {});
+    if (Number.isFinite(b) && (b <= 0 || b === 1)) issue(`log base ${m[1]}`);
+    if (Number.isFinite(x) && x <= 0) issue(`log of ${m[2]}`);
+  }
+}
+/* the value of the log gives n away: no hint may show it */
+function logValueHidden(q, k, issue) {
+  (q.hints || []).forEach((h, i) => String(h).split(/<br\s*\/?>/i).map(strip).forEach((ln) => {
+    if (ln === `${k} = n − 1` || ln === `n − 1 = ${k}` || (/log_/.test(ln) && ln.endsWith(`= ${k}`))) issue(`hint ${i + 1} shows the log's value: "${ln}"`);
+  }));
+}
+
 /* every string a learner can read in this question */
 const learnerText = (q) => [q.prompt, q.answerLabel, q.hint, ...(q.hints || []),
   ...(q.options || []).map((o) => o.label), ...(q.solution || []).flatMap((s) => [s.s, s.r])].filter((x) => x != null).map(String);
@@ -374,6 +434,100 @@ const ROUNDS = {
       },
     },
   },
+  /* ---------------- sq3 · Geometric: general term ---------------- */
+  sq3: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      constRatio(q, issue) {
+        const G = geoOf(q, issue);
+        if (!near(q.expected, G.r)) issue(`expected ${q.expected}, recomputed r = ${G.r}`);
+        if (!near(Math.round(G.r * 100) / 100, G.r)) issue(`r = ${G.r} is not an exact 2 decimal answer`);
+        geoLinesTrue(q, G, issue);
+        return show(G.r);
+      },
+      generalTerm(q, issue) {
+        const G = geoOf(q, issue);
+        const vals = q.options.map((o) => {
+          const [l, rhs, more] = o.label.replace(/class="[^"]*"/g, "").split("=");
+          if (strip(l).trim() !== "Tₙ" || rhs == null || more != null) { issue(`option not readable: ${strip(o.label)}`); return null; }
+          const v = [1, 2, 3].map((n) => valueG(rhs, { n }));
+          if (!v.every(Number.isFinite)) issue(`option not readable: ${strip(o.label)}`);
+          return v;
+        });
+        const same = (x, y) => x && y && x.every((v, i) => close(v, y[i]));
+        q.options.forEach((o, i) => { if (!!o.correct !== !!same(vals[i], G.t)) issue(`option marked ${o.correct}: ${strip(o.label)} for ${G.t.join(" ; ")}`); });
+        vals.forEach((v, i) => vals.forEach((w, j) => { if (i < j && same(v, w)) issue(`two options are equal in value: ${strip(q.options[i].label)} and ${strip(q.options[j].label)}`); }));
+        if (q.options.length !== 4) issue("want 4 options");
+        const right = q.options.find((o) => o.correct);
+        // the right side alone would also give it away
+        const rhs = strip(right.label).replace("Tₙ = ", "");
+        q.hints.forEach((h, i) => { if (strip(h).includes(rhs)) issue(`hint ${i + 1} holds ${rhs}`); });
+        geoLinesTrue(q, G, issue);
+        return strip(right.label);
+      },
+      findTerm(q, issue) { return ROUNDS.sq3.solve._term(q, issue, false); },
+      findTermSmall(q, issue) { return ROUNDS.sq3.solve._term(q, issue, true); },
+      _term(q, issue, small) {
+        const G = geoOf(q, issue);
+        const m = strip(q.prompt).match(/the (\d+)(st|nd|rd|th) term, T([₀-₉]+),/);
+        if (!m) { issue(`term number not readable: ${strip(q.prompt)}`); return "?"; }
+        const k = Number(m[1]);
+        if (unsub(m[3]) !== k) issue(`T-subscript ${m[3]} ≠ ${k}`);
+        if (m[2] !== (k <= 3 ? ["st", "nd", "rd"][k - 1] : "th")) issue(`ordinal ${k}${m[2]}`);
+        if (k <= 3) issue("asks for a term already shown");
+        let ans = G.t[0]; for (let i = 1; i < k; i++) ans = (ans * G.t[1]) / G.t[0];
+        if (!near(q.expected, ans)) issue(`expected ${q.expected}, recomputed T${k} = ${ans}`);
+        if (!close(ans * 1000, Math.round(ans * 1000))) issue(`T${k} = ${ans} needs rounding`);
+        if (small ? !(G.r < 1) : !(Number.isInteger(G.r) && G.r > 1)) issue(`r = ${G.r} in the ${small ? "negative or fraction" : "whole number"} skill`);
+        geoLinesTrue(q, G, issue);
+        return show(ans);
+      },
+      bapStep(q, issue) {
+        const [l, rhs] = strip(bolds(q.prompt)[0]).split("=");
+        const A = valueG(l, {}), m = rhs.trim().match(/^\(?([\d/]+)\)?\^\(n − 1\)$/);
+        if (!m) { issue(`equation not readable: ${strip(q.prompt)}`); return "?"; }
+        const B = valueG(m[1], {});
+        let n = 1, v = 1; while (!close(v, A) && n < 40) { v *= B; n++; }
+        if (n >= 40 || n < 3) issue(`n = ${n}`);
+        // each option solved for n: only one may give this n, and no two the same
+        const sols = q.options.map((o) => {
+          const p = strip(o.label).match(/^log_\(([^()]+)\)\(([^()]+)\) = (.+)$/);
+          if (!p) { issue(`option not readable: ${strip(o.label)}`); return NaN; }
+          if (p[2] === N_1) return B ** valueG(p[3], {}) + 1;      // log of (n − 1) = a number
+          const L = Math.log(valueG(p[2], {})) / Math.log(valueG(p[1], {}));
+          return p[3] === N_1 ? L + 1 : p[3] === "n" ? L : NaN;
+        });
+        const hit = (x) => close(x, n);
+        q.options.forEach((o, i) => { if (Number.isNaN(sols[i]) || !!o.correct !== hit(sols[i])) issue(`option marked ${o.correct}: ${strip(o.label)} gives n = ${sols[i]}`); });
+        sols.forEach((x, i) => sols.forEach((y, j) => { if (i < j && close(x, y)) issue("two options are equivalent"); }));
+        if (q.options.length !== 4) issue("want 4 options");
+        logsLegal(q, issue); logValueHidden(q, n - 1, issue);
+        geoLinesTrue(q, { n }, issue, 2);
+        return strip(q.options.find((o) => o.correct).label);
+      },
+      whichTerm(q, issue) { return ROUNDS.sq3.solve._which(q, issue, false); },
+      whichTermDown(q, issue) { return ROUNDS.sq3.solve._which(q, issue, true); },
+      _which(q, issue, down) {
+        const G = geoOf(q, issue), V = num(bolds(q.prompt)[1]);
+        if (!(G.r > 0) || (down ? G.r >= 1 : !(Number.isInteger(G.r) && G.r > 1))) issue(`r = ${G.r}`);
+        if (!Number.isInteger(V) || V <= 0) issue(`V = ${V}`);
+        // step along the sequence in whole numbers (BigInt): V must BE a term
+        const [p, s] = [BigInt(G.t[1]), BigInt(G.t[0])];
+        let top = s, bot = 1n, n = 1;
+        while (n < 40 && top !== BigInt(V) * bot) { top *= p; bot *= s; n++; }
+        if (n >= 40) issue(`${V} is not a term of ${G.t.join(" ; ")}`);
+        if (q.expected !== n) issue(`expected ${q.expected}, recomputed n = ${n}`);
+        if (n <= 3) issue("the value is one of the terms shown");
+        if (q.allowNeg) issue("n is never negative, the ± key should be off");
+        const sol = q.solution.map((x) => strip(x.s)).join(" ");
+        if (!/whole number/.test(sol)) issue("worked solution does not say why n is a whole number");
+        if (!/log_\(/.test(sol) || !q.solution.some((x) => /class="bl">B</.test(x.s))) issue("worked solution misses the BAP line or the log line");
+        logsLegal(q, issue); logValueHidden(q, n - 1, issue);
+        geoLinesTrue(q, { ...G, n }, issue, 8);
+        return show(n);
+      },
+    },
+  },
 };
 
 /* ---------- wiring ---------- */
@@ -408,6 +562,26 @@ for (const id of Object.keys(ROUNDS)) {
     const b = tick(g11 && g11.openQuests && !g11.openQuests.includes(id), `${id}: local mode never opens it for the Grade 11 fixture`);
     wl.push(`${a && b ? "✓" : "✗"} ${id}: local mode: open for Grade 12, closed for Grade 11`);
   }
+}
+// sq3 sends the learner to log□: the app's own calculator must do every such sum
+{
+  const { mountCalculator } = await import("./js/calculator.js");
+  const box = document.getElementById("stage");
+  const digits = (n) => [...String(n)].map((d) => "d" + d);
+  const enter = ([p, q]) => (q === 1 ? digits(p) : ["frac", ...digits(p), "down", ...digits(q)]);
+  let good = 0, all = 0;
+  for (const [p, q, max] of [[2, 1, 12], [3, 1, 8], [4, 1, 7], [5, 1, 6], [1, 2, 9], [1, 3, 6], [1, 4, 5], [1, 5, 4], [2, 3, 6]]) {
+    for (let k = 4; k <= max; k++) {
+      box.innerHTML = ""; mountCalculator(box);
+      const press = (id) => { const b = box.querySelector(`[data-keyid="${id}"]`); if (!b) throw new Error("no key " + id); b.click(); };
+      ["logbox", ...enter([p, q]), "right", ...(q === 1 ? [] : ["right"]), ...enter([p ** k, q ** k]), "eq"].forEach(press);
+      all++;
+      const got = box.querySelector(".lcd-res").textContent.trim();
+      if (tick(got === String(k), `calculator: log□ base ${p}/${q}, answer ${p ** k}/${q ** k}: shows "${got}", want ${k}`)) good++;
+    }
+  }
+  box.innerHTML = "";
+  wl.push(`${good === all ? "✓" : "✗"} sq3: the app's calculator does ${good}/${all} of the log□ sums`);
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 

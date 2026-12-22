@@ -143,6 +143,7 @@ export const QUEST_MODULES = {
   // GRADE 12 · Sequences and Series (chapter seq12)
   sq1: ["./questsq1-arith-general-term.js", "questSq1"],
   sq2: ["./questsq2-arith-unknowns.js", "questSq2"],
+  sq3: ["./questsq3-geo-general-term.js", "questSq3"],
 };
 
 /* ---------------- the sync flags ----------------

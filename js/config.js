@@ -249,6 +249,7 @@ export const CHAPTERS = [
     quests: [
       { id: "sq1", n: 1, title: "Arithmetic: general term", blurb: "Find a term, and find which term equals a number, with Tₙ = a + (n − 1)d.", built: true },
       { id: "sq2", n: 2, title: "Arithmetic: unknowns", blurb: "Find x in three terms, and find a and d when two terms are given.", built: true },
+      { id: "sq3", n: 3, title: "Geometric: general term", blurb: "Find a term, and find which term equals a number, with Tₙ = a·rⁿ⁻¹ and a log.", built: true },
     ],
   },
   {

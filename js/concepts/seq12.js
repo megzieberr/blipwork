@@ -83,4 +83,56 @@ export const CONCEPTS_SEQ12 = {
       </ol>
       <div class="eg">e.g. T₄ = 17 and T₉ = 42. Find d and a.<br>(1)&nbsp; a + 3d = 17<br>(2)&nbsp; a + 8d = 42<br>(2) − (1):<br>a + 8d − (a + 3d) = 42 − 17<br>5d = 25<br>d = 5<br>Put d = 5 into (2):<br>a + 8(5) = 42<br>a + 40 = 42<br>a = 2</div>`,
   },
+
+  /* ---------------- sq3: Geometric, general term ----------------
+     Her booklet: r = T₂/T₁ = T₃/T₂, a and r are never multiplied with each
+     other, and n comes out with "BAP with log" (Base, Answer, Power). */
+  sqGeoR: {
+    title: "a and r in a geometric sequence",
+    body: `
+      <p>In a <b>geometric</b> sequence you <b>multiply</b> by the <b>same number</b> every time.</p>
+      <p>That number is <b>r</b>, the <b>constant ratio</b>. (Exam papers sometimes call it the common ratio.)</p>
+      <div class="formula">r = T₂/T₁ = T₃/T₂</div>
+      <p>To find r: take any term and divide it by the term just before it.</p>
+      <p><b>a</b> is the <b>first term</b>, T₁.</p>
+      <div class="eg">e.g. 5 ; 15 ; 45 ; …<br>a = 5<br>r = 15/5 = 3<br>Check: 45/15 = 3. The same, so r = 3.</div>
+      <div class="eg">e.g. 40 ; 20 ; 10 ; …<br>a = 40<br>r = 20/40 = 1/2<br>The terms get smaller, so r is between 0 and 1.</div>
+      <div class="eg">e.g. 7 ; −14 ; 28 ; …<br>a = 7<br>r = −14/7 = −2<br>The signs swap every time, so r is negative.</div>`,
+  },
+  sqGeoTn: {
+    title: "The general term of a geometric sequence",
+    body: `
+      <p>One formula gives you any term of a geometric sequence:</p>
+      <div class="formula">Tₙ = a·<span class="nowrap">r<sup>n − 1</sup></span></div>
+      <p><b>a</b> = the first term<br><b>r</b> = the constant ratio<br><b>n</b> = the number of the term (its place in the line)</p>
+      <p>The power is <b>one less</b> than the number of the term:</p>
+      <div class="eg">T₁ = a<br>T₂ = a·r<br>T₃ = a·<span class="nowrap">r<sup>2</sup></span><br>T₄ = a·<span class="nowrap">r<sup>3</sup></span></div>
+      <ol style="margin:0 0 12px 22px">
+        <li>Write down the formula.</li>
+        <li>Find a and r.</li>
+        <li>Substitute a and r. A negative r or a fraction goes in a bracket.</li>
+        <li>To find a term, put its number in the place of n.</li>
+        <li>Work out the power first. Then multiply by a.</li>
+      </ol>
+      <p><b>Do not multiply a and r with each other.</b> The power belongs only to r.</p>
+      <div class="eg">e.g. Find T₆ of 5 ; 15 ; 45 ; …<br>a = 5<br>r = 15/5 = 3<br>Tₙ = 5 · <span class="nowrap">3<sup>n − 1</sup></span><br>T₆ = 5 · <span class="nowrap">3<sup>6 − 1</sup></span><br>T₆ = 5 · <span class="nowrap">3<sup>5</sup></span><br>T₆ = 5 · 243<br>T₆ = 1215</div>`,
+  },
+  sqGeoWhich: {
+    title: "Which term? Use BAP and a log",
+    body: `
+      <p>Now you know the <b>value</b> of the term, and you look for <b>n</b> (its place in the line).</p>
+      <p>n is stuck in the exponent. A <b>log</b> gets it out. A log asks: which power do we need?</p>
+      <p><b>B</b> = Base (the number with the power on it)<br><b>A</b> = Answer (what the power works out to)<br><b>P</b> = Power (the exponent)</p>
+      <div class="formula"><span class="nowrap">Base<sup>Power</sup></span> = Answer<br><span class="nowrap">log<sub>B</sub>(A) = P</span></div>
+      <ol style="margin:0 0 12px 22px">
+        <li>Substitute a and r into Tₙ.</li>
+        <li>Make it equal to the number.</li>
+        <li>Divide by a, so that the power is alone.</li>
+        <li>Write B, A and P above the line.</li>
+        <li>Write it as a log.</li>
+        <li>Work out the log on your calculator, with the log□ key.</li>
+        <li>Take the 1 over: add 1 to both sides.</li>
+      </ol>
+      <div class="eg">e.g. Which term of 7 ; 14 ; 28 ; … is equal to 1792?<br>a = 7<br>r = 14/7 = 2<br>1792 = 7 · <span class="nowrap">2<sup>n − 1</sup></span><br><span class="nowrap"><span class="bap"><i class="bl">A</i>256</span> = <span class="bap"><i class="bl">B</i>2</span><sup><span class="bap"><i class="bl">P</i>n − 1</span></sup></span><br><span class="nowrap">log<sub>2</sub>(256) = n − 1</span><br>8 = n − 1<br>n = 9<br>9 is a whole number, so 1792 is the 9th term.</div>`,
+  },
 };

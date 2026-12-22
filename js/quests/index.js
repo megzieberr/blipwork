@@ -71,6 +71,7 @@ import { questNp6 } from "./questnp6-gaps.js";
 import { questNp7 } from "./questnp7-geometric.js";
 import { questSq1 } from "./questsq1-arith-general-term.js";
 import { questSq2 } from "./questsq2-arith-unknowns.js";
+import { questSq3 } from "./questsq3-geo-general-term.js";
 import { questEs1 } from "./queses1-laws.js";
 import { questEs2 } from "./queses2-traps.js";
 import { questEs3 } from "./queses3-method.js";
@@ -132,5 +133,6 @@ export const QUEST_DEFS = {
   // GRADE 12 · Sequences and Series (chapter seq12, GR12-SETUP-SPEC.md R11)
   sq1: questSq1,
   sq2: questSq2,
+  sq3: questSq3,
 };
 export function questDef(id) { return QUEST_DEFS[id] || null; }

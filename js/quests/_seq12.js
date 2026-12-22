@@ -95,13 +95,22 @@ export function chain(s) {
   };
 }
 
+/* What a learner reads, as plain text, for the guard below (round sq3, 22 Dec
+   2026: labels now hold real superscripts and subscripts). The raised and the
+   lowered piece get brackets, so 2 with the exponent 5 is "2^(5)", never "25":
+   a 5 is found in it, a 25 is not. */
+export const plainMath = (h) => String(h == null ? "" : h)
+  .replace(/<i class="bl">.*?<\/i>/g, "")
+  .replace(/<sup[^>]*>/g, "^(").replace(/<sub[^>]*>/g, "_(").replace(/<\/su[pb]>/g, ")")
+  .replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+
 /* The answer must never sit inside a hint (her rule: a hint is one small
    step, never the answer). Is `token` (a number or an option label) in
    this text as a whole token? Digits or a decimal comma right next to it
    do not count as a match ("21" is not inside "121" or "2,1"). */
 export function containsToken(text, token) {
-  const t = String(token);
-  const s = String(text == null ? "" : text);
+  const t = plainMath(token);
+  const s = plainMath(text);
   let i = s.indexOf(t);
   while (i >= 0) {
     const before = s[i - 1], after = s[i + t.length], after2 = s[i + t.length + 1];
@@ -148,3 +157,79 @@ export const undo = (k, v = "") => {
   const piece = v && Math.abs(k) === 1 ? v : `${C(Math.abs(k))}${v}`;
   return k > 0 ? `subtract ${piece} from both sides` : `add ${piece} to both sides`;
 };
+
+/* ============================================================
+   GEOMETRIC SEQUENCES (added with round sq3, 22 Dec 2026)
+   ------------------------------------------------------------
+   Megan's method (booklet formula page, and the worked log example
+   on p.40): Tₙ = a·r^(n − 1), r = T₂/T₁ = T₃/T₂. a and r are never
+   multiplied with each other. To find n: divide a away, label the
+   parts B, A, P (Base, Answer, Power), write log_B(A) = P, then take
+   the 1 over.
+
+   r is an exact fraction { p, q } (whole numbers, q > 0), and every
+   sequence is built so that the terms and n come out exact. n is
+   always CHOSEN, never worked out by rounding a log.
+   Her p.40 page has a sign slip with a negative ratio, so: a "find n"
+   question only ever gets r > 0 and r ≠ 1.
+   ============================================================ */
+/* a real superscript / a real subscript; the piece never breaks over a line */
+export const pow = (base, ex) => `<span class="nowrap">${base}<sup>${ex}</sup></span>`;
+export const logOf = (base, x, eq = "") => `<span class="nowrap">log<sub>${base}</sub>(${x})${eq}</span>`;
+/* a BAP letter above a piece of the line (css .bap) */
+export const over = (letter, piece) => `<span class="bap"><i class="bl">${letter}</i>${piece}</span>`;
+
+export const N1 = `n ${MINUS} 1`;
+export const GEO_FORMULA = `Tₙ = a·${pow("r", N1)}`;
+
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+export const ratio = (p, q = 1) => { const g = gcd(p, q) * (q < 0 ? -1 : 1); return { p: p / g, q: q / g }; };
+export const sameRatio = (x, y) => x.p * y.q === y.p * x.q;
+/* "4", "−2", "1/3" (the page stacks a/b into a proper fraction) */
+export const rText = (r) => (r.q === 1 ? C(r.p) : `${C(r.p)}/${r.q}`);
+/* the same with a bracket where a power needs one: (−2), (1/3) */
+export const rBase = (r) => (r.q === 1 && r.p > 0 ? rText(r) : `(${rText(r)})`);
+export const rPow = (r, ex) => pow(rBase(r), ex);
+/* r to a whole power, still exact */
+export const ratioPow = (r, k) => ({ p: r.p ** k, q: r.q ** k });
+
+/* a geometric sequence from a and r = {p, q} */
+export function makeGS(a, r, len = 3) {
+  const Tn = (k) => (a * r.p ** (k - 1)) / r.q ** (k - 1);
+  return { a, r, terms: Array.from({ length: len }, (_, i) => Tn(i + 1)), Tn };
+}
+
+/* the lines of the working, shared by the hints and the worked solutions */
+export function geoChain(s) {
+  const [t1, t2] = s.terms;
+  return {
+    aLine: `a = ${C(s.a)}`,
+    rLine: `r = ${C(t2)}/${C(t1)} = ${rText(s.r)}`,
+    rhs: `${C(s.a)} · ${rPow(s.r, N1)}`,
+    subst: `Tₙ = ${C(s.a)} · ${rPow(s.r, N1)}`,
+  };
+}
+export const geoHints = (s) => {
+  const ch = geoChain(s);
+  const br = rBase(s.r) !== rText(s.r);
+  return [
+    hintLines("Write down the formula:", GEO_FORMULA),
+    hintLines("a is the first term:", ch.aLine),
+    hintLines("r is the constant ratio. Divide the second term by the first term:", ch.rLine),
+    hintLines(`Substitute a and r. ${br ? "Put r in a bracket. " : ""}Do not multiply a and r with each other, because the power belongs only to r:`, ch.subst),
+  ];
+};
+export const geoSteps = (s) => {
+  const ch = geoChain(s);
+  return [
+    { s: GEO_FORMULA, r: "write down the formula" },
+    { s: `${ch.aLine} and ${ch.rLine}`, r: "a = the first term, r = T₂ ÷ T₁" },
+    { s: ch.subst, r: "substitute a and r (do not multiply them with each other)" },
+  ];
+};
+
+/* "answer = base^(n − 1)", plain or with her letters above it, and its log
+   form. base and answer are {p, q}. */
+export const expLine = (b, ans) => `${rText(ans)} = ${rPow(b, N1)}`;
+export const expLineBAP = (b, ans) => `<span class="nowrap">${over("A", rText(ans))} = ${over("B", rBase(b))}<sup>${over("P", N1)}</sup></span>`;
+export const logLine = (b, ans) => logOf(rText(b), rText(ans), ` = ${N1}`);
