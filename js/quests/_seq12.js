@@ -125,3 +125,26 @@ export function guarded(build, tries = 80) {
   for (let i = 0; i < tries && hintsLeak(q); i++) q = build();
   return q;
 }
+
+/* ---------- hints (moved here from sq1 with round sq2, 22 Dec 2026) ---------- */
+/* q.hints: the step list; q.hint keeps the first step as a plain string
+   for any older tool that reads q.hint */
+export const withHints = (q, hints) => Object.assign(q, { hints, hint: hints[0] });
+
+/* One hint = a short sentence, then each piece of maths on its OWN line with
+   no full stop behind it. Play-test note (Janko, 22 Dec 2026): in a running
+   sentence "d = 6,25 − 4,75 = 1,5." the decimal comma read as a pause or a
+   list. The comma itself stays (house rule, and it is the keypad key). */
+export const hintLines = (say, ...maths) => [say, ...maths].join("<br>");
+
+/* ---------- a term in x (round sq2) ----------
+   lin(3, -1) → "3x − 1", lin(1, 2) → "x + 2", lin(-2, 0) → "−2x" */
+export const lin = (p, q, v = "x") => (p === 1 ? v : p === -1 ? `${MINUS}${v}` : `${C(p)}${v}`) + tailNum(q);
+/* a following x-term: " + 3x" / " − x" */
+export const tailVar = (p, v = "x") => (p < 0 ? ` ${MINUS} ` : " + ") + (Math.abs(p) === 1 ? v : `${C(Math.abs(p))}${v}`);
+/* "subtract 5 from both sides" / "add 5 to both sides": how to get rid of
+   a piece that is ADDED on this side (k may be negative; v = "" or "x") */
+export const undo = (k, v = "") => {
+  const piece = v && Math.abs(k) === 1 ? v : `${C(Math.abs(k))}${v}`;
+  return k > 0 ? `subtract ${piece} from both sides` : `add ${piece} to both sides`;
+};

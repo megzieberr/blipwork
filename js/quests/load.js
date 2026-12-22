@@ -142,6 +142,7 @@ export const QUEST_MODULES = {
   gt13: ["./questgt13-undefined.js", "questGt13"],
   // GRADE 12 · Sequences and Series (chapter seq12)
   sq1: ["./questsq1-arith-general-term.js", "questSq1"],
+  sq2: ["./questsq2-arith-unknowns.js", "questSq2"],
 };
 
 /* ---------------- the sync flags ----------------

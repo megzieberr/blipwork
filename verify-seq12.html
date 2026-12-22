@@ -76,6 +76,78 @@ function hasToken(text, token) {
   }
   return false;
 }
+/* ---------- sq2: read algebra back off the screen, with no app code ---------- */
+/* turn a line of school maths into plain arithmetic: "3x − (x + 2)", x = 5
+   → value. Letters come from env; T₁₀ from env.T; NaN when a letter is unknown. */
+function valueOf(text, env) {
+  let s = strip(text).replace(/T([₀-₉]+)/g, (_, k) => { const v = env.T && env.T[unsub(k)]; return v == null ? "@" : `(${v})`; });
+  s = s.replace(/−/g, "-").replace(/,/g, ".");
+  s = s.replace(/([\d)])\s*(?=[xad(])/g, "$1*").replace(/[xad]/g, (v) => (env[v] == null ? "@" : `(${env[v]})`));
+  if (!/^[\d\s.+*()-]+$/.test(s)) return NaN;
+  try { return Function(`"use strict";return (${s.replace(/--/g, "- -")});`)(); } catch { return NaN; }
+}
+/* a linear equation in x as [m, k] with m·x = k, read by trying x = 0, 1, 2 */
+function readEqX(label) {
+  const [l, r, more] = label.split("=");
+  if (r == null || more != null) return null;
+  const f = (x) => valueOf(l, { x }) - valueOf(r, { x });
+  const m = f(1) - f(0);
+  if (!Number.isFinite(m) || !near(f(2) - f(1), m)) return null;
+  return [m, -f(0)];
+}
+/* a linear equation in a and d as [A, D, k] with A·a + D·d = k */
+function readEqAD(label) {
+  const [l, r, more] = label.split("=");
+  if (r == null || more != null) return null;
+  const f = (a, d) => valueOf(l, { a, d }) - valueOf(r, { a, d });
+  const c = f(0, 0), A = f(1, 0) - c, D = f(0, 1) - c;
+  if (![c, A, D].every(Number.isFinite) || !near(f(2, 3), 2 * A + 3 * D + c)) return null;
+  return [A, D, -c];
+}
+/* the three terms in x: solved here from the prompt, then substituted back */
+function threeInX(q, issue) {
+  const names = bolds(q.prompt)[0].split(";").map((t) => t.trim());
+  if (names.length !== 3) issue(`want 3 terms, read ${names.length}`);
+  const at = (x) => names.map((t) => valueOf(t, { x }));
+  const f = (x) => { const [a, b, c] = at(x); return (b - a) - (c - b); };
+  const m = f(1) - f(0);
+  if (!Number.isFinite(m) || near(m, 0)) { issue(`degenerate: ${names.join(" ; ")}`); return { names, x: NaN, vals: [] }; }
+  const x = Math.round((-f(0) / m) * 1e6) / 1e6;
+  const vals = at(x), d = vals[1] - vals[0];
+  if (!Number.isInteger(x)) issue(`x = ${x} is not a whole number`);
+  if (!near(vals[2] - vals[1], d)) issue(`not arithmetic at x = ${x}: ${vals.join(" ; ")}`);
+  if (Math.abs(d) < 1.5) issue(`d = ${d}`);
+  return { names, x, vals, d };
+}
+/* the given terms: "T₁₀ = 31" → [10, 31] */
+const givenTerms = (q) => bolds(q.prompt).map((b) => { const m = b.match(/^T([₀-₉]+) = (\S+)$/); return m ? [unsub(m[1]), num(m[2])] : [NaN, NaN]; });
+function twoGiven(q, issue) {
+  const g = givenTerms(q);
+  if (g.length !== 2 || g.flat().some((v) => !Number.isFinite(v))) issue(`given terms not readable: ${strip(q.prompt)}`);
+  const [[k1, V1], [k2, V2]] = g;
+  const d = (V2 - V1) / (k2 - k1), a = V1 - (k1 - 1) * d;
+  if (!Number.isInteger(d) || !Number.isInteger(a)) issue(`a = ${a}, d = ${d}: not whole numbers`);
+  if (Math.abs(d) < 1.5) issue(`d = ${d}`);
+  if (!near(a + (k2 - 1) * d, V2)) issue("substituting back does not give the second term");
+  return { a, d, given: g, T: { [k1]: V1, [k2]: V2 } };
+}
+/* every equation in the hints and the worked solution must be TRUE at the
+   real values (lines with n in them, or a letter we do not know, are skipped).
+   At least three lines must have been checked, so this can never pass on air. */
+function eqLinesTrue(q, env, issue) {
+  let seen = 0;
+  const lines = [...(q.hints || []), ...(q.solution || []).map((s) => s.s)]
+    .flatMap((t) => String(t).split(/<br\s*\/?>/i)).map((t) => strip(t).replace(/^\(\d\)\s+/, ""));
+  for (const ln of lines) {
+    const parts = ln.split("=");
+    if (parts.length < 2) continue;
+    const v = parts.map((p) => valueOf(p, env));
+    if (v.some((x) => !Number.isFinite(x))) continue;
+    seen++;
+    if (v.some((x) => !near(x, v[0]))) issue(`untrue line: "${ln}"`);
+  }
+  if (seen < 3) issue(`only ${seen} equation lines could be checked`);
+}
 /* every string a learner can read in this question */
 const learnerText = (q) => [q.prompt, q.answerLabel, q.hint, ...(q.hints || []),
   ...(q.options || []).map((o) => o.label), ...(q.solution || []).flatMap((s) => [s.s, s.r])].filter((x) => x != null).map(String);
@@ -218,6 +290,90 @@ const ROUNDS = {
       },
     },
   },
+  /* ---------------- sq2 · Arithmetic: unknowns ---------------- */
+  sq2: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      whichEq(q, issue) {
+        const S = threeInX(q, issue);
+        const seen = [];
+        q.options.forEach((o) => {
+          const e = readEqX(o.label);
+          if (!e) { issue(`option not readable: ${o.label}`); return; }
+          if (near(e[0], 0)) { issue(`option has no x left, or no single solution: ${o.label}`); return; }
+          const x = e[1] / e[0];
+          if (o.correct && !near(x, S.x)) issue(`correct option solves to ${x}, recomputed x = ${S.x}`);
+          if (!o.correct && near(x, S.x)) issue(`decoy has the right solution: ${o.label}`);
+          // linear in one unknown: same solution = equivalent equation
+          if (seen.some((y) => near(y, x))) issue(`two options are equivalent (x = ${x}): ${o.label}`);
+          seen.push(x);
+        });
+        if (q.options.length !== 4) issue("want 4 options");
+        const right = q.options.find((o) => o.correct);
+        // the right one is written as T₂ − (T₁) = T₃ − (T₂)
+        const [a, b, c] = S.names;
+        if (right && right.label !== `${b} − (${a}) = ${c} − (${b})`) issue(`correct option is not T₂ − T₁ = T₃ − T₂: ${right.label}`);
+        eqLinesTrue(q, { x: S.x, T: { 1: S.vals[0], 2: S.vals[1], 3: S.vals[2] } }, issue);
+        return right ? right.label : "?";
+      },
+      findX(q, issue) {
+        const S = threeInX(q, issue);
+        if (!near(q.expected, S.x)) issue(`expected ${q.expected}, recomputed x = ${S.x}`);
+        eqLinesTrue(q, { x: S.x, T: { 1: S.vals[0], 2: S.vals[1], 3: S.vals[2] } }, issue);
+        return show(S.x);
+      },
+      findXThenTerm(q, issue) {
+        const S = threeInX(q, issue);
+        if (!/Type the value of T₃/.test(strip(q.prompt))) issue("prompt does not say what to type");
+        if (!near(q.expected, S.vals[2])) issue(`expected ${q.expected}, recomputed T₃ = ${S.vals[2]}`);
+        eqLinesTrue(q, { x: S.x, T: { 1: S.vals[0], 2: S.vals[1], 3: S.vals[2] } }, issue);
+        return show(S.vals[2]);
+      },
+      termToEq(q, issue) {
+        const [[k, V]] = givenTerms(q);
+        const seen = [];
+        q.options.forEach((o) => {
+          const e = readEqAD(o.label);
+          if (!e) { issue(`option not readable: ${o.label}`); return; }
+          const same = (f) => near(e[0] * f[1], e[1] * f[0]) && near(e[0] * f[2], e[2] * f[0]) && near(e[1] * f[2], e[2] * f[1]);
+          if (o.correct !== same([1, k - 1, V])) issue(`option marked ${o.correct}: ${o.label} for T${k} = ${V}`);
+          if (seen.some(same)) issue(`two options are equivalent: ${o.label}`);
+          seen.push(e);
+        });
+        if (q.options.length !== 4) issue("want 4 options");
+        const want = `a + ${k - 1}d = ${show(V)}`;
+        const right = q.options.find((o) => o.correct);
+        if (!right || right.label !== want) issue(`correct option "${right && right.label}", recomputed "${want}"`);
+        return want;
+      },
+      twoFindD(q, issue) {
+        const S = twoGiven(q, issue);
+        if (!near(q.expected, S.d)) issue(`expected ${q.expected}, recomputed d = ${S.d}`);
+        eqLinesTrue(q, S, issue);
+        return show(S.d);
+      },
+      twoFindA(q, issue) {
+        const S = twoGiven(q, issue);
+        if (!near(q.expected, S.a)) issue(`expected ${q.expected}, recomputed a = ${S.a}`);
+        eqLinesTrue(q, S, issue);
+        return show(S.a);
+      },
+      twoFindTerm(q, issue) {
+        const S = twoGiven(q, issue);
+        const m = strip(q.prompt).match(/Find the (\d+)(st|nd|rd|th) term, T([₀-₉]+)\./);
+        if (!m) { issue(`term number not readable: ${strip(q.prompt)}`); return "?"; }
+        const k = Number(m[1]);
+        if (unsub(m[3]) !== k) issue(`T-subscript ${m[3]} ≠ ${k}`);
+        const sfx = k % 100 >= 11 && k % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[k % 10] || "th");
+        if (m[2] !== sfx) issue(`ordinal ${k}${m[2]}`);
+        if (S.given.some(([g]) => g === k)) issue("asks for a term already given");
+        const ans = S.a + (k - 1) * S.d;
+        if (!near(q.expected, ans)) issue(`expected ${q.expected}, recomputed T${k} = ${ans}`);
+        eqLinesTrue(q, { ...S, T: { ...S.T, [k]: ans } }, issue);
+        return show(ans);
+      },
+    },
+  },
 };
 
 /* ---------- wiring ---------- */
@@ -273,13 +429,14 @@ function typeOnKeypad(host, value) {
 
 for (const [rid, R] of Object.entries(ROUNDS)) {
   const def = questDef(rid);
+  const runs = R.runs || RUNS;
   const out = [];
   for (const skill of def.skills) {
     const issues = new Map();
     const issue = (seed) => (m) => { if (!issues.has(m)) issues.set(m, seed); };
     const solver = R.solve[skill.id];
     if (!solver) { issues.set("no re-solver for this skill in verify-seq12.html", 0); }
-    for (let seed = 1; seed <= RUNS && solver; seed++) {
+    for (let seed = 1; seed <= runs && solver; seed++) {
       let q;
       try { q = withSeed(seed * 7919 + 13, () => skill.gen()); }
       catch (e) { issue(seed)("threw: " + e.message); continue; }
@@ -330,7 +487,7 @@ for (const [rid, R] of Object.entries(ROUNDS)) {
     stage.innerHTML = "";
     const ok = issues.size === 0;
     tick(ok, `${rid}.${skill.id}: ${[...issues.keys()].slice(0, 3).join(" | ")}`);
-    out.push(`  ${ok ? "✓" : "✗"} ${skill.id.padEnd(14)} ${RUNS} seeds · ${SIB} sibling pairs · ${DOM_PER_SKILL * 2} played in the real component`
+    out.push(`  ${ok ? "✓" : "✗"} ${skill.id.padEnd(14)} ${runs} seeds · ${SIB} sibling pairs · ${DOM_PER_SKILL * 2} played in the real component`
       + (ok ? "" : "\n      " + [...issues.entries()].slice(0, 6).map(([m, s]) => `${m}${s ? `  (seed ${s})` : ""}`).join("\n      ")));
   }
   lines.push(`${rid}  ${chapterById(R.chapter).quests.find((x) => x.id === rid).title}\n` + out.join("\n"));

@@ -25,22 +25,13 @@ import { calcQ } from "./_patterns.js";
 import { C } from "../patternlib.js";
 import {
   T, P, ord, seqText, simplest, randAS, chain, guarded, MINUS,
+  withHints, hintLines,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
 const CON_D = "sqArithD";
 const CON_TN = "sqArithTn";
 const CON_WHICH = "sqArithWhich";
-
-/* q.hints: the step list; q.hint keeps the first step as a plain string
-   for any older tool that reads q.hint */
-const withHints = (q, hints) => Object.assign(q, { hints, hint: hints[0] });
-
-/* One hint = a short sentence, then each piece of maths on its OWN line with
-   no full stop behind it. Play-test note (Janko, 22 Dec 2026): in a running
-   sentence "d = 6,25 − 4,75 = 1,5." the decimal comma read as a pause or a
-   list. The comma itself stays (house rule, and it is the keypad key). */
-const hintLines = (say, ...maths) => [say, ...maths].join("<br>");
 
 /* ---------- 1. the constant difference d ---------- */
 function constDiff() {

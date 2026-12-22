@@ -49,4 +49,38 @@ export const CONCEPTS_SEQ12 = {
       <p>n counts the terms: the 1st term, the 2nd term, … So n must be a <b>whole number</b>.</p>
       <div class="eg">e.g. Which term of 6 ; 11 ; 16 ; … is equal to 146?<br>a = 6 and d = 11 − 6 = 5<br>Tₙ = 6 + (n − 1)(5) = 6 + 5n − 5 = 5n + 1<br>5n + 1 = 146<br>5n = 145<br>n = 29<br>29 is a whole number, so 146 is the 29th term.</div>`,
   },
+
+  /* ---------------- sq2: Arithmetic, unknowns ---------------- */
+  sqArithX: {
+    title: "Three terms with x in them",
+    body: `
+      <p>In an <b>arithmetic</b> sequence the difference between two terms next to each other is <b>always the same</b>.</p>
+      <p>So the first difference is equal to the second difference. That gives you an equation:</p>
+      <div class="formula">T₂ − T₁ = T₃ − T₂</div>
+      <ol style="margin:0 0 12px 22px">
+        <li>Put the three terms into the equation.</li>
+        <li>You subtract the WHOLE term. So put a <b>bracket</b> around it.</li>
+        <li>Remove the brackets. The minus changes the sign of everything inside.</li>
+        <li>Solve for x.</li>
+        <li>Put x back into the terms if the question asks for a term or for the sequence.</li>
+      </ol>
+      <div class="eg">e.g. x + 1 ; 4x − 2 ; 5x + 3 is arithmetic. Find x.<br>4x − 2 − (x + 1) = 5x + 3 − (4x − 2)<br>4x − 2 − x − 1 = 5x + 3 − 4x + 2<br>3x − 3 = x + 5<br>2x − 3 = 5<br>2x = 8<br>x = 4<br>Check: the terms are 5 ; 14 ; 23<br>The difference is 9 both times.</div>`,
+  },
+  sqArithTwo: {
+    title: "Two terms given: find d, then a",
+    body: `
+      <p>Every term you are given makes one equation in a and d:</p>
+      <div class="formula">Tₙ = a + (n − 1)d</div>
+      <p><b>a</b> = the first term<br><b>d</b> = the constant difference<br><b>n</b> = the number of the term</p>
+      <p>The number of d's is always <b>one less</b> than the number of the term:</p>
+      <div class="eg">T₁ = a<br>T₂ = a + d<br>T₃ = a + 2d<br>T₄ = a + 3d</div>
+      <p>Two terms give two equations. Then:</p>
+      <ol style="margin:0 0 12px 22px">
+        <li><b>Elimination:</b> subtract the equation of the earlier term from the equation of the later term. a disappears.</li>
+        <li>Solve for d.</li>
+        <li><b>Substitution:</b> put d into one of the equations and solve for a.</li>
+        <li>Now you can write down Tₙ and find any term.</li>
+      </ol>
+      <div class="eg">e.g. T₄ = 17 and T₉ = 42. Find d and a.<br>(1)&nbsp; a + 3d = 17<br>(2)&nbsp; a + 8d = 42<br>(2) − (1):<br>a + 8d − (a + 3d) = 42 − 17<br>5d = 25<br>d = 5<br>Put d = 5 into (2):<br>a + 8(5) = 42<br>a + 40 = 42<br>a = 2</div>`,
+  },
 };
