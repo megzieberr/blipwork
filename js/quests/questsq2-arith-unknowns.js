@@ -277,10 +277,10 @@ function dHints(s) {
     hintLines(`Use the formula for both terms. First n = ${s.k1}, then n = ${s.k2}:`, L.e1, L.e2),
     // one idea per hint (foreman review, 22 Dec): first why, then how
     "There are two unknowns, a and d. We can only solve for one at a time. So first we get rid of a.",
-    hintLines("Both equations have one a. So if we subtract equation (1) from equation (2), a disappears:", L.e2, L.e1),
-    hintLines("Subtract. Put a bracket around the whole left side of equation (1):", L.minus),
+    // Janko's play-test (22 Dec): do not repeat the two equations; one hint for the subtraction
+    hintLines("Both equations have one a. So if we subtract equation (1) from equation (2), a disappears. Put a bracket around the whole left side of equation (1):", L.minus),
     hintLines("Remove the bracket. The minus changes the sign of everything inside the bracket:", L.open),
-    hintLines(`a ${MINUS} a = 0, so a is gone. Only d is left:`, L.left),
+    hintLines(`As we see above, we got a ${MINUS} a, which gives 0 (it cancels). So only d is left:`, L.left),
   ];
 }
 function dSteps(s) {
