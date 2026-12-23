@@ -7,6 +7,11 @@
    Tₙ = a + (n − 1)d, d = T₂ − T₁, simplest form first (her TIP Chips).
    Example numbers are fresh, never from her booklet or a past paper. */
 
+/* sq6 cards: a power, and a stacked fraction with brackets and powers in it
+   (fracHtml in ui.js reads a "/" only one bracket deep) */
+const pw = (base, ex) => `<span class="nowrap">${base}<sup>${ex}</sup></span>`;
+const fr = (top, bottom) => `<span class="sfrac" style="margin:.2em .18em"><span class="sf-n">${top}</span><span class="sf-d">${bottom}</span></span>`;
+
 export const CONCEPTS_SEQ12 = {
   /* ---------------- sq1: Arithmetic, general term ---------------- */
   sqArithD: {
@@ -232,5 +237,57 @@ export const CONCEPTS_SEQ12 = {
       <div class="eg">e.g. How many terms of 6 + 10 + 14 + … add up to 240?<br>a = 6<br>d = 10 − 6 = 4<br>240 = n/2 [2(6) + (n − 1)(4)]<br>240 = n/2 [12 + 4n − 4]<br>240 = n/2 (4n + 8)<br>480 = n(4n + 8)<br>480 = 4n² + 8n<br>0 = 4n² + 8n − 480<br>0 = n² + 2n − 120<br>0 = (n − 10)(n + 12)<br>n = 10 or n = −12<br>So n = 10</div>
       <p><b>Why do we throw −12 away?</b> n counts the terms: the 1st term, the 2nd term, … So n must be a <b>positive whole number</b>. You cannot add −12 terms, and you cannot add half a term.</p>
       <div class="eg">e.g. d is negative here, so the n² has a minus:<br>−60 = −3n² + 3n<br>Take the whole right side over:<br>3n² − 3n − 60 = 0<br>n² − n − 20 = 0</div>`,
+  },
+
+  /* ---------------- sq6: Geometric, sums ----------------
+     Her booklet, pages 21 and 28 to 31: say what r is (whole number or
+     fraction), then choose the form; last term given: find n first with Tₙ;
+     sum given: get the power alone, then BAP and a log. */
+  sqGeoSumN: {
+    title: "The sum of a geometric series",
+    body: `
+      <p>A geometric <b>series</b> is what you get when you <b>add</b> the terms of a geometric sequence: 2 + 10 + 50 + …</p>
+      <p>There are two sum formulas. Look at <b>r</b> to choose one:</p>
+      <p>r is a <b>whole number</b>: r comes first.</p>
+      <div class="formula">Sₙ = ${fr(`a(${pw("r", "n")} − 1)`, "r − 1")}</div>
+      <p>r is a <b>fraction</b> between 0 and 1: the 1 comes first.</p>
+      <div class="formula">Sₙ = ${fr(`a(1 − ${pw("r", "n")})`, "1 − r")}</div>
+      <p>Both give the same answer. This way you have fewer minus signs to work with.</p>
+      <p><b>Sₙ</b> = the sum of the first n terms<br><b>n</b> = how many terms you add<br><b>a</b> = the first term<br><b>r</b> = the constant ratio</p>
+      <p><b>Watch the exponent.</b> In Tₙ the exponent is n − 1. In Sₙ the exponent is n.</p>
+      <div class="eg">e.g. Find the sum of the first 5 terms of 2 + 10 + 50 + …<br>a = 2<br>r = 10/2 = 5<br>5 is a whole number.<br>S₅ = ${fr(`2(${pw("5", "5")} − 1)`, "5 − 1")}<br>S₅ = ${fr("2(3125 − 1)", "5 − 1")}<br>S₅ = ${fr("2 · 3124", "4")}<br>S₅ = 1562</div>
+      <div class="eg">e.g. Find the sum of the first 5 terms of 48 + 24 + 12 + …<br>a = 48<br>r = 24/48 = 1/2<br>1/2 is a fraction.<br>S₅ = ${fr(`48(1 − ${pw("(1/2)", "5")})`, "1 − 1/2")}<br>S₅ = ${fr("48(1 − 1/32)", "1 − 1/2")}<br>S₅ = ${fr("48 · 31/32", "1/2")}<br>S₅ = 93</div>`,
+  },
+  sqGeoSumLast: {
+    title: "Last term given: find n first",
+    body: `
+      <p>Sometimes you see the <b>last term</b>, but nobody tells you how many terms there are:</p>
+      <div class="eg">7 + 21 + 63 + … + 1701</div>
+      <p>1701 is the last term. It is <b>not</b> the number of terms. So find n first. Then find the sum.</p>
+      <ol style="margin:0 0 12px 22px">
+        <li>Find a and r.</li>
+        <li>Substitute a and r into Tₙ.</li>
+        <li>Put the last term in the place of Tₙ.</li>
+        <li>Divide by a, so that the power is alone.</li>
+        <li>Use BAP and a log. The log gives you n − 1, so add 1.</li>
+        <li>Now use the sum formula.</li>
+      </ol>
+      <div class="eg">e.g. Find the sum of 7 + 21 + 63 + … + 1701<br>a = 7<br>r = 21/7 = 3<br>Tₙ = 7 · ${pw("3", "n − 1")}<br>1701 = 7 · ${pw("3", "n − 1")}<br>243 = ${pw("3", "n − 1")}<br><span class="nowrap">log<sub>3</sub>(243) = n − 1</span><br>5 = n − 1<br>n = 6<br>Now the sum:<br>S₆ = ${fr(`7(${pw("3", "6")} − 1)`, "3 − 1")}<br>S₆ = ${fr("7(729 − 1)", "3 − 1")}<br>S₆ = ${fr("7 · 728", "2")}<br>S₆ = 2548</div>`,
+  },
+  sqGeoSumFindN: {
+    title: "Sum given: find n",
+    body: `
+      <p>Now you know the <b>sum</b>, and you look for <b>n</b>: how many terms do you add?</p>
+      <ol style="margin:0 0 12px 22px">
+        <li>Find a and r, and choose the sum formula.</li>
+        <li>Substitute a and r. Put the sum in the place of Sₙ. Keep n unknown.</li>
+        <li>Work out the bottom, and multiply both sides by it. The fraction is gone.</li>
+        <li>Divide both sides by a.</li>
+        <li>Take the 1 over, so that the power is alone.</li>
+        <li>Use BAP and a log.</li>
+      </ol>
+      <p><b>The exponent is n here, not n − 1.</b> So the log gives you n itself. Do not add 1.</p>
+      <div class="eg">e.g. How many terms of 5 + 20 + 80 + … add up to 1705?<br>a = 5<br>r = 20/5 = 4<br>1705 = ${fr(`5(${pw("4", "n")} − 1)`, "4 − 1")}<br>1705 = ${fr(`5(${pw("4", "n")} − 1)`, "3")}<br>5115 = 5(${pw("4", "n")} − 1)<br>1023 = ${pw("4", "n")} − 1<br><span class="nowrap"><span class="bap"><i class="bl">A</i>1024</span> = <span class="bap"><i class="bl">B</i>4</span><sup><span class="bap"><i class="bl">P</i>n</span></sup></span><br><span class="nowrap">log<sub>4</sub>(1024) = n</span><br>n = 5</div>
+      <div class="eg">e.g. r is a fraction here. How many terms of 162 + 54 + 18 + … add up to 242?<br>a = 162<br>r = 54/162 = 1/3<br>242 = ${fr(`162(1 − ${pw("(1/3)", "n")})`, "1 − 1/3")}<br>242 = ${fr(`162(1 − ${pw("(1/3)", "n")})`, "2/3")}<br>484/3 = 162(1 − ${pw("(1/3)", "n")})<br>242/243 = 1 − ${pw("(1/3)", "n")}<br>Take the power over to the left side:<br>${pw("(1/3)", "n")} + 242/243 = 1<br>${pw("(1/3)", "n")} = 1 − 242/243<br>${pw("(1/3)", "n")} = 1/243<br><span class="nowrap">log<sub>1/3</sub>(1/243) = n</span><br>n = 5</div>`,
   },
 };

@@ -230,9 +230,10 @@ export const geoSteps = (s) => {
 
 /* "answer = base^(n − 1)", plain or with her letters above it, and its log
    form. base and answer are {p, q}. */
-export const expLine = (b, ans) => `${rText(ans)} = ${rPow(b, N1)}`;
-export const expLineBAP = (b, ans) => `<span class="nowrap">${over("A", rText(ans))} = ${over("B", rBase(b))}<sup>${over("P", N1)}</sup></span>`;
-export const logLine = (b, ans) => logOf(rText(b), rText(ans), ` = ${N1}`);
+/* ex = the exponent: n − 1 for a term (sq3), n for a sum (sq6) */
+export const expLine = (b, ans, ex = N1) => `${rText(ans)} = ${rPow(b, ex)}`;
+export const expLineBAP = (b, ans, ex = N1) => `<span class="nowrap">${over("A", rText(ans))} = ${over("B", rBase(b))}<sup>${over("P", ex)}</sup></span>`;
+export const logLine = (b, ans, ex = N1) => logOf(rText(b), rText(ans), ` = ${ex}`);
 
 /* ============================================================
    ARITHMETIC SERIES: SUMS (added with round sq5, 23 Dec 2026)
@@ -271,3 +272,59 @@ export const eqnKeys = (A, B, K) => {
   return ["Press MODE", "Press 5 (EQN)", "Press 3 (aX² + bX + c = 0)", type(A), type(B), type(K),
     "Press the = key: you see X₁", "Press the = key again: you see X₂"];
 };
+
+/* ============================================================
+   GEOMETRIC SERIES: SUMS (added with round sq6, 23 Dec 2026)
+   ------------------------------------------------------------
+   Megan's method (series formula page, and her own worked pages for
+   "sum, n known / n unknown / find n"): find a and r, say in words what r
+   is, and then choose the form of the formula:
+     · r = whole number (also a negative one): Sₙ = a(rⁿ − 1)/(r − 1)
+     · r = fraction (0 < r < 1):               Sₙ = a(1 − rⁿ)/(1 − r)
+   Both forms give the same answer. In this form the bottom stays positive
+   when r is positive, so there are no double minus signs.
+   ============================================================ */
+/* A stacked fraction with brackets and powers inside it. fracHtml() (ui.js)
+   reads a "/" only one bracket deep, and it pulls the 5 of 5(3ⁿ − 1) out in
+   front, so this one is built here. The hidden pieces are for plain text
+   (the guard, the verify page): "(top)÷(bottom)". */
+const HID = (t) => `<i style="display:none">${t}</i>`;
+export const frac = (top, bottom) =>
+  `<span class="sfrac" style="margin:.2em .18em"><span class="sf-n">${HID("(")}${top}${HID(")")}</span>${HID("÷")}<span class="sf-d">${HID("(")}${bottom}${HID(")")}</span></span>`;
+
+/* 1 for the "r first" form (whole r), 0 for the "1 first" form (0 < r < 1) */
+export const rFirst = (r) => r.q === 1;
+/* the two pieces of the formula, in the right order for this r */
+const minusOne = (r, piece) => (rFirst(r) ? `${piece} ${MINUS} 1` : `1 ${MINUS} ${piece}`);
+/* the right side: a, r and the exponent as text; `form` = the r that chooses the form */
+export const geoSumRhs = (form, a, base, rTxt, ex) => frac(`${a}(${minusOne(form, pow(base, ex))})`, minusOne(form, rTxt));
+export const geoSumFormula = (r) => `Sₙ = ${geoSumRhs(r, "a", "r", "r", "n")}`;
+
+/* the sum of the first n terms, exact (whole numbers until the last division) */
+export const geoSn = (s, n) => (s.a * (s.r.p ** n - s.r.q ** n)) / ((s.r.p - s.r.q) * s.r.q ** (n - 1));
+
+/* why this form, in one sentence */
+export const formWhy = (r) => (rFirst(r)
+  ? `Look at r before you choose a sum formula. r = ${rText(r)} is a whole number. So use the formula where r comes first:`
+  : `Look at r before you choose a sum formula. r = ${rText(r)} is a fraction, smaller than 1. So use the formula where the 1 comes first. Then the bottom is not negative:`);
+
+/* every line of "work out Sₙ" when n is known */
+export function geoSumLines(s, n) {
+  const { a, r } = s, sn = S(n), A = C(a), whole = rFirst(r);
+  const pw = ratioPow(r, n);
+  const diff = (x) => (whole ? ratio(x.p - x.q, x.q) : ratio(x.q - x.p, x.q));
+  const top = diff(pw), bottom = diff(r);
+  const bracketed = (x) => (x.p < 0 ? `(${rText(x)})` : rText(x));
+  return {
+    formula: geoSumFormula(r),
+    sub: `${sn} = ${geoSumRhs(r, A, rBase(r), rText(r), n)}`,
+    pw: `${rPow(r, n)} = ${rText(pw)}`,
+    power: `${sn} = ${frac(`${A}(${minusOne(r, rText(pw))})`, minusOne(r, rText(r)))}`,
+    top: `${sn} = ${frac(`${A} · ${bracketed(top)}`, minusOne(r, rText(r)))}`,
+    bottom: `${sn} = ${frac(`${A} · ${bracketed(top)}`, rText(bottom))}`,
+  };
+}
+
+/* log□ on the fx-991ZA, one key press per line (the same lines as in sq3) */
+export const logKeys = (b, ans) => ["Press the log□ key", `In the small box, type ${rText(b)}`,
+  "Press ▶ until you are in the bracket", `In the bracket, type ${rText(ans)}`, "Press the = key"];
