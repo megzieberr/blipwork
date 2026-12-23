@@ -206,7 +206,7 @@ function whichTerm(kind) {
       hintLines("Substitute a and d:", ch.subst),
       hintLines("Multiply out the bracket:", ch.expanded),
       hintLines("Add the plain numbers to get the simplest form:", ch.simple),
-      hintLines(`We want to see what value of n gives the value ${C(V)}. So we set our equation equal to ${C(V)} and keep n unknown:`, `${ch.simpleRhs} = ${C(V)}`),
+      hintLines(`We want to find out what value of n will give us an answer (right hand side) of ${C(V)}. So we set our equation equal to ${C(V)} and keep n unknown:`, `${ch.simpleRhs} = ${C(V)}`),
       // one small step per hint (foreman review, 21 Dec): the old last hint
       // packed "get the n term alone" AND "divide" into one line
       ...(s.c !== 0

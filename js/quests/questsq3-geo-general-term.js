@@ -235,7 +235,7 @@ function whichTerm(kind) {
       { dp: 0, allowNeg: false, answerLabel: `n = ${n}: ${C(V)} is the ${ord(n)} term.`, solution: steps });
     return withHints(q, [
       ...geoHints(s),
-      hintLines(`We want to see what value of n gives the value ${C(V)}. So we set our equation equal to ${C(V)} and keep n unknown:`, setEq),
+      hintLines(`We want to find out what value of n will give us an answer (left hand side) of ${C(V)}. So we set our equation equal to ${C(V)} and keep n unknown:`, setEq),
       hintLines(`We want the power alone. So divide both sides by ${C(a)}:`, isFrac ? rawDiv : divided),
       ...(isFrac ? [hintLines("Simplify the fraction on the left:", divided)] : []),
       `n is stuck in the exponent. A log gets it out. A log asks: which power of ${rText(r)} gives ${rText(ans)}?`,
