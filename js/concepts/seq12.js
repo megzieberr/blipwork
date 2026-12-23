@@ -248,9 +248,9 @@ export const CONCEPTS_SEQ12 = {
     body: `
       <p>A geometric <b>series</b> is what you get when you <b>add</b> the terms of a geometric sequence: 2 + 10 + 50 + …</p>
       <p>There are two sum formulas. Look at <b>r</b> to choose one:</p>
-      <p>r is a <b>whole number</b>: r comes first.</p>
+      <p><b>If</b> r is a <b>whole number</b>, then r comes first in our equation:</p>
       <div class="formula">Sₙ = ${fr(`a(${pw("r", "n")} − 1)`, "r − 1")}</div>
-      <p>r is a <b>fraction</b> between 0 and 1: the 1 comes first.</p>
+      <p><b>If</b> r is a <b>fraction</b> between 0 and 1, then the 1 comes first in our equation:</p>
       <div class="formula">Sₙ = ${fr(`a(1 − ${pw("r", "n")})`, "1 − r")}</div>
       <p>Both give the same answer. This way you have fewer minus signs to work with.</p>
       <p><b>Sₙ</b> = the sum of the first n terms<br><b>n</b> = how many terms you add<br><b>a</b> = the first term<br><b>r</b> = the constant ratio</p>

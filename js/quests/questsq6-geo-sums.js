@@ -268,11 +268,13 @@ function sumLines(s) {
     power: whole ? expLine(r, pw, "n") : `${rn} = ${rText(pw)}`,
   };
 }
-/* the hints from the formula to "Y = rⁿ − 1" (or 1 − rⁿ) */
+/* the hints from the formula to "Y = rⁿ − 1" (or 1 − rⁿ).
+   Hint 1 shows where r comes from: r = T₂/T₁ = 16/8 = 2 (play-test, 23 Dec) */
 function startHints(s, W) {
-  const V = C(W.V), A = C(s.a);
+  const V = C(W.V), A = C(s.a), ch = geoChain(s);
   return [
-    arHint(s, "We know the sum, but we do not know how many terms we add. That number is n. We will use the sum formula to look for n. So find a and r first:"),
+    hintLines("We know the sum, but we do not know how many terms we add. That number is n. We will use the sum formula to look for n. So find a and r first. For r, divide the second term by the first term:",
+      `${ch.aLine} (the first term)`, ch.rLine.replace("r = ", "r = T₂/T₁ = ")),
     hintLines(formWhy(s.r), geoSumFormula(s.r)),
     hintLines("Substitute a and r:", W.sub),
     hintLines(`We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown:`, W.put),
