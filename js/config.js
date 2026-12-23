@@ -251,6 +251,7 @@ export const CHAPTERS = [
       { id: "sq2", n: 2, title: "Arithmetic: unknowns", blurb: "Find x in three terms, and find a and d when two terms are given.", built: true },
       { id: "sq3", n: 3, title: "Geometric: general term", blurb: "Find a term, and find which term equals a number, with Tₙ = a·rⁿ⁻¹ and a log.", built: true },
       { id: "sq4", n: 4, title: "Geometric: unknowns", blurb: "Find x in three terms, and divide to find r and a when two terms are given.", built: true },
+      { id: "sq5", n: 5, title: "Arithmetic: sums", blurb: "Add the terms of a series, with n given or the last term given, and find n when the sum is given.", built: true },
     ],
   },
   {

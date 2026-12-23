@@ -176,4 +176,61 @@ export const CONCEPTS_SEQ12 = {
       <div class="eg">e.g. T₃ = 45 and T₆ = 1215. Find r and a.<br>①&nbsp; a·<span class="nowrap">r<sup>2</sup></span> = 45<br>②&nbsp; a·<span class="nowrap">r<sup>5</sup></span> = 1215<br>② ÷ ①:<br>(a·<span class="nowrap">r<sup>5</sup></span>)/(a·<span class="nowrap">r<sup class="den">2</sup></span>) = 1215/45<br><span class="nowrap">r<sup>5 − 2</sup></span> = 27<br><span class="nowrap">r<sup>3</sup></span> = 27<br>r = ³√(27)<br>r = 3<br>Put r = 3 into ①:<br>a · <span class="nowrap">3<sup>2</sup></span> = 45<br>a · 9 = 45<br>a = 5</div>
       <p><b>Watch the power.</b> An odd power, like <span class="nowrap">r<sup>3</sup></span>, gives one value of r. An even power, like <span class="nowrap">r<sup>2</sup></span> = 9, gives two values: r = 3 or r = −3.</p>`,
   },
+
+  /* ---------------- sq5: Arithmetic, sums ----------------
+     Her booklet, pages 21 to 25: Sₙ = n/2 [2a + (n − 1)d]; last term given:
+     find n first with Tₙ, then n/2 (a + ℓ); sum given: a quadratic in n. */
+  sqSumN: {
+    title: "The sum of an arithmetic series",
+    body: `
+      <p>A <b>sequence</b> is a list of terms: 6 ; 11 ; 16 ; …</p>
+      <p>A <b>series</b> is what you get when you <b>add</b> the terms: 6 + 11 + 16 + …</p>
+      <p>One formula adds the first n terms for you:</p>
+      <div class="formula">Sₙ = n/2 [2a + (n − 1)d]</div>
+      <p><b>Sₙ</b> = the sum of the first n terms<br><b>n</b> = how many terms you add<br><b>a</b> = the first term<br><b>d</b> = the constant difference</p>
+      <ol style="margin:0 0 12px 22px">
+        <li>Write down the formula.</li>
+        <li>Find a and d.</li>
+        <li>Substitute a, d and n. Put d in a bracket.</li>
+        <li>Work inside the square bracket first.</li>
+        <li>Then multiply by n/2.</li>
+      </ol>
+      <div class="eg">e.g. Find the sum of the first 12 terms of 6 + 11 + 16 + …<br>a = 6<br>d = 11 − 6 = 5<br>n = 12<br>S₁₂ = 12/2 [2(6) + (12 − 1)(5)]<br>S₁₂ = 12/2 [2(6) + (11)(5)]<br>S₁₂ = 12/2 [12 + 55]<br>S₁₂ = 12/2 · 67<br>S₁₂ = 402</div>`,
+  },
+  sqSumLast: {
+    title: "Last term given: find n first",
+    body: `
+      <p>Sometimes you see the <b>last term</b>, but nobody tells you how many terms there are:</p>
+      <div class="eg">6 + 11 + 16 + … + 96</div>
+      <p>96 is the last term. It is <b>not</b> the number of terms. So find n first. Then find the sum.</p>
+      <ol style="margin:0 0 12px 22px">
+        <li>Find a and d.</li>
+        <li>Get Tₙ in its simplest form.</li>
+        <li>Make Tₙ equal to the last term, and solve for n.</li>
+        <li>Now use the short sum formula.</li>
+      </ol>
+      <div class="formula">Sₙ = n/2 (a + ℓ)</div>
+      <p><b>n</b> = the number of terms<br><b>a</b> = the first term<br><b>ℓ</b> = the last term</p>
+      <div class="eg">e.g. Find the sum of 6 + 11 + 16 + … + 96<br>a = 6<br>d = 11 − 6 = 5<br>Tₙ = 6 + (n − 1)(5)<br>Tₙ = 6 + 5n − 5<br>Tₙ = 5n + 1<br>5n + 1 = 96<br>5n = 95<br>n = 19<br>Now the sum:<br>S₁₉ = 19/2 (6 + 96)<br>S₁₉ = 19/2 · 102<br>S₁₉ = 969</div>
+      <p>The long formula, Sₙ = n/2 [2a + (n − 1)d], gives the same answer. The short one is quicker when you know the last term.</p>`,
+  },
+  sqSumFindN: {
+    title: "Sum given: find n",
+    body: `
+      <p>Now you know the <b>sum</b>, and you look for <b>n</b>: how many terms do you add?</p>
+      <div class="formula">Sₙ = n/2 [2a + (n − 1)d]</div>
+      <ol style="margin:0 0 12px 22px">
+        <li>Substitute a and d. Put the sum in the place of Sₙ. Keep n unknown.</li>
+        <li>Multiply out inside the square bracket, and add the plain numbers.</li>
+        <li>Multiply both sides by 2. The fraction is gone.</li>
+        <li>Multiply the n into the bracket. Now you have an n².</li>
+        <li>Take the whole one side over to the other side of the =. Every sign you take over changes. That leaves 0 on one side of the =, and a quadratic equation on the other side.</li>
+        <li>Divide every term by the same number, if you can.</li>
+        <li>Solve it on your calculator: MODE, then 5, then 3. You get two values of n.</li>
+        <li>Keep the value that can count terms.</li>
+      </ol>
+      <div class="eg">e.g. How many terms of 6 + 10 + 14 + … add up to 240?<br>a = 6<br>d = 10 − 6 = 4<br>240 = n/2 [2(6) + (n − 1)(4)]<br>240 = n/2 [12 + 4n − 4]<br>240 = n/2 (4n + 8)<br>480 = n(4n + 8)<br>480 = 4n² + 8n<br>0 = 4n² + 8n − 480<br>0 = n² + 2n − 120<br>0 = (n − 10)(n + 12)<br>n = 10 or n = −12<br>So n = 10</div>
+      <p><b>Why do we throw −12 away?</b> n counts the terms: the 1st term, the 2nd term, … So n must be a <b>positive whole number</b>. You cannot add −12 terms, and you cannot add half a term.</p>
+      <div class="eg">e.g. d is negative here, so the n² has a minus:<br>−60 = −3n² + 3n<br>Take the whole right side over:<br>3n² − 3n − 60 = 0<br>n² − n − 20 = 0</div>`,
+  },
 };

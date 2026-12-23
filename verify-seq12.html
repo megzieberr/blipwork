@@ -270,6 +270,63 @@ function twoGeo(q, issue) {
   return { a, r, k1, k2, T: (k) => a * r ** (k - 1) };
 }
 
+/* ---------- sq5: sums, read off the screen ---------- */
+const low = (k) => String(k).split("").map((d) => "₀₁₂₃₄₅₆₇₈₉"[+d]).join("");
+/* the sum of the first n terms, by ADDING them one at a time (no formula) */
+const addUp = (a, d, n) => { let sum = 0; for (let k = 0, t = a; k < n; k++, t += d) sum += t; return sum; };
+/* series that are in her booklet or her 2027 question list, first three terms */
+const HERS5 = ["-1,3,7", "1,4,7", "3,5,7", "4,7,10", "34,40,46", "3,7,11", "40,37,34", "4,9,14", "-5,-1,3", "7,10,13", "2,4,6", "5,9,13", "5,11,17", "30,26,22", "2,5,8", "10,7,4"];
+/* "10 + 7 + 4 + … − 47" → a, d and the last term */
+function seriesOf(q, issue, wantLast = false) {
+  const raw = bolds(q.prompt)[0], [head, tail] = raw.split(" + …");
+  const t = head.split(/ (?=[+−] )/).map((x) => num(x.replace(/^\+ /, "").replace(/^− /, "−")));
+  if (t.length !== 3 || !t.every(Number.isInteger) || t.includes(0)) issue(`want 3 whole terms: ${raw}`);
+  const a = t[0], d = t[1] - t[0];
+  if (t[2] - t[1] !== d || Math.abs(d) < 2) issue(`not arithmetic, or d is 1: ${raw}`);
+  if (HERS5.includes(t.join(","))) issue(`this series is in her booklet: ${raw}`);
+  if (wantLast !== !!tail) issue(`last term ${wantLast ? "missing" : "shown"}: ${raw}`);
+  const last = tail ? num(tail.replace(/^ \+ /, "").replace(/^ − /, "−")) : null;
+  if (tail && !Number.isInteger(last)) issue(`last term not readable: ${raw}`);
+  return { a, d, last };
+}
+function firstN(q, issue) {
+  const m = strip(q.prompt).match(/the sum of the first (\d+) terms/);
+  if (!m) { issue(`number of terms not readable: ${strip(q.prompt)}`); return 1; }
+  return Number(m[1]);
+}
+function valueS(text, env) {
+  let s = strip(text).replace(/\(the first term\)/g, "");
+  const sub = (k) => (k === "ₙ" ? env.n : unsub(k));
+  s = s.replace(/S([₀-₉]+|ₙ)/g, (_, k) => (env.a == null || sub(k) == null ? "@" : `(${addUp(env.a, env.d, sub(k))})`))
+    .replace(/T([₀-₉]+|ₙ)/g, (_, k) => (env.a == null || sub(k) == null ? "@" : `(${env.a + (sub(k) - 1) * env.d})`));
+  s = s.replace(/−/g, "-").replace(/,/g, ".").replace(/·/g, "*").replace(/ℓ/g, "l").replace(/\[/g, "(").replace(/\]/g, ")");
+  s = s.replace(/n²/g, "(n*n)").replace(/([\dadln)])\s*(?=[adln(])/g, "$1*");
+  s = s.replace(/[adln]/g, (v) => (env[v] == null ? "@" : `(${env[v]})`));
+  if (!/^[\d\s.+*()\/-]+$/.test(s)) return NaN;
+  try { return Function(`"use strict";return (${s.replace(/--/g, "- -")});`)(); } catch { return NaN; }
+}
+/* every equation line in the hints and the worked solution is TRUE at the real
+   n; a rule for every n (Sₙ = …, Tₙ = …, a bracket multiplied out) also at
+   n = 1 to 6; a "= 0" line also at the other root. Nothing unreadable. */
+function sumLinesTrue(q, env, issue, min) {
+  let seen = 0;
+  const lines = [...q.hints, ...q.solution.map((s) => s.s)].flatMap((t) => String(t).split(/<br\s*\/?>/i)).map(strip).flatMap((t) => t.split(" and "));
+  for (const ln of lines) {
+    const parts = ln.replace(/\(the first term\)/, "").split("=");
+    if (parts.length < 2 || /[a-z]{3,}| or /i.test(parts.join("="))) continue;
+    const rule = /[ST]ₙ|^\(n − 1\)/.test(ln), zero = /^0 = | = 0$/.test(ln);
+    // Sₙ = n/2 (a + ℓ): ℓ is the last term of the n terms we add
+    const at = (n) => ({ ...env, n, l: env.a + (n - 1) * env.d });
+    for (const e of [at(env.n), ...(rule ? [1, 2, 3, 4, 5, 6].map(at) : []), ...(zero && env.other != null ? [{ a: env.a, d: env.d, n: env.other }] : [])]) {
+      const v = parts.map((p) => valueS(p, e));
+      if (v.some((x) => !Number.isFinite(x))) { issue(`line not readable: "${ln}"`); break; }
+      seen++;
+      if (v.some((x) => Math.abs(x - v[0]) > 1e-6 * Math.max(1, Math.abs(v[0]), env.V ? Math.abs(env.V) : 1))) issue(`untrue line at n = ${e.n}: "${ln}"`);
+    }
+  }
+  if (seen < min) issue(`only ${seen} equation lines could be checked`);
+}
+
 /* every string a learner can read in this question */
 const learnerText = (q) => [q.prompt, q.answerLabel, q.hint, ...(q.hints || []),
   ...(q.options || []).map((o) => o.label), ...(q.solution || []).flatMap((s) => [s.s, s.r])].filter((x) => x != null).map(String);
@@ -683,6 +740,86 @@ const ROUNDS = {
       },
     },
   },
+  /* ---------------- sq5 · Arithmetic: sums ---------------- */
+  sq5: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      whichSub(q, issue) {
+        const s = seriesOf(q, issue), n = firstN(q, issue), sum = addUp(s.a, s.d, n);
+        const val = (o) => { const [l, r] = o.label.split(" = "); if (l !== `S${low(n)}`) issue(`option starts with ${l}`); const v = valueS(r, {}); if (!Number.isFinite(v)) issue(`option not readable: ${o.label}`); return v; };
+        q.options.forEach((o) => { if (!!o.correct !== near(val(o), sum)) issue(`option marked ${o.correct}, but it gives ${val(o)} and the terms add up to ${sum}: ${o.label}`); });
+        if (q.options.length !== 4) issue("want 4 options");
+        sumLinesTrue(q, { ...s, n }, issue, 4);
+        return q.options.find((o) => o.correct).label;
+      },
+      sumN(q, issue) {
+        const s = seriesOf(q, issue), n = firstN(q, issue), sum = addUp(s.a, s.d, n);
+        if (!near(q.expected, sum)) issue(`expected ${q.expected}, the terms add up to ${sum}`);
+        if (!q.allowNeg) issue("a sum can be negative: the ± key must be there");
+        sumLinesTrue(q, { ...s, n }, issue, 12);
+        return show(sum);
+      },
+      _count(q, issue) {                       // walk along the terms until the last one
+        const s = seriesOf(q, issue, true);
+        let n = 1; while (n < 500 && s.a + (n - 1) * s.d !== s.last) n++;
+        if (n === 500) issue(`the last term ${s.last} is not in the series`);
+        if (n < 5) issue(`only ${n} terms`);
+        return { ...s, n };
+      },
+      countTerms(q, issue) {
+        const s = ROUNDS.sq5.solve._count(q, issue);
+        if (!near(q.expected, s.n)) issue(`expected ${q.expected}, counted ${s.n} terms`);
+        if (s.last === s.n) issue("the last term is the same number as n");
+        if (q.allowNeg) issue("n is never negative, the ± key should be off");
+        sumLinesTrue(q, { ...s, l: s.last }, issue, 12);
+        return show(s.n);
+      },
+      sumLast(q, issue) {
+        const s = ROUNDS.sq5.solve._count(q, issue), sum = addUp(s.a, s.d, s.n);
+        if (!near(q.expected, sum)) issue(`expected ${q.expected}, the terms add up to ${sum}`);
+        sumLinesTrue(q, { ...s, l: s.last }, issue, 20);
+        return show(sum);
+      },
+      /* the sum is given: add terms one by one and note EVERY k that gives it */
+      _find(q, issue) {
+        const s = seriesOf(q, issue), V = num(bolds(q.prompt)[1]), hits = [];
+        for (let k = 1, sum = 0; k <= 3000; k++) { sum += s.a + (k - 1) * s.d; if (sum === V) hits.push(k); }
+        if (hits.length !== 1) issue(`${hits.length} values of n give the sum ${V}: ${hits.join(", ")}`);
+        const n = hits[0], other = (-2 * V) / (s.d * n);          // the two roots multiply to −2S/d
+        if (!(other < 0)) issue(`the other root is ${other}, not negative`);
+        const f = (x) => (x / 2) * (2 * s.a + (x - 1) * s.d) - V;
+        if (Math.abs(f(other)) > 1e-6 * Math.abs(V)) issue(`${other} is not the other root`);
+        return { ...s, n, V, other };
+      },
+      whichQuad(q, issue) {
+        const s = ROUNDS.sq5.solve._find(q, issue);
+        const poly = (o, x) => { const m = o.label.match(/^0 = (.+)$/), v = m ? valueS(m[1], { n: x }) : NaN; if (!Number.isFinite(v)) issue(`option not readable: ${o.label}`); return v; };
+        const ok = (o) => [s.n, s.other].every((x) => Math.abs(poly(o, x)) < 1e-6 * Math.abs(s.V));
+        q.options.forEach((o) => { if (!!o.correct !== ok(o)) issue(`option marked ${o.correct}: ${o.label}`); if (!o.correct && near(poly(o, s.n), 0)) issue(`decoy is true at n = ${s.n}: ${o.label}`); });
+        if (q.options.length !== 4) issue("want 4 options");
+        sumLinesTrue(q, s, issue, 14);
+        return q.options.find((o) => o.correct).label;
+      },
+      _findN(q, issue, down) {
+        const s = ROUNDS.sq5.solve._find(q, issue);
+        if (!near(q.expected, s.n)) issue(`expected ${q.expected}, counted n = ${s.n}`);
+        if (q.allowNeg) issue("n is never negative, the ± key should be off");
+        if (down !== s.d < 0 || down !== s.V < 0) issue(`d = ${s.d}, sum ${s.V}`);
+        const sol = q.solution.map((l) => strip(l.s));
+        const two = sol.map((l) => l.match(/^n = (\S+) or n = (\S+)$/)).find(Boolean);
+        if (!two || num(two[1]) !== s.n || !near(valueS(two[2], {}), s.other)) issue(`worked solution shows the roots as "${two && two[0]}", want ${s.n} and ${s.other}`);
+        const why = q.solution.find((l) => /does not fit$/.test(strip(l.s)));
+        if (!why || strip(why.s) !== `n = ${two && two[2]} does not fit` || !/positive whole number/.test(why.r)) issue("worked solution does not say why a value is thrown away");
+        if (!/positive whole number/.test(q.hints[q.hints.length - 1])) issue("last hint does not say why a value is thrown away");
+        if (q.hints.some((h) => String(h).split(/<br\s*\/?>/i).some((ln) => /^(n|X[₁₂]) = |\)\(n /.test(strip(ln))))) issue("a hint shows a value of n, or the factors");
+        if (/make one side|one side 0/.test(q.hints.join(" "))) issue("wording: 'make one side 0'");
+        sumLinesTrue(q, s, issue, 24);
+        return show(s.n);
+      },
+      findN(q, issue) { return ROUNDS.sq5.solve._findN(q, issue, false); },
+      findNDown(q, issue) { return ROUNDS.sq5.solve._findN(q, issue, true); },
+    },
+  },
 };
 
 /* ---------- wiring ---------- */
@@ -757,6 +894,40 @@ for (const id of Object.keys(ROUNDS)) {
   }
   box.innerHTML = "";
   wl.push(`${good === all ? "✓" : "✗"} sq4: the app's calculator does ${good}/${all} of the roots`);
+}
+// sq5 sends the learner to MODE 5 3: press the keys exactly as the hint lists them, on the app's own calculator
+{
+  const { mountCalculator } = await import("./js/calculator.js");
+  const box = document.getElementById("stage");
+  const lcd = () => { const e = box.querySelector(".lcd-expr"), r = box.querySelector(".lcd-res"); return `${e ? e.textContent : ""}${r ? r.textContent : ""}`.replace(/\s/g, "").replace(/-/g, "−"); };
+  let good = 0, all = 0, bad = "";
+  for (const id of ["findN", "findNDown"]) for (let seed = 1; seed <= 60; seed++) {
+    const q = withSeed(seed * 101 + 7, () => questDef("sq5").skills.find((s) => s.id === id).gen());
+    const keys = q.hints.find((h) => /Press MODE/.test(h)).split("<br>").slice(1);
+    box.innerHTML = ""; mountCalculator(box);
+    const press = (k) => { const b = box.querySelector(`[data-keyid="${k}"]`); if (!b) throw new Error("no key " + k); b.click(); };
+    const seen = [];
+    for (const line of keys) {
+      let m;
+      if (line === "Press MODE") press("mode");
+      else if ((m = line.match(/^Press (\d) \(/))) press("d" + m[1]);
+      else if ((m = line.match(/^Type (−?)(\d+) .*press the = key$/))) { if (m[1]) press("neg"); [...m[2]].forEach((d) => press("d" + d)); press("eq"); }
+      else if (/^Press the = key/.test(line)) { press("eq"); seen.push(lcd()); }
+      else throw new Error("hint line not understood: " + line);
+    }
+    all++;
+    const two = q.solution.map((l) => strip(l.s).match(/^n = (\S+) or n = (\S+)$/)).find(Boolean);
+    const flat = (t) => t.replace("/", "");                      // the LCD stacks a fraction
+    const want = [`X₁=${q.expected}`, `X₂=${flat(two[2])}`];
+    if (tick(seen.join(" | ") === want.join(" | "), `calculator EQN (${id}, seed ${seed}): shows "${seen.join(" | ")}", want "${want.join(" | ")}"`)) good++;
+  }
+  box.innerHTML = "";
+  wl.push(`${good === all ? "✓" : "✗"} sq5: the hint's own key presses give both values of n on the app's calculator, ${good}/${all}`);
+  // a mix of rising and falling series where both can come up
+  for (const id of ["whichSub", "sumN", "countTerms", "sumLast"]) {
+    let up = 0; for (let seed = 1; seed <= 400; seed++) { const s = seriesOf(withSeed(seed * 101 + 7, () => questDef("sq5").skills.find((x) => x.id === id).gen()), () => {}, id === "countTerms" || id === "sumLast"); if (s.d > 0) up++; }
+    if (tick(up > 100 && up < 300, `sq5.${id}: ${up} of 400 series rise`)) wl.push(`✓ sq5.${id}: ${up} of 400 series rise, ${400 - up} fall`);
+  }
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 

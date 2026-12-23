@@ -233,3 +233,41 @@ export const geoSteps = (s) => {
 export const expLine = (b, ans) => `${rText(ans)} = ${rPow(b, N1)}`;
 export const expLineBAP = (b, ans) => `<span class="nowrap">${over("A", rText(ans))} = ${over("B", rBase(b))}<sup>${over("P", N1)}</sup></span>`;
 export const logLine = (b, ans) => logOf(rText(b), rText(ans), ` = ${N1}`);
+
+/* ============================================================
+   ARITHMETIC SERIES: SUMS (added with round sq5, 23 Dec 2026)
+   ------------------------------------------------------------
+   Megan's method (series formula page; "last term given, find n first";
+   the worked "find the number of terms" page):
+     · n known, or n wanted: Sₙ = n/2 [2a + (n − 1)d]
+     · last term given: Tₙ = ℓ gives n first, then Sₙ = n/2 (a + ℓ)
+     · n wanted: multiply the 2 over, multiply n into the bracket, 0 on
+       one side, divide by the common factor, calculator, and throw away
+       the value that is not a positive whole number.
+   A space stays between n/2 and the bracket: without it fracHtml() pulls
+   "2(a + ℓ)" below the line.
+   ============================================================ */
+/* S with a subscript: S(30) → "S₃₀" */
+export const S = (k) => T(k).replace("T", "S");
+export const SUM_FORMULA = `Sₙ = n/2 [2a + (n ${MINUS} 1)d]`;
+export const SUM_LAST_FORMULA = "Sₙ = n/2 (a + ℓ)";
+
+/* an arithmetic sequence of whole numbers from a and d (chain() reads it) */
+export function makeAS(a, d, len = 3) {
+  const Tn = (k) => a + (k - 1) * d;
+  return { a, d, c: a - d, terms: Array.from({ length: len }, (_, i) => Tn(i + 1)), Tn, Sn: (k) => (k * (2 * a + (k - 1) * d)) / 2 };
+}
+/* a series, her way: "10 + 7 + 4 + …", "−5 − 1 + 3 + …", "10 + 7 + 4 + … − 47" */
+export const seriesText = (terms, last = null) =>
+  C(terms[0]) + terms.slice(1).map((t) => (t < 0 ? ` ${MINUS} ` : " + ") + C(Math.abs(t))).join("")
+  + (last == null ? " + …" : ` + …${last < 0 ? ` ${MINUS} ` : " + "}${C(Math.abs(last))}`);
+
+/* An² + Bn + K as text (B is never 0 here) */
+export const quadN = (A, B, K) => lin(A, 0, "n²") + tailVar(B, "n") + tailNum(K);
+
+/* the quadratic on the fx-991ZA, one key press per line */
+export const eqnKeys = (A, B, K) => {
+  const type = (v) => `Type ${C(v)}${v < 0 ? ` (the minus is the (${MINUS}) key)` : ""} and press the = key`;
+  return ["Press MODE", "Press 5 (EQN)", "Press 3 (aX² + bX + c = 0)", type(A), type(B), type(K),
+    "Press the = key: you see X₁", "Press the = key again: you see X₂"];
+};
