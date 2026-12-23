@@ -150,10 +150,12 @@ export const CONCEPTS_SEQ12 = {
         <li>Cross multiply. Put a <b>bracket</b> around each whole term.</li>
         <li>Multiply out the brackets and add the like terms.</li>
         <li>If the x² cancels, solve for x. You get one value.</li>
-        <li>If the x² does not cancel, make one side 0 and factorise. You get two values.</li>
+        <li>If the x² does not cancel, take the equation from above, and take the whole one side over to the other side of the =. Every sign you take over changes. That leaves 0 on one side of the =, and a quadratic equation on the other side.</li>
+        <li>Factorise the quadratic equation. You get two values of x.</li>
         <li>Put x back into the terms to see the sequence.</li>
       </ol>
       <div class="eg">e.g. x + 1 ; x + 4 ; x + 10 is geometric. Find x.<br>(x + 4)/(x + 1) = (x + 10)/(x + 4)<br>(x + 1)(x + 10) = (x + 4)(x + 4)<br>x² + 10x + x + 10 = x² + 4x + 4x + 16<br>x² + 11x + 10 = x² + 8x + 16<br>11x + 10 = 8x + 16<br>3x + 10 = 16<br>3x = 6<br>x = 2<br>Check: the terms are 3 ; 6 ; 12<br>The ratio is 2 both times.</div>
+      <div class="eg">e.g. the x² does not cancel here:<br>2x² + 3x + 4 = x² + 8x − 2<br>Take the whole right side over:<br>2x² + 3x + 4 − x² − 8x + 2 = 0<br>x² − 5x + 6 = 0</div>
       <p><b>Two values of x?</b> Then there are two possible sequences. Put each value into the terms. Then read the question again: it can tell you which one to keep, for example "all the terms are positive".</p>`,
   },
   sqGeoTwo: {

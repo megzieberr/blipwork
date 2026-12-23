@@ -174,7 +174,7 @@ function findX() {
       { dp: 0, allowNeg: true, answerLabel: `x = ${C(x)}`,
         solution: [
           ...startSteps(s, CROSS_LIN),
-          { s: noSq, r: "subtract x² from both sides: it cancels" },
+          { s: noSq, r: "take one x² over to the other side: the two x² cancel" },
           { s: left, r: undo(R.B, "x") },
           { s: alone, r: undo(L.K) },
           { s: `x = ${C(x)}`, r: `divide both sides by ${C(k)}` },
@@ -182,7 +182,7 @@ function findX() {
         ] });
     return withHints(q, [
       ...startHints(s, CROSS_LIN),
-      hintLines("There is one x² on each side. Subtract x² from both sides, then it cancels:", noSq),
+      hintLines("There is one x² on each side. Take one x² over to the other side of the =. It becomes −x², so the two x² cancel:", noSq),
       hintLines(`We want all the x terms on one side. So ${undo(R.B, "x")}:`, left),
       hintLines(`We want the x term alone. So ${undo(L.K)}:`, alone),
       `Now divide both sides by ${C(k)} to find x.`,
@@ -238,7 +238,7 @@ function findXQuad() {
       { dp: 0, allowNeg: true, answerLabel: `x = ${C(x)}`,
         solution: [
           ...startSteps(s, crossIdea),
-          { s: zero, r: "the x² does not cancel, so make one side 0: subtract the whole right side" },
+          { s: zero, r: "the x² does not cancel, so take the whole right side over to the left: every sign changes, and 0 is left on the right" },
           { s: std, r: "add the like terms" },
           { s: `(${lin(1, -x)})(${lin(1, -bad)}) = 0`, r: "factorise" },
           { s: `x = ${C(x)} or x = ${C(bad)}`, r: "make each bracket equal to 0" },
@@ -248,7 +248,8 @@ function findXQuad() {
         ] });
     return withHints(q, [
       ...startHints(s, crossIdea),
-      hintLines("This time the x² does not cancel. So it is a quadratic equation, and we make one side 0. Subtract the whole right side from both sides. The minus changes every sign:", zero),
+      // Janko's play-test (23 Dec): "make one side 0" meant nothing to him; say what moves and what is left
+      hintLines("This time the x² does not cancel. So take the equation from above, and take the whole right side over to the left side of the =. Every sign you take over changes. That leaves 0 on the right side, and a quadratic equation on the left side:", zero),
       hintLines("Add the like terms:", std),
       // the factors themselves would show the answer, so the hint says how to find them
       `Factorise. Look for two numbers that multiply to give ${C(K)} and add to give ${C(B)}. Each number goes into a bracket with x.`,
@@ -297,8 +298,10 @@ function termToEq() {
       hintLines("Write down the formula:", GEO_FORMULA),
       hintLines("Look at how the terms grow. Compare the number of the term with the power of r:", "T₁ = a", "T₂ = a·r", `T₃ = a·${pow("r", 2)}`, `T₄ = a·${pow("r", 3)}`),
       hintLines("The small number tells you which term it is:", `n = ${k}`),
-      hintLines("The number after the equals sign is the value of that term:", `Tₙ = ${C(V)}`),
-      `Put both into the formula. Work out the exponent (${N1}) first. The power belongs only to r, not to a.`,
+      // Janko's play-test (23 Dec): show T₇ = a·r⁶ first, then only the value still has to go in
+      hintLines(`Put ${k} in the place of n. That means we use:`, `${T(k)} = a·${pow("r", `${k} ${MINUS} 1`)}`, `${T(k)} = a·${pow("r", k - 1)}`),
+      hintLines("The number after the equals sign is the value of that term:", `${T(k)} = ${C(V)}`),
+      `Go back to the equation from above, ${T(k)} = a·${pow("r", k - 1)}. Put ${C(V)} in the place of ${T(k)}.`,
     ]);
   });
 }
@@ -349,7 +352,7 @@ function rHints(s) {
   return [
     hintLines("Write down the formula:", GEO_FORMULA),
     hintLines(`Use the formula for both terms. First n = ${s.k1}, then n = ${s.k2}:`, L.e1, L.e2),
-    "There are two unknowns, a and r. We can only solve for one at a time. So first we get rid of a.",
+    "There are two unknowns, a and r. We can only solve for one at a time. So we want to eliminate a or r. But r has an exponent, so let's first try to get rid of a. The next hint shows how we do this.",
     hintLines("In both equations, a is multiplied by a power of r. So if we divide equation ② by equation ①, a disappears:", L.divide),
     hintLines("As we see above, we got a/a, which gives 1 (it cancels). So only r is left on that side:", L.cancel),
     hintLines(`We divide powers with the same base, so subtract the exponents${s.m1 === 1 ? `. Remember, r is the same as ${pow("r", 1)}` : ""}:`, L.minus),
