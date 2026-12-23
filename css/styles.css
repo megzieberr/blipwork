@@ -1858,6 +1858,8 @@ sup.sf-exp .sfrac,.opt sup.sf-exp .sfrac,.q-prompt sup.sf-exp .sfrac{font-size:1
 .bap{position:relative;display:inline-block;padding-top:15px;line-height:1.2}
 .bap .bl{position:absolute;top:0;left:50%;transform:translateX(-50%);font:700 11px/1 var(--font-num);color:var(--warn)}
 sup .bap,sub .bap{padding-top:13px}
+/* a power BELOW a fraction line (Grade 12, sq4, 2026-12-23): kept low, so it never touches the line */
+sup.den{line-height:0;vertical-align:.32em;font-size:.72em}
 /* a formula fragment never breaks across lines (her rule: "(90° ± θ)" on one line) */
 .nowrap,.q-f{white-space:nowrap}
 /* FORMULA LINE-BREAKING, app-wide (js/ui.js formulaHtml, her /go ruling

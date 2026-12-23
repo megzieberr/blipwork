@@ -208,6 +208,68 @@ function logValueHidden(q, k, issue) {
   }));
 }
 
+/* ---------- sq4: x², fractions with letters, roots, two unknowns ---------- */
+function valueU(text, env) {
+  let s = strip(text).replace(/T([₀-₉]+)/g, (_, k) => (env.T ? `(${env.T(unsub(k))})` : "@")).replace(/Tₙ/g, () => (env.T && env.n != null ? `(${env.T(env.n)})` : "@"));
+  s = s.replace(/−/g, "-").replace(/,/g, ".").replace(/·/g, "*").replace(/\^/g, "**").replace(/²/g, "**(2)");
+  s = s.replace(/([³⁵])√\(([^()]+)\)/g, (_, g, b) => `R[${g === "³" ? 3 : 5};${b}]`);
+  s = s.replace(/(\d|\))\s*(?=[xarn(])/g, (m, c, at, all) => (all.slice(0, at + 1).endsWith("**") ? m : c + "*"));
+  s = s.replace(/[xarn]/g, (v) => (env[v] == null ? "@" : `(${env[v]})`));
+  if (!/^[\d\s.+*()\/R;[\]-]+$/.test(s)) return NaN;
+  s = s.replace(/R\[(\d);([^\]]+)\]/g, "Q($1,$2)");
+  try { return Function("Q", `"use strict";return (${s.replace(/--/g, "- -")});`)((g, v) => Math.sign(v) * Math.abs(v) ** (1 / g)); } catch { return NaN; }
+}
+/* every equation line in the hints and the worked solution is TRUE. The two
+   lines that show the rejected root are checked in the skill itself. */
+function unkLinesTrue(q, env, issue, min) {
+  let seen = 0;
+  const lines = [...q.hints, ...q.solution.map((s) => s.s)].flatMap((t) => String(t).split(/<br\s*\/?>/i)).map((t) => strip(t).replace(/^[①②]\s+/, ""));
+  for (const ln of lines) {
+    const parts = ln.split("=");
+    if (parts.length < 2 || /[a-z]{3,}| or |^Tₙ = −?\d+$/i.test(ln)) continue;
+    for (const n of /n/.test(ln) ? [1, 2, 3, 4] : [null]) {
+      const v = parts.map((p) => valueU(p, { ...env, n }));
+      if (v.some((x) => !Number.isFinite(x))) { issue(`line not readable: "${ln}"`); continue; }
+      if (/^n = /.test(ln)) continue;
+      seen++;
+      if (v.some((x) => !close(x, v[0]))) issue(`untrue line: "${ln}"`);
+    }
+  }
+  if (seen < min) issue(`only ${seen} equation lines could be checked`);
+}
+/* the real solutions of T₂·T₂ = T₁·T₃, from the prompt alone: the terms are
+   read at x = 0 and 1, so each is m·x + c. ALL whole and broken roots come back. */
+function geoInX(q, issue) {
+  const names = bolds(q.prompt)[0].split(";").map((t) => t.trim());
+  if (names.length !== 3) issue(`want 3 terms, read ${names.length}`);
+  const c = names.map((t) => valueU(t, { x: 0 })), m = names.map((t, i) => valueU(t, { x: 1 }) - c[i]);
+  if (![...c, ...m].every(Number.isFinite) || m.some((v) => v === 0)) issue(`terms not readable: ${names.join(" ; ")}`);
+  const A = m[1] * m[1] - m[0] * m[2], B = 2 * m[1] * c[1] - m[0] * c[2] - c[0] * m[2], K = c[1] * c[1] - c[0] * c[2];
+  let xs = [];
+  if (A === 0) { if (B === 0) issue("no x left in the equation"); else xs = [-K / B]; }
+  else { const D = B * B - 4 * A * K; if (D >= 0) xs = [...new Set([(-B + Math.sqrt(D)) / (2 * A), (-B - Math.sqrt(D)) / (2 * A)])]; }
+  const at = (x) => names.map((_, i) => m[i] * x + c[i]);
+  // a real geometric sequence: no term 0, and the ratio is not 1
+  const roots = xs.map((x) => ({ x, v: at(x) })).filter((r) => r.v.every((t) => !near(t, 0)));
+  return { names, A, xs, roots, at };
+}
+/* two given terms: every real r (and a) that fits, found without the app */
+function twoGeo(q, issue) {
+  const g = givenTerms(q);
+  if (g.length !== 2 || g.flat().some((v) => !Number.isFinite(v))) issue(`given terms not readable: ${strip(q.prompt)}`);
+  const [[k1, V1], [k2, V2]] = g, gap = k2 - k1;
+  if (gap % 2 !== 1 || gap < 3) issue(`gap ${gap}: r is not unique, or there is nothing to do`);
+  if (![V1, V2].every((v) => Number.isInteger(v) && v !== 0)) issue(`given terms ${V1}, ${V2}`);
+  // the real roots of r^gap = V2/V1: search the halves from −10 to 10
+  const rs = []; for (let h = -20; h <= 20; h++) { const r = h / 2; if (r !== 0 && close(V1 * r ** gap, V2)) rs.push(r); }
+  if (rs.length !== 1) issue(`${rs.length} values of r fit ${V1} and ${V2}`);
+  const r = rs[0], a = V1 / r ** (k1 - 1);
+  if (r === 1 || r === -1) issue(`r = ${r}`);
+  if (r < 0 && gap !== 3) issue(`a 5th root of a negative number: the app's calculator cannot do it`);
+  if (!Number.isInteger(a)) issue(`a = ${a} is not a whole number`);
+  return { a, r, k1, k2, T: (k) => a * r ** (k - 1) };
+}
+
 /* every string a learner can read in this question */
 const learnerText = (q) => [q.prompt, q.answerLabel, q.hint, ...(q.hints || []),
   ...(q.options || []).map((o) => o.label), ...(q.solution || []).flatMap((s) => [s.s, s.r])].filter((x) => x != null).map(String);
@@ -528,6 +590,99 @@ const ROUNDS = {
       },
     },
   },
+  /* ---------------- sq4 · Geometric: unknowns ---------------- */
+  sq4: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      whichEq(q, issue) {
+        const S = geoInX(q, issue);
+        // at least one whole x gives a real geometric sequence
+        const good = S.roots.filter((r) => Number.isInteger(r.x) && !near(Math.abs(r.v[1] / r.v[0]), 1));
+        if (!good.length) issue(`no whole x: ${S.names.join(" ; ")}`);
+        const holds = (o, x) => { const [l, r] = o.label.split("="); const u = valueU(l, { x }), w = valueU(r, { x }); if (Number.isNaN(u) || Number.isNaN(w)) issue(`option not readable: ${o.label}`); return near(u, w); };
+        q.options.forEach((o) => {
+          if (o.correct && !S.roots.every((r) => holds(o, r.x))) issue(`correct option is not true at x = ${S.roots.map((r) => r.x)}: ${o.label}`);
+          if (!o.correct && good.some((r) => holds(o, r.x))) issue(`decoy is true at a right x: ${o.label}`);
+        });
+        // no two options say the same thing: compare left minus right at odd places
+        const sig = q.options.map((o) => [0.37, 1.91, 5.13].map((x) => { const [l, r] = o.label.split("="); return valueU(l, { x }) - valueU(r, { x }); }));
+        sig.forEach((x, i) => sig.forEach((y, j) => { if (i < j && x.every((v, k) => near(v, y[k]))) issue("two options are the same equation"); }));
+        if (q.options.length !== 4) issue("want 4 options");
+        const [a, b, c] = S.names, right = q.options.find((o) => o.correct);
+        if (right.label !== `(${b})/(${a}) = (${c})/(${b})`) issue(`correct option is not T₂/T₁ = T₃/T₂: ${right.label}`);
+        if (good.length) unkLinesTrue(q, { x: good[0].x, T: (k) => good[0].v[k - 1] }, issue, 6);
+        return right.label;
+      },
+      findX(q, issue) {
+        const S = geoInX(q, issue);
+        if (S.A !== 0) issue("the x² does not cancel here");
+        if (S.xs.length !== 1 || S.roots.length !== 1) { issue(`${S.roots.length} values of x fit`); return "?"; }
+        const { x, v } = S.roots[0];
+        if (!Number.isInteger(x) || !close(v[1] * v[1], v[0] * v[2]) || near(v[1], v[0])) issue(`x = ${x}: ${v.join(" ; ")}`);
+        if (!near(q.expected, x)) issue(`expected ${q.expected}, recomputed x = ${x}`);
+        unkLinesTrue(q, { x, T: (k) => v[k - 1] }, issue, 12);
+        return show(x);
+      },
+      findXQuad(q, issue) {
+        const S = geoInX(q, issue);
+        if (!/All the terms are positive\./.test(strip(q.prompt))) issue("prompt does not say which value to keep");
+        if (S.roots.length !== 2 || !S.roots.every((r) => Number.isInteger(r.x))) issue(`roots ${S.xs.join(" ; ")}`);
+        const pos = S.roots.filter((r) => r.v.every((t) => t > 0));
+        if (pos.length !== 1) { issue(`${pos.length} values of x give positive terms`); return "?"; }
+        const { x, v } = pos[0], bad = S.roots.find((r) => r.x !== x);
+        if (S.roots.some((r) => near(Math.abs(r.v[1] / r.v[0]), 1))) issue("r = 1 or −1 at one of the values");
+        if (!near(q.expected, x)) issue(`expected ${q.expected}, recomputed x = ${x}`);
+        const sol = q.solution.map((l) => strip(l.s));
+        const row = (r) => `x = ${show(r.x)} gives ${r.v.map(show).join(" ; ")}`;
+        if (!sol.includes(`x = ${show(x)} or x = ${show(bad.x)}`) || !sol.includes(row(bad)) || !sol.includes(row(pos[0]))) issue("worked solution does not test both values correctly");
+        const why = strip(q.solution.find((l) => strip(l.s) === row(bad))?.r);
+        if (/these terms are negative/.test(why) !== bad.v.every((t) => t < 0) || !/does not fit/.test(why)) issue(`reason for the rejected value: "${why}"`);
+        unkLinesTrue(q, { x, T: (k) => v[k - 1] }, issue, 12);
+        return show(x);
+      },
+      termToEq(q, issue) {
+        const [[k, V]] = givenTerms(q);
+        // a whole r (2 to 9, or negative) must exist; then only one option may hold there
+        const fits = []; for (let r = -9; r <= 9; r++) if (Math.abs(r) > 1 && V % r ** (k - 1) === 0) fits.push([V / r ** (k - 1), r]);
+        if (!fits.length) issue(`T${k} = ${V} is no whole geometric term`);
+        const same = (l, a, r) => { const [u, w] = strip(l).split("="); const x = valueU(u, { a, r }), y = valueU(w, { a, r }); if (Number.isNaN(x) || Number.isNaN(y)) issue(`option not readable: ${strip(l)}`); return close(x, y); };
+        const pts = [1.3, 2, -1.7].map((r) => [V / r ** (k - 1), r]);
+        q.options.forEach((o) => { if (!!o.correct !== pts.every(([a, r]) => same(o.label, a, r))) issue(`option marked ${o.correct}: ${strip(o.label)}`); });
+        const sig = q.options.map((o) => [[1.3, 1.1], [2.7, 0.6]].map(([a, r]) => valueU(strip(o.label).split(" = ")[0], { a, r })));
+        sig.forEach((x, i) => sig.forEach((y, j) => { if (i < j && x.every((v, m) => close(v, y[m]))) issue("two options are the same equation"); }));
+        if (q.options.length !== 4) issue("want 4 options");
+        const want = `a·r^(${k - 1}) = ${show(V)}`, right = strip(q.options.find((o) => o.correct).label);
+        if (right !== want) issue(`correct option "${right}", recomputed "${want}"`);
+        if (fits.length) unkLinesTrue(q, { a: fits[0][0], r: fits[0][1], T: (j) => fits[0][0] * fits[0][1] ** (j - 1) }, issue, 6);
+        return want;
+      },
+      twoFindR(q, issue) {
+        const S = twoGeo(q, issue);
+        if (!/Type a fraction as a decimal/.test(strip(q.prompt))) issue("prompt does not say how to type a fraction");
+        if (!near(q.expected, S.r)) issue(`expected ${q.expected}, recomputed r = ${S.r}`);
+        unkLinesTrue(q, S, issue, 12);
+        return show(S.r);
+      },
+      twoFindA(q, issue) {
+        const S = twoGeo(q, issue);
+        if (!near(q.expected, S.a)) issue(`expected ${q.expected}, recomputed a = ${S.a}`);
+        unkLinesTrue(q, S, issue, 12);
+        return show(S.a);
+      },
+      twoFindTerm(q, issue) {
+        const S = twoGeo(q, issue);
+        const m = strip(q.prompt).match(/Find the (\d+)(st|nd|rd|th) term, T([₀-₉]+)\./);
+        if (!m) { issue(`term number not readable: ${strip(q.prompt)}`); return "?"; }
+        const k = Number(m[1]);
+        if (unsub(m[3]) !== k || m[2] !== "th" || k < 4) issue(`term ${m[0]}`);
+        if (k === S.k1 || k === S.k2) issue("asks for a term already given");
+        const ans = S.T(k);
+        if (!near(q.expected, ans)) issue(`expected ${q.expected}, recomputed T${k} = ${ans}`);
+        unkLinesTrue(q, S, issue, 20);
+        return show(ans);
+      },
+    },
+  },
 };
 
 /* ---------- wiring ---------- */
@@ -582,6 +737,26 @@ for (const id of Object.keys(ROUNDS)) {
   }
   box.innerHTML = "";
   wl.push(`${good === all ? "✓" : "✗"} sq3: the app's calculator does ${good}/${all} of the log□ sums`);
+}
+// sq4 sends the learner to ³√ and the □√□ key: the app's own calculator must do every such root
+{
+  const { mountCalculator } = await import("./js/calculator.js");
+  const box = document.getElementById("stage");
+  const digits = (n) => [...String(Math.abs(n))].map((d) => "d" + d);
+  let good = 0, all = 0;
+  for (const [p, q] of [[2, 1], [3, 1], [4, 1], [5, 1], [-2, 1], [-3, 1], [-4, 1], [1, 2], [3, 2]]) for (const g of p < 0 ? [3] : [3, 5]) {
+    box.innerHTML = ""; mountCalculator(box);
+    const press = (id) => { const b = box.querySelector(`[data-keyid="${id}"]`); if (!b) throw new Error("no key " + id); b.click(); };
+    const P = p ** g, Q = q ** g;
+    const val = Q === 1 ? [...(P < 0 ? ["neg"] : []), ...digits(P)] : ["frac", ...digits(P), "down", ...digits(Q)];
+    ["shift", ...(g === 3 ? ["sqrt"] : ["pow", "d5", "right"]), ...val, "eq"].forEach(press);
+    all++;
+    const r = box.querySelector(".lcd-res"), got = r.textContent.replace(/\s/g, "").replace("-", "−");
+    const want = q === 1 ? show(p) : `${p}${q}`;
+    if (tick(got === want, `calculator: root ${g} of ${P}/${Q}: shows "${got}", want ${want}`)) good++;
+  }
+  box.innerHTML = "";
+  wl.push(`${good === all ? "✓" : "✗"} sq4: the app's calculator does ${good}/${all} of the roots`);
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 

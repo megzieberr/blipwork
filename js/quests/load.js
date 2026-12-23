@@ -144,6 +144,7 @@ export const QUEST_MODULES = {
   sq1: ["./questsq1-arith-general-term.js", "questSq1"],
   sq2: ["./questsq2-arith-unknowns.js", "questSq2"],
   sq3: ["./questsq3-geo-general-term.js", "questSq3"],
+  sq4: ["./questsq4-geo-unknowns.js", "questSq4"],
 };
 
 /* ---------------- the sync flags ----------------

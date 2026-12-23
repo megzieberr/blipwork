@@ -135,4 +135,43 @@ export const CONCEPTS_SEQ12 = {
       </ol>
       <div class="eg">e.g. Which term of 7 ; 14 ; 28 ; … is equal to 1792?<br>a = 7<br>r = 14/7 = 2<br>1792 = 7 · <span class="nowrap">2<sup>n − 1</sup></span><br><span class="nowrap"><span class="bap"><i class="bl">A</i>256</span> = <span class="bap"><i class="bl">B</i>2</span><sup><span class="bap"><i class="bl">P</i>n − 1</span></sup></span><br><span class="nowrap">log<sub>2</sub>(256) = n − 1</span><br>8 = n − 1<br>n = 9<br>9 is a whole number, so 1792 is the 9th term.</div>`,
   },
+
+  /* ---------------- sq4: Geometric, unknowns ----------------
+     Her booklet, pages 16 to 20: T₂/T₁ = T₃/T₂ for x in three terms; with two
+     terms given you DIVIDE the equations, so a cancels and r comes out. */
+  sqGeoX: {
+    title: "Three geometric terms with x in them",
+    body: `
+      <p>In a <b>geometric</b> sequence the ratio between two terms next to each other is <b>always the same</b>.</p>
+      <p>So the first ratio is equal to the second ratio. That gives you an equation:</p>
+      <div class="formula">T₂/T₁ = T₃/T₂</div>
+      <ol style="margin:0 0 12px 22px">
+        <li>Put the three terms into the equation.</li>
+        <li>Cross multiply. Put a <b>bracket</b> around each whole term.</li>
+        <li>Multiply out the brackets and add the like terms.</li>
+        <li>If the x² cancels, solve for x. You get one value.</li>
+        <li>If the x² does not cancel, make one side 0 and factorise. You get two values.</li>
+        <li>Put x back into the terms to see the sequence.</li>
+      </ol>
+      <div class="eg">e.g. x + 1 ; x + 4 ; x + 10 is geometric. Find x.<br>(x + 4)/(x + 1) = (x + 10)/(x + 4)<br>(x + 1)(x + 10) = (x + 4)(x + 4)<br>x² + 10x + x + 10 = x² + 4x + 4x + 16<br>x² + 11x + 10 = x² + 8x + 16<br>11x + 10 = 8x + 16<br>3x + 10 = 16<br>3x = 6<br>x = 2<br>Check: the terms are 3 ; 6 ; 12<br>The ratio is 2 both times.</div>
+      <p><b>Two values of x?</b> Then there are two possible sequences. Put each value into the terms. Then read the question again: it can tell you which one to keep, for example "all the terms are positive".</p>`,
+  },
+  sqGeoTwo: {
+    title: "Two terms given: find r, then a",
+    body: `
+      <p>Every term you are given makes one equation in a and r:</p>
+      <div class="formula">Tₙ = a·<span class="nowrap">r<sup>n − 1</sup></span></div>
+      <p><b>a</b> = the first term<br><b>r</b> = the constant ratio<br><b>n</b> = the number of the term</p>
+      <p>The power of r is always <b>one less</b> than the number of the term:</p>
+      <div class="eg">T₁ = a<br>T₂ = a·r<br>T₃ = a·<span class="nowrap">r<sup>2</sup></span><br>T₄ = a·<span class="nowrap">r<sup>3</sup></span></div>
+      <p>Two terms give two equations. In an arithmetic sequence you <b>subtract</b> them. In a geometric sequence you <b>divide</b> them:</p>
+      <ol style="margin:0 0 12px 22px">
+        <li><b>Elimination:</b> divide the equation of the later term by the equation of the earlier term. a cancels.</li>
+        <li>Subtract the exponents. Then take the root to find r.</li>
+        <li><b>Substitution:</b> put r into the equation with the smaller power, and solve for a.</li>
+        <li>Now you can write down Tₙ and find any term.</li>
+      </ol>
+      <div class="eg">e.g. T₃ = 45 and T₆ = 1215. Find r and a.<br>①&nbsp; a·<span class="nowrap">r<sup>2</sup></span> = 45<br>②&nbsp; a·<span class="nowrap">r<sup>5</sup></span> = 1215<br>② ÷ ①:<br>(a·<span class="nowrap">r<sup>5</sup></span>)/(a·<span class="nowrap">r<sup class="den">2</sup></span>) = 1215/45<br><span class="nowrap">r<sup>5 − 2</sup></span> = 27<br><span class="nowrap">r<sup>3</sup></span> = 27<br>r = ³√(27)<br>r = 3<br>Put r = 3 into ①:<br>a · <span class="nowrap">3<sup>2</sup></span> = 45<br>a · 9 = 45<br>a = 5</div>
+      <p><b>Watch the power.</b> An odd power, like <span class="nowrap">r<sup>3</sup></span>, gives one value of r. An even power, like <span class="nowrap">r<sup>2</sup></span> = 9, gives two values: r = 3 or r = −3.</p>`,
+  },
 };
