@@ -381,6 +381,60 @@ function gsLinesTrue(q, env, issue, min) {
   if (!lines.includes(F) && env.formula !== false) issue(`the sum formula for r = ${env.r} is not shown as ${F}`);
 }
 
+/* ---------- sq7: Sₙ as a formula, two facts together ---------- */
+/* "Sₙ = −2n² + 25n" → the sums, and every term as the difference of two sums.
+   The terms must be arithmetic, T₁ must be S₁, and the terms added up again
+   must give the formula back (n = 1 to 60). */
+function ruleOf(q, issue) {
+  const raw = bolds(q.prompt)[0], m = raw.match(/^Sₙ = (−?\d*)n² ([+−]) (\d*)n$/);
+  if (!m) { issue(`Sₙ formula not readable, or it has a constant term: ${raw}`); return { a: 1, d: 2, S: () => NaN, t: [] }; }
+  const c = (x) => (x === "" ? 1 : x === "−" ? -1 : num(x)), p = c(m[1]), r = c(m[3]) * (m[2] === "−" ? -1 : 1);
+  if (p === 1 && r === -2) issue("this formula is in her booklet");
+  const S = (n) => p * n * n + r * n, t = Array.from({ length: 60 }, (_, i) => S(i + 1) - S(i)), a = t[0], d = t[1] - t[0];
+  if (a !== S(1)) issue("T₁ is not S₁");
+  t.reduce((sum, x, i) => { if (i && x - t[i - 1] !== d) issue("not arithmetic"); if (sum + x !== S(i + 1)) issue(`the terms do not add up to S${i + 1}`); return sum + x; }, 0);
+  if (d === 0 || a === 0) issue(`a = ${a}, d = ${d}`);
+  return { a, d, S, t, p, r };
+}
+/* no equation is shown twice in the hints */
+function noRepeats(q, issue) {
+  const eqs = q.hints.flatMap((h) => String(h).split(/<br\s*\/?>/i).slice(1).map(strip)).filter((l) => /=/.test(l));
+  eqs.forEach((l, i) => { if (eqs.indexOf(l) !== i) issue(`the same line twice in the hints: "${l}"`); });
+}
+/* the sq5 line checker, after three things it cannot read: ① ②, (40)², and
+   "S₅ = T₁ + T₂ + … + T₅", which is checked here on its own */
+function twistLinesTrue(q, env, issue, min) {
+  const ready = (h) => String(h).split(/<br\s*\/?>/i).filter((ln) => {
+    const l = strip(ln);
+    if (!l.includes("…")) return true;
+    const m = l.match(/^S([₀-₉]+) = T₁ \+ T₂ \+ …((?: \+ T[₀-₉]+)+)$/), k = m && unsub(m[1]);
+    const tail = m && [...m[2].matchAll(/T([₀-₉]+)/g)].map((x) => unsub(x[1]));
+    if (!m || tail[tail.length - 1] !== k || tail.some((x, i) => i && x !== tail[i - 1] + 1) || tail[0] < 4) issue(`sum written out wrongly: "${l}"`);
+    return false;
+  }).map((ln) => ln.replace(/^[①②]\s+/, "").replace(/\((\d+)\)²/g, "($1·$1)")).join("<br>");
+  sumLinesTrue({ hints: q.hints.map(ready), solution: q.solution.map((l) => ({ ...l, s: ready(l.s) })) }, env, issue, min);
+  noRepeats(q, issue);
+}
+/* "S₁₀ = 60 and T₂ + T₆ = 9": try EVERY a and d in halves, add the terms up, and
+   keep the pairs that fit both facts. There must be exactly one. */
+function twoFacts(q, issue) {
+  const [f1, f2] = bolds(q.prompt), m1 = f1.match(/^S([₀-₉]+) = (−?\d+)$/), m2 = f2.match(/^T([₀-₉]+) \+ T([₀-₉]+) = (−?\d+)$/);
+  if (!m1 || !m2) { issue(`facts not readable: ${f1} / ${f2}`); return { a: 1, d: 2, n: 1 }; }
+  const n = unsub(m1[1]), V = num(m1[2]), i = unsub(m2[1]), j = unsub(m2[2]), W = num(m2[3]), hits = [];
+  if (n % 2 || i === j || i < 2 || j < 2) issue(`n = ${n}, terms ${i} and ${j}`);
+  if (n - 1 === i + j - 2) issue("the two equations have the same number of d's");
+  // a from −40 to 40 and d from −20 to 20, both in halves (whole numbers of halves here)
+  for (let d2 = -40; d2 <= 40; d2++) for (let a2 = -80; a2 <= 80; a2++) {
+    if (2 * a2 + (i + j - 2) * d2 !== 2 * W) continue;
+    let sum = 0; for (let k = 0; k < n; k++) sum += a2 + k * d2;
+    if (sum === 2 * V) hits.push([a2 / 2, d2 / 2]);
+  }
+  if (hits.length !== 1) { issue(`${hits.length} pairs (a, d) fit ${f1} and ${f2}`); return { a: 1, d: 2, n }; }
+  const [a, d] = hits[0];
+  if (!Number.isInteger(d) || Math.abs(d) < 2) issue(`d = ${d}`);
+  return { a, d, n, i, j, V, W };
+}
+
 /* every string a learner can read in this question */
 const learnerText = (q) => [q.prompt, q.answerLabel, q.hint, ...(q.hints || []),
   ...(q.options || []).map((o) => o.label), ...(q.solution || []).flatMap((s) => [s.s, s.r])].filter((x) => x != null).map(String);
@@ -963,6 +1017,76 @@ const ROUNDS = {
       findNDown(q, issue) { return ROUNDS.sq6.solve._findN(q, issue, true); },
     },
   },
+  /* ---------------- sq7 · Sums with a twist ---------------- */
+  sq7: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      findSum(q, issue) {
+        const f = ruleOf(q, issue), n = firstN(q, issue), sum = f.t.slice(0, n).reduce((x, y) => x + y, 0);
+        if (q.expected !== sum) issue(`expected ${q.expected}, the terms add up to ${sum}`);
+        if (!q.allowNeg) issue("a sum can be negative: the ± key must be there");
+        twistLinesTrue(q, { a: f.a, d: f.d, n }, issue, 7);
+        return show(sum);
+      },
+      secondTerm(q, issue) {
+        const f = ruleOf(q, issue), ans = f.t[1];
+        if (q.expected !== ans) issue(`expected ${q.expected}, recomputed T₂ = ${ans}`);
+        if (ans === f.S(2)) issue("T₂ is the same number as S₂");
+        twistLinesTrue(q, { a: f.a, d: f.d, n: 2 }, issue, 16);
+        return show(ans);
+      },
+      bigTerm(q, issue) {
+        const f = ruleOf(q, issue), m = strip(q.prompt).match(/Find the (\d+)(st|nd|rd|th) term, T([₀-₉]+)\./), k = m ? Number(m[1]) : 2;
+        if (!m || unsub(m[3]) !== k || k < 10) issue(`term not readable: ${strip(q.prompt)}`);
+        const ans = f.t[k - 1];
+        if (q.expected !== ans) issue(`expected ${q.expected}, recomputed ${ans}`);
+        twistLinesTrue(q, { a: f.a, d: f.d, n: k }, issue, 16);
+        return show(ans);
+      },
+      whichTn(q, issue) {
+        const f = ruleOf(q, issue);
+        const vals = q.options.map((o) => { const [l, r] = o.label.split(" = "); if (l !== "Tₙ") issue(`option starts with ${l}`); return [1, 2, 3, 4, 5, 6].map((n) => valueS(r, { n })); });
+        if (vals.flat().some((v) => !Number.isFinite(v))) issue(`option not readable: ${q.options.map((o) => o.label).join(" | ")}`);
+        q.options.forEach((o, i) => { if (!!o.correct !== vals[i].every((v, k) => v === f.t[k])) issue(`option marked ${o.correct}: ${o.label}`); });
+        if (new Set(vals.map(String)).size !== 4) issue("want 4 options that all differ");
+        twistLinesTrue(q, { a: f.a, d: f.d, n: 2 }, issue, 24);
+        return q.options.find((o) => o.correct).label;
+      },
+      mixFindD(q, issue) {
+        const s = twoFacts(q, issue);
+        if (q.expected !== s.d) issue(`expected ${q.expected}, brute force gives d = ${s.d}`);
+        if (!q.allowNeg) issue("d can be negative: the ± key must be there");
+        twistLinesTrue(q, s, issue, 18);
+        return show(s.d);
+      },
+      mixFindTerm(q, issue) {
+        const s = twoFacts(q, issue), m = strip(q.prompt).match(/Find the (\d+)(st|nd|rd|th) term, T([₀-₉]+)\./), k = m ? Number(m[1]) : 1;
+        if (!m || unsub(m[3]) !== k || k === s.n) issue(`term not readable: ${strip(q.prompt)}`);
+        let t = s.a; for (let i = 1; i < k; i++) t += s.d;
+        if (!near(q.expected, t)) issue(`expected ${q.expected}, counted on to ${t}`);
+        if (!/type it as a decimal/.test(q.prompt)) issue("prompt does not say how to type a fraction");
+        if (learnerText({ ...q, answerLabel: "" }).some((x, i, all) => /\d,\d/.test(strip(x)) && !new RegExp(`= ${show(t)}$`).test(strip(x)))) issue("a decimal in the working: fractions stay fractions");
+        twistLinesTrue(q, s, issue, 36);
+        return show(t);
+      },
+      geoFindA(q, issue) {
+        const [f1, f2] = bolds(q.prompt), m1 = f1.match(/^r = (−?\d+)(?:\/(\d+))?$/), m2 = f2.match(/^S([₀-₉]+) = (−?\d+)$/);
+        if (!m1 || !m2) { issue(`facts not readable: ${f1} / ${f2}`); return "?"; }
+        const r = Q(BigInt(num(m1[1])), BigInt(m1[2] || 1)), n = unsub(m2[1]), V = Q(BigInt(num(m2[2]))), hits = [];
+        if ([0, 1, -1, 2].includes(qNum(r))) issue(`r = ${qNum(r)}`);
+        // try every a in halves from −500 to 500 and ADD the terms, in exact fractions
+        const one = running({ t: [Number(r[1]), Number(r[0])] }, n)[n - 1];   // the sum when a is the bottom of r
+        for (let h = -1000; h <= 1000; h++) if (qEq(qMul(Q(BigInt(h), 2n * r[1]), one), V)) hits.push(h / 2);
+        if (hits.length !== 1 || !Number.isInteger(hits[0]) || hits[0] === 0) { issue(`values of a that fit: ${hits.join(", ")}`); return "?"; }
+        const a = hits[0], rr = qNum(r);
+        if (q.expected !== a) issue(`expected ${q.expected}, tried out a = ${a}`);
+        if (!q.allowNeg) issue("a can be negative: the ± key must be there");
+        if (q.solution.some((l) => /^\([−\d]+\/\d+\)÷/.test(strip(l.s)))) issue("a fraction on top of a fraction");
+        gsLinesTrue(q, { t: [a, Math.round(a * rr)], a, r: rr, n }, issue, 16);
+        return show(a);
+      },
+    },
+  },
 };
 
 /* ---------- wiring ---------- */
@@ -1123,6 +1247,37 @@ for (const id of Object.keys(ROUNDS)) {
     if (tick(c.fraction > 80 && c.whole > 60 && (/Terms|Last/.test(id) ? c.neg === 0 : c.neg > 60), `sq6.${id}: mix ${JSON.stringify(c)}`)) wl.push(`✓ sq6.${id}: of 400 series ${c.whole} whole r, ${c.fraction} fraction, ${c.neg} negative`);
   }
 }
+// sq7: how often each kind comes up; and the last fraction of geoFindA typed "just like that"
+{
+  const { mountCalculator } = await import("./js/calculator.js");
+  const box = document.getElementById("stage"), press = (k) => { const b = box.querySelector(`[data-keyid="${k}"]`); if (!b) throw new Error("no key " + k); b.click(); };
+  const value = (t) => { const neg = t.startsWith("−"), [p, q] = t.replace("−", "").split("/"); if (neg) press("neg"); if (q) press("frac"); [...p].forEach((d) => press("d" + d)); if (q) { press("down"); [...q].forEach((d) => press("d" + d)); } };
+  const gen = (id, seed) => withSeed(seed * 101 + 7, () => questDef("sq7").skills.find((s) => s.id === id).gen());
+  let good = 0, all = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const q = gen("geoFindA", seed), line = strip(q.solution[q.solution.length - 2].s), m = line.match(/^\((−?[\d/]+)\)÷\((−?[\d/]+)\) = a$/);
+    all++;
+    if (!tick(!!m, `sq7 last fraction not readable: ${line}`)) continue;
+    box.innerHTML = ""; mountCalculator(box);
+    press("frac"); value(m[1]);
+    if (m[1].includes("/")) press("right");
+    press("down"); value(m[2]); press("eq");
+    const got = box.querySelector(".lcd-res").textContent.trim().replace("-", "−");
+    if (tick(got === show(q.expected), `calculator fraction (sq7, seed ${seed}): ${line} shows "${got}", want ${show(q.expected)}`)) good++;
+  }
+  box.innerHTML = "";
+  wl.push(`${good === all ? "✓" : "✗"} sq7: the last fraction, typed as it stands, gives a on the app's calculator, ${good}/${all}`);
+  const share = (id, test) => { let c = 0; for (let seed = 1; seed <= 400; seed++) if (test(gen(id, seed))) c++; return c; };
+  const none = () => {};
+  for (const [name, c, lo, hi] of [
+    ...["findSum", "secondTerm", "bigTerm", "whichTn"].map((id) => [`${id}: the series rises`, share(id, (q) => ruleOf(q, none).d > 0), 120, 300]),
+    ["mixFindD: d is positive", share("mixFindD", (q) => q.expected > 0), 120, 330],
+    ["mixFindTerm: d is positive", share("mixFindTerm", (q) => twoFacts(q, none).d > 0), 120, 330],
+    ["mixFindTerm: the answer is a half", share("mixFindTerm", (q) => q.expected % 1 !== 0), 60, 240],
+    ["geoFindA: r is a fraction", share("geoFindA", (q) => /r = 1\//.test(q.prompt)), 60, 240],
+    ["geoFindA: r is negative", share("geoFindA", (q) => /r = −/.test(q.prompt)), 60, 240],
+  ]) if (tick(c >= lo && c <= hi, `sq7 mix, ${name}: ${c} of 400`)) wl.push(`✓ sq7 ${name} in ${c} of 400`);
+}
 document.getElementById("wiring").textContent = wl.join("\n");
 
 /* ---------- rounds: seeded fuzz, re-solve, house rules ---------- */
@@ -1179,7 +1334,7 @@ for (const [rid, R] of Object.entries(ROUNDS)) {
         mountQuestion(stage, q, { onResult: (ok) => { result = ok; }, onContinue() {}, onSibling() {}, onLost() {} });
         const hb = [...stage.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
         let clicks = 0;
-        while (hb && !hb.disabled && clicks < 20) { hb.click(); clicks++; }
+        while (hb && !hb.disabled && clicks < 40) { hb.click(); clicks++; }
         const lis = stage.querySelectorAll(".hint-box .hint-steps li").length;
         if (lis !== q.hints.length) issues.set(`DOM: ${lis} hint lines shown for ${q.hints.length} hints`, 0);
         if (!hb || !/All hints shown/.test(hb.textContent)) issues.set("DOM: hint button does not end on 'All hints shown'", 0);

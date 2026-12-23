@@ -290,4 +290,62 @@ export const CONCEPTS_SEQ12 = {
       <div class="eg">e.g. How many terms of 5 + 20 + 80 + … add up to 1705?<br>a = 5<br>r = 20/5 = 4<br>1705 = ${fr(`5(${pw("4", "n")} − 1)`, "4 − 1")}<br>1705 = ${fr(`5(${pw("4", "n")} − 1)`, "3")}<br>5115 = 5(${pw("4", "n")} − 1)<br>1023 = ${pw("4", "n")} − 1<br><span class="nowrap"><span class="bap"><i class="bl">A</i>1024</span> = <span class="bap"><i class="bl">B</i>4</span><sup><span class="bap"><i class="bl">P</i>n</span></sup></span><br><span class="nowrap">log<sub>4</sub>(1024) = n</span><br>n = 5</div>
       <div class="eg">e.g. r is a fraction here. How many terms of 162 + 54 + 18 + … add up to 242?<br>a = 162<br>r = 54/162 = 1/3<br>242 = ${fr(`162(1 − ${pw("(1/3)", "n")})`, "1 − 1/3")}<br>242 = ${fr(`162(1 − ${pw("(1/3)", "n")})`, "2/3")}<br>484/3 = 162(1 − ${pw("(1/3)", "n")})<br>242/243 = 1 − ${pw("(1/3)", "n")}<br>Take the power over to the left side:<br>${pw("(1/3)", "n")} + 242/243 = 1<br>${pw("(1/3)", "n")} = 1 − 242/243<br>${pw("(1/3)", "n")} = 1/243<br><span class="nowrap">log<sub>1/3</sub>(1/243) = n</span><br>n = 5</div>`,
   },
+
+  /* ---------------- sq7: Sums with a twist ----------------
+     Her booklet: Sₙ given as a formula (Tₙ = Sₙ − Sₙ₋₁, a = T₁ = S₁); a sum
+     and two terms given together (① and ② both "number = 2a + …d"); r and a
+     sum given (multiply by the bottom, then divide by the whole bracket). */
+  sqSumGiven: {
+    title: "The sum is given as a formula",
+    body: `
+      <p>Sometimes the question gives you a formula for the <b>sum</b>:</p>
+      <div class="eg">Sₙ = 2n² + 7n</div>
+      <p>If you put n = 5 in, then you get S₅. That is the first five terms <b>added</b>. It is <b>not</b> the fifth term.</p>
+      <p><b>How do we get one term out of it?</b> S₅ is the first five terms added. S₄ is the first four terms added. So if we take S₄ away from S₅, then only the fifth term is left:</p>
+      <div class="eg">S₅ = T₁ + T₂ + T₃ + T₄ + T₅<br>S₄ = T₁ + T₂ + T₃ + T₄<br>T₅ = S₅ − S₄</div>
+      <p>This works for every term after the first one:</p>
+      <div class="formula">Tₙ = Sₙ − <span class="nowrap">S<sub>n − 1</sub></span></div>
+      <div class="eg">e.g. Sₙ = 2n² + 7n. Find T₅.<br>S₅ = 2(5)² + 7(5) = 85<br>S₄ = 2(4)² + 7(4) = 60<br>T₅ = 85 − 60<br>T₅ = 25</div>
+      <p><b>The first term is easy.</b> S₁ has only one term in it. So S₁ is the first term itself:</p>
+      <div class="formula">a = T₁ = S₁</div>
+      <p><b>To find Tₙ:</b></p>
+      <ol style="margin:0 0 12px 22px">
+        <li>Find a. Put n = 1 into the Sₙ formula.</li>
+        <li>Find one more term. Subtract two sums.</li>
+        <li>Put that term and a into Tₙ = a + (n − 1)d, and solve for d.</li>
+        <li>Put a and d into Tₙ = a + (n − 1)d, and get the simplest form.</li>
+      </ol>
+      <div class="eg">e.g. Sₙ = 2n² + 7n. Find Tₙ.<br>a = S₁ = 2(1)² + 7(1) = 9<br>T₅ = 25<br>25 = 9 + (5 − 1)d<br>25 = 9 + 4d<br>16 = 4d<br>d = 4<br>Tₙ = 9 + (n − 1)(4)<br>Tₙ = 9 + 4n − 4<br>Tₙ = 4n + 5</div>`,
+  },
+  sqSumTwoTerms: {
+    title: "A sum and two terms given together",
+    body: `
+      <p>There are <b>two unknowns</b>, a and d. One equation is not enough to find both. So we make <b>two equations</b>, one from each fact.</p>
+      <div class="formula">Sₙ = n/2 [2a + (n − 1)d]</div>
+      <div class="formula">Tₙ = a + (n − 1)d</div>
+      <ol style="margin:0 0 12px 22px">
+        <li><b>The sum:</b> put it into the sum formula. Divide both sides by the number in front of the bracket. This is equation ①.</li>
+        <li><b>The two terms:</b> write each term with a and d, and add them. This is equation ②.</li>
+        <li><b>Elimination:</b> both equations have 2a. So subtract ② from ①. Then 2a disappears, and you find d.</li>
+        <li><b>Substitution:</b> put d into equation ②, and solve for a.</li>
+        <li>Now you can write down Tₙ and answer the question.</li>
+      </ol>
+      <div class="eg">e.g. S₁₄ = 511 and T₃ + T₈ = 53. Find d and a.<br>The sum:<br>511 = 14/2 [2a + (14 − 1)d]<br>511 = 7(2a + 13d)<br>①&nbsp; 73 = 2a + 13d<br>The two terms:<br>53 = a + 2d + a + 7d<br>②&nbsp; 53 = 2a + 9d<br>① − ②:<br>73 − 53 = 2a + 13d − (2a + 9d)<br>20 = 4d<br>d = 5<br>Put d into ②:<br>53 = 2a + 9(5)<br>53 = 2a + 45<br>8 = 2a<br>a = 4</div>`,
+  },
+  sqGeoSumFindA: {
+    title: "r and a sum given: find a",
+    body: `
+      <p>In a geometric series, if you know r and a sum, then the only unknown is <b>a</b>. So one equation is enough.</p>
+      <p><b>If</b> r is a <b>whole number</b>, then r comes first in our equation:</p>
+      <div class="formula">Sₙ = ${fr(`a(${pw("r", "n")} − 1)`, "r − 1")}</div>
+      <p><b>If</b> r is a <b>fraction</b> between 0 and 1, then the 1 comes first in our equation:</p>
+      <div class="formula">Sₙ = ${fr(`a(1 − ${pw("r", "n")})`, "1 − r")}</div>
+      <ol style="margin:0 0 12px 22px">
+        <li>Put r, n and the sum into the formula. Keep a unknown.</li>
+        <li>Work out the bottom.</li>
+        <li><b>Multiply</b> both sides by the bottom. The fraction is gone.</li>
+        <li><b>Divide</b> both sides by the whole bracket. The whole bracket is just one number.</li>
+      </ol>
+      <div class="eg">e.g. r = 6 and S₃ = 172. Find a.<br>172 = ${fr(`a(${pw("6", "3")} − 1)`, "6 − 1")}<br>172 = ${fr(`a(${pw("6", "3")} − 1)`, "5")}<br>860 = a(${pw("6", "3")} − 1)<br>${fr("860", `${pw("6", "3")} − 1`)} = a<br>${fr("860", "215")} = a<br>a = 4</div>`,
+  },
 };

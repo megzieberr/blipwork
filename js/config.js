@@ -253,6 +253,7 @@ export const CHAPTERS = [
       { id: "sq4", n: 4, title: "Geometric: unknowns", blurb: "Find x in three terms, and divide to find r and a when two terms are given.", built: true },
       { id: "sq5", n: 5, title: "Arithmetic: sums", blurb: "Add the terms of a series, with n given or the last term given, and find n when the sum is given.", built: true },
       { id: "sq6", n: 6, title: "Geometric: sums", blurb: "Add the terms of a geometric series, with n given or the last term given, and use a log to find n when the sum is given.", built: true },
+      { id: "sq7", n: 7, title: "Sums with a twist", blurb: "Get a term out of a formula for Sₙ, and find a and d when a sum and two terms are given together.", built: true },
     ],
   },
   {
