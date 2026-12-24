@@ -139,7 +139,7 @@ export function guarded(build, tries = 80) {
 /* ============================================================
    STEP PROBLEMS (24 Dec 2026, with round sq1)
    ------------------------------------------------------------
-   A long question (more than 4 hints) is dealt as ONE problem made of 2 to 5
+   A long question (more than 4 hints) is dealt as ONE problem made of 2 to 6
    small steps, each with its own answer and its own 1 to 4 hints. In a round:
 
      const deal = () => ({ …the numbers… });              // the maths, once
@@ -155,8 +155,8 @@ export function guarded(build, tries = 80) {
 /* a keypad step. name = the letter it finds: the folded line then reads
    "d = 1,5". dp 2 on purpose: a near miss like 4,6 for 5 is not rounded up
    to a right answer. */
-export const calcPart = (ask, name, value, hints, { allowNeg = true } = {}) =>
-  ({ kind: "calc", ask, expected: value, dp: 2, allowNeg, took: `${name} = ${C(value)}`, hints });
+export const calcPart = (ask, name, value, hints, { allowNeg = true, dp = 2 } = {}) =>
+  ({ kind: "calc", ask, expected: value, dp, allowNeg, took: `${name} = ${C(value)}`, hints });
 /* a tap step: the right line and up to 3 wrong ones. Two options with the same
    text become one, but two that are EQUAL IN VALUE do not: filter those first. */
 export function tapPart(ask, correct, wrongs, hints) {
@@ -264,6 +264,37 @@ export const undo = (k, v = "") => {
   return k > 0 ? `subtract ${piece} from both sides` : `add ${piece} to both sides`;
 };
 
+/* ---------- step parts for finding an unknown (round sq2, 24 Dec 2026) ----------
+   Not only for arithmetic: sq4 and sq7 solve the same kinds of lines. */
+/* the equation m·x = k as the pair [m, k]. Same solution = same equation, so a
+   wrong option may never have the solution of the right one. */
+export const sameSol = (e, f) => e[0] * f[1] === f[0] * e[1];
+/* wrong options { label, e: [m, k] }: only those with an x, and with another answer */
+export const wrongEqs = (right, list) => list.filter((o) => o.e[0] !== 0 && !sameSol(o.e, right)).map((o) => o.label);
+/* "What is n?" for a given term: T₁₀ = 31 → 10 */
+export const placePart = (k, formula) => calcPart("What is n?", "n", k, [
+  hintLines("Write down the formula:", formula),
+  "The small number next to the T tells you which term it is.",
+], { allowNeg: false });
+/* two equations as one answer, each on its own line. pairs = [first, second] */
+export const pairPart = (ask, right, wrongs, hints) =>
+  tapPart(ask, right.join("<br>"), wrongs.map((w) => w.join("<br>")), hints);
+/* ux + v = wx + z → mx = k. Wrong lines: a sign that did not change when a piece
+   went to the other side (the x term, the plain number, both) */
+export const alonePart = ({ u, v, w, z }) => {
+  const m = u - w, k = z - v, eq = (e) => ({ e, label: `${lin(e[0], 0)} = ${C(e[1])}` });
+  return tapPart("Get the x terms on the left and the plain numbers on the right. Which line is right?", eq([m, k]).label,
+    wrongEqs([m, k], [[u + w, k], [m, z + v], [u + w, z + v], [m, -k]].map(eq)), [
+      hintLines(`We want all the x terms on one side. So ${undo(w, "x")}:`, `${lin(m, v)} = ${C(z)}`),
+      `We want the x term alone. So ${undo(v)}.`,
+    ]);
+};
+/* m·x = k → x. The second hint only when there is a minus to think about. */
+export const dividePart = (name, m, k, value) => calcPart(`What is ${name}?`, name, value, [
+  `Now divide both sides by ${C(m)} to find ${name}.`,
+  ...(m < 0 || k < 0 ? [`Look at the signs. A ${k < 0 ? "minus" : "plus"} divided by a ${m < 0 ? "minus" : "plus"} gives a ${m * k < 0 ? "minus" : "plus"}.`] : []),
+]);
+
 /* ============================================================
    GEOMETRIC SEQUENCES (added with round sq3, 22 Dec 2026)
    ------------------------------------------------------------
@@ -341,6 +372,189 @@ export const expLine = (b, ans, ex = N1) => `${rText(ans)} = ${rPow(b, ex)}`;
 export const expLineBAP = (b, ans, ex = N1) => `<span class="nowrap">${over("A", rText(ans))} = ${over("B", rBase(b))}<sup>${over("P", ex)}</sup></span>`;
 export const logLine = (b, ans, ex = N1) => logOf(rText(b), rText(ans), ` = ${ex}`);
 
+/* log□ on the fx-991ZA, one key press per line (sq3, sq6) */
+export const logKeys = (b, ans) => ["Press the log□ key", `In the small box, type ${rText(b)}`,
+  "Press ▶ until you are in the bracket", `In the bracket, type ${rText(ans)}`, "Press the = key"];
+
+/* ---------- the steps of a geometric term (round sq3, 24 Dec 2026) ----------
+   s = makeGS(). The hints are the play-tested sentences. */
+export const geoAPart = (s) => calcPart("What is a?", "a", s.a, [
+  hintLines("Write down the formula:", GEO_FORMULA),
+  "a is the first term of the sequence.",
+]);
+/* also the hint list of sq3's constRatio */
+export const rHints = (s) => {
+  const [t1, t2] = s.terms;
+  return [
+    "In a geometric sequence you multiply by the same number every time. That number is r.",
+    "Multiplying takes you forward. So dividing takes you back: divide a term by the term just before it.",
+    hintLines("Use the first two terms:", "r = T₂/T₁"),
+    hintLines("Put in the two terms, then work it out:", `r = ${C(t2)}/${C(t1)}`),
+  ];
+};
+const flip = (r) => ratio(r.q, r.p);
+/* the difference T₂ − T₁, used as if it were r */
+const diffAsR = (s) => C(s.terms[1] - s.terms[0]);
+/* A whole r is typed. A fraction is tapped: it goes into the formula as a
+   fraction, and 1/3 cannot be typed. Wrong ones: T₁ ÷ T₂, T₂ − T₁, a minus
+   because the terms get smaller. */
+export const geoRPart = (s) => (s.r.q === 1 ? calcPart("What is r?", "r", s.r.p, rHints(s))
+  : tapPart("What is r?", rText(s.r), [rText(flip(s.r)), diffAsR(s), rText(ratio(-s.r.p, s.r.q))], rHints(s)));
+/* a and r in one step, for when both are known work. Wrong pairs: swapped,
+   T₁ ÷ T₂, T₂ − T₁ */
+export const geoARPart = (s) => {
+  const pair = (a, r) => `a = ${a} and r = ${r}`, a = C(s.a), r = rText(s.r);
+  return tapPart("Which a and r go into the formula?", pair(a, r), [pair(r, a), pair(a, rText(flip(s.r))), pair(a, diffAsR(s))], [
+    hintLines("Write down the formula:", GEO_FORMULA),
+    "a is the first term of the sequence.",
+    hintLines("r is the constant ratio. Divide the second term by the first term:", `r = ${C(s.terms[1])}/${a}`),
+  ]);
+};
+/* The rule Tₙ = c · b^(n − 1) and the wrong ones, each with its c and b. Two
+   rules are the same for all n only when BOTH are the same: sameRule(). */
+export function geoRules(s) {
+  const { a, r } = s;
+  const lab = (c, b, ex = N1) => `Tₙ = ${c == null ? "" : `${c} · `}${rPow(b, ex)}`;
+  const ar = ratio(a * r.p, r.q), aR = ratio(a), inv = flip(r);
+  return {
+    right: { label: lab(C(a), r), c: aR, b: r },
+    expN: { label: lab(C(a), r, "n"), c: ar, b: r },          // exponent n
+    merged: { label: lab(null, ar), c: ratio(1), b: ar },     // a and r multiplied together
+    swapped: { label: lab(r.p < 0 ? `(${rText(r)})` : rText(r), aR), c: r, b: aR },   // a and r swapped
+    flipped: { label: lab(C(a), inv), c: aR, b: inv },        // r = T₁/T₂
+  };
+}
+export const sameRule = (x, y) => sameRatio(x.c, y.c) && sameRatio(x.b, y.b);
+const NOT_TOGETHER = "Do not multiply a and r with each other, because the power belongs only to r.";
+export const geoSubstPart = (s, ask = "Substitute a and r into the formula. Which line is right?") => {
+  const { right, expN, merged, swapped, flipped } = geoRules(s), keep = [right];
+  for (const o of [expN, merged, swapped, flipped]) if (!keep.some((k) => sameRule(k, o))) keep.push(o);
+  return tapPart(ask, right.label, keep.slice(1).map((o) => o.label), [
+    hintLines("Write down the formula:", GEO_FORMULA),
+    hintLines(`Put your values in the place of a and r.${rBase(s.r) !== rText(s.r) ? " Put r in a bracket." : ""}`, `a = ${C(s.a)}`, `r = ${rText(s.r)}`),
+    NOT_TOGETHER,
+    "Look at the exponent too. For the first term we have not multiplied by r yet. So for n = 1 the exponent must work out to 0.",
+  ]);
+};
+/* the lines from Tₙ to T_k: n put in, the exponent worked out, the power worked out */
+export function geoTermLines(s, k) {
+  const a = C(s.a), pw = ratioPow(s.r, k - 1);
+  return {
+    put: `${T(k)} = ${a} · ${rPow(s.r, `${k} ${MINUS} 1`)}`,
+    simple: `${T(k)} = ${a} · ${rPow(s.r, k - 1)}`,
+    pLine: `${rPow(s.r, k - 1)} = ${rText(pw)}`,
+    mult: `${T(k)} = ${a} · ${pw.p < 0 ? `(${rText(pw)})` : rText(pw)}`,
+  };
+}
+/* T_k = a · r^(k − 1), the exponent worked out. from: "rule" = Tₙ is already
+   found; "formula" = substitute a and r here too.
+   Wrong lines: k in the place of k − 1, a and r multiplied, the − 1 left outside
+   the exponent */
+export const geoLinePart = (s, k, from = "rule") => {
+  const a = C(s.a), line = (rhs) => `${T(k)} = ${rhs}`;
+  return tapPart(`${from === "rule" ? "Now use it" : "Use the formula"} for ${T(k)}. Which line is right?`, geoTermLines(s, k).simple, [
+    line(`${a} · ${rPow(s.r, k)}`),
+    line(rPow(ratio(s.a * s.r.p, s.r.q), k - 1)),
+    line(`${a} · ${rPow(s.r, k)} ${MINUS} 1`),
+  ], [
+    ...(from === "rule" ? [] : [
+      hintLines("Write down the formula:", GEO_FORMULA),
+      hintLines(`Substitute a and r. ${rBase(s.r) !== rText(s.r) ? "Put r in a bracket. " : ""}Do not multiply a and r with each other, because the power belongs only to r:`, geoChain(s).subst),
+    ]),
+    `You want the ${ord(k)} term, so n = ${k}. Put ${k} in the place of n.`,
+    hintLines("Then work out the exponent:", `${k} ${MINUS} 1`),
+  ]);
+};
+/* the power alone, for a negative r (typed) or a fraction (tapped).
+   Wrong ones for 1/2 to the power 6: 1/12, 64, 1/32 */
+export const geoPowerPart = (r, e) => {
+  const pw = ratioPow(r, e), ask = `Work out the power first. What is ${rPow(r, e)}?`;
+  if (r.q === 1) return calcPart(ask, rPow(r, e), pw.p, [
+    `The exponent tells you how many times to write down ${rText(r)}. So write it down ${e} times, and multiply them all.`,
+    ...(r.p < 0 ? [`${e} is an ${e % 2 ? "odd number, so the power stays negative" : "even number, so the power becomes positive"}.`,
+      "On your calculator, type the bracket too. The minus is inside the bracket, so it is part of the power."] : []),
+  ]);
+  return tapPart(ask, rText(pw), [`${C(r.p)}/${C(r.q * e)}`, rText(flip(pw)), rText(ratioPow(r, e - 1))], [
+    `The exponent tells you how many times to write down ${rText(r)}. So write it down ${e} times, and multiply them all.`,
+    hintLines("The top and the bottom both get the power. Work them out one at a time:", `top: ${pow(C(r.p), e)}`, `bottom: ${pow(r.q, e)}`),
+  ]);
+};
+/* T_k at last. from: "line" = the power still has to be worked out; "power" = it is known */
+export const geoTermPart = (s, k, from = "line") => {
+  const L = geoTermLines(s, k), pw = ratioPow(s.r, k - 1), v = s.Tn(k), a = C(s.a);
+  return calcPart(`What is ${T(k)}?`, T(k), v, [
+    from === "line" ? hintLines("Work out the power before you multiply:", L.pLine) : hintLines("Put the value of the power into your line:", L.mult),
+    from === "line" ? `Now multiply that by ${a}.` : "Now multiply.",
+    ...(pw.q === 1 ? [] : [hintLines(`That is the same as a division.${Number.isInteger(v) ? "" : " Type the answer as a decimal."} Work out:`, `${C(s.a * pw.p)}/${C(pw.q)}`)]),
+    ...(pw.p < 0 ? ["Look at the signs. A plus times a minus gives a minus."] : []),
+  ], { dp: 3 });
+};
+
+/* ---------- the steps to n: BAP with a log (round sq3, 24 Dec 2026) ----------
+   b = the base, ans = the answer, both {p, q}. ex = the whole exponent: n − 1 for
+   a term (sq3), n for a sum (sq6). */
+export const BAP_RULE = `${pow("Base", "Power")} = Answer`;
+export const LOG_RULE = logOf("B", "A", " = P");
+export const bapLines = (b, ans, ex = N1) => [`B = ${rText(b)}`, `A = ${rText(ans)}`, `P = ${ex}`];
+/* the wrong exponent next to the right one: the − 1 lost, or one too many */
+const otherEx = (ex) => (ex === N1 ? "n" : N1);
+/* wrong log forms: base and answer swapped, power and answer swapped, the wrong exponent */
+export const wrongLogs = (b, ans, ex = N1) => {
+  const B = rText(b), A = rText(ans);
+  return [logOf(A, B, ` = ${ex}`), logOf(B, ex, ` = ${A}`), logOf(B, A, ` = ${otherEx(ex)}`)];
+};
+const askLog = (b, ans) => `A log asks: which power of ${rText(b)} gives ${rText(ans)}?`;
+/* which part is B, which is A, which is P. Only two wrong lists (base and answer
+   swapped, the wrong exponent): a fourth list with stacked fractions falls off a phone screen */
+export const bapPart = (b, ans, ex = N1) => tapPart("Label the parts with BAP. Which list is right?", bapLines(b, ans, ex).join("<br>"),
+  [bapLines(ans, b, ex), bapLines(b, ans, otherEx(ex))].map((l) => l.join("<br>")), [
+    "n is stuck in the exponent. A log gets it out. But first we must know which part is which.",
+    hintLines("Think of BAP. B = Base, A = Answer, P = Power:", BAP_RULE),
+    "The base is the number that has the power on it. The power is the WHOLE exponent.",
+  ]);
+/* the log form. labelled = bapPart() came just before it; wrongs = other wrong forms */
+export const logPart = (b, ans, { ex = N1, labelled = false, wrongs = wrongLogs(b, ans, ex) } = {}) => tapPart("Write it as a log. Which log form is right?", logLine(b, ans, ex), wrongs, [
+  labelled ? askLog(b, ans) : `n is stuck in the exponent. A log gets it out. ${askLog(b, ans)}`,
+  ...(labelled ? [] : [hintLines("Label the parts with BAP. B = Base, A = Answer, P = Power:", ...bapLines(b, ans, ex))]),
+  hintLines("The log form is:", LOG_RULE),
+  "Put each part in the place of its letter. The base is written small, at the bottom of the log.",
+]);
+/* the calculator's answer = the whole exponent */
+export const logValuePart = (b, ans, value, ex = N1) => calcPart(`Now use your calculator. What is ${ex}?`, ex, value, [
+  ex === N1 ? `The log is equal to ${ex}. So the calculator's answer is the value of ${ex}.`
+    : "The log is equal to n. So the number on your calculator is n itself, and you do not have to add 1 this time.",
+  hintLines(`Work out the log on your calculator.${b.q === 1 && ans.q === 1 ? "" : " Type each fraction with the fraction key."} Go one key at a time:`, ...logKeys(b, ans)),
+], { allowNeg: false });
+/* n − 1 is known → n */
+export const nFromPowerPart = (n) => calcPart("What is n?", "n", n, [
+  `Your calculator showed the value of ${N1}, not of n. So add 1 to both sides to find n.`,
+  "n counts the terms, so it must be a whole number.",
+], { allowNeg: false });
+/* A term is given: put its value V in the place of Tₙ (sq3; sq6 for a last term).
+   Wrong equations: V in the place of n, a and r multiplied, the exponent n.
+   lead = a sentence in front of the second hint */
+export const geoEqPart = (s, V, lead = "") => {
+  const a = C(s.a), { merged } = geoRules(s);
+  return tapPart("Which equation do we solve to find n?", `${C(V)} = ${geoChain(s).rhs}`, [
+    `Tₙ = ${a} · ${rPow(s.r, `${C(V)} ${MINUS} 1`)}`,
+    merged.label.replace("Tₙ", C(V)),
+    `${C(V)} = ${a} · ${rPow(s.r, "n")}`,
+  ], [
+    hintLines("Put a and r in their places in the formula. Do not multiply a and r with each other, because the power belongs only to r:", GEO_FORMULA),
+    `${lead}We want to find out what value of n will give us an answer (left hand side) of ${C(V)}.`,
+    `So we set our equation equal to ${C(V)} and keep n unknown.`,
+  ]);
+};
+/* V = a · r^(n − 1) → V ÷ a = r^(n − 1). Wrong lines: a subtracted, a ÷ V, a dropped */
+export const powerAlonePart = (V, a, r, ans, ex = N1) => {
+  const line = (left) => `${left} = ${rPow(r, ex)}`;
+  return tapPart("Get the power alone. Which line is right?", expLine(r, ans, ex),
+    [line(C(V - a)), line(rText(flip(ans))), line(C(V))], [
+      `${C(a)} is multiplied with the power. We want the power alone. So divide both sides by ${C(a)}.`,
+      hintLines("On the left you get a fraction. Simplify it:", `${C(V)}/${C(a)}`),
+    ]);
+};
+
 /* ============================================================
    ARITHMETIC SERIES: SUMS (added with round sq5, 23 Dec 2026)
    ------------------------------------------------------------
@@ -379,6 +593,39 @@ export const eqnKeys = (A, B, K) => {
     "Press the = key: you see X₁", "Press the = key again: you see X₂"];
 };
 
+/* ---------- the steps of a sum (round sq5, 24 Dec 2026) ----------
+   The first four are not only for arithmetic: sq6 and sq7 can use them too. */
+/* "Which formula do we use, and why?" One option = a formula and its reason. A
+   wrong option has a formula that is not true, or a reason that is not true. */
+export const because = (formula, why) => `${formula}<br>because ${why}`;
+export const formulaWhyPart = (ask, right, wrongs, hints) =>
+  tapPart(ask, because(...right), wrongs.map((w) => because(...w)), hints);
+export const S_OR_T = "Sₙ means the sum of the first n terms. Tₙ means only one term, the last one of those n terms.";
+/* a of a series, with the sum formula as the first hint */
+export const sumAPart = (s, formula = SUM_FORMULA) => calcPart("What is a?", "a", s.a, [
+  hintLines("Write down the sum formula:", formula),
+  "a is the first term of the series.",
+]);
+/* n, when the question says "the first 24 terms" */
+export const sumCountPart = (n) => calcPart("What is n?", "n", n, [
+  "n is the number of terms that we add.",
+  "Read the question again. It tells you how many terms to add.",
+], { allowNeg: false });
+/* a and d in one step, for when both are known work. n = also the number of terms.
+   Wrong ones: d with its sign lost, a and d swapped, the second term as a (or n − 1 as n).
+   lead = a sentence in front of the question */
+export const adPart = (s, n = null, lead = "") => {
+  const lab = (a, d, k = n) => (k == null ? `a = ${C(a)} and d = ${C(d)}` : `a = ${C(a)}, d = ${C(d)} and n = ${k}`);
+  const [t1, t2] = s.terms;
+  return tapPart(lead + (n == null ? "What are a and d?" : "What are a, d and n?"), lab(s.a, s.d),
+    [lab(s.a, -s.d), lab(s.d, s.a), n == null ? lab(t2, s.d) : lab(s.a, s.d, n - 1)], [
+      "a is the first term of the series.",
+      "d is the constant difference: d = T₂ − T₁.",
+      `So read off the first term. Then work out ${C(t2)} − ${P(t1)} to get d.`,
+      ...(n == null ? [] : ["n is the number of terms that we add. The question tells you how many."]),
+    ]);
+};
+
 /* ============================================================
    GEOMETRIC SERIES: SUMS (added with round sq6, 23 Dec 2026)
    ------------------------------------------------------------
@@ -404,6 +651,8 @@ export const rFirst = (r) => r.q === 1;
 const minusOne = (r, piece) => (rFirst(r) ? `${piece} ${MINUS} 1` : `1 ${MINUS} ${piece}`);
 /* the right side: a, r and the exponent as text; `form` = the r that chooses the form */
 export const geoSumRhs = (form, a, base, rTxt, ex) => frac(`${a}(${minusOne(form, pow(base, ex))})`, minusOne(form, rTxt));
+/* the two forms mixed up: the top of the one, the bottom of the other. Its value is minus the right one */
+export const geoMixedRhs = (form, a, base, rTxt, ex) => frac(`${a}(${minusOne(form, pow(base, ex))})`, rFirst(form) ? `1 ${MINUS} ${rTxt}` : `${rTxt} ${MINUS} 1`);
 export const geoSumFormula = (r) => `Sₙ = ${geoSumRhs(r, "a", "r", "r", "n")}`;
 
 /* the sum of the first n terms, exact (whole numbers until the last division) */
@@ -431,6 +680,62 @@ export function geoSumLines(s, n) {
   };
 }
 
-/* log□ on the fx-991ZA, one key press per line (the same lines as in sq3) */
-export const logKeys = (b, ans) => ["Press the log□ key", `In the small box, type ${rText(b)}`,
-  "Press ▶ until you are in the bracket", `In the bracket, type ${rText(ans)}`, "Press the = key"];
+/* ---------- the steps of a geometric sum (round sq6, 24 Dec 2026) ----------
+   Not only for sq6: sq7 finds a from the sum with the same formula. */
+export const geoSumAPart = (s) => calcPart("What is a?", "a", s.a, [
+  "Sₙ means the sum of the first n terms. This is a geometric series, so find a and r first.",
+  "a is the first term of the series.",
+]);
+/* a and r in one step, for when both are known work. n = also the number of terms.
+   Wrong ones: T₁ ÷ T₂, T₂ − T₁, a and r swapped (or n − 1 as n).
+   lead = a sentence in front of the question */
+export const sumARPart = (s, n = null, lead = "") => {
+  const a = C(s.a), r = rText(s.r), [t1, t2] = s.terms;
+  const lab = (x, y, k = n) => (k == null ? `a = ${x} and r = ${y}` : `a = ${x}, r = ${y} and n = ${k}`);
+  return tapPart(lead + (n == null ? "What are a and r?" : "What are a, r and n?"), lab(a, r),
+    [lab(a, rText(flip(s.r))), lab(a, diffAsR(s)), n == null ? lab(r, a) : lab(a, r, n - 1)], [
+      "a is the first term of the series.",
+      hintLines("r is the constant ratio. Divide the second term by the first term:", `r = T₂/T₁ = ${C(t2)}/${C(t1)}`),
+      ...(n == null ? [] : ["n is the number of terms that we add. The question tells you how many."]),
+    ]);
+};
+/* "Which formula do we use, and why?" Her rule: r chooses the form. The two forms
+   give the SAME answer, so the other form only ever stands there with a reason that
+   is not true. slip = the right form badly remembered: "exponent" (n − 1 for n) or
+   "mixed" (the top of the one form, the bottom of the other).
+   V = the sum, when the question gives it and we look for `want` (n, or a in sq7). */
+const R_IS = { true: "r is a whole number", false: "r is a fraction, smaller than 1" };
+export const geoSumWhyPart = (r, slip, V = null, want = "n") => {
+  const whole = rFirst(r), given = V == null ? "" : `${C(V)} is the sum, and `, why = given + R_IS[whole];
+  const other = geoSumFormula(whole ? ratio(1, 2) : ratio(2));
+  const wrong = slip === "mixed" ? geoMixedRhs(r, "a", "r", "r", "n") : geoSumRhs(r, "a", "r", "r", N1);
+  return formulaWhyPart(`${V == null ? "" : `We want ${want}. `}Which formula do we use, and why?`, [geoSumFormula(r), why], [
+    [other, given + R_IS[!whole]],
+    [GEO_FORMULA, V == null ? "we want only one term" : `${C(V)} is the last term`],
+    [`Sₙ = ${wrong}`, why],
+  ], [
+    ...(V == null ? [] : [`Read the question again. What does ${C(V)} tell you?`]),
+    S_OR_T,
+    "Look at r before you choose a sum formula. Is it a whole number, or is it a fraction smaller than 1?",
+    "If r is a whole number, then r comes first in our formula. If r is a fraction, then the 1 comes first. The bottom has the same order as the top.",
+  ]);
+};
+/* the filled-in line for a known n, and the wrong ones: the exponent n − 1, a and r
+   swapped, a and r multiplied together, the two forms mixed up */
+export function geoSubLines({ a, r }, n) {
+  const A = C(a), R = rText(r), neg = r.p < 0, ar = C((a * r.p) / r.q), line = (rhs) => `${S(n)} = ${rhs}`;
+  return {
+    right: line(geoSumRhs(r, A, rBase(r), R, n)),
+    less: line(geoSumRhs(r, A, rBase(r), R, n - 1)),
+    swapped: line(geoSumRhs(r, neg ? R : rBase(r), A, A, n)),
+    merged: line(frac(minusOne(r, pow(neg ? `(${ar})` : ar, n)), minusOne(r, R))),
+    mixed: line(geoMixedRhs(r, A, rBase(r), R, n)),
+  };
+}
+export const TWICE_R = "Now put the values into the formula. r is in two places, so it goes in twice. a is in one place only: in front of the bracket.";
+export const CHECK_POW = "Then check the power. It belongs only to r, so do not multiply a and r with each other. And in the sum formula the exponent is the number of terms itself, not one less.";
+/* wrongs = names from geoSubLines; first = the hint(s) before "r goes in twice" */
+export const geoSumSubPart = (s, n, first, wrongs = ["less", "swapped", "merged"], ask = "Put a, r and n into the sum formula. Which line is right?") => {
+  const L = geoSubLines(s, n);
+  return tapPart(ask, L.right, wrongs.map((k) => L[k]), [...first, TWICE_R, CHECK_POW]);
+};

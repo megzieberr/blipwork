@@ -16,6 +16,7 @@
 </head>
 <body>
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Sequences and Series · verification</h1>
+<p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
 <p class="muted small">One section per round. sq1 was the first (21 Dec 2026); rounds sq2 to sq12 add a ROUNDS entry below, with their own independent recomputation.</p>
 
@@ -373,9 +374,10 @@ function gsLinesTrue(q, env, issue, min) {
     }
   }
   if (seen < min) issue(`only ${seen} equation lines could be checked`);
-  /* the same equation is never shown in two hints */
+  /* the same equation is never shown in two hints. In a step problem the hints of a
+     finished step fold away, so there stepRules() looks inside each step */
   const eqs = q.hints.flatMap((h) => String(h).split(/<br\s*\/?>/i).slice(1).map(strip)).filter((l) => /=/.test(l) && !/^(Press|In the)/.test(l));
-  eqs.forEach((l, i) => { if (eqs.indexOf(l) !== i) issue(`the same line twice in the hints: "${l}"`); });
+  if (!q.fromSteps) eqs.forEach((l, i) => { if (eqs.indexOf(l) !== i) issue(`the same line twice in the hints: "${l}"`); });
   /* her rule: whole r → rⁿ − 1 over r − 1, fraction → 1 − rⁿ over 1 − r */
   const F = Number.isInteger(env.r) ? "Sₙ = (a(r^(n) − 1))÷(r − 1)" : "Sₙ = (a(1 − r^(n)))÷(1 − r)";
   if (!lines.includes(F) && env.formula !== false) issue(`the sum formula for r = ${env.r} is not shown as ${F}`);
@@ -396,10 +398,21 @@ function ruleOf(q, issue) {
   if (d === 0 || a === 0) issue(`a = ${a}, d = ${d}`);
   return { a, d, S, t, p, r };
 }
-/* no equation is shown twice in the hints */
+/* no equation is shown twice in the hints. In a step problem the hints of a finished
+   step fold away, so there stepRules() looks inside each step */
 function noRepeats(q, issue) {
+  if (q.fromSteps) return;
   const eqs = q.hints.flatMap((h) => String(h).split(/<br\s*\/?>/i).slice(1).map(strip)).filter((l) => /=/.test(l));
   eqs.forEach((l, i) => { if (eqs.indexOf(l) !== i) issue(`the same line twice in the hints: "${l}"`); });
+}
+/* "4(7)²" → "4(7·7)" and "(4 · 7)²" → "(4 · 7·4 · 7)", for valueS() */
+const squares = (t) => String(t).replace(/\(([^()]+)\)²/g, "($1·$1)");
+/* a linear equation in a and d (brackets and n/2 too) as [A, D, K] with A·a + D·d = K */
+function readFacts(label) {
+  const [l, r, more] = strip(label).replace(/^[①②]\s+/, "").split("=");
+  if (r == null || more != null) return null;
+  const f = (a, d) => valueS(l, { a, d }) - valueS(r, { a, d }), c = f(0, 0), A = f(1, 0) - c, D = f(0, 1) - c;
+  return [c, A, D].every(Number.isFinite) && near(f(2, 3), 2 * A + 3 * D + c) ? [A, D, -c] : null;
 }
 /* the sq5 line checker, after three things it cannot read: ① ②, (40)², and
    "S₅ = T₁ + T₂ + … + T₅", which is checked here on its own */
@@ -411,7 +424,7 @@ function twistLinesTrue(q, env, issue, min) {
     const tail = m && [...m[2].matchAll(/T([₀-₉]+)/g)].map((x) => unsub(x[1]));
     if (!m || tail[tail.length - 1] !== k || tail.some((x, i) => i && x !== tail[i - 1] + 1) || tail[0] < 4) issue(`sum written out wrongly: "${l}"`);
     return false;
-  }).map((ln) => ln.replace(/^[①②]\s+/, "").replace(/\((\d+)\)²/g, "($1·$1)")).join("<br>");
+  }).map((ln) => squares(ln.replace(/^[①②]\s+/, ""))).join("<br>");
   sumLinesTrue({ hints: q.hints.map(ready), solution: q.solution.map((l) => ({ ...l, s: ready(l.s) })) }, env, issue, min);
   noRepeats(q, issue);
 }
@@ -452,10 +465,10 @@ const stepAsk = (st) => String(st.prompt).replace(/<span class="muted small">.*?
 /* the 1 of "(n − 1)" is part of the formula, not a number that is asked for */
 const noOne = (h) => strip(h).replace(/(^|[^\d,])n − 1(?![\d,])/g, "$1n − ◦");
 const rightLabel = (st) => (st.options.find((o) => o.correct) || {}).label;
-function stepRules(q, truths, issue) {
+function stepRules(q, truths, issue, max = 6) {   // 6 since sq2: two terms → d → a → a term
   const n = q.steps.length;
   if (q.type !== "steps" || q.collapseSteps !== true) issue("not a folding step problem");
-  if (n < 2 || n > 5) issue(`${n} steps (want 2 to 5)`);
+  if (n < 2 || n > max) issue(`${n} steps (want 2 to ${max})`);
   if (truths.length !== n) issue(`${truths.length} answers worked out for ${n} steps`);
   if (!q.prompt || q.answerLabel == null || !(q.solution || []).length) issue("prompt, answer line or worked solution missing");
   if (q.hints) issue("a step problem has question-level hints");
@@ -486,7 +499,8 @@ function stepRules(q, truths, issue) {
     if (st.kind === "calc") {
       if (typeof truth !== "number" || !near(st.expected, truth)) issue(at + `expected ${st.expected}, recomputed ${truth}`);
       const txt = show(st.expected);
-      if (txt.replace(/[−,]/g, "").length > 6 || /,\d{3}/.test(txt)) issue(at + `${txt} cannot be typed`);
+      // decimals: as many as the step itself allows, and never more than 3 (sq3: 0,125)
+      if (txt.replace(/[−,]/g, "").length > 6 || (txt.split(",")[1] || "").length > Math.min(st.dp, 3)) issue(at + `${txt} cannot be typed`);
       if (st.expected < 0 && !st.allowNeg) issue(at + "negative answer but no ± key");
       if (!answerCorrect(num(txt), st.expected, { dp: st.dp, tol: st.tol })) issue(at + "the right answer fails its own check");
       if (answerCorrect(st.expected + 0.4, st.expected, { dp: st.dp, tol: st.tol })) issue(at + "a near miss (0,4 too much) is marked right");
@@ -500,7 +514,7 @@ function stepRules(q, truths, issue) {
   });
 }
 /* the last step, dressed as the old one-answer question, for solve[skillId] */
-const lastAsLong = (q) => { const st = q.steps[q.steps.length - 1]; return { ...q, ...st, type: st.kind, prompt: q.prompt, hints: q.steps.flatMap((x) => x.hints) }; };
+const lastAsLong = (q) => { const st = q.steps[q.steps.length - 1]; return { ...q, ...st, fromSteps: true, type: st.kind, prompt: q.prompt, hints: q.steps.flatMap((x) => x.hints) }; };
 /* play a problem in the real component. missAt = the step that gets wrong
    answers first (−1: none). Hints are opened by hand, which is never a miss. */
 function walkSteps(q, missAt, issue) {
@@ -790,6 +804,46 @@ const ROUNDS = {
         return show(ans);
       },
     },
+    /* the steps, from the prompt alone. A right line has the answer of the prompt
+       (x, or a and d) as its solution AND the shape the step asks for; for every
+       wrong line at least one of the two fails. No wrong line in x may have the
+       right solution: that is an extra issue(). */
+    steps: {
+      _x(q, issue) {
+        const S = threeInX(q, issue), [A, B, D] = S.names;
+        const solves = (lab) => { const e = readEqX(lab); if (!e || near(e[0], 0)) { issue(`option not readable, or no single x: ${lab}`); return false; } return near(e[1] / e[0], S.x); };
+        const line = (shape) => (lab) => { const ok = shape.test(lab.replace(/ /g, "")), sol = solves(lab); if (sol && !ok) issue(`another option also gives x = ${S.x}: ${lab}`); return ok && sol; };
+        const X = "−?\\d*x", K = "[+−]\\d+";
+        return { S, eq: (lab) => { if (solves(lab) !== (lab === `${B} − (${A}) = ${D} − (${B})`)) issue(`a wrong equation gives the right x: ${lab}`); return lab === `${B} − (${A}) = ${D} − (${B})`; },
+          open: line(new RegExp(`^${X}${K}[+−]\\d*x${K}=${X}${K}[+−]\\d*x${K}$`)),
+          tidy: line(new RegExp(`^${X}(${K})?=${X}(${K})?$`)),
+          alone: line(new RegExp(`^${X}=−?\\d+$`)) };
+      },
+      findX(q, issue) { const s = ROUNDS.sq2.steps._x(q, issue); return [s.eq, s.open, s.tidy, s.alone, s.S.x]; },
+      findXThenTerm(q, issue) { const s = ROUNDS.sq2.steps._x(q, issue); return [s.eq, s.tidy, s.alone, s.S.x, s.S.vals[2]]; },
+      termToEq(q) {
+        const [[k, V]] = givenTerms(q);
+        return [k, k - 1, (lab) => { const e = readEqAD(lab); return !!e && near(e[0], 1) && near(e[1], k - 1) && near(e[2], V); }];
+      },
+      _two(q, issue) {
+        const S = twoGiven(q, issue), [[k1, V1], [k2, V2]] = S.given;
+        const is = (lab, A, D, K) => { const e = readEqAD(lab); return !!e && near(e[0], A) && near(e[1], D) && near(e[2], K); };
+        // a line where a is gone: 0·a + D·d = K, true at the real d
+        const noA = (lab) => { const e = readEqAD(lab); if (!e) { issue(`option not readable: ${lab}`); return false; } return near(e[0], 0) && !near(e[1], 0) && near(e[1] * S.d, e[2]); };
+        return { S,
+          pair: (lab) => { const m = lab.match(/^\(1\) +(.+?) +\(2\) +(.+)$/); if (!m) { issue(`pair not readable: ${lab}`); return false; } return is(m[1], 1, k1 - 1, V1) && is(m[2], 1, k2 - 1, V2); },
+          minus: (lab) => noA(lab) && /− \(a \+ \d+d\) = /.test(lab),
+          open: (lab) => noA(lab) && !/\(/.test(lab),
+          left: (lab) => noA(lab) && /^\d+d = −?\d+$/.test(lab),
+          // only a is unknown, d is in the place of d, and it is the line of the later term
+          put: (lab) => is(lab, 1, 0, S.a) && lab.startsWith(`a + ${k2 - 1}(`) && lab.endsWith(`= ${show(V2)}`),
+          simple: (lab) => /^Tₙ = −?\d*n( [+−] \d+)?$/.test(lab) && [1, 2, 3, 4].every((n) => near(valueS(lab.split(" = ")[1], { n }), S.a + (n - 1) * S.d)) };
+      },
+      twoFindD(q, issue) { const s = ROUNDS.sq2.steps._two(q, issue); return [s.pair, s.minus, s.open, s.left, s.S.d]; },
+      twoFindA(q, issue) { const s = ROUNDS.sq2.steps._two(q, issue); return [s.pair, s.minus, s.left, s.S.d, s.put, s.S.a]; },
+      twoFindTerm(q, issue) { const s = ROUNDS.sq2.steps._two(q, issue), k = Number(strip(q.prompt).match(/Find the (\d+)/)[1]);
+        return [s.pair, s.left, s.S.d, s.S.a, s.simple, s.S.a + (k - 1) * s.S.d]; },
+    },
   },
   /* ---------------- sq3 · Geometric: general term ---------------- */
   sq3: {
@@ -884,6 +938,52 @@ const ROUNDS = {
         return show(n);
       },
     },
+    /* the steps, from the prompt alone. A whole r is typed, a fraction is tapped.
+       A tapped line must have the right VALUE and the shape the step asks for; a
+       wrong line with the right value is an extra issue(). */
+    steps: {
+      _s(q, issue) {
+        const G = geoOf(q, issue), whole = (v, test) => (Number.isInteger(v) ? v : test);
+        const line = (val, shape) => (lab) => { const v = val(lab), ok = shape.test(lab); if (v && !ok) issue(`a wrong line is true: ${lab}`); return v && ok; };
+        const sides = (lab, env) => lab.split(" = ").map((p) => valueG(p, env));
+        return { G, whole, line, sides,
+          r: whole(G.r, (lab) => { const v = valueG(lab, {}); if (Number.isNaN(v)) issue(`option not readable: ${lab}`); return close(v, G.r); }),
+          rule: line((lab) => [1, 2, 3, 4].every((n) => { const [l, r] = lab.split(" = "); const v = valueG(r, { n }); if (Number.isNaN(v)) issue(`option not readable: ${lab}`); return l === "Tₙ" && close(v, G.T(n)); }), /^Tₙ = \d+ · \S+\^\(n − 1\)$/) };
+      },
+      generalTerm(q, issue) { const s = ROUNDS.sq3.steps._s(q, issue); return [s.G.a, s.r, s.rule]; },
+      _k(q, issue) {
+        const s = ROUNDS.sq3.steps._s(q, issue), k = Number(strip(q.prompt).match(/the (\d+)(?:st|nd|rd|th) term/)[1]);
+        let pw = 1; for (let i = 1; i < k; i++) pw *= s.G.r;
+        return { ...s, k, pw, T: s.G.T(k), at: s.line((lab) => { const [l, r] = s.sides(lab, { T: s.G.T }); if (Number.isNaN(l + r)) issue(`option not readable: ${lab}`); return close(l, r); }, new RegExp(`^T[₀-₉]+ = \\d+ · \\S+\\^\\(${k - 1}\\)$`)) };
+      },
+      findTerm(q, issue) { const s = ROUNDS.sq3.steps._k(q, issue); return [s.G.a, s.r, s.rule, s.at, s.T]; },
+      findTermSmall(q, issue) { const s = ROUNDS.sq3.steps._k(q, issue);
+        return [s.G.a, s.r, s.at, s.whole(s.pw, (lab) => close(valueG(lab, {}), s.pw)), s.T]; },
+      // B^P = A at the real n, P the whole exponent; and its log form
+      _log: (B, A, n, issue) => ({
+        bap: (lab) => { const m = lab.match(/^B = (\S+) A = (.+) P = (.+)$/); if (!m) { issue(`list not readable: ${lab}`); return false; }
+          return close(valueG(m[1], { n }), B) && close(valueG(m[2], { n }), A) && m[3] === N_1; },
+        form: (lab) => { const m = lab.match(/^log_\(([^()]+)\)\(([^()]+)\) = (.+)$/); if (!m) { issue(`option not readable: ${lab}`); return false; }
+          const hit = close(Math.log(valueG(m[2], { n })) / Math.log(valueG(m[1], { n })), valueG(m[3], { n }));
+          if (hit && m[3] !== N_1) issue(`a wrong log form is true: ${lab}`);
+          return hit; } }),
+      bapStep(q, issue) {
+        const [l, rhs] = strip(bolds(q.prompt)[0]).split(" = "), A = valueG(l, {}), B = valueG(rhs.split("^")[0], {});
+        const L = ROUNDS.sq3.steps._log(B, A, Math.round(Math.log(A) / Math.log(B)) + 1, issue);
+        return [L.bap, L.form];
+      },
+      whichTerm(q, issue) {
+        const s = ROUNDS.sq3.steps._s(q, issue), { G } = s, V = num(bolds(q.prompt)[1]);
+        let n = 1; while (n < 40 && !close(G.T(n), V)) n++;
+        const holds = (lab) => { const [l, r] = s.sides(lab, { n }); return close(l, r); };
+        return [
+          (lab) => { const m = lab.match(/^a = (\S+) and r = (\S+)$/); if (!m) { issue(`option not readable: ${lab}`); return false; } return close(valueG(m[1], {}), G.a) && close(valueG(m[2], {}), G.r); },
+          s.line(holds, new RegExp(`^${V} = ${G.a} · \\S+\\^\\(n − 1\\)$`)),
+          s.line(holds, /^[\d/]+ = [\d()/]+\^\(n − 1\)$/),
+          ROUNDS.sq3.steps._log(G.r, V / G.a, n, issue).form, n - 1, n];
+      },
+      whichTermDown(q, issue) { return ROUNDS.sq3.steps.whichTerm(q, issue); },
+    },
   },
   /* ---------------- sq4 · Geometric: unknowns ---------------- */
   sq4: {
@@ -977,6 +1077,70 @@ const ROUNDS = {
         return show(ans);
       },
     },
+    /* the steps, from the prompt alone. A line in x is right when it is the same
+       line for EVERY x as the working (products of the terms) and has the shape the
+       step asks for; a line in a and r is right when it holds and has the shape. A
+       wrong line with the right answer, or a line that cannot be read, is an extra issue(). */
+    steps: {
+      _x(q, issue, xs) {
+        const S = geoInX(q, issue), [a, b, c] = S.names;
+        const sides = (lab, x) => { const p = lab.split(" = ").map((t) => valueU(t, { x })); if (p.length !== 2 || !p.every(Number.isFinite)) issue(`option not readable: ${lab}`); return p; };
+        const ends = (x) => { const v = S.at(x); return v[0] * v[2]; }, mid = (x) => S.at(x)[1] ** 2;
+        const odd = [0.37, 1.91, 5.13, -2.3];
+        // T₁·T₃ on one side and T₂·T₂ on the other, whatever x is
+        const same = (lab) => [[ends, mid], [mid, ends]].some(([f, g]) => odd.every((x) => { const [l, r] = sides(lab, x); return near(l, f(x)) && near(r, g(x)); }));
+        const only = (test) => (lab) => { const ok = test(lab); if (!ok && xs(S).some((x) => { const [l, r] = sides(lab, x); return near(l, r); })) issue(`a wrong line is true at a value of x: ${lab}`); return ok; };
+        const X2 = "\\d*x²", X = " [+−] \\d*x", K = " [+−] \\d+", re = (l, r) => new RegExp(`^${l} = ${r}$`);
+        const T1 = "\\([^()]+\\)";
+        const vanish = (lab) => { const at = (x) => { const [l, r] = sides(lab, x); return near(l, r); }; return S.roots.every((r) => at(r.x)) && !odd.some(at); };
+        return { S,
+          eq: only((lab) => lab === `(${b})/(${a}) = (${c})/(${b})`),
+          cross: only((lab) => re(T1 + T1, T1 + T1).test(lab) && same(lab)),
+          open: only((lab) => re(X2 + X + X + K, X2 + X + X + K).test(lab) && same(lab)),
+          tidy: only((lab) => re(X2 + X + K, X2 + X + K).test(lab) && same(lab)),
+          alone: only((lab) => /^−?\d*x = −?\d+$/.test(lab) && vanish(lab)),
+          std: only((lab) => re("x²" + X + K, "0").test(lab) && vanish(lab)),
+          factors: (lab) => { const t = vanish(lab), ok = /^\(x [+−] \d+\)\(x [+−] \d+\) = 0$/.test(lab); if (t && !ok) issue(`a wrong line has both right values: ${lab}`); return t && ok; },
+          two: (lab) => { const m = lab.match(/^x = (−?\d+) or x = (−?\d+)$/); if (!m) { issue(`option not readable: ${lab}`); return false; }
+            if (num(m[1]) >= num(m[2])) issue(`the smaller x is not first: ${lab}`);
+            return S.roots.every((r) => r.x === num(m[1]) || r.x === num(m[2])); } };
+      },
+      findX(q, issue) { const s = ROUNDS.sq4.steps._x(q, issue, (S) => S.xs); return [s.eq, s.cross, s.open, s.tidy, s.alone, s.S.xs[0]]; },
+      findXQuad(q, issue) {
+        const keep = (S) => S.roots.filter((r) => r.v.every((t) => t > 0)).map((r) => r.x), s = ROUNDS.sq4.steps._x(q, issue, keep);
+        return [s.cross, s.tidy, s.std, s.factors, s.two, keep(s.S)[0]];
+      },
+      // "a·r^m = V", the same left side for every a and r
+      _is(lab, m, V, issue) {
+        const [l, w] = lab.split(" = "), vs = [[1.3, 1.1], [2.7, 0.6], [3.1, -1.7]].map(([a, r]) => [valueU(l, { a, r }), a * r ** m]);
+        if (vs.some(([u]) => !Number.isFinite(u))) issue(`option not readable: ${lab}`);
+        return num(w) === V && vs.every(([u, v]) => close(u, v));
+      },
+      termToEq(q, issue) { const [[k, V]] = givenTerms(q); return [k, k - 1, (lab) => ROUNDS.sq4.steps._is(lab, k - 1, V, issue)]; },
+      _two(q, issue) {
+        const S = twoGeo(q, issue), [[k1, V1], [k2, V2]] = givenTerms(q), R = V2 / V1, whole = (v, test) => (Number.isInteger(v) ? v : test);
+        const val = (t, env = S) => { const v = valueU(t, { a: env.a, r: env.r, T: S.T }); if (!Number.isFinite(v)) issue(`option not readable: ${t}`); return v; };
+        const holds = (lab) => { const [l, r] = lab.split(" = "); return close(val(l), val(r)); };
+        // no a in the VALUE of the left side: another a gives the same number
+        const noA = (lab) => { const l = lab.split(" = ")[0]; return close(val(l), val(l, { a: S.a + 1.7, r: S.r })); };
+        const gone = (shape) => (lab) => { const t = holds(lab) && noA(lab), ok = shape.test(lab); if (t && !ok) issue(`a wrong line is true: ${lab}`); return t && ok; };
+        const F = "−?\\d+/−?\\d+", P = `r\\^\\(${k2 - k1}\\)`;
+        return { S, R, whole,
+          pair: (lab) => { const m = lab.match(/^① +(.+?) +② +(.+)$/); if (!m) { issue(`pair not readable: ${lab}`); return false; }
+            return ROUNDS.sq4.steps._is(m[1], k1 - 1, V1, issue) && ROUNDS.sq4.steps._is(m[2], k2 - 1, V2, issue); },
+          divide: gone(new RegExp(`^\\(a·r\\S*\\)/\\(a·r\\S*\\) = ${F}$`)),
+          left: gone(new RegExp(`^${P} = ${F}$`)),
+          power: gone(new RegExp(`^${P} = −?\\d+(/\\d+)?$`)),
+          frac: (v) => whole(v, (lab) => close(val(lab), v)),
+          // equation ①, with only a left in it
+          put: (lab) => { const t = /a/.test(lab) && !/r/.test(lab) && holds(lab), ok = lab.startsWith("a · ") && lab.endsWith(` = ${show(V1)}`); if (t && !ok) issue(`a wrong line is true: ${lab}`); return t && ok; },
+          at: (k) => (lab) => { const t = holds(lab), ok = new RegExp(`^T[₀-₉]+ = \\d+ · \\S+\\^\\(${k - 1}\\)$`).test(lab); if (t && !ok) issue(`a wrong line is true: ${lab}`); return t && ok; } };
+      },
+      twoFindR(q, issue) { const s = ROUNDS.sq4.steps._two(q, issue); return [s.pair, s.divide, s.left, s.frac(s.R), s.S.r]; },
+      twoFindA(q, issue) { const s = ROUNDS.sq4.steps._two(q, issue); return [s.pair, s.divide, s.power, s.frac(s.S.r), s.put, s.S.a]; },
+      twoFindTerm(q, issue) { const s = ROUNDS.sq4.steps._two(q, issue), k = Number(strip(q.prompt).match(/Find the (\d+)/)[1]);
+        return [s.pair, s.power, s.S.r, s.S.a, s.at(k), s.S.T(k)]; },
+    },
   },
   /* ---------------- sq5 · Arithmetic: sums ---------------- */
   sq5: {
@@ -1041,7 +1205,9 @@ const ROUNDS = {
       _findN(q, issue, down) {
         const s = ROUNDS.sq5.solve._find(q, issue);
         if (!near(q.expected, s.n)) issue(`expected ${q.expected}, counted n = ${s.n}`);
-        if (q.allowNeg) issue("n is never negative, the ± key should be off");
+        // in steps the learner has just found two values and must drop the negative one: a
+        // keypad without the ± key would tell which one to keep, so there it must be ON
+        if (!!q.allowNeg !== !!q.steps) issue(q.steps ? "no ± key: the keypad tells which value to keep" : "n is never negative, the ± key should be off");
         if (down !== s.d < 0 || down !== s.V < 0) issue(`d = ${s.d}, sum ${s.V}`);
         const sol = q.solution.map((l) => strip(l.s));
         const two = sol.map((l) => l.match(/^n = (\S+) or n = (\S+)$/)).find(Boolean);
@@ -1056,6 +1222,77 @@ const ROUNDS = {
       },
       findN(q, issue) { return ROUNDS.sq5.solve._findN(q, issue, false); },
       findNDown(q, issue) { return ROUNDS.sq5.solve._findN(q, issue, true); },
+    },
+    /* the steps, from the prompt alone. A line with numbers in it is right when it is
+       TRUE at the real n (the terms are added up one by one) and has the shape the step
+       asks for. A wrong option that is true at the real n, or cannot be read, is an extra issue(). */
+    steps: {
+      // "formula because reason": right = the formula holds for n = 1 to 6 AND the reason is a fact here
+      _why: (s, facts, issue) => (lab) => {
+        const [f, why] = lab.split(" because "), [l, r] = f.split(" = ");
+        if (!(why in facts)) { issue(`reason not known: ${why}`); return false; }
+        const v = [1, 2, 3, 4, 5, 6].map((n) => { const e = { a: s.a, d: s.d, n, l: s.a + (n - 1) * s.d }; return [valueS(l, e), valueS(r, e)]; });
+        if (v.some((p) => !p.every(Number.isFinite))) issue(`formula not readable: ${f}`);
+        return v.every(([x, y]) => near(x, y)) && facts[why];
+      },
+      // env = the real a, d, n (and l); shape = what the line must look like
+      _line: (env, shape, issue) => (lab) => {
+        const v = lab.split(" = ").map((t) => valueS(t, env));
+        if (v.length !== 2 || !v.every(Number.isFinite)) { issue(`option not readable: ${lab}`); return false; }
+        const t = Math.abs(v[0] - v[1]) < 1e-6 * Math.max(1, Math.abs(v[0])), ok = shape.test(lab);
+        if (t && !ok) issue(`a wrong line is true: ${lab}`);
+        return t && ok;
+      },
+      _ad: (s, n) => (lab) => lab === (n == null ? `a = ${show(s.a)} and d = ${show(s.d)}` : `a = ${show(s.a)}, d = ${show(s.d)} and n = ${n}`),
+      _simple: (s, issue) => (lab) => {
+        const m = lab.match(/^Tₙ = (−?\d*n(?: [+−] \d+)?)$/); if (!m) { issue(`option not readable: ${lab}`); return false; }
+        return [1, 2, 3, 7].every((n) => near(valueS(m[1], { n }), s.a + (n - 1) * s.d));
+      },
+      _known: { "we know n, but not the last term": true, "we know the last term": false, "we want only one term": false },
+      _sub: (s, n, issue) => ROUNDS.sq5.steps._line({ ...s, n }, new RegExp(`^S${low(n)} = ${n}/2 \\[2\\(.+\\) \\+ \\(${n} − 1\\)\\(.+\\)\\]$`), issue),
+      whichSub(q, issue) { const s = seriesOf(q, issue), n = firstN(q, issue), Z = ROUNDS.sq5.steps; return [Z._why(s, Z._known, issue), s.a, s.d, n, Z._sub(s, n, issue)]; },
+      sumN(q, issue) {
+        const s = seriesOf(q, issue), n = firstN(q, issue), Z = ROUNDS.sq5.steps, sum = addUp(s.a, s.d, n);
+        return [Z._why(s, Z._known, issue), Z._ad(s, n), Z._sub(s, n, issue), sum / (n / 2), sum];
+      },
+      countTerms(q, issue) {
+        const s = ROUNDS.sq5.solve._count(q, issue), Z = ROUNDS.sq5.steps, L = show(s.last);
+        return [Z._why(s, { [`${L} is the last term`]: true, [`${L} is the number of terms`]: false, [`${L} is the sum of the terms`]: false }, issue),
+          Z._ad(s), Z._simple(s, issue), Z._line(s, new RegExp(`^−?\\d+n [+−] \\d+ = ${L}$`), issue), s.n];
+      },
+      sumLast(q, issue) {
+        const s = ROUNDS.sq5.solve._count(q, issue), Z = ROUNDS.sq5.steps;
+        // the first term and the last term are on the screen, the number of terms is not
+        const missing = (lab) => { const m = lab.match(/^([naℓ]), because the question does not (say how many terms there are|show the first term|show the last term)$/); if (!m) issue(`option not readable: ${lab}`); return !!m && m[1] === "n" && /how many/.test(m[2]); };
+        if (new RegExp(`(^|[^\\d])${s.n} terms`).test(strip(q.prompt))) issue("the question does say how many terms there are");
+        return [missing, Z._ad(s), Z._simple(s, issue), s.n, Z._line({ ...s, l: s.last }, new RegExp(`^S${low(s.n)} = ${s.n}/2 \\(.+ \\+ .+\\)$`), issue), addUp(s.a, s.d, s.n)];
+      },
+      _quad(q, issue) {
+        const s = ROUNDS.sq5.solve._find(q, issue), Z = ROUNDS.sq5.steps, V = show(s.V), V2 = show(2 * s.V), line = (re) => Z._line(s, new RegExp(re), issue);
+        const N = "−?\\d+n", P = " [+−] \\d+";
+        // "0 = An² + Bn + K" or turned round: 0 at BOTH roots, A positive, no common factor left
+        const std = (lab) => {
+          const m = lab.match(/^(?:0 = (.+)|(.+) = 0)$/), e = m && (m[1] || m[2]), c = e && e.match(/^(\d*)n² ([+−]) (\d*)n ([+−]) (\d+)$/);
+          if (!c) { issue(`option not readable: ${lab}`); return false; }
+          const at = (x) => Math.abs(valueS(e, { n: x })) < 1e-6 * Math.abs(s.V);
+          if (at(s.n) !== (at(s.n) && at(s.other))) issue(`a wrong equation is true at n = ${s.n}: ${lab}`);
+          if (!(at(s.n) && at(s.other))) return false;
+          const g = [c[1] || 1, c[3] || 1, c[5]].map((x) => BigInt(x)).reduce(gcdB); if (g !== 1n) issue(`common factor ${g} left: ${lab}`);
+          return true;
+        };
+        return { s, put: line(`^${V} = n/2 \\[2\\(−?\\d+\\) \\+ \\(n − 1\\)\\(−?\\d+\\)\\]$`), inside: line(`^${V} = n/2 \\(${N}${P}\\)$`),
+          times2: line(`^${V2} = n\\(${N}${P}\\)$`), open: line(`^${V2} = −?\\d+n² [+−] \\d*n$`), std,
+          why: Z._why(s, { [`${V} is the sum, and we can find a and d`]: true, [`${V} is the last term`]: false }, issue),
+          two: (lab) => {
+            const m = lab.match(/^n = (\S+) or n = (\S+)$/), v = m && [1, 2].map((i) => valueS(m[i], {}));
+            if (!v || !v.every(Number.isFinite)) { issue(`option not readable: ${lab}`); return false; }
+            if (!(v[0] > v[1])) issue(`the bigger value is not first (the calculator gives it first): ${lab}`);
+            return near(v[0], s.n) && near(v[1], s.other);
+          } };
+      },
+      whichQuad(q, issue) { const z = ROUNDS.sq5.steps._quad(q, issue); return [z.why, z.put, z.inside, z.times2, z.open, z.std]; },
+      findN(q, issue) { const z = ROUNDS.sq5.steps._quad(q, issue); return [z.put, z.inside, z.open, z.std, z.two, z.s.n]; },
+      findNDown(q, issue) { const z = ROUNDS.sq5.steps._quad(q, issue); return [z.put, z.times2, z.std, z.two, z.s.n]; },
     },
   },
   /* ---------------- sq6 · Geometric: sums ---------------- */
@@ -1146,6 +1383,93 @@ const ROUNDS = {
       findN(q, issue) { return ROUNDS.sq6.solve._findN(q, issue, false); },
       findNDown(q, issue) { return ROUNDS.sq6.solve._findN(q, issue, true); },
     },
+    /* the steps, from the prompt alone. A line is right when it is TRUE at the real n
+       (sums by adding the terms) and has the shape the step asks for. A wrong option
+       that is true, or cannot be read, is an extra issue(). */
+    steps: {
+      // r as text (lowest terms), with a bracket where it carries a power, and her two forms
+      _t(s) {
+        const [p, k] = Q(BigInt(s.t[1]), BigInt(s.t[0])).map(Number), R = k === 1 ? show(p) : `${p}/${k}`, B = k === 1 && p > 0 ? R : `(${R})`;
+        const one = (x) => (k === 1 ? `${x} − 1` : `1 − ${x}`);
+        return { R, B, one, sum: (a, b, r, ex) => `(${a}(${one(`${b}^(${ex})`)}))÷(${one(r)})` };
+      },
+      _kit(q, s, n, issue) {
+        const t = ROUNDS.sq6.steps._t(s), env = { ...s, n }, whole = Number.isInteger(s.r);
+        // big = the last term or the sum: as an exponent it is far too big to work out, so never the real n
+        const line = (shape, big = null) => (lab) => {
+          if (big != null && new RegExp(`^[ST]ₙ = .*\\^\\(${big}( − 1)?\\)`).test(lab)) { if (big === n) issue("the exponent IS n"); return false; }
+          const v = lab.split(" = ").map((x) => valueGS(x, env));
+          if (v.length !== 2 || !v.every(Number.isFinite)) { issue(`option not readable: ${lab}`); return false; }
+          const hit = close(v[0], v[1]), ok = typeof shape === "string" ? lab === shape : shape.test(lab);
+          if (hit && !ok) issue(`a wrong line is true: ${lab}`);
+          return hit && ok;
+        };
+        const esc = (x) => x.replace(/[()^/]/g, "\\$&"), F = "\\d+(?:/\\d+)?";
+        const number = (v) => (Number.isInteger(v) ? v : (lab) => { const x = valueG(lab, {}); if (!Number.isFinite(x)) issue(`option not readable: ${lab}`); return close(x, v); });
+        return { t, line, whole, number,
+          re: (x) => new RegExp(`^${x.replace(/#/g, F)}$`), pw: (ex) => esc(`${t.B}^(${ex})`),
+          ar: (k = null) => (lab) => {
+            const m = lab.match(k == null ? /^a = (\S+) and r = (\S+)$/ : /^a = (\S+), r = (\S+) and n = (\d+)$/);
+            if (!m) { issue(`option not readable: ${lab}`); return false; }
+            return close(valueG(m[1], {}), s.a) && close(valueG(m[2], {}), s.r) && (k == null || Number(m[3]) === k);
+          },
+          // "formula because reason": the formula holds for n = 1 to 6 AND the reason is a fact.
+          // Both forms of the sum formula hold, so the form that is not hers may never carry a true reason.
+          why: (facts, F0) => (lab) => {
+            const [f, why] = lab.split(" because ");
+            if (!(why in facts)) { issue(`reason not known: ${why}`); return false; }
+            if (f === "Tₙ = a + (n − 1)d") return false;             // not an arithmetic series: r ≠ 1 is checked
+            const v = [1, 2, 3, 4, 5, 6].map((k) => f.split(" = ").map((x) => valueGS(x, { ...s, n: k })));
+            if (v.some((x) => x.length !== 2 || !x.every(Number.isFinite))) issue(`formula not readable: ${f}`);
+            const ok = v.every(([x, y]) => close(x, y)) && facts[why];
+            if (ok && f !== F0) issue(`a true formula with a true reason, but not the form for r = ${t.R}: ${f}`);
+            return ok;
+          },
+          rIs: (pre = "") => ({ [`${pre}r is a whole number`]: whole, [`${pre}r is a fraction, smaller than 1`]: !whole && s.r > 0 && s.r < 1 }),
+          sumF: `Sₙ = ${t.sum("a", "r", "r", "n")}`,
+          form: (A, ex) => (lab) => {
+            const m = lab.match(/^log_\(([^()]+)\)\(([^()]+)\) = (.+)$/); if (!m) { issue(`option not readable: ${lab}`); return false; }
+            const hit = close(Math.log(valueG(m[2], { n })) / Math.log(valueG(m[1], { n })), valueG(m[3], { n }));
+            if (hit !== (hit && m[3] === ex && close(valueG(m[1], {}), s.r) && close(valueG(m[2], {}), A))) issue(`a wrong log form is true: ${lab}`);
+            return hit;
+          } };
+      },
+      _n(q, issue) {
+        const s = geoSeriesOf(q, issue), n = firstN(q, issue), K = ROUNDS.sq6.steps._kit(q, s, n, issue);
+        return { s, n, K, why: K.why({ ...K.rIs(), "we want only one term": false }, K.sumF), sub: K.line(`S${low(n)} = ${K.t.sum(show(s.a), K.t.B, K.t.R, n)}`), sum: qNum(running(s, n)[n - 1]) };
+      },
+      whichSub(q, issue) { const { s, n, K, why, sub } = ROUNDS.sq6.steps._n(q, issue); return [s.a, K.number(s.r), why, n, sub]; },
+      sumN(q, issue) { const { s, n, K, why, sub, sum } = ROUNDS.sq6.steps._n(q, issue); let pw = 1; for (let i = 0; i < n; i++) pw *= s.r; return [K.ar(n), why, sub, K.number(pw), sum]; },
+      _last(q, issue) {
+        const s = ROUNDS.sq6.solve._count(q, issue), K = ROUNDS.sq6.steps._kit(q, s, s.n, issue), L = show(s.last);
+        return { s, K, L, power: K.line(K.re(`# = ${K.pw(N_1)}`)) };
+      },
+      countTerms(q, issue) {
+        const { s, K, L, power } = ROUNDS.sq6.steps._last(q, issue);
+        return [K.why({ [`${L} is the last term`]: true, [`${L} is the number of terms`]: false, [`${L} is the sum of the terms`]: false }, "Tₙ = a·r^(n − 1)"),
+          K.ar(), K.line(`${L} = ${show(s.a)} · ${K.t.B}^(n − 1)`, s.last), power, K.form(s.last / s.a, N_1), s.n];
+      },
+      sumLast(q, issue) {
+        const { s, K, power } = ROUNDS.sq6.steps._last(q, issue), n = s.n;
+        // a is on the screen, r follows from two terms, the number of terms is nowhere
+        const missing = (lab) => { const m = lab.match(/^([nar]), because (the question does not say how many terms there are|the question does not show the first term|we cannot work it out from the terms)$/); if (!m) issue(`option not readable: ${lab}`); return !!m && m[1] === "n" && /how many/.test(m[2]); };
+        if (new RegExp(`(^|[^\\d])${n} terms`).test(strip(q.prompt))) issue("the question does say how many terms there are");
+        return [missing, K.ar(), power, n, K.line(`S${low(n)} = ${K.t.sum(show(s.a), K.t.B, K.t.R, n)}`), qNum(running(s, n)[n - 1])];
+      },
+      _find(q, issue) {
+        const s = ROUNDS.sq6.solve._find(q, issue), { V, n } = s, K = ROUNDS.sq6.steps._kit(q, s, n, issue), a = show(s.a), P = K.pw("n");
+        const low1 = (test) => (lab) => { const ok = test(lab); if (ok) for (const [, p, k] of lab.matchAll(/(\d+)\/(\d+)/g)) if (gcdB(BigInt(p), BigInt(k)) !== 1n) issue(`not in lowest terms: ${lab}`); return ok; };
+        const bracket = K.whole ? `${P} − 1` : `1 − ${P}`;
+        return { s, K, V, n, put: K.line(`${show(V)} = ${K.t.sum(a, K.t.B, K.t.R, "n")}`, V), flat: low1(K.line(K.re(`# = ${a}\\(${bracket}\\)`))),
+          up: K.line(K.re(`# = ${P}`)), bracket: low1(K.line(K.re(`# = ${bracket}`))), down: low1(K.line(K.re(`${P} = #`))), form: K.form(s.r ** n, "n") };
+      },
+      whichLog(q, issue) {
+        const z = ROUNDS.sq6.steps._find(q, issue), V = show(z.V);
+        return [z.K.ar(), z.K.why({ ...z.K.rIs(`${V} is the sum, and `), [`${V} is the last term`]: false }, z.K.sumF), z.put, z.flat, z.up, z.form];
+      },
+      findN(q, issue) { const z = ROUNDS.sq6.steps._find(q, issue); return [z.put, z.flat, z.up, z.form, z.n]; },
+      findNDown(q, issue) { const z = ROUNDS.sq6.steps._find(q, issue); return [z.put, z.flat, z.bracket, z.down, z.form, z.n]; },
+    },
   },
   /* ---------------- sq7 · Sums with a twist ---------------- */
   sq7: {
@@ -1155,7 +1479,7 @@ const ROUNDS = {
         const f = ruleOf(q, issue), n = firstN(q, issue), sum = f.t.slice(0, n).reduce((x, y) => x + y, 0);
         if (q.expected !== sum) issue(`expected ${q.expected}, the terms add up to ${sum}`);
         if (!q.allowNeg) issue("a sum can be negative: the ± key must be there");
-        twistLinesTrue(q, { a: f.a, d: f.d, n }, issue, 7);
+        twistLinesTrue(q, { a: f.a, d: f.d, n }, issue, q.fromSteps ? 6 : 7);   // in steps "n = 7" is asked, not shown
         return show(sum);
       },
       secondTerm(q, issue) {
@@ -1216,14 +1540,98 @@ const ROUNDS = {
         return show(a);
       },
     },
+    /* the steps, from the prompt alone. A right line is true at the real values AND has
+       the shape the step asks for; no wrong line may be true (one exception: the two
+       equations added, which is true but still has a in it). */
+    maxSteps: { mixFindTerm: 7 },   // two facts → ① → ② → d → a → Tₙ → a term; the foreman allows up to 8 here
+    steps: {
+      _rule(q, issue) {
+        const f = ruleOf(q, issue), at = (k) => ({ a: f.a, d: f.d, n: k });
+        // a line with only sums, terms and numbers in it: true, and written the way her page does it
+        const line = (want, k) => (lab) => {
+          const v = squares(lab).split(" = ").map((x) => valueS(x, at(k)));
+          if (v.length !== 2 || !v.every(Number.isFinite)) { issue(`option not readable: ${lab}`); return false; }
+          const hit = near(v[0], v[1]); if (hit && lab !== want) issue(`a wrong line is true: ${lab}`);
+          return hit && lab === want;
+        };
+        const S = (k) => `S${low(k)}`, idea = (k) => line(`T${low(k)} = ${S(k)} − ${S(k - 1)}`, k);
+        const front = f.p === 1 ? "" : f.p === -1 ? "−" : show(f.p), sq = (k) => `${front}(${k})²`;
+        return { f, idea, sq, put: (k) => line(`${S(k)} = ${sq(k)} ${f.r < 0 ? "−" : "+"} ${Math.abs(f.r)}(${k})`, k) };
+      },
+      findSum(q, issue) { const R7 = ROUNDS.sq7.steps._rule(q, issue), n = firstN(q, issue); return [n, R7.put(n), R7.f.p * n * n, R7.f.t.slice(0, n).reduce((x, y) => x + y, 0)]; },
+      secondTerm(q, issue) { const { f, idea } = ROUNDS.sq7.steps._rule(q, issue); return [idea(2), f.t[0] + f.t[1], f.t[0], f.t[1]]; },
+      bigTerm(q, issue) {
+        const { f, idea } = ROUNDS.sq7.steps._rule(q, issue), k = Number(strip(q.prompt).match(/Find the (\d+)/)[1]), add = (n) => f.t.slice(0, n).reduce((x, y) => x + y, 0);
+        return [idea(k), add(k), add(k - 1), f.t[k - 1]];
+      },
+      // a rule in n: true for n = 1 to 6, and in the shape the step asks for
+      _tn: (s, shape, issue) => (lab) => {
+        const v = [1, 2, 3, 4, 5, 6].map((n) => valueS(lab.split(" = ")[1] || "", { n }));
+        if (!lab.startsWith("Tₙ = ") || !v.every(Number.isFinite)) { issue(`option not readable: ${lab}`); return false; }
+        const hit = v.every((x, i) => near(x, s.a + i * s.d)); if (hit && !shape.test(lab)) issue(`a wrong rule is true: ${lab}`);
+        return hit && shape.test(lab);
+      },
+      whichTn(q, issue) {
+        const { f, idea } = ROUNDS.sq7.steps._rule(q, issue), tn = ROUNDS.sq7.steps._tn;
+        return [f.a, idea(2), f.t[1], f.d, tn(f, /^Tₙ = −?\d+ [+−] \d+n [+−] \d+$/, issue), tn(f, /^Tₙ = −?\d+n( [+−] \d+)?$/, issue)];
+      },
+      _mix(q, issue) {
+        const s = twoFacts(q, issue), c1 = s.n - 1, c2 = s.i + s.j - 2, D = c1 - c2, E = (2 * s.V) / s.n;
+        // same equation = the same [A, D, K] up to a factor; and no wrong line holds at the real a and d
+        const line = (want, shape, alsoTrue = null) => (lab) => {
+          const e = readFacts(lab); if (!e) { issue(`option not readable: ${lab}`); return false; }
+          const same = near(e[0] * want[1], e[1] * want[0]) && near(e[1] * want[2], e[2] * want[1]) && near(e[0] * want[2], e[2] * want[0]);
+          const hit = near(e[0] * s.a + e[1] * s.d, e[2]), ok = same && shape.test(lab);
+          if (hit && !ok && !(alsoTrue && alsoTrue.test(lab))) issue(`a wrong line is true: ${lab}`);
+          return hit && ok;
+        };
+        const V = show(s.V), half = "−?\\d+(\\/2)?";
+        return { s, put: line([2, c1, E], new RegExp(`^${V} = ${s.n}/2 \\[2a \\+ \\(${s.n} − 1\\)d\\]$`)),
+          e1: line([2, c1, E], /^①\s+−?\d+ = 2a \+ \d+d$/), e2: line([2, c2, s.W], /^②\s+−?\d+ = 2a \+ \d+d$/),
+          minus: line([0, D, E - s.W], /^\S+ − \S+ = 2a \+ \d+d − \(2a \+ \d+d\)$/, /^\S+ \+ \S+ = 2a \+ \d+d \+ \(2a \+ \d+d\)$/),
+          left: line([0, D, E - s.W], /^−?\d+ = \d+d$/),
+          a: Number.isInteger(s.a) ? s.a : (lab) => { const m = lab.match(new RegExp(`^a = (${half})$`)); if (!m) issue(`option not readable: ${lab}`); return !!m && near(valueS(m[1], {}), s.a); },
+          simple: ROUNDS.sq7.steps._tn(s, new RegExp(`^Tₙ = −?\\d+n( [+−] \\d+(\\/2)?)?$`), issue) };
+      },
+      mixFindD(q, issue) { const m = ROUNDS.sq7.steps._mix(q, issue); return [m.put, m.e1, m.e2, m.minus, m.left, m.s.d]; },
+      mixFindTerm(q, issue) {
+        const m = ROUNDS.sq7.steps._mix(q, issue), k = Number(strip(q.prompt).match(/Find the (\d+)/)[1]);
+        return [m.e1, m.e2, m.left, m.s.d, m.a, m.simple, m.s.a + (k - 1) * m.s.d];
+      },
+      geoFindA(q, issue) {
+        const [f1, f2] = bolds(q.prompt), r = valueG(f1.split(" = ")[1], {}), m = f2.match(/^S([₀-₉]+) = (−?\d+)$/), n = unsub(m[1]), V = num(m[2]), v = show(V);
+        // a from the terms added one by one, starting at 1 (whole numbers of 1/q⁴ or less: no rounding worth a thought)
+        let one = 0; for (let k = 0; k < n; k++) one += r ** k;
+        const a = Math.round((V / one) * 1e6) / 1e6, t = [a, Math.round(a * r)];
+        const K = ROUNDS.sq6.steps._kit(q, { t, a, r }, n, issue), P = K.pw(n), br = K.whole ? `${P} − 1` : `1 − ${P}`;
+        return [K.why({ ...K.rIs(`${v} is the sum, and `), [`${v} is the last term`]: false }, K.sumF),
+          K.line(`${v} = ${K.t.sum("a", K.t.B, K.t.R, n)}`), K.line(new RegExp(`^−?\\d+ = a\\(${br}\\)$`)), K.line(new RegExp(`^\\(−?\\d+\\)÷\\(${br}\\) = a$`)), a];
+      },
+    },
   },
 };
+
+/* ---------- ?only=sq6 or ?only=sq5,sq6: check only those rounds ----------
+   For quick runs while a round is being built. It says "partial" at the top and in
+   the final line. A name that is not a round is a failed check. No parameter: everything. */
+const onlyParam = new URLSearchParams(location.search).get("only");
+const ONLY = onlyParam == null ? null : onlyParam.split(",").map((x) => x.trim()).filter(Boolean);
+const wanted = (id) => !ONLY || ONLY.includes(id);
+const PARTIAL = ONLY ? `partial run, only ${ONLY.join(", ") || "(no round named)"}` : "";
+const RUN = Object.entries(ROUNDS).filter(([id]) => wanted(id));
+if (ONLY) {
+  tick(ONLY.length > 0 && ONLY.every((id) => id in ROUNDS), `?only=${onlyParam}: not a round on this page (${Object.keys(ROUNDS).join(", ")})`);
+  const note = document.getElementById("partial");
+  note.hidden = false;
+  note.textContent = `⚠ This is a ${PARTIAL}. The other rounds are NOT checked. Take ?only= out of the address for the full run.`;
+  document.getElementById("banner").textContent = `running… (${PARTIAL})`;
+}
 
 /* ---------- wiring ---------- */
 const wl = [];
 const ch = chapterById("seq12");
 tick(ch && ch.grade === 12 && ch.paper === "Paper 1", "seq12 shell: grade 12, Paper 1") && wl.push("✓ seq12 is a Grade 12 Paper 1 chapter");
-Object.entries(ROUNDS).forEach(([id, R]) => {
+RUN.forEach(([id, R]) => {
   const meta = ch && ch.quests.find((x) => x.id === id);
   const ok1 = tick(!!meta && meta.built === true && typeof meta.title === "string" && typeof meta.blurb === "string", `${id}: config entry, plain English strings, built`);
   const def = questDef(id);
@@ -1242,7 +1650,7 @@ Object.entries(ROUNDS).forEach(([id, R]) => {
   wl.push(`${ok1 && ok2 && ok3 && ok4 && ok5 ? "✓" : "✗"} ${id}: config, registry (${def ? def.skills.length : 0} skills), loader, ${cons.length} concept card(s): ${cons.join(", ")}`);
 });
 // the loader hands back the very same def
-for (const id of Object.keys(ROUNDS)) {
+for (const [id] of RUN) {
   try { const d = await loadQuest(id); tick(d === questDef(id), `${id}: loadQuest returns the registry def`); wl.push(`✓ ${id}: loadQuest gives the registry def`); }
   catch (e) { tick(false, `${id}: loadQuest threw ${e.message}`); }
 }
@@ -1252,14 +1660,14 @@ for (const id of Object.keys(ROUNDS)) {
   await B.adminLogin("admin");   // runs the local seed
   const g12 = await B.getState("naledi_test", "demo1234");
   const g11 = await B.getState("lerato_test", "demo1234");
-  for (const id of Object.keys(ROUNDS)) {
+  for (const [id] of RUN) {
     const a = tick(g12 && g12.openQuests && g12.openQuests.includes(id), `${id}: local mode opens it for the Grade 12 fixture`);
     const b = tick(g11 && g11.openQuests && !g11.openQuests.includes(id), `${id}: local mode never opens it for the Grade 11 fixture`);
     wl.push(`${a && b ? "✓" : "✗"} ${id}: local mode: open for Grade 12, closed for Grade 11`);
   }
 }
 // sq3 sends the learner to log□: the app's own calculator must do every such sum
-{
+if (wanted("sq3")) {
   const { mountCalculator } = await import("./js/calculator.js");
   const box = document.getElementById("stage");
   const digits = (n) => [...String(n)].map((d) => "d" + d);
@@ -1279,7 +1687,7 @@ for (const id of Object.keys(ROUNDS)) {
   wl.push(`${good === all ? "✓" : "✗"} sq3: the app's calculator does ${good}/${all} of the log□ sums`);
 }
 // sq4 sends the learner to ³√ and the □√□ key: the app's own calculator must do every such root
-{
+if (wanted("sq4")) {
   const { mountCalculator } = await import("./js/calculator.js");
   const box = document.getElementById("stage");
   const digits = (n) => [...String(Math.abs(n))].map((d) => "d" + d);
@@ -1299,7 +1707,7 @@ for (const id of Object.keys(ROUNDS)) {
   wl.push(`${good === all ? "✓" : "✗"} sq4: the app's calculator does ${good}/${all} of the roots`);
 }
 // sq5 sends the learner to MODE 5 3: press the keys exactly as the hint lists them, on the app's own calculator
-{
+if (wanted("sq5")) {
   const { mountCalculator } = await import("./js/calculator.js");
   const box = document.getElementById("stage");
   const lcd = () => { const e = box.querySelector(".lcd-expr"), r = box.querySelector(".lcd-res"); return `${e ? e.textContent : ""}${r ? r.textContent : ""}`.replace(/\s/g, "").replace(/-/g, "−"); };
@@ -1327,13 +1735,13 @@ for (const id of Object.keys(ROUNDS)) {
   box.innerHTML = "";
   wl.push(`${good === all ? "✓" : "✗"} sq5: the hint's own key presses give both values of n on the app's calculator, ${good}/${all}`);
   // a mix of rising and falling series where both can come up
-  for (const id of ["whichSub", "sumN", "countTerms", "sumLast"]) {
-    let up = 0; for (let seed = 1; seed <= 400; seed++) { const s = seriesOf(withSeed(seed * 101 + 7, () => longSkill(questDef("sq5"), id).gen()), () => {}, id === "countTerms" || id === "sumLast"); if (s.d > 0) up++; }
-    if (tick(up > 100 && up < 300, `sq5.${id}: ${up} of 400 series rise`)) wl.push(`✓ sq5.${id}: ${up} of 400 series rise, ${400 - up} fall`);
+  for (const [id, how, def] of ["whichSub", "sumN", "countTerms", "sumLast"].flatMap((id) => [[id, "long", longSkill(questDef("sq5"), id)], [id, "in steps", questDef("sq5").skills.find((x) => x.id === id)]])) {
+    let up = 0; for (let seed = 1; seed <= 400; seed++) { const s = seriesOf(withSeed(seed * 101 + 7, () => def.gen()), () => {}, id === "countTerms" || id === "sumLast"); if (s.d > 0) up++; }
+    if (tick(up > 100 && up < 300, `sq5.${id} ${how}: ${up} of 400 series rise`)) wl.push(`✓ sq5.${id} ${how}: ${up} of 400 series rise, ${400 - up} fall`);
   }
 }
 // sq6: the log keys exactly as the hint lists them, and the last fraction of a sum typed "just like that"
-{
+if (wanted("sq6")) {
   const { mountCalculator } = await import("./js/calculator.js");
   const box = document.getElementById("stage");
   const press = (k) => { const b = box.querySelector(`[data-keyid="${k}"]`); if (!b) throw new Error("no key " + k); b.click(); };
@@ -1377,14 +1785,15 @@ for (const id of Object.keys(ROUNDS)) {
   box.innerHTML = "";
   wl.push(`${good === all ? "✓" : "✗"} sq6: the last fraction, typed as it stands, gives the sum on the app's calculator, ${good}/${all}`);
   // the mix: negative r only where n is known; whole and fraction r both come up
-  for (const id of ["whichSub", "sumN", "countTerms", "sumLast"]) {
+  const stepGen = (id, seed) => withSeed(seed * 101 + 7, () => questDef("sq6").skills.find((x) => x.id === id).gen());
+  for (const [id, how, deal] of ["whichSub", "sumN", "countTerms", "sumLast"].flatMap((id) => [[id, "", gen], [id, " in steps", stepGen]])) {
     const c = { neg: 0, fraction: 0, whole: 0 };
-    for (let seed = 1; seed <= 400; seed++) { const s = geoSeriesOf(gen(id, seed), () => {}, id === "countTerms" || id === "sumLast"); c[s.r < 0 ? "neg" : s.r < 1 ? "fraction" : "whole"]++; }
-    if (tick(c.fraction > 80 && c.whole > 60 && (/Terms|Last/.test(id) ? c.neg === 0 : c.neg > 60), `sq6.${id}: mix ${JSON.stringify(c)}`)) wl.push(`✓ sq6.${id}: of 400 series ${c.whole} whole r, ${c.fraction} fraction, ${c.neg} negative`);
+    for (let seed = 1; seed <= 400; seed++) { const s = geoSeriesOf(deal(id, seed), () => {}, id === "countTerms" || id === "sumLast"); c[s.r < 0 ? "neg" : s.r < 1 ? "fraction" : "whole"]++; }
+    if (tick(c.fraction > 80 && c.whole > 60 && (/Terms|Last/.test(id) ? c.neg === 0 : c.neg > 60), `sq6.${id}${how}: mix ${JSON.stringify(c)}`)) wl.push(`✓ sq6.${id}${how}: of 400 series ${c.whole} whole r, ${c.fraction} fraction, ${c.neg} negative`);
   }
 }
 // sq7: how often each kind comes up; and the last fraction of geoFindA typed "just like that"
-{
+if (wanted("sq7")) {
   const { mountCalculator } = await import("./js/calculator.js");
   const box = document.getElementById("stage"), press = (k) => { const b = box.querySelector(`[data-keyid="${k}"]`); if (!b) throw new Error("no key " + k); b.click(); };
   const value = (t) => { const neg = t.startsWith("−"), [p, q] = t.replace("−", "").split("/"); if (neg) press("neg"); if (q) press("frac"); [...p].forEach((d) => press("d" + d)); if (q) { press("down"); [...q].forEach((d) => press("d" + d)); } };
@@ -1403,21 +1812,25 @@ for (const id of Object.keys(ROUNDS)) {
   }
   box.innerHTML = "";
   wl.push(`${good === all ? "✓" : "✗"} sq7: the last fraction, typed as it stands, gives a on the app's calculator, ${good}/${all}`);
-  const share = (id, test) => { let c = 0; for (let seed = 1; seed <= 400; seed++) if (test(gen(id, seed))) c++; return c; };
+  const stepGen = (id, seed) => withSeed(seed * 101 + 7, () => questDef("sq7").skills.find((x) => x.id === id).gen());
+  for (const [how, deal] of [["", gen], [" (in steps)", stepGen]]) {
+  const share = (id, test) => { let c = 0; for (let seed = 1; seed <= 400; seed++) if (test(deal(id, seed))) c++; return c; };
   const none = () => {};
   for (const [name, c, lo, hi] of [
     ...["findSum", "secondTerm", "bigTerm", "whichTn"].map((id) => [`${id}: the series rises`, share(id, (q) => ruleOf(q, none).d > 0), 120, 300]),
-    ["mixFindD: d is positive", share("mixFindD", (q) => q.expected > 0), 120, 330],
+    ["mixFindD: d is positive", share("mixFindD", (q) => twoFacts(q, none).d > 0), 120, 330],
     ["mixFindTerm: d is positive", share("mixFindTerm", (q) => twoFacts(q, none).d > 0), 120, 330],
-    ["mixFindTerm: the answer is a half", share("mixFindTerm", (q) => q.expected % 1 !== 0), 60, 240],
+    ["mixFindTerm: the answer is a half", share("mixFindTerm", (q) => /,/.test(q.answerLabel)), 60, 240],
     ["geoFindA: r is a fraction", share("geoFindA", (q) => /r = 1\//.test(q.prompt)), 60, 240],
     ["geoFindA: r is negative", share("geoFindA", (q) => /r = −/.test(q.prompt)), 60, 240],
-  ]) if (tick(c >= lo && c <= hi, `sq7 mix, ${name}: ${c} of 400`)) wl.push(`✓ sq7 ${name} in ${c} of 400`);
+    ["secondTerm: S₁ is negative", share("secondTerm", (q) => ruleOf(q, none).a < 0), 25, 120],
+  ]) if (tick(c >= lo && c <= hi, `sq7 mix, ${name}${how}: ${c} of 400`)) wl.push(`✓ sq7 ${name}${how} in ${c} of 400`);
+  }
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 
 /* ---------- rounds: seeded fuzz, re-solve, house rules ---------- */
-const RUNS = 500, SIB = 200, DOM_PER_SKILL = 6;
+const RUNS = 500, SIB = 1000, DOM_PER_SKILL = 6;
 const lines = [];
 let gens = 0, genFails = 0;
 const stage = document.getElementById("stage");
@@ -1432,7 +1845,7 @@ function typeOnKeypad(host, value) {
   sub.click(); return true;
 }
 
-for (const [rid, R] of Object.entries(ROUNDS)) {
+for (const [rid, R] of RUN) {
   const def = questDef(rid);
   const runs = R.runs || RUNS;
   const out = [];
@@ -1505,7 +1918,7 @@ for (const [rid, R] of Object.entries(ROUNDS)) {
       try {
         const q = withSeed(seed * 7919 + 13, () => skill.gen());
         gens++; counts.add(q.steps.length);
-        stepRules(q, R.steps[skill.id](q, issue(seed)), issue(seed));
+        stepRules(q, R.steps[skill.id](q, issue(seed)), issue(seed), (R.maxSteps || {})[skill.id]);
         R.solve[skill.id](lastAsLong(q), issue(seed));
         if (q.concept !== skill.concept) issue(seed)("wrong concept card");
         if (seed <= 20 && JSON.stringify(withSeed(seed * 7919 + 13, () => skill.gen())) !== JSON.stringify(q)) issue(seed)("same seed gave a different question");
@@ -1535,12 +1948,13 @@ document.getElementById("rounds").textContent = `${gens} generations re-solved �
 
 const banner = document.getElementById("banner");
 const ok = passed === total && genFails === 0;
+const mark = PARTIAL && `${PARTIAL}: `;
 banner.className = ok ? "pass" : "fail";
 banner.textContent = ok
-  ? `✓ ALL GOOD: ${passed}/${total} checks passed, ${gens} generations re-solved clean`
-  : `✗ ${total - passed} check(s) failed — ${passed}/${total} checks passed, ${genFails} generation problems`;
-window.__VERIFY__ = { total, passed, gens, genFails, ok, fails };
-console.log(`[verify-seq12] ${passed}/${total}, generations ${gens}, problems ${genFails} — ${ok ? "OK" : "FAIL"}`);
+  ? `✓ ${mark}ALL GOOD: ${passed}/${total} checks passed, ${gens} generations re-solved clean`
+  : `✗ ${mark}${total - passed} check(s) failed — ${passed}/${total} checks passed, ${genFails} generation problems`;
+window.__VERIFY__ = { total, passed, gens, genFails, ok, fails, only: ONLY };
+console.log(`[verify-seq12] ${mark}${passed}/${total}, generations ${gens}, problems ${genFails} — ${ok ? "OK" : "FAIL"}`);
 if (fails.length) console.log("FAILS:\n" + fails.slice(0, 40).join("\n"));
 </script>
 </body>

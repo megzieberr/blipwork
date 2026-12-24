@@ -20,6 +20,11 @@
    One small step per hint, no hint holds the answer (guarded()
    re-rolls the numbers if one would). Every answer is computed.
    Seven questions. English only. Fresh numbers on every call.
+
+   24 Dec 2026 (GR12-STEPS-SPEC.md): question 1 is a normal question, the
+   other six are STEP problems. Each has deal() (the numbers), longX() (the
+   old one-answer question, kept for the exam quizzes) and stepsX(). The
+   steps get bigger, with less help, as the round goes on.
    ============================================================ */
 import { mc } from "./_shared.js";
 import { randInt, pick } from "../ui.js";
@@ -27,7 +32,8 @@ import { calcQ } from "./_patterns.js";
 import { C } from "../patternlib.js";
 import {
   T, P, ord, chain, guarded, MINUS, tailNum,
-  withHints, hintLines, lin, tailVar, undo,
+  withHints, hintLines, lin, tailVar, undo, sameSol, wrongEqs,
+  inSteps, calcPart, tapPart, placePart, pairPart, alonePart, dividePart, simplestPart,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
@@ -108,33 +114,37 @@ function xHints(s) {
 }
 
 /* ---------- 1. which equation do we solve? ---------- */
-/* the solution of c·x = k, kept as a pair so two equations can be compared
-   by VALUE: same solution = same equation (all of them are linear in x) */
-const sameSol = (e, f) => e[0] * f[1] === f[0] * e[1];
+/* the right equation and the wrong ones, each with its [m, k] (m·x = k), so two
+   equations can be compared by VALUE */
+function eqOptions(s) {
+  const { p, q, t } = s;
+  const right = { label: xLines(s).eq, e: [s.m, s.k] };
+  const noBr = {   // forgot the brackets: only the x part gets the minus
+    label: `${t[1]}${tailVar(-p[0])}${tailNum(q[0])} = ${t[2]}${tailVar(-p[1])}${tailNum(q[1])}`,
+    e: [s.m, (q[2] + q[1]) - (q[1] + q[0])],
+  };
+  const jump = {   // T₃ − T₁ used as if it were one difference
+    label: `${t[1]} ${MINUS} (${t[0]}) = ${t[2]} ${MINUS} (${t[0]})`,
+    e: [p[1] - p[2], q[2] - q[1]],
+  };
+  const added = {  // added the terms: T₁ + T₂ = T₃
+    label: `${t[0]}${tailVar(p[1])}${tailNum(q[1])} = ${t[2]}`,
+    e: [p[0] + p[1] - p[2], q[2] - q[0] - q[1]],
+  };
+  const equal = {  // made two terms equal: T₁ = T₂
+    label: `${t[0]} = ${t[1]}`,
+    e: [p[0] - p[1], q[1] - q[0]],
+  };
+  return { right, noBr, jump, added, equal };
+}
 
 function whichEq() {
   return guarded(() => {
     for (;;) {
       const s = randThree();
-      const { p, q, t } = s;
+      const { t } = s;
       const L = xLines(s);
-      const right = { label: L.eq, e: [s.m, s.k] };
-      const noBr = {   // forgot the brackets: only the x part gets the minus
-        label: `${t[1]}${tailVar(-p[0])}${tailNum(q[0])} = ${t[2]}${tailVar(-p[1])}${tailNum(q[1])}`,
-        e: [s.m, (q[2] + q[1]) - (q[1] + q[0])],
-      };
-      const jump = {   // T₃ − T₁ used as if it were one difference
-        label: `${t[1]} ${MINUS} (${t[0]}) = ${t[2]} ${MINUS} (${t[0]})`,
-        e: [p[1] - p[2], q[2] - q[1]],
-      };
-      const added = {  // added the terms: T₁ + T₂ = T₃
-        label: `${t[0]}${tailVar(p[1])}${tailNum(q[1])} = ${t[2]}`,
-        e: [p[0] + p[1] - p[2], q[2] - q[0] - q[1]],
-      };
-      const equal = {  // made two terms equal: T₁ = T₂
-        label: `${t[0]} = ${t[1]}`,
-        e: [p[0] - p[1], q[1] - q[0]],
-      };
+      const { right, noBr, jump, added, equal } = eqOptions(s);
       const keep = [right];
       for (const o of [noBr, jump, added, equal]) {
         if (keep.length === 4 || o.e[0] === 0 || keep.some((k) => sameSol(k.e, o.e))) continue;
@@ -161,45 +171,95 @@ function whichEq() {
   });
 }
 
+/* ---------- the steps to x ---------- */
+const eqPart = (s) => {
+  const L = xLines(s), { right, noBr, jump, added, equal } = eqOptions(s);
+  return tapPart("Which equation do we solve to find x?", right.label, wrongEqs(right.e, [noBr, jump, added, equal]), [
+    hintLines("In an arithmetic sequence the difference stays the same. So the first difference is equal to the second difference:", L.idea),
+    hintLines("See which term is which:", ...L.names),
+    "Put the terms into the equation. You subtract the WHOLE term, so put a bracket around it.",
+  ]);
+};
+/* wrong lines: only the first sign in a bracket changed (both brackets, one of
+   them), or only the last sign changed */
+const openPart = (s) => {
+  const { p, q, t } = s;
+  const side = (i, sp, sq) => `${t[i + 1]}${tailVar(sp * p[i])}${tailNum(sq * q[i])}`;
+  // [sign of x, sign of the number] of the first and of the second bracket
+  const eq = ([a, b], [c, d]) => ({ label: `${side(0, a, b)} = ${side(1, c, d)}`,
+    e: [(p[1] + a * p[0]) - (p[2] + c * p[1]), (q[2] + d * q[1]) - (q[1] + b * q[0])] });
+  const ok = [-1, -1], half = [-1, 1], last = [1, -1];
+  return tapPart("Remove the brackets. Which line is right?", xLines(s).open,
+    wrongEqs([s.m, s.k], [eq(half, half), eq(half, ok), eq(ok, half), eq(last, last)]), [
+      "The first term on each side is not in a bracket, so it stays as it is.",
+      "The minus changes the sign of everything inside the bracket.",
+      hintLines("So look at every sign inside the brackets:", "+ becomes −", "− becomes +"),
+    ]);
+};
+/* from: "open" = the brackets are already gone; "eq" = remove them here too.
+   Wrong lines: the x terms added, the brackets forgotten, the sign of a number lost */
+const tidyPart = (s, from = "open") => {
+  const { p, q, u, v, w, z } = s;
+  const eq = (a, b, c, d) => ({ label: `${lin(a, b)} = ${lin(c, d)}`, e: [a - c, d - b] });
+  const added = eq(p[1] + p[0], v, p[2] + p[1], z), noBr = eq(u, q[1] + q[0], w, q[2] + q[1]);
+  const slips = [eq(u, -v, w, z), eq(u, v, w, -z), eq(u, -v, w, -z)];
+  const like = (i) => [`${lin(p[i + 1], 0)}${tailVar(-p[i])}`, `${C(q[i + 1])}${tailNum(-q[i])}`];
+  return tapPart(from === "open" ? "Add the like terms on each side. Which line is right?" : "Remove the brackets and add the like terms. Which line is right?",
+    xLines(s).tidy, wrongEqs([s.m, s.k], [from === "open" ? added : noBr, ...slips]), [
+      ...(from === "open" ? [] : [hintLines("Remove the brackets. The minus changes the sign of everything inside the bracket:", xLines(s).open)]),
+      "Add x terms to x terms, and plain numbers to plain numbers.",
+      hintLines("Start with the left side. Work out:", ...like(0)),
+      hintLines("Now the right side. Work out:", ...like(1)),
+    ]);
+};
+
 /* ---------- 2. find x ---------- */
-function findX() {
-  return guarded(() => {
-    const s = randThree();
-    const q = calcQ(CON_X,
-      `The first three terms of an arithmetic sequence are:<br><b>${seqLine(s)}</b><br>Find the value of x.`,
-      s.x,
-      { dp: 0, allowNeg: true, answerLabel: `x = ${C(s.x)}`,
-        solution: [
-          ...xSteps(s),
-          { s: `Check: the terms are ${s.vals.map(C).join(" ; ")}`, r: `put x = ${C(s.x)} into each term: the difference is ${C(s.d)} both times` },
-        ] });
-    return withHints(q, [...xHints(s), `Now divide both sides by ${C(s.m)} to find x.`]);
-  });
+const dealThree = () => ({ s: randThree() });
+function longX({ s }) {
+  const q = calcQ(CON_X,
+    `The first three terms of an arithmetic sequence are:<br><b>${seqLine(s)}</b><br>Find the value of x.`,
+    s.x,
+    { dp: 0, allowNeg: true, answerLabel: `x = ${C(s.x)}`,
+      solution: [
+        ...xSteps(s),
+        { s: `Check: the terms are ${s.vals.map(C).join(" ; ")}`, r: `put x = ${C(s.x)} into each term: the difference is ${C(s.d)} both times` },
+      ] });
+  return withHints(q, [...xHints(s), `Now divide both sides by ${C(s.m)} to find x.`]);
 }
 
+const stepsX = (g) => inSteps(longX(g), [
+  eqPart(g.s), openPart(g.s), tidyPart(g.s), alonePart(g.s), dividePart("x", g.s.m, g.s.k, g.s.x),
+]);
+
 /* ---------- 3. find x, then the third term ---------- */
-function findXThenTerm() {
-  return guarded(() => {
-    const s = randThree();
-    const put = `T₃ = ${s.p[2] === 1 ? C(s.x) : `${s.p[2]}(${C(s.x)})`}${tailNum(s.q[2])}`;
-    const q = calcQ(CON_X,
-      `The first three terms of an arithmetic sequence are:<br><b>${seqLine(s)}</b><br>Find x. Then use it to find the third term.<br>Type the value of T₃.`,
-      s.vals[2],
-      { dp: 0, allowNeg: true, answerLabel: `T₃ = ${C(s.vals[2])}`,
-        solution: [
-          ...xSteps(s),
-          { s: put, r: "put x into the third term" },
-          { s: `T₃ = ${C(s.vals[2])}` },
-          { s: `Check: the terms are ${s.vals.map(C).join(" ; ")}`, r: `the difference is ${C(s.d)} both times` },
-        ] });
-    return withHints(q, [
-      ...xHints(s),
-      hintLines(`Divide both sides by ${C(s.m)}:`, `x = ${C(s.x)}`),
-      hintLines("You have x, but the question asks for the third term. Go back to it:", `T₃ = ${s.t[2]}`),
-      hintLines(`Put ${C(s.x)} in the place of x, then work it out:`, put),
-    ]);
-  });
+const putX = (s) => `T₃ = ${s.p[2] === 1 ? C(s.x) : `${s.p[2]}(${C(s.x)})`}${tailNum(s.q[2])}`;
+const thirdHints = (s) => [
+  hintLines("You have x, but the question asks for the third term. Go back to it:", `T₃ = ${s.t[2]}`),
+  hintLines(`Put ${C(s.x)} in the place of x, then work it out:`, putX(s)),
+];
+function longXTerm({ s }) {
+  const q = calcQ(CON_X,
+    `The first three terms of an arithmetic sequence are:<br><b>${seqLine(s)}</b><br>Find x. Then use it to find the third term.<br>Type the value of T₃.`,
+    s.vals[2],
+    { dp: 0, allowNeg: true, answerLabel: `T₃ = ${C(s.vals[2])}`,
+      solution: [
+        ...xSteps(s),
+        { s: putX(s), r: "put x into the third term" },
+        { s: `T₃ = ${C(s.vals[2])}` },
+        { s: `Check: the terms are ${s.vals.map(C).join(" ; ")}`, r: `the difference is ${C(s.d)} both times` },
+      ] });
+  return withHints(q, [
+    ...xHints(s),
+    hintLines(`Divide both sides by ${C(s.m)}:`, `x = ${C(s.x)}`),
+    ...thirdHints(s),
+  ]);
 }
+
+/* bigger steps than in question 2: the brackets and the like terms in one step */
+const stepsXTerm = (g) => inSteps(longXTerm(g), [
+  eqPart(g.s), tidyPart(g.s, "eq"), alonePart(g.s), dividePart("x", g.s.m, g.s.k, g.s.x),
+  calcPart("What is T₃?", "T₃", g.s.vals[2], thirdHints(g.s)),
+]);
 
 /* ============================================================
    B. Two terms given
@@ -208,39 +268,55 @@ function findXThenTerm() {
 const termEq = (k, V) => `a + ${k - 1}d = ${C(V)}`;
 
 /* ---------- 4. one term given: which equation in a and d? ---------- */
-function termToEq() {
-  return guarded(() => {
-    const k = randInt(5, 24);
-    let V;
-    do V = pick([-9, -7, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]) * (k - 1) + nz(-12, 20); while (Math.abs(V) < 3 || V === k);
-    const correct = termEq(k, V);
-    // decoys (each a different line in a and d): n instead of n − 1; a and d
-    // swapped; the place and the value swapped (or one d too many the other
-    // way when the value is negative and cannot be a place)
-    const wrongs = [
-      `a + ${k}d = ${C(V)}`,
-      `${k - 1}a + d = ${C(V)}`,
-      V > 0 ? `a + ${V - 1}d = ${k}` : `a + ${k - 2}d = ${C(V)}`,
-    ];
-    const q = mc(CON_TWO,
-      `In an arithmetic sequence:<br><b>${T(k)} = ${C(V)}</b><br>Which equation in a and d does this give?`,
-      correct, wrongs,
-      { answerLabel: correct,
-        solution: [
-          { s: "Tₙ = a + (n − 1)d", r: "write down the formula" },
-          { s: `${T(k)} = a + (${k} − 1)d`, r: `the ${ord(k)} term, so n = ${k}` },
-          { s: `${T(k)} = a + ${k - 1}d`, r: "work out the bracket" },
-          { s: correct, r: `the value of ${T(k)} is ${C(V)}` },
-        ] });
-    return withHints(q, [
-      hintLines("Write down the formula:", "Tₙ = a + (n − 1)d"),
-      hintLines("Look at how the terms grow. Compare the number of the term with the number of d's:", "T₁ = a", "T₂ = a + d", "T₃ = a + 2d", "T₄ = a + 3d"),
-      hintLines("The small number tells you which term it is:", `n = ${k}`),
-      hintLines("The number after the equals sign is the value of that term:", `Tₙ = ${C(V)}`),
-      "Put both into the formula. Work out the bracket (n − 1) first. It tells you how many d's there are.",
-    ]);
-  });
+function dealTermEq() {
+  const k = randInt(5, 24);
+  let V;
+  do V = pick([-9, -7, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]) * (k - 1) + nz(-12, 20); while (Math.abs(V) < 3 || V === k);
+  return { k, V };
 }
+// decoys (each a different line in a and d): n instead of n − 1; a and d
+// swapped; the place and the value swapped (or one d too many the other
+// way when the value is negative and cannot be a place)
+const wrongTermEqs = ({ k, V }) => [
+  `a + ${k}d = ${C(V)}`,
+  `${k - 1}a + d = ${C(V)}`,
+  V > 0 ? `a + ${V - 1}d = ${k}` : `a + ${k - 2}d = ${C(V)}`,
+];
+const FORMULA = "Tₙ = a + (n − 1)d";
+const GROW = hintLines("Look at how the terms grow. Compare the number of the term with the number of d's:", "T₁ = a", "T₂ = a + d", "T₃ = a + 2d", "T₄ = a + 3d");
+const valueHint = (V) => hintLines("The number after the equals sign is the value of that term:", `Tₙ = ${C(V)}`);
+function longTermEq({ k, V }) {
+  const correct = termEq(k, V);
+  const q = mc(CON_TWO,
+    `In an arithmetic sequence:<br><b>${T(k)} = ${C(V)}</b><br>Which equation in a and d does this give?`,
+    correct, wrongTermEqs({ k, V }),
+    { answerLabel: correct,
+      solution: [
+        { s: "Tₙ = a + (n − 1)d", r: "write down the formula" },
+        { s: `${T(k)} = a + (${k} − 1)d`, r: `the ${ord(k)} term, so n = ${k}` },
+        { s: `${T(k)} = a + ${k - 1}d`, r: "work out the bracket" },
+        { s: correct, r: `the value of ${T(k)} is ${C(V)}` },
+      ] });
+  return withHints(q, [
+    hintLines("Write down the formula:", "Tₙ = a + (n − 1)d"),
+    GROW,
+    hintLines("The small number tells you which term it is:", `n = ${k}`),
+    valueHint(V),
+    "Put both into the formula. Work out the bracket (n − 1) first. It tells you how many d's there are.",
+  ]);
+}
+
+const stepsTermEq = (g) => inSteps(longTermEq(g), [
+  placePart(g.k, FORMULA),
+  calcPart(`How many d's do we add to a to get ${T(g.k)}?`, "number of d's", g.k - 1, [
+    GROW,
+    `Put ${g.k} in the place of n. Work out the bracket (n − 1) first. It tells you how many d's there are.`,
+  ], { allowNeg: false }),
+  tapPart("Now put it all together. Which equation is right?", termEq(g.k, g.V), wrongTermEqs(g), [
+    valueHint(g.V),
+    "Start with a. Then add the number of d's. Make it equal to the value of the term.",
+  ]),
+]);
 
 /* Two terms of a real arithmetic sequence, the earlier one first. */
 function randTwo() {
@@ -312,71 +388,172 @@ function aSteps(s) {
   ];
 }
 
+/* ---------- the steps from two terms ---------- */
+/* wrong pairs: n in the place of n − 1, a and d swapped, the two values swapped */
+const twoEqsPart = (s) => {
+  const { k1, k2, V1, V2 } = s;
+  const two = (f) => [`(1)  ${f(k1, V1)}`, `(2)  ${f(k2, V2)}`];
+  return pairPart("Write both terms with the formula. Which two equations are right?", two(termEq), [
+    two((k, V) => `a + ${k}d = ${C(V)}`),
+    two((k, V) => `${k - 1}a + d = ${C(V)}`),
+    two((k, V) => termEq(k, V === V1 ? V2 : V1)),
+  ], [
+    hintLines("Write down the formula:", FORMULA),
+    `Use the formula for both terms. First n = ${k1}, then n = ${k2}.`,
+    "Work out the bracket (n − 1) first. It tells you how many d's there are.",
+    "The number after the equals sign is the value of that term.",
+  ]);
+};
+const WHY_A = "There are two unknowns, a and d. We can only solve for one at a time. So first we get rid of a.";
+/* wrong lines: no bracket, added (true, but a is still there), the values the wrong way round */
+const minusPart = (s) => {
+  const { k1, k2, V1, V2 } = s, top = `a + ${k2 - 1}d`, low = `a + ${k1 - 1}d`;
+  return tapPart("Now we get rid of a. Which line does that in the right way?", twoLines(s).minus, [
+    `${top} ${MINUS} ${low} = ${C(V2)} ${MINUS} ${P(V1)}`,
+    `${top} + (${low}) = ${C(V2)} + ${P(V1)}`,
+    `${top} ${MINUS} (${low}) = ${C(V1)} ${MINUS} ${P(V2)}`,
+  ], [
+    WHY_A,
+    "Both equations have one a. So if we subtract equation (1) from equation (2), a disappears.",
+    "Put a bracket around the whole left side of equation (1).",
+  ]);
+};
+/* wrong lines: only the first sign changed, only the last sign changed, no sign changed */
+const removePart = (s) => {
+  const { k1, k2, V1, V2 } = s, n1 = k1 - 1;
+  const line = (x, y) => `a + ${k2 - 1}d ${x} a ${y} ${n1}d = ${C(V2)}${tailNum(-V1)}`;
+  return tapPart("Remove the bracket. Which line is right?", twoLines(s).open,
+    [line(MINUS, "+"), line("+", MINUS), line("+", "+")], [
+      "The first two pieces are not in the bracket, so they stay as they are.",
+      "The minus changes the sign of everything inside the bracket.",
+    ]);
+};
+/* gap·d = number. from: "open" = the bracket is already gone; "minus" = remove it
+   here too; "eqs" = the whole way from the two equations.
+   Wrong lines: a did not cancel, the d's added, the values added */
+const leftPart = (s, from = "open") => {
+  const L = twoLines(s), { k1, k2, V1, V2, gap } = s, D = C(V2 - V1);
+  return tapPart({
+    open: "Add the like terms on each side. Which line is right?",
+    minus: "Remove the bracket and add the like terms. Which line is right?",
+    eqs: "First we get rid of a. Which line is left?",
+  }[from], L.left, [
+    `2a + ${gap}d = ${D}`,
+    `${k1 + k2 - 2}d = ${D}`,
+    ...(V1 === 0 ? [] : [`${gap}d = ${C(V1 + V2)}`]),
+    `a + ${gap}d = ${D}`,
+  ], [
+    ...(from === "eqs" ? [WHY_A, hintLines("Both equations have one a. So if we subtract equation (1) from equation (2), a disappears. Put a bracket around the whole left side of equation (1):", L.minus)] : []),
+    ...(from === "open" ? [] : [hintLines("Remove the bracket. The minus changes the sign of everything inside the bracket:", L.open)]),
+    `As we see above, we got a ${MINUS} a, which gives 0 (it cancels). So only d is left.`,
+    ...(from === "eqs" ? [] : [hintLines("Now work out each side:", `${k2 - 1}d ${MINUS} ${k1 - 1}d`, `${C(V2)}${tailNum(-V1)}`)]),
+  ]);
+};
+const dStep = (s) => dividePart("d", s.gap, s.V2 - s.V1, s.d);
+/* wrong lines: d put in the place of a, the sign of d lost, the d's of equation (1) */
+const putDPart = (s) => {
+  const { k1, k2, V2, d } = s;
+  return tapPart("Now we need a. Put d into equation (2). Which line is right?", twoLines(s).put, [
+    `${C(d)} + ${k2 - 1}d = ${C(V2)}`,
+    `a + ${k2 - 1}(${C(-d)}) = ${C(V2)}`,
+    `a + ${k1 - 1}(${C(d)}) = ${C(V2)}`,
+  ], [
+    `Put ${C(d)} in the place of d in equation (2). The a stays, because we still want to find it.`,
+    `${k2 - 1}d means ${k2 - 1} times d. So put the value of d in a bracket.`,
+  ]);
+};
+const aStep = (s, from = "put") => {
+  const L = twoLines(s);
+  return calcPart("What is a?", "a", s.a, [
+    ...(from === "put" ? [] : [hintLines(`Now we need a. Put ${C(s.d)} in the place of d in equation (2):`, L.put)]),
+    hintLines("Multiply:", L.mult),
+    `We want a alone. So ${undo((s.k2 - 1) * s.d)}.`,
+  ]);
+};
+
 /* ---------- 5. find d ---------- */
-function twoFindD() {
-  return guarded(() => {
-    const s = randTwo();
-    const q = calcQ(CON_TWO,
-      `${givenText(s)}<br>Find the constant difference, d.`,
-      s.d,
-      { dp: 0, allowNeg: true, answerLabel: `d = ${C(s.d)}`, solution: dSteps(s) });
-    return withHints(q, [...dHints(s), `Now divide both sides by ${s.gap} to find d.`]);
-  });
+const dealTwo = () => ({ s: randTwo() });
+function longTwoD({ s }) {
+  const q = calcQ(CON_TWO,
+    `${givenText(s)}<br>Find the constant difference, d.`,
+    s.d,
+    { dp: 0, allowNeg: true, answerLabel: `d = ${C(s.d)}`, solution: dSteps(s) });
+  return withHints(q, [...dHints(s), `Now divide both sides by ${s.gap} to find d.`]);
 }
+
+const stepsTwoD = ({ s }) => inSteps(longTwoD({ s }), [
+  twoEqsPart(s), minusPart(s), removePart(s), leftPart(s), dStep(s),
+]);
 
 /* ---------- 6. find a (d first) ---------- */
-function twoFindA() {
-  return guarded(() => {
-    const s = randTwo();
-    const q = calcQ(CON_TWO,
-      `${givenText(s)}<br>Find the first term, a.`,
-      s.a,
-      { dp: 0, allowNeg: true, answerLabel: `a = ${C(s.a)}`, solution: [...dSteps(s), ...aSteps(s)] });
-    return withHints(q, [...dHints(s), ...aHints(s), `Now ${undo((s.k2 - 1) * s.d)} to find a.`]);
-  });
+function longTwoA({ s }) {
+  const q = calcQ(CON_TWO,
+    `${givenText(s)}<br>Find the first term, a.`,
+    s.a,
+    { dp: 0, allowNeg: true, answerLabel: `a = ${C(s.a)}`, solution: [...dSteps(s), ...aSteps(s)] });
+  return withHints(q, [...dHints(s), ...aHints(s), `Now ${undo((s.k2 - 1) * s.d)} to find a.`]);
 }
 
+const stepsTwoA = ({ s }) => inSteps(longTwoA({ s }), [
+  twoEqsPart(s), minusPart(s), leftPart(s, "minus"), dStep(s), putDPart(s), aStep(s),
+]);
+
 /* ---------- 7. find another term ---------- */
-function twoFindTerm() {
-  return guarded(() => {
-    const s = randTwo();
-    const L = twoLines(s);
-    const ch = chain(s);
-    const k = randInt(20, 60);
-    const ans = s.Tn(k);
-    const steps = [
-      ...dSteps(s), ...aSteps(s),
-      { s: ch.subst, r: "put a and d into the formula" },
-      { s: ch.expanded, r: "multiply out the bracket" },
-      { s: ch.simple, r: "simplest form first" },
-      { s: `${T(k)} = ${C(s.d)}(${k})${tailNum(s.c)}`, r: `the ${ord(k)} term, so n = ${k}` },
-    ];
-    if (s.c !== 0) steps.push({ s: `${T(k)} = ${C(s.d * k)}${tailNum(s.c)}`, r: "multiply first" });
-    steps.push({ s: `${T(k)} = ${C(ans)}` });
-    const q = calcQ(CON_TWO,
-      `${givenText(s)}<br>Find the ${ord(k)} term, ${T(k)}.`,
-      ans,
-      { dp: 0, allowNeg: true, answerLabel: `${T(k)} = ${C(ans)}`, solution: steps });
-    return withHints(q, [
-      ...dHints(s), ...aHints(s),
-      hintLines(`We want a alone. So ${undo((s.k2 - 1) * s.d)}:`, L.aIs),
-      hintLines("Now you have a and d. Put them into the formula:", ch.subst),
-      hintLines("Multiply out the bracket:", ch.expanded),
-      hintLines("Add the plain numbers to get the simplest form:", ch.simple),
-      `You want the ${ord(k)} term, so n = ${k}. Put ${k} in the place of n.`,
-    ]);
-  });
+const dealTwoTerm = () => ({ s: randTwo(), k: randInt(20, 60) });
+const termSub = ({ s, k }) => `${T(k)} = ${C(s.d)}(${k})${tailNum(s.c)}`;
+const termHint = (k) => `You want the ${ord(k)} term, so n = ${k}. Put ${k} in the place of n.`;
+function longTwoTerm({ s, k }) {
+  const L = twoLines(s);
+  const ch = chain(s);
+  const ans = s.Tn(k);
+  const steps = [
+    ...dSteps(s), ...aSteps(s),
+    { s: ch.subst, r: "put a and d into the formula" },
+    { s: ch.expanded, r: "multiply out the bracket" },
+    { s: ch.simple, r: "simplest form first" },
+    { s: termSub({ s, k }), r: `the ${ord(k)} term, so n = ${k}` },
+  ];
+  if (s.c !== 0) steps.push({ s: `${T(k)} = ${C(s.d * k)}${tailNum(s.c)}`, r: "multiply first" });
+  steps.push({ s: `${T(k)} = ${C(ans)}` });
+  const q = calcQ(CON_TWO,
+    `${givenText(s)}<br>Find the ${ord(k)} term, ${T(k)}.`,
+    ans,
+    { dp: 0, allowNeg: true, answerLabel: `${T(k)} = ${C(ans)}`, solution: steps });
+  return withHints(q, [
+    ...dHints(s), ...aHints(s),
+    hintLines(`We want a alone. So ${undo((s.k2 - 1) * s.d)}:`, L.aIs),
+    hintLines("Now you have a and d. Put them into the formula:", ch.subst),
+    hintLines("Multiply out the bracket:", ch.expanded),
+    hintLines("Add the plain numbers to get the simplest form:", ch.simple),
+    termHint(k),
+  ]);
 }
+
+/* the biggest steps of the round: the elimination is known by now */
+const stepsTwoTerm = ({ s, k }) => inSteps(longTwoTerm({ s, k }), [
+  twoEqsPart(s), leftPart(s, "eqs"), dStep(s), aStep(s, "eqs"), simplestPart(s, "formula"),
+  calcPart(`What is ${T(k)}?`, T(k), s.Tn(k), [
+    termHint(k),
+    ...(s.c === 0 ? [] : [hintLines(`Multiply first. Then ${s.c < 0 ? "subtract" : "add"} the plain number:`, termSub({ s, k }))]),
+  ]),
+]);
+
+/* [id, concept, deal, long question, step problem] */
+const PROBLEMS = [
+  ["findX", CON_X, dealThree, longX, stepsX],
+  ["findXThenTerm", CON_X, dealThree, longXTerm, stepsXTerm],
+  ["termToEq", CON_TWO, dealTermEq, longTermEq, stepsTermEq],
+  ["twoFindD", CON_TWO, dealTwo, longTwoD, stepsTwoD],
+  ["twoFindA", CON_TWO, dealTwo, longTwoA, stepsTwoA],
+  ["twoFindTerm", CON_TWO, dealTwoTerm, longTwoTerm, stepsTwoTerm],
+];
 
 export const questSq2 = {
   id: "sq2",
   skills: [
     { id: "whichEq", concept: CON_X, gen: whichEq },
-    { id: "findX", concept: CON_X, gen: findX },
-    { id: "findXThenTerm", concept: CON_X, gen: findXThenTerm },
-    { id: "termToEq", concept: CON_TWO, gen: termToEq },
-    { id: "twoFindD", concept: CON_TWO, gen: twoFindD },
-    { id: "twoFindA", concept: CON_TWO, gen: twoFindA },
-    { id: "twoFindTerm", concept: CON_TWO, gen: twoFindTerm },
+    ...PROBLEMS.map(([id, concept, deal, , steps]) => ({ id, concept, gen: () => guarded(() => steps(deal())) })),
   ],
+  /* the one-answer versions, for the exam quizzes. Nothing shows them yet. */
+  longSkills: PROBLEMS.map(([id, concept, deal, long]) => ({ id, concept, gen: () => guarded(() => long(deal())) })),
 };
