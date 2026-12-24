@@ -25,7 +25,7 @@
    numbers), so 0,1 + 0,2 can never show as 0,30000000000000004.
    ============================================================ */
 import { C } from "../patternlib.js";
-import { randInt, pick } from "../ui.js";
+import { randInt, pick, shuffled } from "../ui.js";
 
 export const MINUS = "−";
 const SUBS = "₀₁₂₃₄₅₆₇₈₉";
@@ -123,6 +123,7 @@ export function containsToken(text, token) {
   return false;
 }
 export function hintsLeak(q) {
+  if (q.type === "steps") return stepsLeak(q);
   const ans = q.type === "calc" ? C(q.expected) : (q.options || []).find((o) => o.correct)?.label;
   if (ans == null) return false;
   return (q.hints || []).some((h) => containsToken(h, ans));
@@ -135,6 +136,56 @@ export function guarded(build, tries = 80) {
   return q;
 }
 
+/* ============================================================
+   STEP PROBLEMS (24 Dec 2026, with round sq1)
+   ------------------------------------------------------------
+   A long question (more than 4 hints) is dealt as ONE problem made of 2 to 5
+   small steps, each with its own answer and its own 1 to 4 hints. In a round:
+
+     const deal = () => ({ …the numbers… });              // the maths, once
+     const longX = (g) => withHints(calcQ(…), […]);       // the old one-answer question
+     const stepsX = (g) => inSteps(longX(g), [aPart(g.s), dPart(g.s), …]);
+     skills:     { id, concept, gen: () => guarded(() => stepsX(deal())) }
+     longSkills: { id, concept, gen: () => guarded(() => longX(deal())) }
+
+   calcPart / tapPart make one step, inSteps() puts them together and keeps
+   the prompt, the answer line and the worked solution of the long question.
+   guarded() re-deals when a step gives an answer away (stepsLeak below).
+   ============================================================ */
+/* a keypad step. name = the letter it finds: the folded line then reads
+   "d = 1,5". dp 2 on purpose: a near miss like 4,6 for 5 is not rounded up
+   to a right answer. */
+export const calcPart = (ask, name, value, hints, { allowNeg = true } = {}) =>
+  ({ kind: "calc", ask, expected: value, dp: 2, allowNeg, took: `${name} = ${C(value)}`, hints });
+/* a tap step: the right line and up to 3 wrong ones. Two options with the same
+   text become one, but two that are EQUAL IN VALUE do not: filter those first. */
+export function tapPart(ask, correct, wrongs, hints) {
+  const wrong = [...new Set(wrongs)].filter((w) => w !== correct).slice(0, 3);
+  return { kind: "mc", ask, options: shuffled([{ label: correct, correct: true }, ...wrong.map((label) => ({ label, correct: false }))]), hints };
+}
+export function inSteps(long, parts) {
+  const steps = parts.map((p, i) => ({ ...p, hint: p.hints[0],
+    prompt: `<span class="muted small">Step ${i + 1} of ${parts.length}</span><br>${p.ask}` }));
+  return { type: "steps", concept: long.concept, prompt: long.prompt, steps, collapseSteps: true,
+    hint: parts[0].hints[0], answerLabel: long.answerLabel, solution: long.solution };
+}
+/* what a step's answer looks like in a text. A rule "Tₙ = 3n + 1" is also given
+   away by "3n + 1" on its own. */
+const answerTokens = (st) => {
+  if (st.kind === "calc") return [C(st.expected)];
+  const lab = st.options.find((o) => o.correct).label;
+  const rhs = plainMath(lab).startsWith("Tₙ = ") ? lab.slice(lab.indexOf("=") + 2) : "";
+  return / [+−] /.test(plainMath(rhs)) ? [lab, rhs] : [lab];
+};
+/* the 1 in "(n − 1)" belongs to the formula, it is not a number the learner is asked for */
+const noFormulaOne = (t) => plainMath(t).replace(/(^|[^\d,])n − 1(?![\d,])/g, "$1n − ◦");
+/* Does a step's question or hint show the answer of that step, or of a later
+   one? Results of EARLIER steps are allowed: the learner found them. */
+export function stepsLeak(q) {
+  return q.steps.some((st, i) => [st.ask, ...st.hints].map(noFormulaOne)
+    .some((text) => q.steps.slice(i).some((later) => answerTokens(later).some((t) => containsToken(text, t)))));
+}
+
 /* ---------- hints (moved here from sq1 with round sq2, 22 Dec 2026) ---------- */
 /* q.hints: the step list; q.hint keeps the first step as a plain string
    for any older tool that reads q.hint */
@@ -145,6 +196,61 @@ export const withHints = (q, hints) => Object.assign(q, { hints, hint: hints[0] 
    sentence "d = 6,25 − 4,75 = 1,5." the decimal comma read as a pause or a
    list. The comma itself stays (house rule, and it is the keypad key). */
 export const hintLines = (say, ...maths) => [say, ...maths].join("<br>");
+
+/* ---------- the steps of an arithmetic general term (24 Dec 2026) ----------
+   s = randAS() or makeAS(). The hints are the play-tested sentences. */
+export const aPart = (s) => calcPart("What is a?", "a", s.a, [
+  hintLines("Write down the formula:", chain(s).formula),
+  "a is the first term of the sequence.",
+]);
+/* also the hint list of sq1's constDiff */
+export const dHints = (s) => {
+  const [t1, t2] = s.terms;
+  return [
+    "In an arithmetic sequence you add the same number every time. That number is d.",
+    "To find d, take a term and subtract the term just before it.",
+    "Use the first two terms: d = T₂ − T₁.",
+    hintLines("Put in the two terms, then work it out:", `T₂ = ${C(t2)}`, `T₁ = ${C(t1)}`, `d = ${C(t2)} − ${P(t1)}`),
+  ];
+};
+export const dPart = (s) => calcPart("What is d?", "d", s.d, dHints(s));
+/* wrong lines: a and d swapped, n in the place of n − 1, d with its sign lost */
+export const substPart = (s) => {
+  const line = (a, d, br = "(n − 1)") => `Tₙ = ${C(a)} + ${br}(${C(d)})`;
+  return tapPart("Substitute a and d into the formula. Which line is right?", line(s.a, s.d),
+    [line(s.d, s.a), line(s.a, s.d, "(n)"), line(s.a, -s.d)], [
+      hintLines("Write down the formula:", chain(s).formula),
+      hintLines("Put your values in the place of a and d. d goes in a bracket:", `a = ${C(s.a)}`, `d = ${C(s.d)}`),
+    ]);
+};
+/* wrong lines: the sign of the last number lost, the −1 not multiplied, the −1 forgotten */
+export const bracketPart = (s) => {
+  const start = `Tₙ = ${C(s.a)}${s.d < 0 ? ` ${MINUS} ` : " + "}${nTerm(Math.abs(s.d))}`;
+  return tapPart("Multiply out the bracket. Which line is right?", chain(s).expanded,
+    [start + tailNum(s.d), start + tailNum(-1), start], [
+      "The first number is not in the bracket, so it stays as it is.",
+      hintLines("Multiply every piece in the first bracket by d:", `n · ${P(s.d)}`, `${MINUS}1 · ${P(s.d)}`),
+      s.d < 0 ? "Look at the signs. A minus times a minus gives a plus." : "Look at the signs. A minus times a plus gives a minus.",
+    ]);
+};
+/* The simplest form. from: "bracket" = the line above it is already multiplied
+   out; "subst" = multiply out here too; "formula" = the whole way from the
+   formula. Wrong options, by value: the sign of the last number lost, the
+   −1 forgotten, unlike terms added, the subtraction done the wrong way round. */
+export const simplestPart = (s, from = "bracket") => {
+  const ch = chain(s), seen = new Set([`${s.d}|${s.c}`]), wrongs = [];
+  const slip = [s.d, tidy(s.a + s.d)], forgot = [s.d, s.a], unlike = [tidy(s.a + s.d), -s.d], turned = [s.d, -s.c];
+  for (const [d, c] of from === "bracket" ? [slip, turned, unlike, forgot] : [forgot, slip, unlike, turned]) {
+    if (d === 0 || seen.has(`${d}|${c}`)) continue;
+    seen.add(`${d}|${c}`); wrongs.push(`Tₙ = ${simplest(d, c)}`);
+  }
+  return tapPart("What is Tₙ in its simplest form?", ch.simple, wrongs, [
+    ...(from === "formula" ? [hintLines("Write down the formula:", ch.formula), hintLines("Substitute a and d:", ch.subst)] : []),
+    ...(from === "bracket" ? [] : [hintLines("Multiply out the bracket:", ch.expanded)]),
+    "Now add the plain numbers together. Keep the n term in front.",
+    ...(from === "bracket" ? [hintLines("The plain numbers are the ones without an n. Work out:", `${C(s.a)}${tailNum(-s.d)}`)] : []),
+  ]);
+};
 
 /* ---------- a term in x (round sq2) ----------
    lin(3, -1) → "3x − 1", lin(1, 2) → "x + 2", lin(-2, 0) → "−2x" */

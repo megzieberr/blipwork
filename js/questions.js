@@ -81,6 +81,23 @@
                      CSS (.q-steps.collapse > .q-step.collapsed), never
                      removed: shoot_round.py and the harnesses read the DOM.
                      The line is a record, never a verdict.
+
+   Grade 12 step problems (24 Dec 2026) add two STEP-level keys, both opt-in;
+   a steps question where no step has `hints` behaves exactly as before:
+     step.hints    — [html, …], 1 to 4 small hints for THIS step. The one
+                     Hint button under the question then always serves the
+                     step on screen: one hint per tap, in the step's own hint
+                     box, and the count starts over at every new step. Opening
+                     a hint is never a miss. A miss opens the next unopened
+                     hint; when all are open it says so, calmly. A step without
+                     `hints` in such a question uses its `hint` as a list of
+                     one. (Not for kind "sketchfill", which writes its own
+                     hint per side.)
+                     The full question also stays at the top of the screen
+                     (css .q-stay), and each new step is scrolled into view
+                     whole, Submit key included.
+     step.took     — what the folded line shows as the answer of a calc step
+                     ("d = 1,5"), instead of the bare number at step.dp places.
    ============================================================ */
 import { el, clear, xbarHtml, fracHtml, formulaHtml } from "./ui.js";
 
@@ -142,6 +159,51 @@ function renderSpec(spec) {
          renderGraph(spec);
 }
 
+/* A growing list of small hints inside one hint box, one per open(). Shared by
+   q.hints (the whole question) and step.hints (one step): same numbering, same
+   button text. open() returns the new line, or null when all are showing. */
+function hintStepper(box, btn, hints) {
+  box.classList.add("hint-stepped");
+  box.innerHTML = "";
+  const tag = el("span", "tag", "HINT");
+  const list = el("ol", "hint-steps");
+  box.appendChild(tag); box.appendChild(list);
+  let shown = 0;
+  btn.disabled = false;
+  btn.textContent = "💡 Hint";
+  return {
+    open() {
+      if (shown >= hints.length) return null;
+      const li = el("li", null, fmt(hints[shown]));
+      list.appendChild(li);
+      shown++;
+      box.hidden = false;
+      tag.textContent = `HINT ${shown} of ${hints.length}`;
+      if (shown < hints.length) btn.textContent = `💡 Next hint ${shown + 1}/${hints.length}`;
+      else { btn.textContent = "💡 All hints shown"; btn.disabled = true; }
+      return li;
+    },
+  };
+}
+/* Step problems: the full question stays at the top while the steps scroll
+   (css .q-stay, position: sticky). The mark above it says when it is really
+   stuck: only then does it get a background, so it never looks like a box at
+   rest. Same observer idea as play.js's floating calculator button. */
+function keepQuestionInView(root) {
+  const ask = root.querySelector(".q-prompt");
+  if (!ask) return;
+  root.classList.add("q-stay");
+  if (!("IntersectionObserver" in window)) { ask.classList.add("stuck"); return; }
+  const mark = el("div", "q-stay-mark");
+  root.insertBefore(mark, ask);
+  const io = new IntersectionObserver(([e]) => {
+    if (!mark.isConnected) { io.disconnect(); return; }
+    ask.classList.toggle("stuck", !e.isIntersecting && e.boundingClientRect.top < 0);
+  });
+  io.observe(mark);
+}
+const realHints = (hints) => (Array.isArray(hints) ? hints.filter(h => h != null && String(h).trim()) : []);
+
 export function mountQuestion(host, q, handlers = {}) {
   // formulaHtml is now UNIVERSAL (her /go ruling, 2026-08-22 morning: "one
   // general no-wrap rule for expressions, applied everywhere") — every
@@ -190,22 +252,17 @@ export function mountQuestion(host, q, handlers = {}) {
      a list that grows ("💡 Next hint 2/6"), so a learner takes only as
      much help as they need. A question without q.hints (every Grade 11
      round) keeps the single hint box exactly as before. */
-  const hintSteps = Array.isArray(q.hints) ? q.hints.filter(h => h != null && String(h).trim()) : [];
-  if (hintSteps.length) {
-    hintBox.classList.add("hint-stepped");
-    const tag = el("span", "tag", "HINT");
-    const list = el("ol", "hint-steps");
-    hintBox.appendChild(tag); hintBox.appendChild(list);
-    let shown = 0;
-    hintBtn.addEventListener("click", () => {
-      if (shown >= hintSteps.length) return;
-      list.appendChild(el("li", null, fmt(hintSteps[shown])));
-      shown++;
-      hintBox.hidden = false;
-      tag.textContent = `HINT ${shown} of ${hintSteps.length}`;
-      if (shown < hintSteps.length) hintBtn.textContent = `💡 Next hint ${shown + 1}/${hintSteps.length}`;
-      else { hintBtn.textContent = "💡 All hints shown"; hintBtn.disabled = true; }
-    });
+  const hintSteps = realHints(q.hints);
+  /* step.hints (header): the button belongs to the step on screen. mountSteps
+     points stepHelp.open at that step's list each time a step is drawn. */
+  const stepHelp = q.type === "steps" && (q.steps || []).some(s => realHints(s.hints).length)
+    ? { btn: hintBtn, open: null } : null;
+  if (stepHelp) {
+    keepQuestionInView(root);
+    hintBtn.addEventListener("click", () => stepHelp.open && stepHelp.open());
+  } else if (hintSteps.length) {
+    const stepper = hintStepper(hintBox, hintBtn, hintSteps);
+    hintBtn.addEventListener("click", () => stepper.open());
   } else {
     hintBox.innerHTML = `<span class="tag">HINT</span>${fmt(q.hint) || "Work through the method step by step."}`;
     hintBtn.addEventListener("click", () => { hintBox.hidden = false; hintBtn.disabled = true; });
@@ -371,7 +428,7 @@ export function mountQuestion(host, q, handlers = {}) {
 
   // ---- General Trig: a question made of ordered sub-steps ----
   else if (q.type === "steps") {
-    mountSteps(inputHost, root, q, commit, svgNode);
+    mountSteps(inputHost, root, q, commit, svgNode, stepHelp);
   }
 
   // ---- General Trig: her quadrant cross, on its own ----
@@ -539,7 +596,7 @@ function mountReveal(root, q, inputHost) {
      .q-step[data-kind]    the input this step uses
      .q-step[data-state]   "active" | "retry" | "done"
    ------------------------------------------------------------ */
-function mountSteps(host, root, q, commit, svgNode) {
+function mountSteps(host, root, q, commit, svgNode, stepHelp = null) {
   const list = Array.isArray(q.steps) ? q.steps : [];
   /* f12 play-test (2026-10-11): the two opt-in flags (header). Both false
      for every other steps round, so every branch below that reads them
@@ -590,6 +647,7 @@ function mountSteps(host, root, q, commit, svgNode) {
       let t = 0;
       return step.frame.map(f => (f === SLOT ? (toks[t++] || "") : f)).join(" ");
     }
+    if (k === "calc" && step.took != null) return String(step.took);
     if (k === "calc") return step.expected == null ? "" : fmtComma(step.expected, step.dp != null ? step.dp : null) + (step.unit ? ` ${step.unit}` : "");
     return "";
   }
@@ -619,12 +677,45 @@ function mountSteps(host, root, q, commit, svgNode) {
     w.classList.add("collapsed");
   }
 
-  function miss(w, hintBox) {
+  function miss(w, hintBox, why) {
     clean = false;
     root.dataset.clean = "0";
     w.dataset.state = "retry";
     w.dataset.retried = "1";
     hintBox.hidden = false;
+    if (stepHelp) stepMiss(hintBox, why);
+  }
+
+  /* ---- step.hints (header): the hints of the step on screen ---- */
+  let stepper = null;
+  function mountStepHints(step, hintBox) {
+    const own = realHints(step.hints);
+    stepper = hintStepper(hintBox, stepHelp.btn, own.length ? own : [step.hint || "Work this step the way you were taught."]);
+    const mine = stepper;
+    stepHelp.open = () => showWhole(mine.open());
+  }
+  /* A miss opens the next hint. With every hint already open there is nothing
+     new to open, so the line on top says what to do: a miss must never look
+     like nothing happened. */
+  function stepMiss(hintBox, why) {
+    const li = stepper.open();
+    let note = hintBox.querySelector(".step-miss");
+    if (!note) { note = el("p", "step-miss"); hintBox.insertBefore(note, hintBox.firstChild); }
+    note.innerHTML = (why ? `${fmt(why)} ` : "Not yet. ")
+      + (li ? "This hint can help you:" : "All the hints are open. Read them again, then try once more.");
+    showWhole(li || note);
+  }
+  /* Scroll just far enough to show all of a new step (its Submit key too), a
+     new hint under the keypad, or the verdict; not at all when it is showing
+     already. The question stays at the top (.q-stay), so "showing" starts
+     below it. Too tall to fit: its top goes right under the question. */
+  function showWhole(node) {
+    if (!node || typeof node.getBoundingClientRect !== "function") return;
+    const r = node.getBoundingClientRect(), vh = window.innerHeight || 0;
+    const ask = root.querySelector(".q-prompt"), top = (ask ? ask.getBoundingClientRect().height : 0) + 8;
+    let by = Math.max(0, r.bottom - (vh - 30));
+    if (r.top - by < top) by = r.top - top;
+    if (by) window.scrollTo(0, window.scrollY + by);
   }
 
   /* Bring a newly-revealed step into view (her phone, 2026-08-27: "nothing
@@ -701,7 +792,7 @@ function mountSteps(host, root, q, commit, svgNode) {
          later it has a height, so it can be scrolled to. Same reasoning as the
          step scroll — finishing the chain must never look like nothing
          happened either. */
-      setTimeout(() => bringIntoView(root.querySelector(".feedback")), 0);
+      setTimeout(() => (stepHelp ? showWhole : bringIntoView)(root.querySelector(".feedback")), 0);
     } else {
       idx = i + 1;
       root.dataset.step = String(idx);
@@ -733,11 +824,13 @@ function mountSteps(host, root, q, commit, svgNode) {
     hintBox.hidden = true;
     hintBox.innerHTML = `<span class="tag">HINT</span>${fmt(step.hint) || "Work this step the way you were taught."}`;
     w.appendChild(hintBox);
+    if (stepHelp) mountStepHints(step, hintBox);
     all.appendChild(w);
     mountStepInput(step, i, w, shost, hintBox);
     /* NOT on step 0: the question has only just opened and the diagram above
        is the thing to read first. Scrolling on mount would hide it. */
-    if (i > 0) bringIntoView(w, pinned ? pin : null);
+    if (i > 0 && stepHelp) showWhole(w);
+    else if (i > 0) bringIntoView(w, pinned ? pin : null);
   }
 
   function mountStepInput(step, i, w, shost, hintBox) {
@@ -772,6 +865,7 @@ function mountSteps(host, root, q, commit, svgNode) {
             b.disabled = true;
             b.classList.add("is-wrong");
             noteOn(b, o);
+            if (stepHelp) { miss(w, hintBox, o.why); return; }
             hintBox.innerHTML = `<span class="tag">HINT</span>${o.why ? `${fmt(o.why)} ` : ""}${fmt(step.hint) || "Work this step the way you were taught."}`;
             miss(w, hintBox);
           }

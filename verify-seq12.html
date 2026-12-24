@@ -435,6 +435,121 @@ function twoFacts(q, issue) {
   return { a, d, n, i, j, V, W };
 }
 
+/* ============================================================
+   STEP PROBLEMS (24 Dec 2026): a long question dealt as small steps.
+   A round that has them keeps its old one-answer questions in
+   def.longSkills (same ids). The old checks above and below run on those
+   (longSkill), the step problems get stepRules() and walkSteps().
+   A round joins with ONE new key in its ROUNDS entry:
+     steps: { skillId(q, issue) → [truth of step 1, truth of step 2, …] }
+   worked out from q.prompt alone, with no app code. A truth is a number for
+   a keypad step, or a test (label) => true/false for a tap step: it must be
+   true for the right option and false for every wrong one. The last step also
+   goes through the round's own solve[skillId], so it is the long answer.
+   ============================================================ */
+const longSkill = (def, id) => (def.longSkills || []).find((x) => x.id === id) || def.skills.find((x) => x.id === id);
+const stepAsk = (st) => String(st.prompt).replace(/<span class="muted small">.*?<\/span>/, "");
+/* the 1 of "(n − 1)" is part of the formula, not a number that is asked for */
+const noOne = (h) => strip(h).replace(/(^|[^\d,])n − 1(?![\d,])/g, "$1n − ◦");
+const rightLabel = (st) => (st.options.find((o) => o.correct) || {}).label;
+function stepRules(q, truths, issue) {
+  const n = q.steps.length;
+  if (q.type !== "steps" || q.collapseSteps !== true) issue("not a folding step problem");
+  if (n < 2 || n > 5) issue(`${n} steps (want 2 to 5)`);
+  if (truths.length !== n) issue(`${truths.length} answers worked out for ${n} steps`);
+  if (!q.prompt || q.answerLabel == null || !(q.solution || []).length) issue("prompt, answer line or worked solution missing");
+  if (q.hints) issue("a step problem has question-level hints");
+  // what gives an answer away: the number, the right line, and the right side of a Tₙ or Sₙ rule
+  const gives = q.steps.map((st) => {
+    if (st.kind === "calc") return [show(st.expected)];
+    const lab = strip(rightLabel(st)), m = lab.match(/^[TS]ₙ = (.* [+−] .*)$/);
+    return m ? [lab, m[1]] : [lab];
+  });
+  q.steps.forEach((st, i) => {
+    const at = `step ${i + 1}: `, hs = st.hints || [], ask = stepAsk(st);
+    if (strip(st.prompt).indexOf(`Step ${i + 1} of ${n} `) !== 0) issue(at + `no "Step ${i + 1} of ${n}" in front: "${strip(st.prompt)}"`);
+    if (!/\?$/.test(strip(ask).trim())) issue(at + "does not end in a question");
+    if (hs.length < 1 || hs.length > 4) issue(at + `${hs.length} hints (want 1 to 4)`);
+    for (const t of [st.prompt, st.took, ...hs, ...(st.options || []).map((o) => o.label)].filter((x) => x != null)) {
+      const p = strip(t);
+      if (/NaN|undefined|null|\[object|Infinity/.test(p)) issue(at + `bad text: "${p}"`);
+      if (/\d\.\d|-/.test(p)) issue(at + `decimal point or ASCII hyphen: "${p}"`);
+    }
+    hs.forEach((h) => String(h).split(/<br\s*\/?>/i).forEach((ln) => { if (/\d,\d/.test(ln) && /[.!?](\s|$)/.test(strip(ln))) issue(at + `decimal inside a sentence: "${strip(ln)}"`); }));
+    const eqs = hs.flatMap((h) => String(h).split(/<br\s*\/?>/i).slice(1).map(strip)).filter((l) => /=/.test(l));
+    if (new Set(eqs).size !== eqs.length) issue(at + "the same line twice in the hints");
+    // no question and no hint shows this step's answer, or a later one
+    [ask, ...hs].forEach((t, k) => gives.slice(i).forEach((g, j) => g.forEach((tok) => {
+      if (hasToken(noOne(t), tok)) issue(at + `${k ? `hint ${k}` : "the question"} shows the answer of step ${i + j + 1} (${tok})`);
+    })));
+    const truth = truths[i];
+    if (st.kind === "calc") {
+      if (typeof truth !== "number" || !near(st.expected, truth)) issue(at + `expected ${st.expected}, recomputed ${truth}`);
+      const txt = show(st.expected);
+      if (txt.replace(/[−,]/g, "").length > 6 || /,\d{3}/.test(txt)) issue(at + `${txt} cannot be typed`);
+      if (st.expected < 0 && !st.allowNeg) issue(at + "negative answer but no ± key");
+      if (!answerCorrect(num(txt), st.expected, { dp: st.dp, tol: st.tol })) issue(at + "the right answer fails its own check");
+      if (answerCorrect(st.expected + 0.4, st.expected, { dp: st.dp, tol: st.tol })) issue(at + "a near miss (0,4 too much) is marked right");
+      if (st.took != null && !String(st.took).endsWith(`= ${txt}`)) issue(at + `the folded line reads "${st.took}"`);
+    } else if (st.kind === "mc") {
+      if (typeof truth !== "function") { issue(at + "no test for the options"); return; }
+      if (st.options.filter((o) => o.correct).length !== 1) issue(at + "not exactly one right option");
+      if (st.options.length < 3 || new Set(st.options.map((o) => strip(o.label))).size !== st.options.length) issue(at + "fewer than 3 options, or two that look the same");
+      st.options.forEach((o) => { if (!!truth(strip(o.label)) !== !!o.correct) issue(at + `option marked ${!!o.correct}: ${strip(o.label)}`); });
+    } else issue(at + `kind ${st.kind}`);
+  });
+}
+/* the last step, dressed as the old one-answer question, for solve[skillId] */
+const lastAsLong = (q) => { const st = q.steps[q.steps.length - 1]; return { ...q, ...st, type: st.kind, prompt: q.prompt, hints: q.steps.flatMap((x) => x.hints) }; };
+/* play a problem in the real component. missAt = the step that gets wrong
+   answers first (−1: none). Hints are opened by hand, which is never a miss. */
+function walkSteps(q, missAt, issue) {
+  stage.innerHTML = "";
+  let result = null;
+  mountQuestion(stage, q, { onResult: (ok) => { result = ok; }, onContinue() {}, onSibling() {}, onLost() {} });
+  const n = q.steps.length, tag = missAt < 0 ? "clean walk" : "walk with a miss";
+  const hintBtn = [...stage.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+  const answer = (w, st, right, k = 0) => {
+    if (st.kind === "calc") return typeOnKeypad(w, right ? st.expected : st.expected + 1 + k);
+    const idx = right ? st.options.findIndex((o) => o.correct) : st.options.map((o, j) => (o.correct ? -1 : j)).filter((j) => j >= 0)[k];
+    const b = w.querySelectorAll(".q-options .opt")[idx]; if (!b) return false; b.click(); return true;
+  };
+  q.steps.forEach((st, i) => {
+    const at = `DOM ${tag}, step ${i + 1}: `, steps = stage.querySelectorAll(".q-step"), w = steps[steps.length - 1], total = st.hints.length;
+    if (steps.length !== i + 1) { issue(at + `${steps.length} steps on screen`); return; }
+    if (stage.querySelectorAll(".q-step.collapsed").length !== i) issue(at + "the steps before it are not folded");
+    if (!stage.querySelector(".q-prompt")) issue(at + "the full question is gone");
+    const box = w.querySelector(".step-hint"), lis = () => box.querySelectorAll(".hint-steps li").length;
+    if (!box.hidden || lis() !== 0 || hintBtn.textContent !== "💡 Hint" || hintBtn.disabled) issue(at + "hints do not start over");
+    if (i === missAt) {
+      hintBtn.click();                                       // one by hand, then the misses
+      const wrongs = st.kind === "calc" ? total + 1 : st.options.length - 1;
+      for (let k = 0; k < wrongs; k++) {
+        if (!answer(w, st, false, k)) issue(at + "could not give a wrong answer");
+        if (lis() !== Math.min(total, k + 2)) issue(at + `${lis()} hints open after ${k + 1} misses (${total} in all)`);
+        if (!/^Not yet/.test((box.querySelector(".step-miss") || {}).textContent || "")) issue(at + "a miss says nothing");
+        if (k + 2 > total && !/All the hints are open/.test(box.textContent)) issue(at + "no word when the hints are finished");
+      }
+      if (w.dataset.state !== "retry" || result !== null) issue(at + "a miss does not let the learner retry");
+    } else {
+      for (let k = 0; k < total; k++) {
+        hintBtn.click();
+        if (lis() !== k + 1 || box.querySelector(".tag").textContent !== `HINT ${k + 1} of ${total}`) issue(at + `hint ${k + 1} of ${total} does not open`);
+      }
+      if (stage.querySelector(".q").dataset.clean !== (missAt >= 0 && i > missAt ? "0" : "1")) issue(at + "opening a hint counted as a miss");
+      if (!hintBtn.disabled) issue(at + "the hint button is still live after the last hint");
+    }
+    if ([...stage.querySelectorAll(".hint-box")].filter((b) => !b.hidden && !b.closest(".collapsed")).length !== 1) issue(at + "want one hint box on screen");
+    if (!answer(w, st, true)) issue(at + "could not give the right answer");
+  });
+  if (stage.querySelectorAll(".q-step.collapsed").length !== n) issue(`DOM ${tag}: not every step folded`);
+  if (result !== (missAt < 0)) issue(`DOM ${tag}: marked ${result}`);
+  const fb = stage.querySelector(".feedback");
+  if (fb.hidden || !fb.classList.contains(missAt < 0 ? "good" : "soft")) issue(`DOM ${tag}: verdict class ${fb.className}`);
+  if (missAt >= 0 && fb.querySelectorAll(".sol-step").length < 3) issue(`DOM ${tag}: fewer than 3 worked lines`);
+  if (/NaN|undefined|\[object/.test(stage.textContent)) issue(`DOM ${tag}: NaN/undefined on screen`);
+}
+
 /* every string a learner can read in this question */
 const learnerText = (q) => [q.prompt, q.answerLabel, q.hint, ...(q.hints || []),
   ...(q.options || []).map((o) => o.label), ...(q.solution || []).flatMap((s) => [s.s, s.r])].filter((x) => x != null).map(String);
@@ -575,6 +690,21 @@ const ROUNDS = {
         if (!/whole number/.test(sol)) issue("worked solution does not say why n is a whole number");
         return show(Math.round(n));
       },
+    },
+    /* the steps, from the prompt alone: a and d are read off the terms, and a
+       tapped rule is right when it gives the real term at n = 1 to 6 */
+    steps: {
+      _ad(q) { const t = termsOf(bolds(q.prompt)[0]), a = t[0], d = t[1] - t[0];
+        const rule = (lab) => [1, 2, 3, 4, 5, 6].every((n) => { const [l, r] = lab.split(" = "); return l === "Tₙ" && near(valueS(r, { n }), a + (n - 1) * d); });
+        return { a, d, rule, simple: (lab) => rule(lab) && /^Tₙ = −?[\d,]*n( [+−] [\d,]+)?$/.test(lab) }; },
+      simplestForm(q) { const s = ROUNDS.sq1.steps._ad(q); return [s.a, s.d, s.rule, s.rule, s.simple]; },
+      findTerm(q) { const s = ROUNDS.sq1.steps._ad(q), k = Number(strip(q.prompt).match(/the (\d+)(?:st|nd|rd|th) term/)[1]); return [s.a, s.d, s.rule, s.simple, s.a + (k - 1) * s.d]; },
+      findTermDec(q) { return ROUNDS.sq1.steps.findTerm(q); },
+      whichTerm(q) { const s = ROUNDS.sq1.steps._ad(q), V = num(bolds(q.prompt)[1]), n = Math.round((V - s.a) / s.d + 1);
+        // true at the real n, and only there
+        const eq = (lab) => { const at = (x) => { const v = lab.split(" = ").map((p) => valueS(p, { a: s.a, d: s.d, n: x })); return near(v[0], v[1]); }; return at(n) && !at(n + 1); };
+        return [s.a, s.d, s.simple, eq, n]; },
+      whichTermNeg(q) { return ROUNDS.sq1.steps.whichTerm(q); },
     },
   },
   /* ---------------- sq2 · Arithmetic: unknowns ---------------- */
@@ -1099,6 +1229,12 @@ Object.entries(ROUNDS).forEach(([id, R]) => {
   const def = questDef(id);
   const ok2 = tick(!!def && def.id === id && def.skills.length === R.skillCount, `${id}: registry def with ${R.skillCount} skills`);
   const ok3 = tick(!!QUEST_MODULES[id], `${id}: in the lazy loader`);
+  if (R.steps && def) {
+    const stepped = def.skills.filter((s) => s.gen().type === "steps").map((s) => s.id);
+    const okS = tick(def.skills.every((s) => { const q = s.gen(); return q.type === "steps" || (q.hints || []).length <= 4; }), `${id}: every question with more than 4 hints is a step problem`);
+    const okL = tick((def.longSkills || []).map((s) => s.id).join() === stepped.join() && def.longSkills.every((s) => s.gen().type !== "steps" && s.concept === def.skills.find((x) => x.id === s.id).concept), `${id}: longSkills has the one-answer version of every step problem, same ids`);
+    wl.push(`${okS && okL ? "✓" : "✗"} ${id}: ${stepped.length} step problems, each with its long version kept`);
+  }
   const cons = def ? [...new Set(def.skills.map((s) => s.concept))] : [];
   const ok4 = tick(cons.length && cons.every((c) => { const k = getConcept(c); return k && typeof k.title === "string" && typeof k.body === "string" && k.body.length > 100; }), `${id}: every concept card exists, English only`);
   const conText = cons.map((c) => getConcept(c)).filter(Boolean).map((k) => k.title + " " + k.body).join(" ");
@@ -1169,7 +1305,7 @@ for (const id of Object.keys(ROUNDS)) {
   const lcd = () => { const e = box.querySelector(".lcd-expr"), r = box.querySelector(".lcd-res"); return `${e ? e.textContent : ""}${r ? r.textContent : ""}`.replace(/\s/g, "").replace(/-/g, "−"); };
   let good = 0, all = 0, bad = "";
   for (const id of ["findN", "findNDown"]) for (let seed = 1; seed <= 60; seed++) {
-    const q = withSeed(seed * 101 + 7, () => questDef("sq5").skills.find((s) => s.id === id).gen());
+    const q = withSeed(seed * 101 + 7, () => longSkill(questDef("sq5"), id).gen());
     const keys = q.hints.find((h) => /Press MODE/.test(h)).split("<br>").slice(1);
     box.innerHTML = ""; mountCalculator(box);
     const press = (k) => { const b = box.querySelector(`[data-keyid="${k}"]`); if (!b) throw new Error("no key " + k); b.click(); };
@@ -1192,7 +1328,7 @@ for (const id of Object.keys(ROUNDS)) {
   wl.push(`${good === all ? "✓" : "✗"} sq5: the hint's own key presses give both values of n on the app's calculator, ${good}/${all}`);
   // a mix of rising and falling series where both can come up
   for (const id of ["whichSub", "sumN", "countTerms", "sumLast"]) {
-    let up = 0; for (let seed = 1; seed <= 400; seed++) { const s = seriesOf(withSeed(seed * 101 + 7, () => questDef("sq5").skills.find((x) => x.id === id).gen()), () => {}, id === "countTerms" || id === "sumLast"); if (s.d > 0) up++; }
+    let up = 0; for (let seed = 1; seed <= 400; seed++) { const s = seriesOf(withSeed(seed * 101 + 7, () => longSkill(questDef("sq5"), id).gen()), () => {}, id === "countTerms" || id === "sumLast"); if (s.d > 0) up++; }
     if (tick(up > 100 && up < 300, `sq5.${id}: ${up} of 400 series rise`)) wl.push(`✓ sq5.${id}: ${up} of 400 series rise, ${400 - up} fall`);
   }
 }
@@ -1204,7 +1340,7 @@ for (const id of Object.keys(ROUNDS)) {
   const digits = (n) => [...n].forEach((d) => press("d" + d));
   const value = (t) => { const [p, q] = t.split("/"); if (q) { press("frac"); digits(p); press("down"); digits(q); } else digits(p); };
   const res = () => box.querySelector(".lcd-res").textContent.trim();
-  const gen = (id, seed) => withSeed(seed * 101 + 7, () => questDef("sq6").skills.find((s) => s.id === id).gen());
+  const gen = (id, seed) => withSeed(seed * 101 + 7, () => longSkill(questDef("sq6"), id).gen());
   let good = 0, all = 0;
   for (const id of ["countTerms", "sumLast", "findN", "findNDown"]) for (let seed = 1; seed <= 60; seed++) {
     const q = gen(id, seed), keys = q.hints.find((h) => /Press the log□ key/.test(h)).split("<br>").slice(1);
@@ -1252,7 +1388,7 @@ for (const id of Object.keys(ROUNDS)) {
   const { mountCalculator } = await import("./js/calculator.js");
   const box = document.getElementById("stage"), press = (k) => { const b = box.querySelector(`[data-keyid="${k}"]`); if (!b) throw new Error("no key " + k); b.click(); };
   const value = (t) => { const neg = t.startsWith("−"), [p, q] = t.replace("−", "").split("/"); if (neg) press("neg"); if (q) press("frac"); [...p].forEach((d) => press("d" + d)); if (q) { press("down"); [...q].forEach((d) => press("d" + d)); } };
-  const gen = (id, seed) => withSeed(seed * 101 + 7, () => questDef("sq7").skills.find((s) => s.id === id).gen());
+  const gen = (id, seed) => withSeed(seed * 101 + 7, () => longSkill(questDef("sq7"), id).gen());
   let good = 0, all = 0;
   for (let seed = 1; seed <= 100; seed++) {
     const q = gen("geoFindA", seed), line = strip(q.solution[q.solution.length - 2].s), m = line.match(/^\((−?[\d/]+)\)÷\((−?[\d/]+)\) = a$/);
@@ -1300,7 +1436,8 @@ for (const [rid, R] of Object.entries(ROUNDS)) {
   const def = questDef(rid);
   const runs = R.runs || RUNS;
   const out = [];
-  for (const skill of def.skills) {
+  // the old checks: on the one-answer version where the round has step problems
+  for (const skill of def.skills.map((s) => longSkill(def, s.id))) {
     const issues = new Map();
     const issue = (seed) => (m) => { if (!issues.has(m)) issues.set(m, seed); };
     const solver = R.solve[skill.id];
@@ -1358,6 +1495,39 @@ for (const [rid, R] of Object.entries(ROUNDS)) {
     tick(ok, `${rid}.${skill.id}: ${[...issues.keys()].slice(0, 3).join(" | ")}`);
     out.push(`  ${ok ? "✓" : "✗"} ${skill.id.padEnd(14)} ${runs} seeds · ${SIB} sibling pairs · ${DOM_PER_SKILL * 2} played in the real component`
       + (ok ? "" : "\n      " + [...issues.entries()].slice(0, 6).map(([m, s]) => `${m}${s ? `  (seed ${s})` : ""}`).join("\n      ")));
+  }
+  // the step problems: every step re-solved, the house rules, and played
+  for (const skill of R.steps ? def.skills.filter((s) => s.gen().type === "steps") : []) {
+    const issues = new Map(), issue = (seed) => (m) => { if (!issues.has(m)) issues.set(m, seed); };
+    const counts = new Set();
+    for (let seed = 1; seed <= runs && R.steps[skill.id]; seed++) {
+      const before = issues.size;
+      try {
+        const q = withSeed(seed * 7919 + 13, () => skill.gen());
+        gens++; counts.add(q.steps.length);
+        stepRules(q, R.steps[skill.id](q, issue(seed)), issue(seed));
+        R.solve[skill.id](lastAsLong(q), issue(seed));
+        if (q.concept !== skill.concept) issue(seed)("wrong concept card");
+        if (seed <= 20 && JSON.stringify(withSeed(seed * 7919 + 13, () => skill.gen())) !== JSON.stringify(q)) issue(seed)("same seed gave a different question");
+      } catch (e) { issue(seed)("threw: " + e.message); }
+      if (issues.size > before) genFails++;
+    }
+    if (!R.steps[skill.id]) issues.set("no steps entry for this skill in verify-seq12.html", 0);
+    let same = 0;
+    for (let i = 0; i < SIB; i++) if (skill.gen().prompt === skill.gen().prompt) same++;
+    if (same > SIB * 0.05) issues.set(`siblings repeat too often: ${same}/${SIB} identical pairs`, 0);
+    // once clean, and once with the misses at each step in turn
+    let walks = 0;
+    for (let i = 0; i < DOM_PER_SKILL; i++) {
+      walkSteps(skill.gen(), -1, issue(0)); walks++;
+      const q = skill.gen();
+      walkSteps(q, i % q.steps.length, issue(0)); walks++;
+    }
+    stage.innerHTML = "";
+    const ok = issues.size === 0;
+    tick(ok, `${rid}.${skill.id} in steps: ${[...issues.keys()].slice(0, 3).join(" | ")}`);
+    out.push(`  ${ok ? "✓" : "✗"} ${skill.id.padEnd(14)} in ${[...counts].sort().join(" or ")} steps · ${runs} seeds · ${SIB} sibling pairs · ${walks} walked, half of them with a miss`
+      + (ok ? "" : "\n      " + [...issues.entries()].slice(0, 8).map(([m, x]) => `${m}${x ? `  (seed ${x})` : ""}`).join("\n      ")));
   }
   lines.push(`${rid}  ${chapterById(R.chapter).quests.find((x) => x.id === rid).title}\n` + out.join("\n"));
 }
