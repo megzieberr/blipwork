@@ -626,6 +626,36 @@ export const adPart = (s, n = null, lead = "") => {
     ]);
 };
 
+/* ---------- working out an arithmetic sum (moved here from sq5 with round sq8, 25 Dec 2026) ---------- */
+/* the right side with a, d and n in it */
+export const sumRhs = (a, d, n) => `${n}/2 [2(${C(a)}) + (${n} ${MINUS} 1)(${C(d)})]`;
+
+/* a not multiplied by 2, n in the place of n − 1, a and d swapped */
+export const wrongSubs = ({ a, d }, n) => [
+  `${S(n)} = ${n}/2 [${C(a)} + (${n} ${MINUS} 1)(${C(d)})]`,
+  `${S(n)} = ${n}/2 [2(${C(a)}) + (${n})(${C(d)})]`,
+  `${S(n)} = ${sumRhs(d, a, n)}`,
+];
+export const TWICE = (n) => `Now put the values into the formula. n is in two places, so ${n} goes in twice.`;
+export const CHECK_BR = "Then check the square bracket. a is multiplied by 2. d is multiplied by n − 1, and that is one less than the number of terms.";
+export const subPart = (s, n) => tapPart("Put a, d and n into the sum formula. Which line is right?", `${S(n)} = ${sumRhs(s.a, s.d, n)}`, wrongSubs(s, n), [
+  hintLines("Write down the sum formula:", SUM_FORMULA),
+  TWICE(n),
+  CHECK_BR,
+]);
+/* the working, shared by both versions. inside = the value of the square bracket */
+export function sumWork({ s, n }) {
+  const { a, d } = s, m = n - 1, sn = S(n), inside = 2 * a + m * d;
+  return {
+    m, sn, inside, less: `${sn} = ${n}/2 [2(${C(a)}) + (${m})(${C(d)})]`,
+    mult: `${sn} = ${n}/2 [${C(2 * a)}${tailNum(m * d)}]`,
+    add: `${sn} = ${n}/2 · ${P(inside)}`,
+    products: [`2(${C(a)}) = ${C(2 * a)}`, `(${m})(${C(d)}) = ${C(m * d)}`],
+    verb: m * d < 0 ? "subtract" : "add", Verb: m * d < 0 ? "Subtract" : "Add",
+  };
+}
+export const HALF_HINT = (n) => `Now multiply ${n}/2 by that number. You can type it into your calculator just like that.`;
+
 /* ============================================================
    GEOMETRIC SERIES: SUMS (added with round sq6, 23 Dec 2026)
    ------------------------------------------------------------
@@ -739,3 +769,49 @@ export const geoSumSubPart = (s, n, first, wrongs = ["less", "swapped", "merged"
   const L = geoSubLines(s, n);
   return tapPart(ask, L.right, wrongs.map((k) => L[k]), [...first, TWICE_R, CHECK_POW]);
 };
+
+/* ---------- working out a geometric sum (moved here from sq6 with round sq8, 25 Dec 2026) ---------- */
+export const formStep = (r) => ({ s: geoSumFormula(r), r: rFirst(r) ? `r = ${rText(r)} is a whole number, so r comes first` : `r = ${rText(r)} is a fraction, so the 1 comes first` });
+export const formulaHint = (r) => hintLines("Write down the sum formula:", geoSumFormula(r));
+/* the hints and the steps from "substitute" to the last fraction */
+export function workOutHints(s, n, subSay) {
+  const W = geoSumLines(s, n), neg = s.r.p < 0;
+  return [
+    hintLines(subSay, W.sub),
+    hintLines(neg ? `Work out the power first. ${n} is an ${n % 2 ? "odd number, so the power stays negative" : "even number, so the power becomes positive"}:` : "Work out the power first:", W.pw, W.power),
+    hintLines("Now work out the bracket at the top:", W.top),
+    hintLines("Then work out the bottom:", W.bottom),
+    "Now work out the fraction: the top divided by the bottom. You can type it into your calculator just like that, with the fraction key.",
+  ];
+}
+export function workOutSteps(s, n, ans) {
+  const W = geoSumLines(s, n);
+  return [
+    { s: W.sub, r: `substitute a, r and n = ${n}` },
+    { s: W.power, r: `the power first: ${W.pw}` },
+    { s: W.top, r: "then the bracket at the top" },
+    { s: W.bottom, r: "then the bottom" },
+    { s: `${S(n)} = ${C(ans)}`, r: "the top divided by the bottom" },
+  ];
+}
+
+/* ============================================================
+   SIGMA NOTATION (added with round sq8, 25 Dec 2026)
+   ------------------------------------------------------------
+   Megan's names for the three places: above the Σ = the number of the last
+   term, below it = the number of the first term, right of it = the formula
+   for a term. In English: "the top number" and "the bottom number".
+   ============================================================ */
+/* The real symbol: v from `from` to `to`, and the formula next to it.
+     sigma("k", 3, 9, "(5k − 3)")      sigma("p", 0, "n", `4 · ${pow(2, "p − 1")}`)
+   from and to may be numbers or text (an unknown top number: "n"). It never breaks
+   over a line (css .sigma). The outer .nowrap keeps formulaHtml() (ui.js) out of it.
+   A screen reader gets one sentence; plain text reads "9 Σ [k = 3] (5k − 3)". */
+export function sigma(v, from, to, expr) {
+  const t = (x) => (typeof x === "number" ? C(x) : x);
+  const say = plainMath(expr).replace(/^\((.*)\)$/, "$1").replace(/\^\(([^()]*)\)/g, " to the power $1")
+    .replace(/ · /g, " times ").replace(/\//g, " over ").replace(/ − /g, " minus ").replace(/−/g, "minus ");
+  return `<span class="nowrap"><span class="sigma" role="img" aria-label="the sum of ${say}, for ${v} from ${t(from)} to ${t(to)}">`
+    + `<span class="sg"><span class="sg-t">${t(to)}</span>${HID(" ")}<span class="sg-s">Σ</span>${HID(" [")}<span class="sg-b">${v} = ${t(from)}</span>${HID("] ")}</span>`
+    + `<span class="sg-e">${expr}</span></span></span>`;
+}

@@ -36,6 +36,7 @@ import {
   T, S, P, ord, chain, guarded, MINUS, nTerm, tailNum, simplest, withHints, hintLines, lin, tailVar, undo, ratio, rText,
   SUM_FORMULA, SUM_LAST_FORMULA, makeAS, seriesText, quadN, eqnKeys,
   inSteps, calcPart, tapPart, dPart, simplestPart, formulaWhyPart, S_OR_T, sumAPart, sumCountPart, adPart,
+  sumRhs, wrongSubs, TWICE, CHECK_BR, subPart, sumWork, HALF_HINT,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
@@ -65,18 +66,6 @@ const adStep = (ch) => ({ s: `${ch.aLine} and ${ch.dLine}`, r: `a = the first te
 /* ============================================================
    (a) n is known
    ============================================================ */
-/* the right side with a, d and n in it */
-const sumRhs = (a, d, n) => `${n}/2 [2(${C(a)}) + (${n} ${MINUS} 1)(${C(d)})]`;
-
-/* a not multiplied by 2, n in the place of n − 1, a and d swapped */
-const wrongSubs = ({ a, d }, n) => [
-  `${S(n)} = ${n}/2 [${C(a)} + (${n} ${MINUS} 1)(${C(d)})]`,
-  `${S(n)} = ${n}/2 [2(${C(a)}) + (${n})(${C(d)})]`,
-  `${S(n)} = ${sumRhs(d, a, n)}`,
-];
-const TWICE = (n) => `Now put the values into the formula. n is in two places, so ${n} goes in twice.`;
-const CHECK_BR = "Then check the square bracket. a is multiplied by 2. d is multiplied by n − 1, and that is one less than the number of terms.";
-
 /* ---------- the steps when n is known ---------- */
 /* wrong ones: the formula that needs the last term, the formula of one term, and
    the right one badly remembered (slip) */
@@ -91,12 +80,6 @@ const whyLongPart = (slip) => formulaWhyPart("Which formula do we use, and why?"
   "Look at what the question gives you. Does it tell you how many terms we add? Does it show you the last term?",
   "ℓ is the last term. The formula with ℓ in it only works if you know the last term.",
 ]);
-const subPart = (s, n) => tapPart("Put a, d and n into the sum formula. Which line is right?", `${S(n)} = ${sumRhs(s.a, s.d, n)}`, wrongSubs(s, n), [
-  hintLines("Write down the sum formula:", SUM_FORMULA),
-  TWICE(n),
-  CHECK_BR,
-]);
-
 /* ---------- 1. which line has the right values in it? ---------- */
 const dealSub = () => ({ s: anySeries(), n: randInt(12, 40) });
 function longSub({ s, n }) {
@@ -130,18 +113,6 @@ function dealSum() {
   do { s = anySeries(); n = randInt(12, 40); } while (Math.abs(s.Sn(n)) < 20);
   return { s, n };
 }
-/* the working, shared by both versions. inside = the value of the square bracket */
-function sumWork({ s, n }) {
-  const { a, d } = s, m = n - 1, sn = S(n), inside = 2 * a + m * d;
-  return {
-    m, sn, inside, less: `${sn} = ${n}/2 [2(${C(a)}) + (${m})(${C(d)})]`,
-    mult: `${sn} = ${n}/2 [${C(2 * a)}${tailNum(m * d)}]`,
-    add: `${sn} = ${n}/2 · ${P(inside)}`,
-    products: [`2(${C(a)}) = ${C(2 * a)}`, `(${m})(${C(d)}) = ${C(m * d)}`],
-    verb: m * d < 0 ? "subtract" : "add", Verb: m * d < 0 ? "Subtract" : "Add",
-  };
-}
-const HALF_HINT = (n) => `Now multiply ${n}/2 by that number. You can type it into your calculator just like that.`;
 function longSum(g) {
   const { s, n } = g, ch = chain(s), { a, d } = s, ans = s.Sn(n);
   const { sn, inside, less, mult, add, products, verb, Verb } = sumWork(g);

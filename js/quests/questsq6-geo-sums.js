@@ -41,6 +41,7 @@ import {
   frac, rFirst, geoSumRhs, geoMixedRhs, geoSumFormula, geoSn, formWhy, geoSumLines, logKeys,
   inSteps, calcPart, tapPart, formulaWhyPart, S_OR_T, sumCountPart, geoRPart, geoPowerPart, powerAlonePart, geoEqPart, logPart, logValuePart,
   geoSumAPart, sumARPart, geoSumWhyPart, geoSubLines, geoSumSubPart, TWICE_R, CHECK_POW,
+  formStep, formulaHint, workOutHints, workOutSteps,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
@@ -75,7 +76,6 @@ const NEG = [[-2, 6, 11], [-3, 5, 8], [-4, 5, 7]];
 
 const arHint = (s, say = "Find a and r:") => { const ch = geoChain(s); return hintLines(say, `${ch.aLine} (the first term)`, ch.rLine); };
 const arStep = (s) => { const ch = geoChain(s); return { s: `${ch.aLine} and ${ch.rLine}`, r: "a = the first term, r = T₂ ÷ T₁" }; };
-const formStep = (r) => ({ s: geoSumFormula(r), r: rFirst(r) ? `r = ${rText(r)} is a whole number, so r comes first` : `r = ${rText(r)} is a fraction, so the 1 comes first` });
 const AR_SAY = "Sₙ means the sum of the first n terms. This is a geometric series, so find a and r first:";
 
 /* ============================================================
@@ -107,33 +107,10 @@ function longSub(s) {
     CHECK_POW,
   ]);
 }
-const formulaHint = (r) => hintLines("Write down the sum formula:", geoSumFormula(r));
 /* the first problem of its kind: every line gets its own step */
 const stepsSub = (s) => inSteps(longSub(s), [
   geoSumAPart(s), geoRPart(s), geoSumWhyPart(s.r, "exponent"), sumCountPart(s.n), geoSumSubPart(s, s.n, [formulaHint(s.r)]),
 ]);
-
-/* the hints and the steps from "substitute" to the last fraction */
-function workOutHints(s, n, subSay) {
-  const W = geoSumLines(s, n), neg = s.r.p < 0;
-  return [
-    hintLines(subSay, W.sub),
-    hintLines(neg ? `Work out the power first. ${n} is an ${n % 2 ? "odd number, so the power stays negative" : "even number, so the power becomes positive"}:` : "Work out the power first:", W.pw, W.power),
-    hintLines("Now work out the bracket at the top:", W.top),
-    hintLines("Then work out the bottom:", W.bottom),
-    "Now work out the fraction: the top divided by the bottom. You can type it into your calculator just like that, with the fraction key.",
-  ];
-}
-function workOutSteps(s, n, ans) {
-  const W = geoSumLines(s, n);
-  return [
-    { s: W.sub, r: `substitute a, r and n = ${n}` },
-    { s: W.power, r: `the power first: ${W.pw}` },
-    { s: W.top, r: "then the bracket at the top" },
-    { s: W.bottom, r: "then the bottom" },
-    { s: `${S(n)} = ${C(ans)}`, r: "the top divided by the bottom" },
-  ];
-}
 
 /* ---------- 2. the sum of the first n terms ---------- */
 const dealSum = () => pick([

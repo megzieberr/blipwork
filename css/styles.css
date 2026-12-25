@@ -1865,6 +1865,11 @@ sup.sf-exp .sfrac,.opt sup.sf-exp .sfrac,.q-prompt sup.sf-exp .sfrac{font-size:1
 sup .bap,sub .bap{padding-top:13px}
 /* a power BELOW a fraction line (Grade 12, sq4, 2026-12-23): kept low, so it never touches the line */
 sup.den{line-height:0;vertical-align:.32em;font-size:.72em}
+/* sigma notation (Grade 12, sq8, 2026-12-25; _seq12.js sigma()): the numbers sit above and below the big Σ, the formula stands next to it, and it never breaks */
+.sigma{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;margin:.2em .1em}
+.sigma .sg{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;margin-right:.35em}
+.sigma .sg-t,.sigma .sg-b{font-size:.82em}
+.sigma .sg-s{font-size:2.6em;line-height:1}
 /* a formula fragment never breaks across lines (her rule: "(90° ± θ)" on one line) */
 .nowrap,.q-f{white-space:nowrap}
 /* FORMULA LINE-BREAKING, app-wide (js/ui.js formulaHtml, her /go ruling

@@ -383,6 +383,47 @@ function gsLinesTrue(q, env, issue, min) {
   if (!lines.includes(F) && env.formula !== false) issue(`the sum formula for r = ${env.r} is not shown as ${F}`);
 }
 
+/* ---------- sq8: sigma notation, read off the screen ---------- */
+/* The symbol is taken apart from the HTML of the prompt, the formula is worked out
+   for every value of the letter, and the terms are added one by one. No sum formula. */
+const HERS8 = [["5k − 3", 2, 7], ["5k − 3", 1, 7], ["7 − 2k", 4, 100], ["−3·2^(k − 1)", 0, 19], ["3·2^(k)", 0, 7]].map((x) => x[0].replace(/ /g, ""));
+function sigmaOf(q, issue) {
+  const box = document.createElement("div"); box.innerHTML = q.prompt;
+  const all = box.querySelectorAll(".sigma"), el = all[0];
+  if (all.length !== 1) { issue(`${all.length} sigmas in the question`); return null; }
+  const part = (c) => el.querySelector(c).textContent.trim();
+  const m = part(".sg-b").match(/^([kpm]) = (\d+)$/), to = num(part(".sg-t"));
+  if (!m || !Number.isInteger(to) || part(".sg-s") !== "Σ") { issue(`sigma not readable: ${el.textContent}`); return null; }
+  const v = m[1], from = Number(m[2]), expr = strip(el.querySelector(".sg-e").innerHTML);
+  const js = expr.replace(/−/g, "-").replace(/·/g, "*").replace(/\^/g, "**").replace(new RegExp(`(\\d)${v}`, "g"), `$1*(${v})`);
+  if (!new RegExp(`^[\\d\\s+*()${v}-]+$`).test(js)) issue(`formula not readable: ${expr}`);
+  const f = Function(v, `"use strict";return (${js});`);
+  const t = []; for (let k = from; k <= to; k++) { const x = f(k); t.push(Math.abs(x) < 1e6 ? Math.round(x * 1e6) / 1e6 : x); }
+  if (HERS8.includes(expr.replace(/^\(|\)$/g, "").replace(new RegExp(v, "g"), "k").replace(/ /g, "")) || HERS8.includes(expr.replace(new RegExp(v, "g"), "k").replace(/ /g, ""))) issue(`her own example: ${expr}`);
+  if (!t.every(Number.isInteger)) issue(`a term is not whole: ${t.slice(0, 4)}`);
+  const says = el.getAttribute("aria-label") || "";
+  if (el.getAttribute("role") !== "img" || !says.startsWith("the sum of ") || !says.endsWith(`, for ${v} from ${from} to ${to}`) || /[<^·−/]/.test(says)) issue(`screen reader text: "${says}"`);
+  const step = (g) => t.slice(1).every((x, i) => close(g(x, t[i]), g(t[1], t[0])));
+  const isA = step((x, y) => x - y), isG = !isA && step((x, y) => x / y);
+  if (isA === isG) issue(`neither arithmetic nor geometric: ${t.slice(0, 4)}`);
+  if (isG !== new RegExp(`\\^\\([^)]*${v}`).test(expr)) issue(`${v} in the exponent, and not geometric, or the other way round: ${expr}`);
+  const n = t.length, sum = t.reduce((x, y) => x + y, 0), a = t[0], d = isA ? t[1] - t[0] : null, r = isG ? t[1] / t[0] : null;
+  if (n < 5 || t.slice(0, 3).includes(0)) issue(`${n} terms: ${t.slice(0, 3)}`);
+  if (isG && (!Number.isInteger(r) || r < 2)) issue(`r = ${r}`);
+  return { v, from, to, expr, f, t, n, sum, a, d, r, geo: isG, front: isG ? num(expr.split(" ")[0]) : null };
+}
+/* every line of the hints and the worked solution, at the real values. The one line
+   that holds the symbol itself is left out: sigmaOf() has read it already. The line
+   "n = top number − bottom number + 1" is words. */
+function sigmaLinesTrue(q, s, issue, min) {
+  const keep = (h) => String(h).split(/<br\s*\/?>/i).filter((l) => !/class="sigma"/.test(l) && !/top number/.test(l)).join("<br>");
+  const z = { ...q, hints: q.hints.map(keep), solution: q.solution.filter((x) => !/class="sigma"/.test(x.s)) };
+  if (!q.solution.some((x) => /class="sigma"/.test(x.s))) issue("the sigma is not in the worked solution");
+  if (s.geo) gsLinesTrue(z, { t: s.t, a: s.a, r: s.r, n: s.n }, issue, min);
+  else sumLinesTrue(z, { a: s.a, d: s.d, n: s.n }, issue, min);
+  for (const t of learnerText(q)) if (/[T][₀-₉]/.test(strip(t))) issue(`a term is called T₁, T₂ …: ${strip(t)}`);
+}
+
 /* ---------- sq7: Sₙ as a formula, two facts together ---------- */
 /* "Sₙ = −2n² + 25n" → the sums, and every term as the difference of two sums.
    The terms must be arithmetic, T₁ must be S₁, and the terms added up again
@@ -1609,6 +1650,77 @@ const ROUNDS = {
       },
     },
   },
+
+  /* ---------------- sq8 · Sigma: read it ---------------- */
+  sq8: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      countTerms(q, issue) {
+        const s = sigmaOf(q, issue); if (!s) return "?";
+        if (s.from === 1) issue("the bottom number is 1");
+        if (q.expected !== s.n) issue(`expected ${q.expected}, counted ${s.n} terms`);
+        if (q.allowNeg) issue("n is never negative, the ± key should be off");
+        if (!q.solution.some((x) => strip(x.s) === `n = ${s.to} − ${s.from} + 1`)) issue("the subtraction is not written out");
+        for (const h of q.hints) if (/T[₀-₉]/.test(h)) issue("T with a number");
+        return show(s.n);
+      },
+      readAD(q, issue) {
+        const s = sigmaOf(q, issue); if (!s) return "?";
+        if (s.geo || s.from === 1) issue("want arithmetic, bottom number not 1");
+        const right = `a = ${show(s.a)} and d = ${show(s.d)}`;
+        q.options.forEach((o) => { if (!!o.correct !== (o.label === right)) issue(`option marked ${!!o.correct}: ${o.label}`); });
+        if (q.options.length !== 4) issue("want 4 options");
+        sigmaLinesTrue(q, s, issue, 3);
+        return right;
+      },
+      _sum(q, issue, want) {
+        const s = sigmaOf(q, issue); if (!s) return "?";
+        if (!want(s)) issue(`not this kind of question: ${s.expr}, from ${s.from}`);
+        if (!near(q.expected, s.sum)) issue(`expected ${q.expected}, the terms add up to ${s.sum}`);
+        if (!q.allowNeg) issue("a sum can be negative: the ± key must be there");
+        sigmaLinesTrue(q, s, issue, 12);
+        return show(s.sum);
+      },
+      arithOne(q, issue) { return ROUNDS.sq8.solve._sum(q, issue, (s) => !s.geo && s.from === 1); },
+      arithStart(q, issue) { return ROUNDS.sq8.solve._sum(q, issue, (s) => !s.geo && s.from !== 1); },
+      geoOne(q, issue) { return ROUNDS.sq8.solve._sum(q, issue, (s) => s.geo && s.from === 1 && s.expr.endsWith(`^(${s.v} − 1)`)); },
+      geoStart(q, issue) { return ROUNDS.sq8.solve._sum(q, issue, (s) => s.geo && (s.from === 0 || s.from === 2) && s.a !== s.front); },
+      mixed(q, issue) {
+        if (/arithmetic|geometric/.test(strip(q.prompt))) issue("the question says which type it is");
+        return ROUNDS.sq8.solve._sum(q, issue, (s) => s.from !== 1 && (!s.geo || s.a !== s.front));
+      },
+    },
+    /* the steps, from the prompt alone */
+    steps: {
+      _kit(q, issue) {
+        const s = sigmaOf(q, issue), L = s.geo ? "r" : "d", D = s.geo ? s.r : s.d, no = (lab) => { issue(`option not readable: ${lab}`); return false; };
+        // right = the type is right AND the reason is a fact AND it is the reason that decides
+        const type = (lab) => {
+          const m = lab.match(/^(arithmetic|geometric), because the ([kpm]) (is in the exponent|is not in the exponent|goes up by 1 every time|is multiplied by a number)$/);
+          if (!m || m[2] !== s.v) return no(lab);
+          const fact = { "is in the exponent": s.geo, "is not in the exponent": !s.geo }[m[3]];
+          const ok = (m[1] === "geometric") === s.geo;
+          if (fact === undefined) { if (ok) issue(`right type with a reason that proves nothing: ${lab}`); return false; }
+          return ok && fact;
+        };
+        const terms = (lab) => { const t = lab.replace(/ \+ …$/, "").split(/ (?=[+−] )/).map((x) => num(x.replace(/^\+ /, "").replace(/^− /, "−"))); if (t.length !== 3 || !t.every(Number.isInteger)) return no(lab); return t.every((x, i) => x === s.t[i]); };
+        const pair = (lab) => { const m = lab.match(/^a = (\S+) and ([dr]) = (\S+)$/); return m ? num(m[1]) === s.a && m[2] === L && num(m[3]) === D : no(lab); };
+        const what = (lab) => { const m = lab.match(/^(arithmetic|geometric), (a = \S+ and [dr] = \S+)$/); return m ? (m[1] === "geometric") === s.geo && pair(m[2]) : no(lab); };
+        const R = String(s.r);
+        const sub = s.geo ? ROUNDS.sq6.steps._kit(q, { t: s.t, a: s.a, r: s.r }, s.n, issue).line(`S${low(s.n)} = (${show(s.a)}(${R}^(${s.n}) − 1))÷(${R} − 1)`)
+          : ROUNDS.sq5.steps._sub({ a: s.a, d: s.d }, s.n, issue);
+        return { s, type, terms, pair, what, sub };
+      },
+      readAD(q, issue) { const z = ROUNDS.sq8.steps._kit(q, issue); return [z.type, z.s.t[0], z.s.t[1], z.s.t[2], z.pair]; },
+      _all(q, issue) { const z = ROUNDS.sq8.steps._kit(q, issue); return [z.type, z.terms, z.pair, z.s.n, z.sub, z.s.sum]; },
+      _mid(q, issue) { const z = ROUNDS.sq8.steps._kit(q, issue); return [z.type, z.pair, z.s.n, z.sub, z.s.sum]; },
+      arithOne(q, issue) { return ROUNDS.sq8.steps._all(q, issue); },
+      geoOne(q, issue) { return ROUNDS.sq8.steps._all(q, issue); },
+      arithStart(q, issue) { return ROUNDS.sq8.steps._mid(q, issue); },
+      geoStart(q, issue) { return ROUNDS.sq8.steps._mid(q, issue); },
+      mixed(q, issue) { const z = ROUNDS.sq8.steps._kit(q, issue); return [z.what, z.s.n, z.s.sum]; },
+    },
+  },
 };
 
 /* ---------- ?only=sq6 or ?only=sq5,sq6: check only those rounds ----------
@@ -1826,6 +1938,42 @@ if (wanted("sq7")) {
     ["secondTerm: S₁ is negative", share("secondTerm", (q) => ruleOf(q, none).a < 0), 25, 120],
   ]) if (tick(c >= lo && c <= hi, `sq7 mix, ${name}${how}: ${c} of 400`)) wl.push(`✓ sq7 ${name}${how} in ${c} of 400`);
   }
+}
+// sq8: enough variety in what is dealt, and the symbol keeps its shape in every place it can stand
+if (wanted("sq8")) {
+  const none = () => {};
+  for (const [how, find] of [["", (id) => longSkill(questDef("sq8"), id)], [" (in steps)", (id) => questDef("sq8").skills.find((x) => x.id === id)]]) {
+    const share = (id, test) => { let c = 0; for (let seed = 1; seed <= 400; seed++) if (test(sigmaOf(withSeed(seed * 101 + 7, () => find(id).gen()), none))) c++; return c; };
+    for (const [name, c, lo, hi] of [
+      ["arithStart: a falling series", share("arithStart", (s) => s.d < 0), 120, 280],
+      ["arithStart: the bottom number is 0", share("arithStart", (s) => s.from === 0), 30, 120],
+      ["geoStart: the bottom number is 0", share("geoStart", (s) => s.from === 0), 120, 290],
+      ["mixed: geometric", share("mixed", (s) => s.geo), 120, 280],
+      ["countTerms: geometric", share("countTerms", (s) => s.geo), 120, 280],
+    ]) if (tick(c >= lo && c <= hi, `sq8 mix, ${name}${how}: ${c} of 400`)) wl.push(`✓ sq8 ${name}${how} in ${c} of 400`);
+  }
+  const { sigma, pow } = await import("./js/quests/_seq12.js");
+  const box = document.getElementById("stage"), all = [sigma("k", 12, 45, "(12k − 15)"), sigma("m", 0, 11, `9 · ${pow("(1/2)", "m + 1")}`)];
+  let good = 0, seen = 0;
+  for (const S1 of all) {
+    const q = { type: "steps", collapseSteps: true, concept: "sqSigmaRead", prompt: `Work out the sum:<br>${S1}`, answerLabel: `${S1} = 5`, solution: [{ s: S1, r: "why" }, { s: `${S1} = 5` }, { s: "x = 5" }],
+      steps: [{ kind: "mc", prompt: `Step<br>Which is ${S1}?`, options: [{ label: `${S1} = 5`, correct: true }, { label: S1 }, { label: "c" }], hints: [`Look at this:<br>${S1}`], hint: "x" }] };
+    box.innerHTML = "";
+    mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)).click();
+    const check = () => box.querySelectorAll(".sigma").forEach((el) => {
+      if (!el.offsetParent) return;
+      const R = (c) => el.querySelector(c).getBoundingClientRect(), t = R(".sg-t"), g = R(".sg-s"), b = R(".sg-b"), e = R(".sg-e"), w = el.getBoundingClientRect(), mid = (x) => (x.left + x.right) / 2;
+      seen++;
+      if (tick(t.bottom <= g.top + 2 && b.top >= g.bottom - 2 && Math.abs(mid(t) - mid(g)) < 1.5 && Math.abs(mid(b) - mid(g)) < 1.5 && e.left >= g.right && w.width < 300 && w.height > 40 && w.height < 90,
+        `sq8 sigma shape inside ${el.closest(".opt,.hint-box,.q-prompt,.q-step-prompt,.sol-step,.feedback")?.className}: ${Math.round(w.width)} × ${Math.round(w.height)}`)) good++;
+    });
+    check();
+    box.querySelectorAll(".opt")[q.steps[0].options.findIndex((o) => !o.correct)].click(); box.querySelectorAll(".opt")[0].click(); check();
+  }
+  box.innerHTML = "";
+  tick(seen >= 12, `sq8: the sigma was measured in only ${seen} places`);
+  wl.push(`${good === seen ? "✓" : "✗"} sq8: the sigma keeps its shape in a question, a step, an option, a hint and a worked solution, ${good}/${seen}`);
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 
