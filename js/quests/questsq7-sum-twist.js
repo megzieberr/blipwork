@@ -313,7 +313,7 @@ const stepsTn = ({ f }) => {
   const { a, d } = f, ch = chain(f), L = snLines(f, 1), { put, one } = dFromT2(f), open = bracketPart(f);
   return inSteps(longTn({ f }), [
     calcPart("What is a?", "a", a, [
-      hintLines("The formula for a term needs a and d. So we find a first, and then d:", ch.formula),
+      hintLines("The formula for a term needs a and d:", ch.formula),
       hintLines("The first sum has only one term in it. So S₁ is the first term, and the first term is a:", "a = T₁ = S₁"),
       hintLines("Put 1 in the place of n in the Sₙ formula:", L.sub),
       hintLines(`Work it out. Multiply first, then ${L.last}:`, L.mult),
@@ -326,7 +326,9 @@ const stepsTn = ({ f }) => {
     ]),
     calcPart("Now use T₂ to find d. What is d?", "d", d, [
       hintLines("Use the formula for a term. T₂ is the second term, so put 2 in the place of n:", `T₂ = a + (2 ${MINUS} 1)d`),
-      hintLines(`Put ${C(f.Tn(2))} in the place of T₂, and ${C(a)} in the place of a. Keep d unknown:`, put),
+      /* Janko, 25 Dec 2026: say where both sides come from */
+      hintLines(`We calculated that a is ${C(a)}. So with n = 2, we know:`, `T₂ = ${C(a)} + (2 ${MINUS} 1)d`,
+        `We also know that T₂ = ${C(f.Tn(2))}. So we can do the following, and only d is unknown:`, put),
       hintLines("Work out the bracket. 1 times d is just d:", one),
       `We want d alone. So ${undo(a)}.`,
     ]),

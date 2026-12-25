@@ -265,6 +265,11 @@ export function renderPlay(app, host, params) {
       },
       onLost() { logStruggle(skill.concept); openConcept(skill.concept, () => { window.scrollTo(0, 0); present(false); }); },
     });
+    // DEBUG BUTTON (Janko, 25 Dec 2026): play-tester logins only. TEMPORARY,
+    // comes out before Megan is back: see the top of js/debug-skip.js.
+    if (!dice && app.state && app.state.tester === true) {
+      import("./debug-skip.js").then(m => { if (currentQ === q) m.mountDebugSkip(qhost, q); }).catch(() => {});
+    }
     // dice's always-available method reveal (DICE-PLAN): a recipe MAY set
     // q.method (plain HTML). Rendered here, not in questions.js, so static
     // rounds are completely untouched by this feature. Tolerates absence.
