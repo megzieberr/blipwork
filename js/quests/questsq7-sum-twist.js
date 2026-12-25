@@ -446,7 +446,7 @@ const e1Part = (s, from = "line") => {
   const start = from === "fact";
   const work = hintLines(`Work out ${n}/2 and the small bracket:`, L.half);
   const over = `We want the bracket alone. It is multiplied by ${half}, so divide both sides by ${half}`;
-  return tapPart(start ? "Start with the sum, and make it as simple as you can. Which equation do we get?" : "Now get the bracket alone. Which equation do we get?", L.e1,
+  return tapPart(start ? `First, let's write an equation with the information given about the sum (${S(n)} = ${C(V)}). Make it as simple as you can. Which equation do we get?` : "Now get the bracket alone. Which equation do we get?", L.e1,
     notEqual(0, start ? [eq(V), eq(E, 2, n), eq(E, 1)] : [eq(V), eq(V * half), eq(V - half)]), start ? [
       TWO_FACTS,
       hintLines(`Write down the sum formula. Then put in n = ${n} and the sum:`, SUM_FORMULA, L.putV),
