@@ -811,14 +811,15 @@ export function workOutSteps(s, n, ans) {
    ============================================================ */
 /* The real symbol: v from `from` to `to`, and the formula next to it.
      sigma("k", 3, 9, "(5k − 3)")      sigma("p", 0, "n", `4 · ${pow(2, "p − 1")}`)
-   from and to may be numbers or text (an unknown top number: "n"). It never breaks
+   from and to may be numbers or text (an unknown top number: "n", or INFTY). It never breaks
    over a line (css .sigma). The outer .nowrap keeps formulaHtml() (ui.js) out of it.
    A screen reader gets one sentence; plain text reads "9 Σ [k = 3] (5k − 3)". */
+export const INFTY = "∞";
 export function sigma(v, from, to, expr) {
   const t = (x) => (typeof x === "number" ? C(x) : x);
   const say = plainMath(expr).replace(/^\(([^()]*)\)$/, "$1").replace(/\^\(([^()]*)\)/g, " to the power $1")
-    .replace(/ · /g, " times ").replace(/\//g, " over ").replace(/ − /g, " minus ").replace(/−/g, "minus ");
-  return `<span class="nowrap"><span class="sigma" role="img" aria-label="the sum of ${say}, for ${v} from ${t(from)} to ${t(to)}">`
+    .replace(/ · /g, " times ").replace(/÷\((\d+)\)/g, " over $1").replace(/\//g, " over ").replace(/ − /g, " minus ").replace(/−/g, "minus ");
+  return `<span class="nowrap"><span class="sigma" role="img" aria-label="the sum of ${say}, for ${v} from ${t(from)} to ${to === INFTY ? "infinity" : t(to)}">`
     + `<span class="sg"><span class="sg-t">${t(to)}</span>${HID(" ")}<span class="sg-s">Σ</span>${HID(" [")}<span class="sg-b">${v} = ${t(from)}</span>${HID("] ")}</span>`
     + `<span class="sg-e">${expr}</span></span></span>`;
 }
@@ -1252,3 +1253,130 @@ export const sigmaWhatPart = (g) => {
       [sigmaOrder(g), ...smallPower(g), sigmaAIs(g), sigmaDIs(g), sigmaDLine(g)].join("<br>"),
     ]);
 };
+
+/* ============================================================
+   SUM TO INFINITY (added with round sq11, 26 Dec 2026)
+   ------------------------------------------------------------
+   Megan's method (booklet pages 47 to 50, GR12-RYEREEKSE-MEMO-DIGEST.md):
+   S∞ = a/(1 − r), with no n in it, and only when −1 < r < 1. a and r first,
+   then the bare formula, then the values in, then the answer.
+   For "which values of x": r = … alone first, then the bare −1 < r < 1, then
+   the expression in the place of r, then ONE operation per line on ALL THREE
+   parts. Never two separate inequalities. The answer is one interval.
+   In every text the sign < is written &lt;.
+   ============================================================ */
+export const SINF = "S<sub>∞</sub>";
+const oneLine = (t) => `<span class="nowrap">${t}</span>`;
+/* frac() with the big line over the whole width. frac() draws its line as wide as the TOP, which is
+   too short when the bottom is wider: a/(1 − r), 12/(2/3) */
+export const wideFrac = (top, bottom) => frac(top, bottom)
+  .replace('class="sf-n"', 'class="sf-n" style="align-self:stretch;text-align:center"').replace('class="sf-d"', 'class="sf-d" style="padding:.05em .45em 0"');
+/* "−1 < r < 1": three parts that never break over a line */
+export const between = (lo, mid, hi) => oneLine(`${lo} &lt; ${mid} &lt; ${hi}`);
+export const M1 = C(-1);
+export const CONV_RULE = between(M1, "r", "1");
+export const infEq = (top, bottom) => oneLine(`${SINF} = ${wideFrac(top, bottom)}`);
+export const INF_FORMULA = infEq("a", `1 ${MINUS} r`);
+export const CONVERGE_IS = "To converge means: the terms get closer and closer to 0, so the sum gets closer and closer to one number.";
+
+/* the terms as exact fractions, a a whole number: "12 + 4 + 4/3 + …" */
+export const infTerms = (a, r, len = 3) => Array.from({ length: len }, (_, i) => ratio(a * r.p ** i, r.q ** i));
+export const infSeriesText = (terms) => terms.map((t, i) => (i === 0 ? rText(t) : ` ${t.p < 0 ? MINUS : "+"} ${rText({ p: Math.abs(t.p), q: t.q })}`)).join("") + " + …";
+/* S∞ as an exact fraction, and as a number when it can be typed (at most 2 decimals), else null */
+export const infSum = (a, r) => ratio(a * r.q, r.q - r.p);
+export const infTyped = (a, r) => { const s = infSum(a, r); return (s.p * 100) % s.q === 0 ? tidy(s.p / s.q) : null; };
+
+/* every line of S∞. s = makeGS(a, r) */
+export function infLines(s) {
+  const { a, r } = s, A = C(a), R = rBase(r).startsWith("(") && r.p > 0 ? rText(r) : rBase(r), neg = r.p < 0;
+  const plus = rText({ p: Math.abs(r.p), q: r.q }), bottom = ratio(r.q - r.p, r.q), up = ratio(bottom.q, bottom.p);
+  return {
+    R, neg, bottom, up,
+    check: between(M1, rText(r), "1"),
+    put: infEq(A, `1 ${MINUS} ${R}`),
+    plusLine: `1 ${MINUS} ${R} = 1 + ${plus}`,
+    bottomLine: `${neg ? `1 + ${plus} = ${r.q}/${r.q} + ${plus}` : `1 ${MINUS} ${R} = ${r.q}/${r.q} ${MINUS} ${R}`} = ${rText(bottom)}`,
+    simple: infEq(A, rText(bottom)),
+    divide: `${SINF} = ${A} ÷ ${rText(bottom)}`,
+    kfc: `${SINF} = ${A} × ${rText(up)}`,
+    ans: `${SINF} = ${C(infTyped(a, r))}`,
+  };
+}
+
+/* ---------- does it converge? ---------- */
+export const convergeSay = (yes, r) => `${yes ? "Yes" : "No"}, because r = ${rText(r)} ${yes ? "lies" : "does not lie"} between ${M1} and 1`;
+/* r is known. Each wrong option has the wrong Yes or No, or a reason that is plainly untrue.
+   So none of them is half right, and two say Yes and two say No */
+export const convergeWrongs = (r) => {
+  const yes = Math.abs(r.p) < r.q, R = rText(r);
+  return yes
+    ? [convergeSay(false, r), r.p < 0 ? `No, because r = ${R} is negative` : `No, because r = ${R} is not a whole number`, `Yes, because r = ${R} is ${r.p < 0 ? `smaller than ${M1}` : "bigger than 1"}`]
+    : [convergeSay(true, r), r.q > 1 ? `Yes, because r = ${R} is a fraction` : r.p < 0 ? `Yes, because r = ${R} is smaller than 1` : `Yes, because r = ${R} is positive`, `No, because r = ${R} is ${r.p < 0 ? "bigger than 1" : `smaller than ${M1}`}`];
+};
+export const convergeHints = (r) => [
+  CONVERGE_IS,
+  hintLines("That happens only when r lies between these two numbers:", CONV_RULE),
+  r.q > 1 ? "r is a fraction. Look at it without its sign. If the top is smaller than the bottom, then it is smaller than 1. If the top is bigger than the bottom, then it is bigger than 1."
+    : `Think of a number line. Is r to the left of ${M1}, between ${M1} and 1, or to the right of 1?`,
+  `If r lies between ${M1} and 1, then the series converges. If r does not lie there, then the series diverges: the sum never settles on one number.`,
+];
+export const convergePart = (s) => tapPart("Does the series converge, and why?", convergeSay(Math.abs(s.r.p) < s.r.q, s.r), convergeWrongs(s.r), convergeHints(s.r));
+/* the same check as one line of maths, her way. Every wrong line is untrue: a in the place of r, too big, too small */
+export const infCheckPart = (s) => tapPart("Which line shows that the series converges?", infLines(s).check,
+  [between(M1, C(s.a), "1"), oneLine(`${rText(s.r)} &gt; 1`), oneLine(`${rText(s.r)} &lt; ${M1}`)], [
+    CONVERGE_IS,
+    hintLines("That happens only when r lies between these two numbers:", CONV_RULE),
+    "Look at your r, not at your a. Put r in the middle.",
+  ]);
+
+/* ---------- a/(1 − r) ---------- */
+export const infPutPart = (s) => {
+  const { R, neg, put } = infLines(s), A = C(s.a), size = rText({ p: Math.abs(s.r.p), q: s.r.q });
+  return tapPart(`Put a and r into the formula for ${SINF}. Which line is right?`, put,
+    [infEq(A, neg ? `1 ${MINUS} ${size}` : `1 + ${R}`), infEq(rText(s.r), `1 ${MINUS} ${A}`), infEq(A, `${rText(s.r)} ${MINUS} 1`)], [
+      hintLines("Write down the formula. There is no n in it, because we never stop adding:", INF_FORMULA),
+      hintLines("Put your value in the place of a:", infEq(A, `1 ${MINUS} r`), `In the same way, put your value in the place of r.${neg ? " r is negative, so it goes in a bracket" : ""}:`.replace(".:", ":"), infEq("a", `1 ${MINUS} ${R}`)),
+    ]);
+};
+/* only for r > 0 */
+export const infBottomPart = (s) => {
+  const { r } = s, R = rText(r), b = ratio(r.q - r.p, r.q);
+  return tapPart(`Work out the bottom of the fraction. What is 1 ${MINUS} ${R}?`, rText(b), [rText(ratio(r.q + r.p, r.q)), rText(ratio(-b.p, b.q)), rText(ratio(b.q, b.p))], [
+    hintLines(`Write 1 as a fraction. It must have the same bottom number as ${R}:`, `1 = ${r.q}/${r.q}`),
+    hintLines("Now the bottom numbers are the same. Subtract only the top numbers:", `${r.q}/${r.q} ${MINUS} ${R} = (${r.q} ${MINUS} ${r.p})/${r.q}`),
+  ]);
+};
+/* from the filled-in formula to the answer. done = the bottom is worked out already */
+export const infEndHints = (s, done = false) => {
+  const L = infLines(s);
+  return [
+    ...(done ? [] : [
+      ...(L.neg ? [hintLines("Work out the bottom first. Minus a minus gives a plus:", L.plusLine)] : []),
+      hintLines(`${L.neg ? "" : "Work out the bottom first. "}Write 1 as a fraction with the same bottom number:`, L.bottomLine),
+    ]),
+    hintLines("The big fraction line means divide:", L.divide),
+    hintLines(`To divide by a fraction, use KFC. Keep the ${C(s.a)}, Flip the ${rText(L.bottom)}, and Change ÷ to ×:`, L.kfc),
+  ];
+};
+export const infEndPart = (s, done = false) => calcPart(`Now work it out. What is ${SINF}?`, SINF, infTyped(s.a, s.r), infEndHints(s, done));
+
+/* the worked solution, after a and r */
+export const infSteps = (s) => {
+  const L = infLines(s);
+  return [
+    { s: L.check, r: `r lies between ${M1} and 1, so the series converges` },
+    { s: INF_FORMULA, r: "write down the formula. There is no n in it" },
+    { s: L.put, r: "put in a and r" },
+    { s: L.simple, r: L.neg ? "work out the bottom: minus a minus gives a plus" : "work out the bottom" },
+    { s: L.kfc, r: "KFC: Keep, Flip, Change" },
+    { s: L.ans, r: "the sum gets closer and closer to this number" },
+  ];
+};
+
+/* ---------- for which values of x? ----------
+   r = (m·x + c)/d with m > 0 and d > 0, so the < signs never turn around. */
+/* "add 3 to all three parts" / "subtract 3 from all three parts" */
+export const undoAll = (c) => (c > 0 ? `subtract ${C(c)} from all three parts` : `add ${C(-c)} to all three parts`);
+/* the − 3 or + 3 that is done, as it is written: "−1 + 3 < 4x − 3 + 3 < 1 + 3" */
+export const undoShown = (lo, m, c, hi) => { const t = tailNum(-c); return between(C(lo) + t, lin(m, c) + t, C(hi) + t); };
+export const spanX = (lo, hi, mid = "x") => between(rText(lo), mid, rText(hi));

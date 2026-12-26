@@ -257,6 +257,7 @@ export const CHAPTERS = [
       { id: "sq8", n: 8, title: "Sigma: read it", blurb: "Count the terms, find a and d or r, and work out the sum that the Σ stands for.", built: true },
       { id: "sq9", n: 9, title: "Sigma: write it", blurb: "Turn a series into sigma notation: find Tₙ, count the terms, and write the Σ.", built: true },
       { id: "sq10", n: 10, title: "Sigma: how many terms", blurb: "The sum is given and the top number of the Σ is unknown: find n, and then the top number.", built: true },
+      { id: "sq11", n: 11, title: "Sum to infinity", blurb: "Does the series converge? Work out S∞, and find the values of x that make a series converge.", built: true },
     ],
   },
   {

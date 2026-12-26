@@ -55,6 +55,21 @@ const TOP_STEPS = `<ol style="margin:0 0 12px 22px">
       </ol>`;
 const TOP_RULE = `<div class="formula">n = top number − bottom number + 1</div>`;
 
+/* sq11: sum to infinity */
+const SI = "S<sub>∞</sub>";
+/* the big line as wide as the bottom, the same as wideFrac() in _seq12.js */
+const wfr = (top, bottom) => fr(top, bottom).replace('class="sf-n"', 'class="sf-n" style="align-self:stretch;text-align:center"').replace('class="sf-d"', 'class="sf-d" style="padding:.05em .45em 0"');
+const CONV_BOX = `<div class="formula"><span class="nowrap">−1 &lt; r &lt; 1</span></div>`;
+const INF_BOX = `<div class="formula">${SI} = ${wfr("a", "1 − r")}</div>`;
+const tri = (lo, mid, hi) => `<span class="nowrap">${lo} &lt; ${mid} &lt; ${hi}</span>`;
+const INF_SHEET = `<p><b>Cheat sheet: which formula?</b></p>
+      <p>The series <b>never ends</b> (… at the end, or ∞ above the Σ), and −1 &lt; r &lt; 1:</p>
+      ${INF_BOX}
+      <p>The series <b>stops</b> after n terms: use Sₙ. If r is a whole number, then r comes first:</p>
+      <div class="formula">Sₙ = ${fr(`a(${pw("r", "n")} − 1)`, "r − 1")}</div>
+      <p>If r is a fraction smaller than 1, then the 1 comes first:</p>
+      <div class="formula">Sₙ = ${fr(`a(1 − ${pw("r", "n")})`, "1 − r")}</div>`;
+
 export const CONCEPTS_SEQ12 = {
   /* ---------------- sq1: Arithmetic, general term ---------------- */
   sqArithD: {
@@ -499,5 +514,52 @@ export const CONCEPTS_SEQ12 = {
       <div class="eg">e.g. ${sg("k", 2, "m", `4 · ${pw("3", "k − 1")}`, "4 times 3 to the power k minus 1")} = 1452<br>k is in the exponent: geometric<br>first term: 4 · ${pw("3", "2 − 1")} = 12<br>second term: 4 · ${pw("3", "3 − 1")} = 36<br>third term: 4 · ${pw("3", "4 − 1")} = 108<br>a = 12<br>r = 36/12 = 3<br>1452 = ${fr(`12(${pw("3", "n")} − 1)`, "3 − 1")}<br>1452 = ${fr(`12(${pw("3", "n")} − 1)`, "2")}<br>2904 = 12(${pw("3", "n")} − 1)<br>242 = ${pw("3", "n")} − 1<br><span class="nowrap"><span class="bap"><i class="bl">A</i>243</span> = <span class="bap"><i class="bl">B</i>3</span><sup><span class="bap"><i class="bl">P</i>n</span></sup></span><br><span class="nowrap">log<sub>3</sub>(243) = n</span><br>n = 5<br>The sum starts at 2, so now find m:<br>5 = m − 2 + 1<br>5 = m − 1<br>m = 6</div>
       <p><b>Watch out:</b> n = 5 is the number of terms. m = 6 is the top number.</p>
       ${SUM_SHEET}`,
+  },
+
+  /* ---------------- sq11: Sum to infinity ----------------
+     Her booklet, pages 47 to 50. */
+  sqConverge: {
+    title: "Does it converge?",
+    body: `
+      <p>Some geometric series go on forever, but the sum still gets closer and closer to <b>one number</b>. Then we say the series <b>converges</b>. If the sum never settles on one number, then the series <b>diverges</b>.</p>
+      <p>A geometric series converges only when:</p>
+      ${CONV_BOX}
+      <p><b>r</b> = the constant ratio = T₂/T₁</p>
+      <p><b>Why?</b> If r lies between −1 and 1, then every term is closer to 0 than the term before it. After a while you add almost nothing.</p>
+      <div class="eg">e.g. 40 + 10 + 2,5 + …<br>r = 10/40 = 1/4<br>${tri("−1", "1/4", "1")}<br>The series converges.</div>
+      <div class="eg">e.g. 4 + 20 + 100 + …<br>r = 20/4 = 5<br>5 does not lie between −1 and 1<br>The series diverges.</div>
+      <p><b>Watch out:</b> r = 1 and r = −1 do not converge either.<br>r = 1 gives 6 + 6 + 6 + … The sum gets bigger and bigger.<br>r = −1 gives 6 − 6 + 6 − … The sum jumps between 6 and 0.</p>
+      <p><b>Watch out:</b> not every fraction lies between −1 and 1. 7/4 is a fraction, but it is bigger than 1.</p>`,
+  },
+  sqSumInf: {
+    title: "Sum to infinity",
+    body: `
+      ${INF_BOX}
+      <p><b>${SI}</b> = the sum to infinity: the number that the sum gets closer and closer to<br><b>a</b> = the first term<br><b>r</b> = the constant ratio = T₂/T₁</p>
+      <p>There is <b>no n</b> in this formula, because we never stop adding.</p>
+      <p>You may use it only when the series converges:</p>
+      ${CONV_BOX}
+      <div class="eg">e.g. 14 + 4 + 8/7 + …<br>a = 14<br>r = 4/14 = 2/7<br>${tri("−1", "2/7", "1")}, so it converges<br>${SI} = ${wfr("a", "1 − r")}<br>${SI} = ${wfr("14", "1 − 2/7")}<br>${SI} = ${wfr("14", "5/7")}<br>KFC: Keep the 14, Flip the 5/7, Change ÷ to ×<br>${SI} = 14 × 7/5<br>${SI} = 19,6</div>
+      <p><b>If you see a Σ with ∞ on top:</b> write out the first 3 terms. Then find a and r, and do the same.</p>
+      <div class="eg">e.g. ${sg("k", 1, "∞", `7 · ${pw("(1/8)", "k − 1")}`, "7 times (1 over 8) to the power k minus 1").replace("to ∞\"", "to infinity\"")}<br>first term: 7 · ${pw("(1/8)", "0")} = 7<br>second term: 7 · ${pw("(1/8)", "1")} = 7/8<br>third term: 7 · ${pw("(1/8)", "2")} = 7/64<br>a = 7<br>r = 1/8<br>${tri("−1", "1/8", "1")}, so it converges<br>${SI} = ${wfr("7", "1 − 1/8")}<br>${SI} = ${wfr("7", "7/8")}<br>${SI} = 7 × 8/7<br>${SI} = 8</div>
+      <p><b>Watch out:</b> if r is negative, then put it in a bracket. Minus a minus gives a plus:<br>1 − (−1/3) = 1 + 1/3</p>
+      ${INF_SHEET}`,
+  },
+  sqInfX: {
+    title: "Which values of x make it converge?",
+    body: `
+      <p>Here r has an x in it. The series converges only when:</p>
+      ${CONV_BOX}
+      <p><b>The steps:</b></p>
+      <ol style="margin:0 0 12px 22px">
+        <li><b>Write r = … alone.</b> Divide the second term by the first term.</li>
+        <li><b>Write the rule</b> −1 &lt; r &lt; 1.</li>
+        <li><b>Put your expression</b> in the place of r.</li>
+        <li><b>Get x alone in the middle.</b> Do one thing at a time, and do it to all three parts.</li>
+      </ol>
+      <div class="eg">e.g. (6x + 11) + ${pw("(6x + 11)", "2")} + …<br>r = 6x + 11<br>${tri("−1", "r", "1")}<br>${tri("−1", "6x + 11", "1")}<br>Subtract 11 from all three parts:<br>${tri("−12", "6x", "−10")}<br>Divide all three parts by 6:<br>${tri("−2", "x", "−5/3")}</div>
+      <div class="eg">e.g. r is a fraction<br>r = ${fr("x − 10", "7")}<br>${tri("−1", fr("x − 10", "7"), "1")}<br>Multiply all three parts by 7:<br>${tri("−7", "x − 10", "7")}<br>Add 10 to all three parts:<br>${tri("3", "x", "17")}</div>
+      <p><b>Watch out:</b> it is &lt; and not ≤. r = 1 and r = −1 do not converge.</p>
+      <p><b>Watch out:</b> the answer is one line, with x in the middle.</p>`,
   },
 };

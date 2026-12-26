@@ -532,6 +532,126 @@ function topWords(q, s, issue) {
   if (!hs.some((l) => new RegExp(`${c < 0 ? "add" : "subtract"} ${Math.abs(c)} (to|from) both sides`).test(l))) issue("the last hint does not say what to do to both sides");
 }
 
+/* ---------- sq11: sum to infinity ---------- */
+/* read with no app code. A series is taken apart at the plus and minus signs that stand
+   outside a bracket; every piece is worked out as plain arithmetic, for a chosen x. */
+const lt = (h) => strip(h).replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+function val11(text, env = {}) {
+  let t = String(text).replace(/\(the first term\)/g, "").replace(/S_\(∞\)/g, "S").replace(/T₁/g, "A").replace(/T₂/g, "B");
+  t = t.replace(/−/g, "-").replace(/,/g, ".").replace(/([\d.]+)\/([\d.]+)/g, "($1/$2)");      // a stacked fraction is one number
+  t = t.replace(/([\dxar)])\s*(?=[(x])/g, "$1*").replace(/\^/g, "**").replace(/[·×]/g, "*").replace(/÷/g, "/");
+  t = t.replace(/[xarSABkp]/g, (v) => (env[v] == null ? "@" : `(${env[v]})`));
+  if (!/^[\d\s.+*()\/e-]+$/.test(t)) return NaN;
+  try { return Function(`"use strict";return (${t.replace(/--/g, "- -")});`)(); } catch { return NaN; }
+}
+function pieces11(raw) {
+  const out = []; let depth = 0, cur = "";
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (c === "(") depth++; if (c === ")") depth--;
+    if (!depth && /[+−]/.test(c) && raw[i - 1] === " " && raw[i + 1] === " ") { out.push(cur.trim()); cur = c === "−" ? "−" : ""; i++; } else cur += c;
+  }
+  return [...out, cur.trim()];
+}
+/* the question → t(i, x) = term number i (0, 1, 2, …), with r from T₂/T₁ */
+function inf11(q, issue) {
+  const box = document.createElement("div"); box.innerHTML = q.prompt;
+  const el = box.querySelector(".sigma");
+  if (el) {
+    const m = el.querySelector(".sg-b").textContent.trim().match(/^([kp]) = (\d+)$/), top = el.querySelector(".sg-t").textContent.trim(), says = el.getAttribute("aria-label") || "";
+    if (!m || top !== "∞") { issue(`sigma not readable: ${el.textContent}`); return null; }
+    if (!says.startsWith("the sum of ") || !says.endsWith(`, for ${m[1]} from ${m[2]} to infinity`) || /[<^·−/÷∞]/.test(says)) issue(`screen reader text: "${says}"`);
+    const expr = strip(el.querySelector(".sg-e").innerHTML), from = Number(m[2]);
+    return { sig: true, expr, v: m[1], from, t: (i, x) => val11(expr, { x, [m[1]]: from + i }) };
+  }
+  const raw = lt(bolds(q.prompt)[0]), p = pieces11(raw);
+  if (p.length !== 4 || p[3] !== "…") { issue(`series not readable: ${raw}`); return null; }
+  return { sig: false, raw, expr: raw, first: p[0], t: (i, x) => (i < 3 ? val11(p[i], { x }) : NaN) };
+}
+/* the first 3 terms are geometric, and add up 3000 terms, one at a time: where does the sum go? */
+function addUp11(a, r) { let t = a, sum = 0, half = 0; for (let k = 0; k < 3000; k++) { sum += t; t *= r; if (k === 1499) half = sum; if (!Number.isFinite(sum)) return null; } return Math.abs(sum - half) < 1e-7 && Math.abs(t) < 1e-9 ? sum : null; }
+function nums11(q, issue) {
+  const s = inf11(q, issue); if (!s) return null;
+  const t = [0, 1, 2].map((i) => s.t(i)), a = t[0], r = t[1] / a;
+  if (!t.every(Number.isFinite) || !Number.isInteger(a) || !Number.isInteger(Math.round(t[1] * 1e9) / 1e9) || a === 0 || !close(t[2], t[1] * r)) issue(`not a readable geometric series: ${t}`);
+  if (s.sig && ![3, 4, 5, 6].every((i) => close(s.t(i), a * r ** i))) issue("the formula next to the Σ is not geometric");
+  if (Math.abs(Math.abs(r) - 1) < 1e-9) issue(`r = ${r}`);
+  if (close(a, 8) && close(r, .5) || close(a, .5) && close(r, .5) || /10\^\(1 − /.test(s.expr) || HERS6.includes(t.join(","))) issue(`her own example: ${s.expr}`);
+  return { ...s, a, r, terms: t, sum: addUp11(a, r) };
+}
+/* r = m·x + b, from T₂/T₁ and T₃/T₂ at many x. The interval is found by TRYING: at both ends |r| = 1,
+   and there the series does not converge; just inside it does, just outside it does not. If the first
+   term can be 0, that x must lie strictly inside the interval. */
+function forX11(q, issue) {
+  const s = inf11(q, issue); if (!s) return null;
+  const at = (x) => s.t(1, x) / s.t(0, x), xs = [0.137, 1.291, -2.713, 5.519];
+  const m = (at(xs[1]) - at(xs[0])) / (xs[1] - xs[0]), b = at(xs[0]) - m * xs[0], r = (x) => m * x + b;
+  if (!(m > 0)) issue(`the number in front of x in r is ${m}, want more than 0`);
+  for (const x of xs) if (!near(at(x), r(x)) || !near(s.t(2, x) / s.t(1, x), r(x))) issue(`not geometric at x = ${x}`);
+  const lo = (-1 - b) / m, hi = (1 - b) / m, conv = (x) => addUp11(1, Math.abs(Math.abs(r(x)) - 1) < 1e-9 ? Math.sign(r(x)) : r(x)) != null, e = .02 / m;
+  if (conv(lo) || conv(hi) || conv(lo - e) || conv(hi + e) || !conv(lo + e) || !conv(hi - e) || !conv((lo + hi) / 2)) issue(`trying x does not give ${lo} < x < ${hi}`);
+  const a = (x) => s.t(0, x), slope = (a(3.3) - a(1.1)) / 2.2;
+  if (Math.abs(slope) < 1e-9) { if (Math.abs(a(1.1)) < 1e-9) issue("a = 0"); }
+  else { const z = 1.1 - a(1.1) / slope; if (Math.abs(a(z)) > 1e-6 || !(z > lo + e && z < hi - e)) issue(`a = 0 at x = ${z}, not inside the interval`); }
+  if (near(m, 4) && near(b, -3) || near(m, 1) && near(b, 2) || near(m, .5) && near(b, 1)) issue(`her own example: r = ${m}x + ${b}`);
+  return { ...s, m, b, r, lo, hi };
+}
+/* "−3 < 4x < 1" → the middle as p·x + k, and the x-interval it stands for */
+function span11(lab) {
+  const p = lt(lab).split("<"); if (p.length !== 3) return null;
+  const L = val11(p[0]), H = val11(p[2]), k = val11(p[1], { x: 0 }), c = val11(p[1], { x: 1 }) - k;
+  if (![L, H, k, c].every(Number.isFinite) || !near(val11(p[1], { x: 2 }), 2 * c + k) || c <= 0) return null;
+  return { lo: (L - k) / c, hi: (H - k) / c, c, k, L, H };
+}
+/* no two options with the same interval; the test for the right one: the same x's AND the middle p·x + k */
+function spans11(q, options, s, issue) {
+  const all = options.map((o) => span11(o.label));
+  all.forEach((x, i) => { if (!x) issue(`option not readable: ${lt(options[i].label)}`); });
+  if (options.length !== 4) issue(`${options.length} options, want 4`);
+  all.forEach((x, i) => all.forEach((y, j) => { if (x && y && i < j && near(x.lo, y.lo) && near(x.hi, y.hi)) issue(`two options with the same x's: ${lt(options[i].label)} and ${lt(options[j].label)}`); }));
+  if (options.some((o) => /\d,\d/.test(lt(o.label)))) issue("a decimal in an interval, want a fraction");
+}
+const isSpan = (s, c, k) => (lab) => { const y = span11(lab); return !!y && near(y.lo, s.lo) && near(y.hi, s.hi) && near(y.c, c) && near(y.k, k); };
+/* every line with = or < in the hints and the worked solution is true (with an x in it: it holds for exactly the x's of the answer) */
+function lines11(q, env, issue, min) {
+  let seen = 0;
+  const lines = [...q.hints, ...q.solution.map((x) => x.s)].flatMap((h) => String(h).split(/<br\s*\/?>/i)).map(lt).flatMap((l) => l.split(" and "));
+  for (const l of lines) {
+    if (/Σ|…/.test(l) || /[a-z]{2,}/i.test(l.replace("(the first term)", "")) || !/[=<]/.test(l)) continue;
+    if (l.includes("<")) {
+      seen++;
+      if (l === "−1 < r < 1") continue;
+      if (env.lo == null) { const p = l.split("<").map((x) => val11(x, env)); if (!(p.length === 3 && p[0] < p[1] && p[1] < p[2])) issue(`untrue line: ${l}`); }
+      else { const y = span11(l); if (!y || !near(y.lo, env.lo) || !near(y.hi, env.hi)) issue(`this line gives other x's: ${l}`); }
+      continue;
+    }
+    for (const x of env.lo == null ? [0] : [env.lo + .123, env.hi + 1.77]) {
+      const e = env.lo == null ? env : { x, r: env.r(x), a: env.t(0, x), A: env.t(0, x), B: env.t(1, x) }, p = l.split("=").map((z) => val11(z, e));
+      seen++;
+      if (p.some((z) => !Number.isFinite(z))) { issue(`line not readable: ${l}`); break; }
+      if (p.some((z) => !near(z, p[0]))) issue(`untrue line: ${l}`);
+    }
+  }
+  if (seen < min) issue(`only ${seen} lines could be checked`);
+  const text = q.solution.map((x) => lt(x.s));
+  if (!text.includes("−1 < r < 1") && env.lo != null) issue("the bare rule is not in the worked solution");
+  if (learnerText(q).map(lt).some((l) => / (and|or) x [<>]|x [<>] \S+ (and|or) /.test(l))) issue("two separate inequalities");
+}
+/* ---------- the sentences "Yes, because r = 2/3 lies between −1 and 1" ----------
+   a fact that decides, a fact that is true but proves nothing, or an untrue one */
+function why11(r, issue) {
+  const yes = Math.abs(r) < 1;
+  return (lab) => {
+    const m = lt(lab).match(/^(Yes|No), because r = (\S+) (lies between −1 and 1|does not lie between −1 and 1|is .+)$/);
+    if (!m || !near(val11(m[2]), r)) { issue(`option not readable: ${lt(lab)}`); return false; }
+    const fact = { "lies between −1 and 1": yes, "does not lie between −1 and 1": !yes, "is bigger than 1": r > 1, "is smaller than −1": r < -1, "is smaller than 1": r < 1,
+      "is negative": r < 0, "is positive": r > 0, "is a fraction": !Number.isInteger(r), "is not a whole number": !Number.isInteger(r) }[m[3]];
+    if (fact === undefined) { issue(`reason not known: ${m[3]}`); return false; }
+    if ((m[1] === "Yes") === yes && fact && !/between/.test(m[3])) issue(`half right: ${lt(lab)}`);
+    return (m[1] === "Yes") === yes && fact && /between/.test(m[3]);
+  };
+}
+
 /* ---------- sq7: Sₙ as a formula, two facts together ---------- */
 /* "Sₙ = −2n² + 25n" → the sums, and every term as the difference of two sums.
    The terms must be arithmetic, T₁ must be S₁, and the terms added up again
@@ -1976,6 +2096,77 @@ const ROUNDS = {
       mixed(q, issue) { const { s, z, w } = ROUNDS.sq10.steps._kit(q, issue); return [z.what, w.put, s.n, s.top]; },
     },
   },
+
+  /* ---------------- sq11 · Sum to infinity ---------------- */
+  sq11: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      converge(q, issue) {
+        const s = nums11(q, issue); if (!s) return "?";
+        const yes = Math.abs(s.r) < 1, ok = why11(s.r, issue);
+        if ((s.sum != null) !== yes) issue(`adding 3000 terms: ${s.sum}, r = ${s.r}`);
+        q.options.forEach((o) => { if (ok(o.label) !== !!o.correct) issue(`option marked ${!!o.correct}: ${lt(o.label)}`); });
+        if (q.options.length !== 4 || q.options.filter((o) => /^Yes/.test(o.label)).length !== 2) issue("want 4 options, two Yes and two No");
+        lines11(q, { a: s.a, r: s.r, A: s.a, B: s.a * s.r }, issue, 3);
+        return strip(rightLabel(q));
+      },
+      _sum(q, issue, want) {
+        const s = nums11(q, issue); if (!s) return "?";
+        if (!want(s)) issue(`not this kind of question: a = ${s.a}, r = ${s.r}`);
+        if (s.sum == null) { issue(`does not converge: r = ${s.r}`); return "?"; }
+        if (!near(s.sum, q.expected)) issue(`expected ${q.expected}, the terms add up to ${s.sum}`);
+        if (Math.abs(q.expected * 100 - Math.round(q.expected * 100)) > 1e-9) issue(`${q.expected} has more than 2 decimals`);
+        if (!q.allowNeg) issue("the ± key must be there");
+        lines11(q, { a: s.a, r: s.r, A: s.a, B: s.a * s.r, S: s.sum }, issue, 10);
+        const sol = q.solution.map((x) => lt(x.s)), i = sol.findIndex((l) => /^−1 < \S+ < 1$/.test(l)), j = sol.indexOf("S_(∞) = (a)÷(1 − r)");
+        if (i < 0 || j !== i + 1) issue("want the check first, then the bare formula");
+        return show(s.sum);
+      },
+      sumUnit(q, issue) { return ROUNDS.sq11.solve._sum(q, issue, (s) => !s.sig && s.r > 0 && s.r < .5 && near(1 / s.r, Math.round(1 / s.r))); },
+      sumHard(q, issue) { return ROUNDS.sq11.solve._sum(q, issue, (s) => !s.sig && (s.r < 0 || !near(1 / s.r, Math.round(1 / s.r)))); },
+      sumSigma(q, issue) { return ROUNDS.sq11.solve._sum(q, issue, (s) => s.sig && s.r > 0); },
+      _x(q, issue, want) {
+        const s = forX11(q, issue); if (!s) return "?";
+        if (!want(s)) issue(`not this kind of question: ${s.expr}`);
+        spans11(q, q.options, s, issue);
+        q.options.forEach((o) => { if (isSpan(s, 1, 0)(o.label) !== !!o.correct) issue(`option marked ${!!o.correct}: ${lt(o.label)}`); });
+        lines11(q, s, issue, 6);
+        return strip(rightLabel(q));
+      },
+      xPowers(q, issue) { return ROUNDS.sq11.solve._x(q, issue, (s) => !s.sig && near(s.t(0, 1.7), s.r(1.7)) && s.m > 1.99); },
+      xFront(q, issue) { return ROUNDS.sq11.solve._x(q, issue, (s) => !s.sig && s.t(0, 1.7) === s.t(0, 4) && s.t(0, 0) >= 2); },
+      xFraction(q, issue) { return ROUNDS.sq11.solve._x(q, issue, (s) => s.sig && s.m <= .5 + 1e-9); },
+    },
+    /* the steps, from the prompt alone */
+    steps: {
+      converge(q, issue) { const s = nums11(q, issue); return [q.steps[0].kind === "calc" ? s.r : (l) => near(val11(l), s.r), why11(s.r, issue)]; },
+      _kit(q, issue) {
+        const s = nums11(q, issue);
+        return { s,
+          terms: (l) => { const p = pieces11(l); if (p.length !== 4 || p[3] !== "…") { issue(`option not readable: ${l}`); return false; } return s.terms.every((t, i) => near(val11(p[i]), t)); },
+          pair: (l) => { const m = l.match(/^a = (\S+) and r = (\S+)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return near(val11(m[1]), s.a) && near(val11(m[2]), s.r); },
+          // exactly one line may be true at all, and it is the one about r
+          check: (l) => { const p = lt(l), up = p.split("<"), dn = p.split(">"), v = (dn.length > 1 ? dn : up).map((x) => val11(x)); if (!v.every(Number.isFinite)) issue(`option not readable: ${p}`);
+            const holds = dn.length > 1 ? v[0] > v[1] : v.slice(1).every((x, i) => v[i] < x); return holds && v.length === 3 && near(v[1], s.r); },
+          put: (l) => { const v = val11(l.split(" = ")[1]); if (!Number.isFinite(v)) issue(`option not readable: ${l}`); return near(v, s.sum); },
+          bottom: (l) => near(val11(l), 1 - s.r), end: Math.round(s.sum * 1e6) / 1e6 };
+      },
+      sumUnit(q, issue) { const z = ROUNDS.sq11.steps._kit(q, issue); return [z.pair, why11(z.s.r, issue), z.put, z.bottom, z.end]; },
+      sumHard(q, issue) { const z = ROUNDS.sq11.steps._kit(q, issue); return [z.pair, z.check, z.put, z.end]; },
+      sumSigma(q, issue) { const z = ROUNDS.sq11.steps._kit(q, issue); return [z.terms, z.pair, z.check, z.put, z.end]; },
+      _xkit(q, issue) {
+        const s = forX11(q, issue);
+        const r = (l) => { const f = (x) => val11(lt(l).replace(/^r = /, ""), { x }); if (!Number.isFinite(f(1.3))) issue(`option not readable: ${l}`); return [-1.7, .4, 2.9].every((x) => near(f(x), s.r(x))); };
+        // the line with r put in. A wrong one may not give the right x's either (it would be half right)
+        const rule = (l) => { const ok = isSpan(s, s.m, s.b)(l), y = span11(l); if (!ok && y && near(y.lo, s.lo) && near(y.hi, s.hi)) issue(`half right: ${lt(l)}`); return ok; };
+        q.steps.slice(-1).forEach((st) => spans11(q, st.options, s, issue));
+        return { s, r, rule, x: isSpan(s, 1, 0) };
+      },
+      xPowers(q, issue) { const z = ROUNDS.sq11.steps._xkit(q, issue); spans11(q, q.steps[2].options, z.s, issue); return [z.r, z.rule, isSpan(z.s, z.s.m, 0), z.x]; },
+      xFront(q, issue) { const z = ROUNDS.sq11.steps._xkit(q, issue); return [z.r, z.rule, z.x]; },
+      xFraction(q, issue) { const z = ROUNDS.sq11.steps._xkit(q, issue); spans11(q, q.steps[1].options, z.s, issue); return [z.r, isSpan(z.s, 1, z.s.b / z.s.m), z.x]; },
+    },
+  },
 };
 
 /* ---------- ?only=sq6 or ?only=sq5,sq6: check only those rounds ----------
@@ -2284,6 +2475,39 @@ if (wanted("sq10")) {
   }
   box.innerHTML = ""; box.style.cssText = old;
   wl.push(`${good ? "✓" : "✗"} sq10: the sigma and its sum fit on one line at phone width, ${seen} measured, the widest ${Math.round(widest)} px`);
+}
+// sq11: the answer is not always "yes", every kind is dealt, and every option and line fits on the phone
+if (wanted("sq11")) {
+  const none = () => {}, def = questDef("sq11"), many = (id) => Array.from({ length: 400 }, (_, i) => withSeed(i * 101 + 7, () => def.skills.find((x) => x.id === id).gen()));
+  const share = (id, test) => many(id).filter((q) => test(/^x/.test(id) ? forX11(q, none) : nums11(q, none))).length;
+  for (const [name, c, lo, hi] of [
+    ["converge: it converges", share("converge", (s) => Math.abs(s.r) < 1), 140, 260],
+    ["converge: r is negative", share("converge", (s) => s.r < 0), 140, 260],
+    ["converge: diverges, and r is a fraction", share("converge", (s) => Math.abs(s.r) > 1 && !Number.isInteger(s.r)), 50, 160],
+    ["sumHard: r is negative", share("sumHard", (s) => s.r < 0), 140, 260],
+    ["sumSigma: starts at 0", share("sumSigma", (s) => s.from === 0), 30, 150],
+    ["xFront: x has a number in front", share("xFront", (s) => s.m > 1), 120, 280],
+    ["xFraction: starts at 0", share("xFraction", (s) => s.from === 0), 70, 200],
+  ]) if (tick(c >= lo && c <= hi, `sq11 mix, ${name}: ${c} of 400`)) wl.push(`✓ sq11 ${name} in ${c} of 400`);
+  // the checker itself: it must turn down wrong answers
+  const X = span11("−3 < 4x − 1 < 1");
+  tick(X && near(X.lo, -.5) && near(X.hi, .5) && addUp11(1, 1) === null && addUp11(1, -1) === null && addUp11(1, 1.02) === null && near(addUp11(3, .8), 15) && why11(-1, none)("No, because r = −1 does not lie between −1 and 1") && !why11(1, none)("Yes, because r = 1 lies between −1 and 1"), "sq11: the checker itself: ends, sums, sentences");
+  { let said = 0; const z = forX11({ prompt: "x<br><b>(x + 1) + (x + 1)(x + 2) + (x + 1)(x + 2)^(2) + …</b>" }, () => said++); tick(z && said > 0, "sq11: the checker turns down a series with a = 0 at an end of the interval"); }
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "343px";
+  let good = true, seen = 0;
+  for (const s of def.skills) for (const q of many(s.id).slice(0, 25)) {
+    box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt");
+    const right = p.getBoundingClientRect().right + 1;
+    for (const st of q.steps) {
+      const steps = box.querySelectorAll(".q-step"), w = steps[steps.length - 1], hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+      while (!hb.disabled) hb.click();
+      for (const e of [p, ...p.querySelectorAll(".nowrap"), ...w.querySelectorAll(".opt, .hint-steps li, .nowrap")]) { seen++; const r = e.getBoundingClientRect(); if (r.width && !tick(r.right <= right && e.scrollWidth <= e.clientWidth + 1 || r.right <= right && getComputedStyle(e).display === "inline", `sq11.${s.id}: too wide: "${lt(e.innerHTML)}" ${Math.round(r.right)} of ${Math.round(right)}`)) good = false; }
+      if (st.kind === "mc") w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => o.correct)].click(); else typeOnKeypad(w, st.expected);
+    }
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} sq11: nothing is wider than the phone, ${seen} pieces measured`);
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 
