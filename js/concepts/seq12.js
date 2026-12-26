@@ -70,6 +70,9 @@ const INF_SHEET = `<p><b>Cheat sheet: which formula?</b></p>
       <p>If r is a fraction smaller than 1, then the 1 comes first:</p>
       <div class="formula">Sₙ = ${fr(`a(1 − ${pw("r", "n")})`, "1 − r")}</div>`;
 
+/* sq12: log₂x as one thing */
+const lgx = (b) => `<span class="nowrap"><span style="margin-left:.16em">log</span><sub>${b}</sub>x</span>`;
+
 export const CONCEPTS_SEQ12 = {
   /* ---------------- sq1: Arithmetic, general term ---------------- */
   sqArithD: {
@@ -561,5 +564,70 @@ export const CONCEPTS_SEQ12 = {
       <div class="eg">e.g. r is a fraction<br>r = ${fr("x − 10", "7")}<br>${tri("−1", fr("x − 10", "7"), "1")}<br>Multiply all three parts by 7:<br>${tri("−7", "x − 10", "7")}<br>Add 10 to all three parts:<br>${tri("3", "x", "17")}</div>
       <p><b>Watch out:</b> it is &lt; and not ≤. r = 1 and r = −1 do not converge.</p>
       <p><b>Watch out:</b> the answer is one line, with x in the middle.</p>`,
+  },
+  /* ---------------- sq12: IEB mix ----------------
+     A sequence in logs (no log laws: they are a later chapter), circles that halve,
+     and sums with two parts. Her worked IEB pages. */
+  sqLogSeq: {
+    title: "A sequence written in logs",
+    body: `
+      <p>This looks hard, but it is a normal arithmetic sequence. <b>Treat ${lgx(2)} as one thing, like a letter.</b></p>
+      <div class="formula">4${lgx(2)} ; 14${lgx(2)} ; 24${lgx(2)} ; …</div>
+      <p>You can read it like 4y ; 14y ; 24y ; … So you add and subtract only the <b>numbers in front</b>.</p>
+      <p><b>The steps:</b></p>
+      <ol style="margin:0 0 12px 22px">
+        <li><b>Find a and d.</b> Both have ${lgx(2)} in them.</li>
+        <li><b>Use Tₙ = a + (n − 1)d</b> for the term that they give you.</li>
+        <li><b>Set it equal</b> to the value of that term, and divide. Now you know what ${lgx(2)} is.</li>
+        <li><b>Use BAP</b> to find x.</li>
+      </ol>
+      <div class="eg">e.g. the sequence above, and T₅ = 88. Find x.<br>a = 4${lgx(2)}<br>d = 14${lgx(2)} − 4${lgx(2)} = 10${lgx(2)}<br>T₅ = 4${lgx(2)} + (5 − 1)(10${lgx(2)})<br>T₅ = 4${lgx(2)} + 40${lgx(2)}<br>T₅ = 44${lgx(2)}<br>44${lgx(2)} = 88<br>${lgx(2)} = 2<br>${pw("2", "2")} = x<br>x = 4</div>
+      <p><b>BAP:</b> B = Base, A = Answer, P = Power</p>
+      <div class="formula"><span class="nowrap">log<sub>B</sub>(A) = P</span></div>
+      <p>It means the same as:</p>
+      <div class="formula">${pw("Base", "Power")} = Answer</div>
+      <p><b>Watch out:</b> the last answer is x, not ${lgx(2)}. So do not stop too early.</p>`,
+  },
+  sqCircles: {
+    title: "Circles that get smaller and never end",
+    body: `
+      <p>Each radius is <b>half</b> of the one before it, and the pattern never ends. So we need a sum to infinity:</p>
+      ${INF_BOX}
+      <p><b>First decide what you are adding.</b> Write down the first three terms before you use a formula.</p>
+      <p><b>A length along the line of centres</b></p>
+      <p>The line goes through the centre of every circle, so you cross the whole <b>diameter</b>. But if you start at the <b>centre</b> of the first circle, then you cross only one <b>radius</b> of it. So add all the diameters, and take one radius away.</p>
+      <div class="eg">e.g. the largest radius is 100 cm. How far is it from its centre to the end?<br>(200 + 100 + 50 + …) − 100<br>a = 200<br>r = 100/200 = 1/2<br>${SI} = ${wfr("200", "1 − 1/2")}<br>${SI} = 400<br>length = 400 − 100<br>length = 300 cm</div>
+      <p><b>An area</b></p>
+      <div class="formula">area = π · ${pw("radius", "2")}</div>
+      <p>If the radius halves, then the area becomes a <b>quarter</b>, because the half is squared.</p>
+      <div class="eg">e.g. the largest radius is 3 cm. Find the total area.<br>first area = π · ${pw("3", "2")} = 9π<br>second area = π · ${pw("(3/2)", "2")} = 9/4 π<br>The numbers in front of π:<br>a = 9<br>r = 9/4 ÷ 9 = 1/4<br>${SI} = ${wfr("9", "1 − 1/4")}<br>${SI} = 9 × 4/3<br>${SI} = 12<br>total area = 12π cm²</div>
+      <p><b>Watch out:</b> for the areas, r is 1/4 and not 1/2.</p>`,
+  },
+  sqSigmaSplit: {
+    title: "One Σ with two parts",
+    body: `
+      <div class="formula">${sg("k", 1, 4, `(${pw("10", "k")} + 2k + 5)`, "10 to the power k plus 2k plus 5")}</div>
+      <p>This is not arithmetic, and it is not geometric. It is <b>both, added together</b>. So split it into two sums.</p>
+      <ol style="margin:0 0 12px 22px">
+        <li><b>Split it.</b> The piece with k in the exponent is geometric. The rest is arithmetic.</li>
+        <li><b>Count the terms.</b> n = top number − bottom number + 1. It is the same n for both parts.</li>
+        <li><b>Work out the arithmetic sum.</b></li>
+        <li><b>Work out the geometric sum.</b></li>
+        <li><b>Add</b> the two answers.</li>
+      </ol>
+      <div class="eg">e.g. the sigma above:<br>${sg("k", 1, 4, pw("10", "k"), "10 to the power k")} + ${sg("k", 1, 4, "(2k + 5)", "2k + 5")}<br>n = 4 − 1 + 1 = 4<br><b>Arithmetic:</b> 7 + 9 + 11 + 13<br>a = 7<br>d = 2<br>S₄ = 4/2 [2(7) + (4 − 1)(2)]<br>S₄ = 40<br><b>Geometric:</b> 10 + 100 + 1000 + 10000<br>a = 10<br>r = 10<br>S₄ = ${fr(`10(${pw("10", "4")} − 1)`, "10 − 1")}<br>S₄ = 11110<br>total = 11110 + 40<br>total = 11150</div>
+      <p><b>Watch out:</b> the plain number 5 is inside the Σ. So it is in every term, not only once.</p>
+      ${SUM_SHEET}`,
+  },
+  sqSigmaTwo: {
+    title: "Two Σ's added",
+    body: `
+      <p>There is a + between them. So work out each Σ on its own, and then add the two answers.</p>
+      <p><b>Look at the top number of each Σ:</b></p>
+      <p>If it is <b>∞</b>, then use ${SI}. If it is a <b>number</b>, then use Sₙ, and count the terms first:</p>
+      ${TOP_RULE}
+      <div class="eg">e.g. ${sg("k", 1, "∞", `900 · ${pw("(1/10)", "k")}`, "900 times (1 over 10) to the power k").replace("to ∞\"", "to infinity\"")} + ${sg("k", 2, 4, `900 · ${pw("(1/10)", "k")}`, "900 times (1 over 10) to the power k")}<br><b>The first Σ:</b><br>a = 900 · ${pw("(1/10)", "1")} = 90<br>r = 1/10<br>${tri("−1", "1/10", "1")}, so it converges<br>${SI} = ${wfr("90", "1 − 1/10")}<br>${SI} = 100<br><b>The second Σ:</b><br>a = 900 · ${pw("(1/10)", "2")} = 9<br>r = 1/10<br>n = 4 − 2 + 1 = 3<br>S₃ = ${fr(`9(1 − ${pw("(1/10)", "3")})`, "1 − 1/10")}<br>S₃ = 9,99<br><b>Together:</b><br>total = 100 + 9,99<br>total = 109,99</div>
+      <p><b>Watch out:</b> the two Σ's look the same, but they start at different numbers. So a is not the same.</p>
+      ${INF_SHEET}`,
   },
 };

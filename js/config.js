@@ -258,6 +258,7 @@ export const CHAPTERS = [
       { id: "sq9", n: 9, title: "Sigma: write it", blurb: "Turn a series into sigma notation: find Tₙ, count the terms, and write the Σ.", built: true },
       { id: "sq10", n: 10, title: "Sigma: how many terms", blurb: "The sum is given and the top number of the Σ is unknown: find n, and then the top number.", built: true },
       { id: "sq11", n: 11, title: "Sum to infinity", blurb: "Does the series converge? Work out S∞, and find the values of x that make a series converge.", built: true },
+      { id: "sq12", n: 12, title: "IEB mix", blurb: "A sequence written in logs, a row of circles that never ends, and a Σ with two parts.", built: true },
     ],
   },
   {

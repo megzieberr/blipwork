@@ -652,6 +652,114 @@ function why11(r, issue) {
   };
 }
 
+/* ---------- sq12: IEB mix. Everything is read off the prompt and added up term by term ---------- */
+/* one line of school maths as a number. env: L = the value of log_b x, T(k), S, a, d, r, n, x, and words = { "AC": 132, … }.
+   NaN when something in it is not known */
+function val12(text, env = {}) {
+  let t = lt(text).replace(/log_\(B\)\(A\)/g, "(P)").replace(/log_\(\d+\)x/g, "(L)").replace(/S(_\(∞\)|[₀-₉]+|ₙ)/g, "(S)");
+  for (const [w, v] of Object.entries(env.words || {}).sort((x, y) => y[0].length - x[0].length)) t = t.split(w).join(` (${v}) `);
+  t = t.replace(/T([₀-₉]+)/g, (_, k) => (env.T ? `(${env.T(unsub(k))})` : "@")).replace(/Tₙ/g, () => (env.T ? `(${env.T(env.n)})` : "@"));
+  t = t.replace(/\s(cm|mm|m)(²|\^\(2\))?$/, "").replace(/−/g, "-").replace(/,/g, ".").replace(/\[/g, "(").replace(/\]/g, ")").replace(/π/g, "(3.141592653589793)");
+  t = t.replace(/([\d.]+)\/([\d.]+)/g, "($1/$2)").replace(/([\d)adrnx])\s*(?=[(adrnxLSP])/g, "$1*").replace(/\^/g, "**").replace(/[·×]/g, "*").replace(/÷/g, "/");
+  t = t.replace(/[adrnxLSP]/g, (v) => (env[v] == null ? "@" : `(${env[v]})`));
+  if (!/^[\d\s.+*()\/e-]+$/.test(t)) return NaN;
+  try { return Function(`"use strict";return (${t.replace(/--/g, "- -")});`)(); } catch { return NaN; }
+}
+/* every line with = or < in the hints and the worked solution is true, in at least one of the envs (the two parts of one Σ
+   have their own a and S). No line with = twice in the hints */
+function lines12(q, envs, issue, min) {
+  let seen = 0;
+  const cut = (h) => String(h).split(/<br\s*\/?>/i).map(lt), one = (l) => {
+    if (/Σ|…/.test(l) || !/[=<]/.test(l)) return;
+    if (/[a-z]{3,}.*[a-z]{3,}.*[a-z]{3,}/i.test(l.replace(/top number|bottom number|first area|second area|total area/g, ""))) return;     // a sentence
+    seen++;
+    const op = l.includes("<") ? "<" : "=", p = l.split(op);
+    const tries = envs.map((e) => p.map((x) => val12(x, e)));
+    if (!tries.some((v) => v.every(Number.isFinite))) return issue(`line not readable: ${l}`);
+    if (!tries.some((v) => v.every(Number.isFinite) && v.every((x, i) => i === 0 || (op === "<" ? v[i - 1] < x : near(x, v[0]))))) issue(`untrue line: ${l}`);
+  };
+  const H = q.hints.flatMap(cut);
+  [...H, ...q.solution.flatMap((x) => cut(x.s))].filter((l) => !/[.?!:]$/.test(l)).flatMap((l) => l.split(/ and |, (?=[a-z] = )/)).forEach(one);
+  if (seen < min) issue(`only ${seen} lines could be checked`);
+  if (!q.fromSteps) { const e = H.filter((l) => /=/.test(l) && !/^[SAn]\S* = [^=]*$|^Sₙ/.test(l) && !/[.:]$/.test(l)); e.forEach((l, i) => { if (e.indexOf(l) !== i) issue(`the same line twice in the long hints: ${l}`); }); }
+}
+/* the number in front of log_b x: "−log_(3)x" → −1. null when it is not such a piece */
+const logC = (t, b) => { const m = lt(t).match(/^(−?)(\d*)log_\((\d+)\)x$/); return m && Number(m[3]) === b ? (m[1] ? -1 : 1) * (m[2] === "" ? 1 : Number(m[2])) : null; };
+function logs12(q, words, issue) {
+  const B = bolds(q.prompt), base = Number((B[0].match(/log_\((\d+)\)x/) || [])[1]), m = B[B.length - 1].match(/^T([₀-₉]+) = (−?\d+)$/);
+  if (!base || !m) { issue(`not readable: ${strip(q.prompt)}`); return null; }
+  let a, d;
+  if (words) { a = logC(B[0], base); d = logC(B[1], base); if (!(a < 0) || !(d > 1)) issue(`a = ${a}, d = ${d}`); }
+  else { const t = B[0].split(" ; ").slice(0, 3).map((x) => logC(x, base)); a = t[0]; d = t[1] - t[0]; if (t[2] - t[1] !== d || !/ ; …$/.test(B[0]) || t.includes(d) || a < 2) issue(`terms ${t}`); }
+  const k = unsub(m[1]), V = num(m[2]); let c = a; for (let i = 1; i < k; i++) c += d;
+  // x put back into the sequence, term by term; and the value of the term only goes up when x goes up, so there is one x
+  const back = (x) => { const L = Math.log(x) / Math.log(base); let t = a * L; for (let i = 1; i < k; i++) t += d * L; return t; };
+  const p = V / c, x = base ** p;
+  if (!Number.isInteger(p) || p === 0 || p === 1 || c < 2) issue(`log = ${p}, c = ${c}`);
+  if (!near(back(x), V) || !(back(x * 1.01) > V + 1e-4 && back(x / 1.01) < V - 1e-4)) issue(`x = ${x} gives ${back(x)}, not ${V}`);
+  if (Math.abs(x * 100 - Math.round(x * 100)) > 1e-9 || !(x > 0) || x === 1) issue(`x = ${x}`);
+  if (base === 3 && k === 6 && V === 12 || base === 3 && x === 27) issue("the IEB's own numbers");
+  for (const t of [...learnerText(q), ...(q.steps || []).flatMap((s) => [s.prompt, ...s.hints, ...(s.options || []).map((o) => o.label)])].map(lt)) {
+    if (/log law|law of log/i.test(t) || (t.match(/log_\([^)]*\)(?!x|\(A\))/) )) issue(`a log law, or a log of something else than x: ${t}`);
+  }
+  return { base, a, d, k, V, c, p, x: Math.round(x * 100) / 100, env: { a: a * p, d: d * p, n: k, L: p, x, P: p, T: (i) => (a + (i - 1) * d) * p, words: { Base: base, Power: p, Answer: x, B: base, A: x } } };
+}
+/* the circles: add 60 of them, one by one */
+function circ12(q, area, issue) {
+  const m = bolds(q.prompt)[0].match(/^(\d+) (cm|mm|m)$/); if (!m) { issue(`radius not readable: ${strip(q.prompt)}`); return null; }
+  const R = Number(m[1]), g = q.graph; let len = R, all = 0, ar = 0, r = R;
+  for (let i = 0; i < 60; i++) { if (i) len += 2 * r; all += 2 * r; ar += r * r; r /= 2; }
+  if (!g || g.type !== "circles" || g.radius !== R || g.unit !== m[2] || !!g.shaded !== area || !!g.ends !== !area) issue(`the picture does not fit the question: ${JSON.stringify(g)}`);
+  const say = strip(q.prompt);
+  if (!/touch each other in a row/.test(say) || !/Each radius is half of the one before it/.test(say) || !/pattern never ends/.test(say) || !area && !/centres on the line AC.*closes in on C.*The largest circle has centre A/.test(say)) issue("the words do not say everything");
+  return { R, u: m[2], len: Math.round(len * 1e6) / 1e6, all: Math.round(all * 1e6) / 1e6, ar: Math.round(ar * 1e6) / 1e6 };
+}
+/* "(88 + 44 + 22 + …) − 44" → its value, 60 terms added up */
+function chain12(lab, issue) {
+  const m = lt(lab).match(/^(\()?(\S+) \+ (\S+) \+ (\S+) \+ …(?:\) − (\S+))?$/); if (!m) { issue(`option not readable: ${lab}`); return NaN; }
+  const t = [m[2], m[3], m[4]].map(num), r = t[1] / t[0]; if (!near(t[2], t[1] * r)) issue(`not geometric: ${lab}`);
+  let x = t[0], sum = 0; for (let i = 0; i < 60; i++) { sum += x; x *= r; } return sum - (m[5] ? num(m[5]) : 0);
+}
+/* one Σ on the screen → its letter, limits and terms */
+function sig12(el, issue) {
+  const p = (c) => el.querySelector(c).textContent.trim(), m = p(".sg-b").match(/^([kp]) = (\d+)$/), top = p(".sg-t"), says = el.getAttribute("aria-label") || "";
+  if (!m || !/^(\d+|∞)$/.test(top)) { issue(`sigma not readable: ${el.textContent}`); return null; }
+  const v = m[1], from = Number(m[2]), to = top === "∞" ? Infinity : Number(top), expr = strip(el.querySelector(".sg-e").innerHTML);
+  if (!says.startsWith("the sum of ") || !says.endsWith(`, for ${v} from ${from} to ${top === "∞" ? "infinity" : to}`) || /[<^·−/÷∞]/.test(says)) issue(`screen reader text: "${says}"`);
+  const f = (k) => val12(expr.replace(new RegExp(v, "g"), `(${k})`).replace(/(\d)\(/g, "$1 · ("));
+  let sum = 0; for (let k = from; k <= Math.min(to, 3000); k++) sum += f(k);
+  if (!Number.isFinite(sum)) issue(`sigma not readable: ${expr}`);
+  return { v, from, to, n: to - from + 1, expr, f, sum };
+}
+const sigs12 = (html, issue) => { const b = document.createElement("div"); b.innerHTML = html; return [...b.querySelectorAll(".sigma")].map((e) => sig12(e, issue)); };
+/* "Σ… + Σ… − 1" → a number: each Σ is worked out first */
+function sum12(html, issue) {
+  const b = document.createElement("div"); b.innerHTML = html;
+  b.querySelectorAll(".sigma").forEach((e) => { const s = sig12(e, issue); e.replaceWith(`(${show(s ? s.sum : NaN)})`); });
+  return val12(b.innerHTML);
+}
+/* (bᵏ + mk + c): the pieces are read from the text, and the two sums are added up apart */
+function split12(q, start, issue) {
+  const all = sigs12(q.prompt, issue); if (all.length !== 1 || !all[0]) { issue(`${all.length} sigmas`); return null; }
+  const g = all[0], v = g.v, m = g.expr.match(new RegExp(`^\\((\\d+)\\^\\(${v}\\) \\+ (.+)\\)$`)); if (!m) { issue(`formula not readable: ${g.expr}`); return null; }
+  const b = Number(m[1]), f = (k) => g.f(k) - b ** k, t = [0, 1, 2].map((i) => f(g.from + i)), a = t[0], d = t[1] - t[0]; let VA = 0, VG = 0;
+  for (let k = g.from; k <= g.to; k++) { VA += f(k); VG += b ** k; if (!near(f(k), a + (k - g.from) * d)) issue("the rest is not arithmetic"); }
+  if (!near(VA + VG, g.sum)) issue("the two parts do not add up to the whole");
+  if ((g.from === 1) === start || t.includes(0) || g.n < 4 || (b === 2 && d === 3 && a === 2 && !start)) issue(`not this kind of question: ${g.expr} from ${g.from}`);
+  const words = { total: g.sum, "top number": g.to, "bottom number": g.from };
+  return { ...g, b, a, d, t, VA, VG, V: g.sum, envs: [{ a, d, n: g.n, S: VA, words }, { a: b ** g.from, r: b, n: g.n, S: VG, words }] };
+}
+function two12(q, issue) {
+  const g = sigs12(q.prompt, issue); if (g.length !== 2 || g.includes(null) || g[0].to !== Infinity || g[1].to === Infinity) { issue("want one Σ to ∞ and one that stops"); return null; }
+  const [x, y] = g, r = x.f(x.from + 1) / x.f(x.from), r2 = y.f(y.from + 1) / y.f(y.from);
+  if (x.expr !== y.expr || !near(r, r2) || x.from === y.from || y.from === 1 || !(r > 0 && r < 1) || near(r, .6)) issue(`not this kind of question: ${x.expr}, r = ${r}`);
+  const V1 = Math.round(x.sum * 1e6) / 1e6, V2 = Math.round(y.sum * 1e6) / 1e6, V = Math.round((x.sum + y.sum) * 1e6) / 1e6;
+  for (const z of [V1, V2, V]) if (Math.abs(z * 100 - Math.round(z * 100)) > 1e-7) issue(`${z} has more than 2 decimals`);
+  const words = { total: V, "top number": y.to, "bottom number": y.from };
+  return { x, y, r, V1, V2, V, a1: x.f(x.from), a2: y.f(y.from), n: y.n, envs: [{ a: x.f(x.from), r, S: V1, words }, { a: y.f(y.from), r, n: y.n, S: V2, words }] };
+}
+const tuple12 = (want, issue) => (l) => { const v = lt(l).split(/, | and /).map((x) => x.split(" = ")); if (v.length !== Object.keys(want).length || v.some(([k, x]) => !(k in want) || !Number.isFinite(val12(x)))) { issue(`option not readable: ${lt(l)}`); return false; } return v.every(([k, x]) => near(val12(x), want[k])); };
+
 /* ---------- sq7: Sₙ as a formula, two facts together ---------- */
 /* "Sₙ = −2n² + 25n" → the sums, and every term as the difference of two sums.
    The terms must be arithmetic, T₁ must be S₁, and the terms added up again
@@ -2167,6 +2275,68 @@ const ROUNDS = {
       xFraction(q, issue) { const z = ROUNDS.sq11.steps._xkit(q, issue); spans11(q, q.steps[1].options, z.s, issue); return [z.r, isSpan(z.s, 1, z.s.b / z.s.m), z.x]; },
     },
   },
+  /* ---------------- sq12 · IEB mix ---------------- */
+  sq12: {
+    chapter: "seq12", skillCount: 7, runs: 2000,
+    solve: {
+      _log(q, issue, words) {
+        const s = logs12(q, words, issue); if (!s) return "?";
+        if (!near(q.expected, s.x)) issue(`expected ${q.expected}, recomputed ${s.x}`);
+        lines12(q, [s.env], issue, 10);
+        return show(s.x);
+      },
+      logTerms(q, issue) { return ROUNDS.sq12.solve._log(q, issue, false); },
+      logWords(q, issue) { return ROUNDS.sq12.solve._log(q, issue, true); },
+      circleLength(q, issue) {
+        const s = circ12(q, false, issue); if (!s) return "?";
+        if (!near(q.expected, s.len) || !near(s.len, 3 * s.R)) issue(`expected ${q.expected}, the pieces add up to ${s.len}`);
+        if (q.unit !== s.u || q.answerLabel !== `AC = ${show(s.len)} ${s.u}`) issue(`unit: ${q.unit}, ${q.answerLabel}`);
+        lines12(q, [{ a: 2 * s.R, r: .5, S: s.all, T: (k) => 2 * s.R / 2 ** (k - 1), words: { AC: s.len } }], issue, 12);
+        return show(s.len);
+      },
+      circleArea(q, issue) {
+        const s = circ12(q, true, issue); if (!s) return "?";
+        if (!near(q.expected, s.ar)) issue(`expected ${q.expected}, the areas add up to ${s.ar}`);
+        if (strip(q.unit) !== `π ${s.u}²` || q.answerLabel !== `total area = ${show(s.ar)}π ${s.u}²` || !/Type only the number in front of π\.$/.test(strip(q.prompt))) issue(`unit: ${q.unit}, ${q.answerLabel}`);
+        const e = { a: s.R ** 2, r: .25, S: s.ar }, W = (r) => ({ radius: r, area: Math.PI * r * r, "first area": Math.PI * s.R ** 2, "second area": Math.PI * s.R ** 2 / 4, "total area": Math.PI * s.ar });
+        lines12(q, [{ ...e, words: W(s.R) }, { ...e, words: W(s.R / 2) }], issue, 14);
+        return show(s.ar);
+      },
+      _split(q, issue, start) {
+        const s = split12(q, start, issue); if (!s) return "?";
+        if (!near(q.expected, s.V)) issue(`expected ${q.expected}, the terms add up to ${s.V}`);
+        lines12(q, s.envs, issue, 20);
+        if (!near(sum12(q.solution[0].s, issue), s.V)) issue("the first line of the worked solution is not equal to the sum");
+        return show(s.V);
+      },
+      sigmaSplit(q, issue) { return ROUNDS.sq12.solve._split(q, issue, false); },
+      sigmaSplitStart(q, issue) { return ROUNDS.sq12.solve._split(q, issue, true); },
+      sigmaTwo(q, issue) {
+        const s = two12(q, issue); if (!s) return "?";
+        if (!near(q.expected, s.V)) issue(`expected ${q.expected}, the terms add up to ${s.V}`);
+        lines12(q, s.envs, issue, 20);
+        return show(s.V);
+      },
+    },
+    /* the steps, from the prompt alone */
+    steps: {
+      _put(q, S, issue) { return (l) => { const v = val12(l.split(" = ")[1]); if (!Number.isFinite(v)) issue(`option not readable: ${l}`); return near(v, S); }; },
+      _len(q, n, issue) { if (q.steps.length !== n) issue(`${q.steps.length} steps, want ${n}`); },
+      _T(s, issue) { return (l) => { const [x, y] = l.split(" = "), c = logC(y, s.base); if (c == null || unsub(x.slice(1)) !== s.k) issue(`option not readable: ${l}`); return c === s.c; }; },
+      logTerms(q, issue) { const s = logs12(q, false, issue); ROUNDS.sq12.steps._len(q, 4, issue); return [(l) => logC(l, s.base) === s.d, ROUNDS.sq12.steps._T(s, issue), s.p, s.x]; },
+      logWords(q, issue) { const s = logs12(q, true, issue); ROUNDS.sq12.steps._len(q, 3, issue); return [ROUNDS.sq12.steps._T(s, issue), s.p, s.x]; },
+      circleLength(q, issue) { const s = circ12(q, false, issue); ROUNDS.sq12.steps._len(q, 5, issue);
+        return [(l) => near(chain12(l, issue), s.len), tuple12({ a: 2 * s.R, r: .5 }, issue), ROUNDS.sq12.steps._put(q, s.all, issue), s.all, s.len]; },
+      circleArea(q, issue) { const s = circ12(q, true, issue); ROUNDS.sq12.steps._len(q, 4, issue);
+        q.steps.forEach((st, i) => { if (st.kind === "calc" && (strip(st.unit) !== `π ${s.u}²` || !/Type only the number in front of π\./.test(strip(st.prompt)))) issue(`step ${i + 1} does not say what to type`); });
+        return [s.R ** 2, (l) => near(val12(l), .25), ROUNDS.sq12.steps._put(q, s.ar, issue), s.ar]; },
+      sigmaSplit(q, issue) { const s = split12(q, false, issue); ROUNDS.sq12.steps._len(q, 5, issue);
+        const html = new Map(q.steps[0].options.map((o) => [strip(o.label), o.label]));
+        return [(l) => { const v = sum12(html.get(l), issue); if (!Number.isFinite(v)) issue(`option not readable: ${l}`); return near(v, s.V); }, tuple12({ a: s.a, d: s.d, n: s.n }, issue), s.VA, s.VG, s.V]; },
+      sigmaSplitStart(q, issue) { const s = split12(q, true, issue); ROUNDS.sq12.steps._len(q, 4, issue); return [s.n, s.VA, s.VG, s.V]; },
+      sigmaTwo(q, issue) { const s = two12(q, issue); ROUNDS.sq12.steps._len(q, 5, issue); return [s.V1, tuple12({ a: s.a2, r: s.r, n: s.n }, issue), ROUNDS.sq12.steps._put(q, s.V2, issue), s.V2, s.V]; },
+    },
+  },
 };
 
 /* ---------- ?only=sq6 or ?only=sq5,sq6: check only those rounds ----------
@@ -2508,6 +2678,71 @@ if (wanted("sq11")) {
   }
   box.innerHTML = ""; box.style.cssText = old;
   wl.push(`${good ? "✓" : "✗"} sq11: nothing is wider than the phone, ${seen} pieces measured`);
+}
+// sq12: the picture is true and readable, enough variety is dealt, and everything fits on the phone
+if (wanted("sq12")) {
+  const none = () => {}, def = questDef("sq12"), many = (id) => Array.from({ length: 400 }, (_, i) => withSeed(i * 101 + 7, () => def.skills.find((x) => x.id === id).gen()));
+  const share = (id, test) => many(id).filter(test).length;
+  for (const [name, c, lo, hi] of [
+    ["logWords: x is a decimal", share("logWords", (q) => q.steps[2].expected < 1), 50, 160],
+    ["sigmaSplitStart: the arithmetic part falls", share("sigmaSplitStart", (q) => split12(q, true, none).d < 0), 120, 280],
+    ["sigmaSplitStart: starts at 0", share("sigmaSplitStart", (q) => split12(q, true, none).from === 0), 40, 180],
+    ["sigmaTwo: the first Σ starts at 0", share("sigmaTwo", (q) => two12(q, none).x.from === 0), 80, 320],
+    ["sigmaTwo: r is 1/2", share("sigmaTwo", (q) => near(two12(q, none).r, .5)), 15, 110],
+    ["sigmaTwo: a decimal answer", share("sigmaTwo", (q) => /,/.test(q.answerLabel)), 80, 390],
+  ]) if (tick(c >= lo && c <= hi, `sq12 mix, ${name}: ${c} of 400`)) wl.push(`✓ sq12 ${name} in ${c} of 400`);
+  // the checker itself must turn down wrong answers
+  tick(Number.isNaN(val12("T₅ + 1")) && near(val12("2(2^(5) − 1)÷(2 − 1)"), 62) && near(val12("5/2 [2(9) + (5 − 1)(8)]"), 125) && near(chain12("(8 + 4 + 2 + …) − 4", none), 12) && !near(chain12("8 + 4 + 2 + …", none), 12), "sq12: the checker itself");
+  { let said = 0; lines12({ hints: ["So:<br>AC = 9 − 2"], solution: [], fromSteps: true }, [{ words: { AC: 8 } }], () => said++, 1); tick(said === 1, "sq12: the checker turns down an untrue line"); }
+  // the circles, measured on the drawn svg, with the real letters
+  const { renderCircles, verifyCircles } = await import("./js/engine/circle-chain.js");
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "343px"; await document.fonts.ready;
+  let good = true, seen = 0, small = 99;
+  const say = (ok, m) => { seen++; if (!tick(ok, `sq12 circles: ${m}`)) good = false; };
+  for (const id of ["circleLength", "circleArea"]) for (const spec of [...new Map(many(id).map((q) => [JSON.stringify(q.graph), q.graph])).values()]) {
+    const v = verifyCircles(spec); say(v.ok, v.issues.join(", "));
+    box.innerHTML = `<div class="q-graph">${renderCircles(spec)}</div>`;
+    const svg = box.querySelector("svg"), at = (e, k) => Number(e.getAttribute(k)), vb = svg.getAttribute("viewBox").split(" ").map(Number);
+    const cs = [...svg.querySelectorAll(".cc-circle")].map((e) => ({ x: at(e, "cx"), y: at(e, "cy"), r: at(e, "r") })), close3 = (a, b) => Math.abs(a - b) < .004;
+    say(cs.length >= 5 && cs.every((c, i) => c.y === cs[0].y && (i === 0 || close3(c.r, cs[i - 1].r / 2) && close3(c.x - cs[i - 1].x, c.r + cs[i - 1].r))), "each radius half, neighbours touch");
+    const end = cs[0].x + 3 * cs[0].r, line = svg.querySelector(".cc-radius");
+    say(close3(at(line, "x1"), cs[0].x) && close3(at(line, "x2"), cs[0].x) && close3(at(line, "y1") - at(line, "y2"), cs[0].r), "the marked radius is a radius");
+    const ac = svg.querySelector(".cc-ac"); say(spec.ends ? close3(at(ac, "x1"), cs[0].x) && close3(at(ac, "x2"), end) : !ac, "AC is 3 radii long");
+    const last = cs[cs.length - 1], dots = [...svg.querySelectorAll(".cc-dot")].map((e) => at(e, "cx")); say(dots.length === 3 && dots.every((x) => x > last.x + last.r && x < end), "three dots between the last circle and C");
+    const labs = [...svg.querySelectorAll("text")], text = labs.map((e) => e.textContent).sort().join("|"), aria = svg.getAttribute("aria-label");
+    say(text === [`${show(spec.radius)} ${spec.unit}`, ...(spec.ends ? ["A", "C"] : [])].sort().join("|"), `labels: ${text}`);
+    say(svg.getAttribute("role") === "img" && (aria.match(/\d+/g) || []).join() === String(spec.radius), `screen reader text: ${aria}`);
+    say([...svg.querySelectorAll(".cc-circle")].every((e) => (getComputedStyle(e).fill !== "none") === !!spec.shaded), "shaded only when the question says so");
+    const px = svg.getBoundingClientRect().width / vb[2];
+    labs.forEach((e) => {
+      const b = e.getBBox(); small = Math.min(small, parseFloat(getComputedStyle(e).fontSize) * px);
+      // the letters themselves: about the middle 70% of the line box
+      const y0 = b.y + b.height * .2, y1 = b.y + b.height * .82, x0 = b.x, x1 = b.x + b.width;
+      say(x0 > 0 && x1 < vb[2] && y0 > 0 && y1 < vb[3], `${e.textContent} is cut off`);
+      cs.forEach((c) => { const dx = Math.max(x0 - c.x, 0, c.x - x1), dy = Math.max(y0 - c.y, 0, c.y - y1), far = Math.hypot(Math.max(Math.abs(x0 - c.x), Math.abs(x1 - c.x)), Math.max(Math.abs(y0 - c.y), Math.abs(y1 - c.y))); say(!(Math.hypot(dx, dy) < c.r + 1 && far > c.r - 1), `${e.textContent} lies on a circle`); });
+      say(x0 > cs[0].x + 1 || x1 < cs[0].x - 1 || y0 > cs[0].y + 1, `${e.textContent} lies on the radius`);
+      if (spec.ends) say(y1 < cs[0].y - 1 || y0 > cs[0].y + 1, `${e.textContent} lies on AC`);
+    });
+  }
+  say(small >= 10, `letters of ${small.toFixed(1)} px on a phone`);
+  wl.push(`${good ? "✓" : "✗"} sq12 circles: ${seen} checks on the drawn pictures, smallest letters ${small.toFixed(1)} px`);
+  good = true; seen = 0;
+  for (const s of def.skills) for (const q of many(s.id).slice(0, 25)) {
+    box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1;
+    if (/^circle/.test(s.id) && !tick(box.querySelectorAll(".q > .q-graph svg.cc").length === 1 && box.querySelector(".q-graph").compareDocumentPosition(box.querySelector(".q-step")) & 4, `sq12.${s.id}: the picture stands above the steps`)) good = false;
+    for (const st of q.steps) {
+      const steps = box.querySelectorAll(".q-step"), w = steps[steps.length - 1], hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+      while (!hb.disabled) hb.click();
+      for (const e of [p, ...p.querySelectorAll(".nowrap"), ...w.querySelectorAll(".opt, .hint-steps li, .nowrap, .unit")]) {
+        const r = e.getBoundingClientRect(), o = e.closest(".opt"), lim = o && o !== e ? o.getBoundingClientRect().right - 4 : right; seen++;
+        if (r.width && !tick(r.right <= lim && (e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === "inline"), `sq12.${s.id}: too wide: "${lt(e.innerHTML)}" ${Math.round(r.right)} of ${Math.round(lim)}`)) good = false;
+      }
+      if (st.kind === "mc") w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => o.correct)].click(); else typeOnKeypad(w, st.expected);
+    }
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} sq12: nothing is wider than the phone, ${seen} pieces measured`);
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 

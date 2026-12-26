@@ -167,7 +167,8 @@ export function inSteps(long, parts) {
   const steps = parts.map((p, i) => ({ ...p, hint: p.hints[0],
     prompt: `<span class="muted small">Step ${i + 1} of ${parts.length}</span><br>${p.ask}` }));
   return { type: "steps", concept: long.concept, prompt: long.prompt, steps, collapseSteps: true,
-    hint: parts[0].hints[0], answerLabel: long.answerLabel, solution: long.solution };
+    hint: parts[0].hints[0], answerLabel: long.answerLabel, solution: long.solution,
+    ...(long.graph ? { graph: long.graph } : {}) };      // a picture stays above the steps (sq12)
 }
 /* what a step's answer looks like in a text. A rule "Tₙ = 3n + 1" is also given
    away by "3n + 1" on its own. */
@@ -1380,3 +1381,23 @@ export const undoAll = (c) => (c > 0 ? `subtract ${C(c)} from all three parts` :
 /* the − 3 or + 3 that is done, as it is written: "−1 + 3 < 4x − 3 + 3 < 1 + 3" */
 export const undoShown = (lo, m, c, hi) => { const t = tailNum(-c); return between(C(lo) + t, lin(m, c) + t, C(hi) + t); };
 export const spanX = (lo, hi, mid = "x") => between(rText(lo), mid, rText(hi));
+
+/* ============================================================
+   HELPERS ADDED WITH ROUND sq12 (27 Dec 2026)
+   ============================================================ */
+/* "substitute" hints for the two sum formulas: the values go in one letter at a time (Janko, sq9).
+   full = also show the finished line (only when that line is not what the step asks for) */
+export const placeSumAD = (s, n) => hintLines(`Write down the sum formula, with ${n} in the place of n:`, `${S(n)} = ${n}/2 [2a + (${n} ${MINUS} 1)d]`,
+  "Put your value in the place of a:", `${S(n)} = ${n}/2 [2(${C(s.a)}) + (${n} ${MINUS} 1)d]`,
+  "In the same way, put your value in the place of d. d goes in a bracket:", `${S(n)} = ${sumRhs(s.a, s.d, n)}`);
+export const placeSumAR = (s, n, full = false) => {
+  const { r } = s, A = C(s.a), br = rBase(r) !== rText(r);
+  return hintLines("Put your value in the place of a:", `Sₙ = ${geoSumRhs(r, A, "r", "r", "n")}`,
+    `In the same way, put your value in the place of r. r is in two places, so it goes in twice:`, `Sₙ = ${geoSumRhs(r, "a", rBase(r), rText(r), "n")}`,
+    `n is the exponent${br ? ", outside the bracket" : ""}. Put ${n} in the place of n:`, `${S(n)} = ${geoSumRhs(r, "a", "r", "r", n)}`,
+    ...(full ? ["Now all three together:", geoSubLines(s, n).right] : []));
+};
+/* the long one-answer version out of the step parts, so the two can never disagree: the hints of
+   every step, and after each step the line it found (part.found, else its answer) */
+export const flatHints = (parts) => parts.flatMap((p, i) => (i === parts.length - 1 ? p.hints
+  : [...p.hints, hintLines("That gives:", p.found || p.took || p.options.find((o) => o.correct).label)]));

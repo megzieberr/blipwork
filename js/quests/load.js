@@ -152,6 +152,7 @@ export const QUEST_MODULES = {
   sq9: ["./questsq9-sigma-write.js", "questSq9"],
   sq10: ["./questsq10-sigma-how-many.js", "questSq10"],
   sq11: ["./questsq11-sum-to-infinity.js", "questSq11"],
+  sq12: ["./questsq12-ieb-mix.js", "questSq12"],
 };
 
 /* ---------------- the sync flags ----------------
