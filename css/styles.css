@@ -1873,7 +1873,7 @@ sup.den{line-height:0;vertical-align:.32em;font-size:.72em}
 /* a finished step whose answer is a sigma (Grade 12, sq9, 2026-12-26): the round pill would cut through its corners */
 .q-step-ans:has(.sigma){border-radius:12px}
 /* a finished step whose answer is a sentence (Grade 12 only, 2026-12-26): it wraps, and the round ends cut into the words. A two-line pill is about 20px round, so 6px is 70% less */
-.play.gr12 .q-step-ans.long{border-radius:6px;padding:4px 9px;overflow-wrap:anywhere}
+.play.gr12 .q-step-ans.long{border-radius:6px;padding:4px 16px;overflow-wrap:anywhere}
 /* a formula fragment never breaks across lines (her rule: "(90° ± θ)" on one line) */
 .nowrap,.q-f{white-space:nowrap}
 /* FORMULA LINE-BREAKING, app-wide (js/ui.js formulaHtml, her /go ruling
