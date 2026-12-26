@@ -125,6 +125,8 @@ export function renderPlay(app, host, params) {
   clear(host);
   const screen = el("div", "play");
   screen.style.setProperty("--accent", accent);
+  const gr12 = !!(app.state && app.state.cohort === "gr12");
+  if (gr12) screen.classList.add("gr12");      // Grade 12 only styles (css/styles.css .play.gr12)
   const top = el("div", "play-top");
   top.innerHTML = `<button class="link-btn quit" aria-label="Quit">✕</button>
     <div class="ptitle">${quest.n}. ${quest.title}</div>
@@ -263,7 +265,17 @@ export function renderPlay(app, host, params) {
       onSibling() {
         window.scrollTo(0, 0); xpPop.textContent = ""; xpPop.className = "xp-pop"; present();
       },
-      onLost() { logStruggle(skill.concept); openConcept(skill.concept, () => { window.scrollTo(0, 0); present(false); }); },
+      onLost() {
+        logStruggle(skill.concept);
+        openConcept(skill.concept, () => {
+          // Grade 12 (26 Dec 2026): the card sits on top of the
+          // problem, so closing it leaves the finished steps, the open hints and
+          // the typed digits alone. It still counts as an attempt, as it always
+          // did (no first-try bonus after "I'm lost").
+          if (gr12 && !dice) { attempt++; return; }
+          window.scrollTo(0, 0); present(false);
+        });
+      },
     });
     // DEBUG BUTTON (Janko, 25 Dec 2026): play-tester logins only. TEMPORARY,
     // comes out before Megan is back: see the top of js/debug-skip.js.

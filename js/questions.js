@@ -671,7 +671,11 @@ function mountSteps(host, root, q, commit, svgNode, stepHelp = null) {
     const took = el("span", "q-step-took");      // the ✓ and the answer wrap as ONE piece
     took.appendChild(badge);
     const ans = takenAnswer(step, given);
-    if (ans) took.appendChild(el("span", "q-step-ans", fmt(ans)));
+    if (ans) {
+      const pill = el("span", "q-step-ans", fmt(ans));
+      if (step.kind === "mc" && pill.textContent.trim().length > 20) pill.classList.add("long");   // a sentence, not a number: it can wrap
+      took.appendChild(pill);
+    }
     line.appendChild(took);
     w.insertBefore(line, w.firstChild);
     w.classList.add("collapsed");
