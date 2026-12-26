@@ -45,6 +45,16 @@ const TN_SHEET = `<p><b>The two Tₙ formulas</b></p>
       <div class="formula">Tₙ = a·${pw("r", "n − 1")}</div>`;
 const WRITE_WHY = `<p><b>Why is the top number the number of terms?</b> The number above the Σ is the value of k that gives the last term. We start at k = 1. So the first term has k = 1, the second term has k = 2, and the last term has k = the number of terms.</p>`;
 
+/* sq10: the sum is given, the top number is not */
+const TOP_STEPS = `<ol style="margin:0 0 12px 22px">
+        <li><b>Type.</b> Is the letter in the exponent? If yes, then it is geometric. If no, then it is arithmetic.</li>
+        <li><b>Write out the first 3 terms.</b> Start at the bottom number, not always at 1.</li>
+        <li><b>Find a, and d or r.</b> a is the first term that you wrote out.</li>
+        <li><b>Use the sum formula.</b> Put in a, d or r, and the sum. Then find n.</li>
+        <li><b>Find the top number.</b> n is the number of terms. If the sum starts at 1, then n is also the top number. If the sum does not start at 1, then use the rule below.</li>
+      </ol>`;
+const TOP_RULE = `<div class="formula">n = top number − bottom number + 1</div>`;
+
 export const CONCEPTS_SEQ12 = {
   /* ---------------- sq1: Arithmetic, general term ---------------- */
   sqArithD: {
@@ -450,5 +460,44 @@ export const CONCEPTS_SEQ12 = {
       <p>If they give you the last term, then you need a log to find n:</p>
       <div class="eg">e.g. 5 + 15 + 45 + … + 1215<br>a = 5<br>r = 15/5 = 3<br>Tₙ = 5 · ${pw("3", "n − 1")}<br>The last term is 1215:<br>1215 = 5 · ${pw("3", "n − 1")}<br>243 = ${pw("3", "n − 1")}<br>log<sub>3</sub>(243) = n − 1<br>5 = n − 1<br>n = 6<br>${sg("k", 1, 6, `5 · ${pw("3", "k − 1")}`, "5 times 3 to the power k minus 1")}</div>
       ${WRITE_WHY}`,
+  },
+
+  /* ---------------- sq10: Sigma, how many terms ----------------
+     Her booklet, pages 43 to 46: the five steps of sq8 with the sum given and n
+     unknown. The n of the sum formula is the number of terms, not always the top number. */
+  sqSigmaTop: {
+    title: "Sigma: the top number is unknown",
+    body: `
+      <div class="formula">${sg("k", 3, "m", "(2k + 1)", "2k + 1")} = 55</div>
+      <p><b>55</b> = the sum<br><b>3</b> (the bottom number) = the value of k that gives the first term<br><b>m</b> (the top number) = the value of k that gives the last term. We do not know it yet<br><b>n</b> = the number of terms. You do not see it in the Σ</p>
+      <p><b>The five steps:</b></p>
+      ${TOP_STEPS}
+      ${TOP_RULE}
+      <div class="eg">e.g. A sum starts at 3 and has 5 terms. What is the top number, m?<br>5 = m − 3 + 1<br>5 = m − 2<br>m = 7<br>Check: 3, 4, 5, 6, 7. That is 5 numbers.</div>
+      <p><b>Watch out:</b> n is the number of terms. It is not always the top number. Here n = 5, but the top number is 7.</p>
+      ${SUM_SHEET}`,
+  },
+  sqSigmaTopArith: {
+    title: "Arithmetic: find the top number",
+    body: `
+      <p>Now you know the <b>sum</b>, and you look for the number above the Σ.</p>
+      <p><b>The five steps:</b></p>
+      ${TOP_STEPS}
+      ${TOP_RULE}
+      <div class="eg">e.g. ${sg("k", 3, "m", "(2k + 1)", "2k + 1")} = 55<br>k is not in the exponent: arithmetic<br>first term: 2(3) + 1 = 7<br>second term: 2(4) + 1 = 9<br>third term: 2(5) + 1 = 11<br>a = 7<br>d = 9 − 7 = 2<br>55 = n/2 [2(7) + (n − 1)(2)]<br>55 = n/2 [14 + 2n − 2]<br>55 = n/2 (2n + 12)<br>110 = n(2n + 12)<br>110 = 2n² + 12n<br>0 = 2n² + 12n − 110<br>0 = n² + 6n − 55<br>n = 5 or n = −11<br>So n = 5<br>The sum starts at 3, so now find m:<br>5 = m − 3 + 1<br>5 = m − 2<br>m = 7</div>
+      <p><b>Why do we throw −11 away?</b> n counts the terms. So n must be a <b>positive whole number</b>.</p>
+      <p><b>Watch out:</b> n = 5 is the number of terms. m = 7 is the top number.</p>
+      ${SUM_SHEET}`,
+  },
+  sqSigmaTopGeo: {
+    title: "Geometric: find the top number",
+    body: `
+      <p>Now you know the <b>sum</b>, and you look for the number above the Σ.</p>
+      <p><b>The five steps:</b></p>
+      ${TOP_STEPS}
+      ${TOP_RULE}
+      <div class="eg">e.g. ${sg("k", 2, "m", `4 · ${pw("3", "k − 1")}`, "4 times 3 to the power k minus 1")} = 1452<br>k is in the exponent: geometric<br>first term: 4 · ${pw("3", "2 − 1")} = 12<br>second term: 4 · ${pw("3", "3 − 1")} = 36<br>third term: 4 · ${pw("3", "4 − 1")} = 108<br>a = 12<br>r = 36/12 = 3<br>1452 = ${fr(`12(${pw("3", "n")} − 1)`, "3 − 1")}<br>1452 = ${fr(`12(${pw("3", "n")} − 1)`, "2")}<br>2904 = 12(${pw("3", "n")} − 1)<br>242 = ${pw("3", "n")} − 1<br><span class="nowrap"><span class="bap"><i class="bl">A</i>243</span> = <span class="bap"><i class="bl">B</i>3</span><sup><span class="bap"><i class="bl">P</i>n</span></sup></span><br><span class="nowrap">log<sub>3</sub>(243) = n</span><br>n = 5<br>The sum starts at 2, so now find m:<br>5 = m − 2 + 1<br>5 = m − 1<br>m = 6</div>
+      <p><b>Watch out:</b> n = 5 is the number of terms. m = 6 is the top number.</p>
+      ${SUM_SHEET}`,
   },
 };

@@ -32,9 +32,12 @@ import { randInt, pick } from "../ui.js";
 import { calcQ } from "./_patterns.js";
 import { C } from "../patternlib.js";
 import {
-  S, P, MINUS, guarded, withHints, hintLines, lin, seriesText, pow, ratio, makeAS, makeGS, geoSn,
-  SUM_FORMULA, sumRhs, sumWork, HALF_HINT, subPart, geoSumFormula, formWhy, formStep, geoSumLines, workOutHints, workOutSteps, geoSumSubPart,
-  inSteps, calcPart, tapPart, sigma,
+  S, P, MINUS, guarded, withHints, hintLines, seriesText, geoSn, SUM_FORMULA, sumRhs, sumWork, HALF_HINT, subPart, geoSumFormula, formWhy, formStep,
+  geoSumLines, workOutHints, workOutSteps, geoSumSubPart, inSteps, calcPart, tapPart, arithSigma, geoSigma, GEO_STARTS, smallPower,
+  sigmaReadHints as readHints, sigmaText as SIG, sigmaStart as START, sigmaPair as pair, sigmaLook as LOOK, sigmaTypeRule as TYPE_RULE,
+  sigmaStartAt as START_AT, sigmaNextTwo as NEXT_TWO, sigmaOrder as ORDER, sigmaWorked as worked, sigmaAIs as A_IS, sigmaDIs as D_IS,
+  sigmaDLine as dLine, sigmaWhere as WHERE, COUNT_RULE, sigmaNLine as nLine, sigmaReadSteps as readSteps, sigmaTypePart as typePart,
+  sigmaSlips as slips, sigmaPairPart as pairPartOf, sigmaWhatPart as whatPart,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
@@ -42,76 +45,9 @@ const CON_READ = "sqSigmaRead";
 const CON_ARITH = "sqSigmaArith";
 const CON_GEO = "sqSigmaGeo";
 
-const LETTERS = ["k", "p", "m"];
-
-/* ============================================================
-   the numbers. g = { v, from, to, n, geo, expr, put(k), val(k), s, … }
-     put(k) = the formula with k filled in, not worked out: "5(3) − 3"
-     val(k) = its value, s = the series that is added (makeAS or makeGS)
-   ============================================================ */
-/* m·k + c. A falling one is written her way, the plain number first: 7 − 2k */
-function arithSigma(from, n, down = false) {
-  for (;;) {
-    const m = down ? -randInt(2, 7) : randInt(2, 9), c = down ? randInt(3, 30) : pick([-1, 1]) * randInt(1, 12);
-    if (Math.abs(c) === Math.abs(m) || (m === 5 && c === -3) || (m === -2 && c === 7)) continue;   // 5k − 3 and 7 − 2m are hers
-    const v = pick(LETTERS), val = (k) => m * k + c, s = makeAS(val(from), m);
-    if (s.terms.includes(0) || s.a === m || Math.abs(s.Sn(n)) < 20) continue;
-    const put = (k) => (down ? `${C(c)} ${MINUS} ${-m}(${k})` : `${m}(${k})${lin(1, c, "")}`);
-    return { v, from, to: from + n - 1, n, geo: false, m, c, val, put, s, expr: `(${down ? `${C(c)} ${MINUS} ${-m}${v}` : lin(m, c, v)})` };
-  }
-}
-/* c · b^(k + e), e = −1, 0 or 1. Never b = 2 with 3 in front (her two geometric examples). */
-const LENGTHS = { 2: [6, 11], 3: [5, 8], 4: [5, 7], 5: [5, 6] };
-function geoSigma(from, e, maxA = 150) {
-  for (;;) {
-    const b = pick([2, 3, 4, 5]), c = randInt(2, 9) * (from + e < 0 ? b : 1), n = randInt(...LENGTHS[b]);
-    const v = pick(LETTERS), val = (k) => Math.round(c * b ** (k + e)), s = makeGS(val(from), ratio(b));
-    if ((b === 2 && c === 3) || c === b || s.a === b || s.a > maxA) continue;
-    const ex = (k) => (e === 0 ? `${k}` : e < 0 ? `${k} ${MINUS} 1` : `${k} + 1`);
-    return { v, from, to: from + n - 1, n, geo: true, b, c, e, val, s, put: (k) => `${C(c)} · ${pow(b, ex(k))}`, expr: `${C(c)} · ${pow(b, ex(v))}` };
-  }
-}
-const SIG = (g) => sigma(g.v, g.from, g.to, g.expr);
-/* the bottom number, when it is not 1 */
-const START = () => pick([0, 2, 3, 4, 5, 6]);
-/* where the number in front of the power is NOT the first term: [bottom number, e] */
-const GEO_STARTS = [[0, -1], [0, 1], [2, -1], [2, 0]];
 const sumOf = (g) => (g.geo ? geoSn(g.s, g.n) : g.s.Sn(g.n));
 
-/* ============================================================
-   the lines and the hints that the problems share
-   ============================================================ */
-const ds = (g) => (g.geo ? "r" : "d");
-const dOf = (g) => (g.geo ? g.b : g.m);
-const pair = (g, a, d, letter = ds(g)) => `a = ${C(a)} and ${letter} = ${C(d)}`;
 const [NAME1, NAME2, NAME3] = ["first term", "second term", "third term"];
-
-/* step 1: the type */
-const LOOK = (g) => `The letter under the Σ is ${g.v}. Look for that ${g.v} in the formula next to the Σ.`;
-const TYPE_RULE = (g) => `If the ${g.v} is in the exponent, then the series is geometric. If the ${g.v} is not in the exponent, then the series is arithmetic.`;
-const typeText = (g) => `The ${g.v} is ${g.geo ? "" : "not "}in the exponent, so the series is ${g.geo ? "geometric" : "arithmetic"}.`;
-
-/* step 2: the first three terms */
-const START_AT = (g) => `Write out the first 3 terms. Start at the number under the Σ.${g.from === 1 ? "" : ` That number is not always 1. In this question it is ${g.from}.`} So put ${g.from} in the place of ${g.v}:`;
-const NEXT_TWO = (g) => `Then ${g.v} goes up by 1 every time. So put in ${g.from + 1}, and then ${g.from + 2}:`;
-const ORDER = (g) => (g.geo ? "Work out the power before you multiply." : `Multiply before you ${g.m > 0 && g.c > 0 ? "add" : "subtract"}.`);
-/* only when the exponent starts at 0 or at −1 */
-const smallPower = (g) => {
-  const x = g.geo ? g.from + g.e : 9;
-  return x === 0 ? [hintLines("The first exponent works out to 0. A power of 0 always gives 1:", `${pow(g.b, 0)} = 1`)]
-    : x < 0 ? [hintLines(`The first exponent works out to ${C(-1)}. A power of ${C(-1)} means 1 divided by the base:`, `${pow(g.b, C(-1))} = 1/${g.b}`)] : [];
-};
-const worked = (g, k) => `${g.put(k)} = ${C(g.val(k))}`;
-
-/* step 3: a, and d or r */
-const A_IS = (g) => `a is the first term that you wrote out.${g.from === 1 ? "" : ` It is not always the term for ${g.v} = 1. Read in the sigma notation which value of ${g.v} gives the first term. In this question it is ${g.v} = ${g.from}.`}`;
-const D_IS = (g) => (g.geo ? "r is the constant ratio. Divide the second term by the first term:" : "d is the constant difference. Subtract the first term from the second term:");
-const dLine = (g) => (g.geo ? `r = ${C(g.s.terms[1])}/${C(g.s.a)}` : `d = ${C(g.s.terms[1])} ${MINUS} ${P(g.s.a)}`);
-
-/* step 4: how many terms */
-const WHERE = (g) => `The number under the Σ is the value of ${g.v} that gives the first term. The number above the Σ is the value of ${g.v} that gives the last term.`;
-const COUNT_RULE = hintLines("Subtract the bottom number from the top number. Then add 1:", `n = top number ${MINUS} bottom number + 1`);
-const nLine = (g) => `n = ${g.to} ${MINUS} ${g.from} + 1`;
 
 /* step 5: the sum, from the filled-in formula to the answer */
 function sumHints(g) {
@@ -140,14 +76,6 @@ function sumSteps(g) {
     { s: `${W.sn} = ${C(ans)}`, r: `work out ${n}/2 · ${P(W.inside)}` },
   ];
 }
-/* the worked solution of her steps 1 to 3 */
-const readSteps = (g) => [
-  { s: SIG(g), r: typeText(g) },
-  { s: worked(g, g.from), r: `first term: start at the bottom number, ${g.v} = ${g.from}` },
-  { s: worked(g, g.from + 1), r: `second term: ${g.v} = ${g.from + 1}` },
-  { s: worked(g, g.from + 2), r: `third term: ${g.v} = ${g.from + 2}` },
-  { s: `a = ${C(g.s.a)} and ${dLine(g)} = ${C(dOf(g))}`, r: `a = the first term, ${ds(g)} = second term ${g.geo ? "÷" : MINUS} first term` },
-];
 const countSteps = (g) => [
   { s: nLine(g), r: `top number ${MINUS} bottom number + 1` },
   { s: `n = ${g.n}`, r: `so we add ${g.n} terms` },
@@ -156,13 +84,6 @@ const countSteps = (g) => [
 /* ============================================================
    the steps
    ============================================================ */
-/* Wrong ones: a reason that is not true here, or a true fact that says nothing about the type */
-const typePart = (g) => {
-  const { v } = g, inEx = `because the ${v} is in the exponent`, notEx = `because the ${v} is not in the exponent`;
-  return tapPart("What type of series is it, and why?", g.geo ? `geometric, ${inEx}` : `arithmetic, ${notEx}`, g.geo
-    ? [`arithmetic, ${notEx}`, `arithmetic, because the ${v} goes up by 1 every time`, `geometric, ${notEx}`]
-    : [`geometric, ${inEx}`, `geometric, because the ${v} is multiplied by a number`, `arithmetic, ${inEx}`], [LOOK(g), TYPE_RULE(g)]);
-};
 /* the first three terms as a line. Wrong ones: starts at 1 (or at 0 when it should be 1),
    the plain number forgotten or with its sign lost; geometric: the exponent one too
    big, the front number multiplied into the base, adding in the place of multiplying */
@@ -175,19 +96,6 @@ const termsPart = (g) => {
     hintLines(START_AT(g), g.put(from)), hintLines(NEXT_TWO(g), g.put(from + 1), g.put(from + 2)), ORDER(g), ...smallPower(g),
   ]);
 };
-/* the believable wrong pairs [a, d or r]: the term for k = 1, the number in front of
-   the power, the plain number as d, the sign of d lost, the difference as r */
-const slips = (g) => {
-  const { a, terms } = g.s, d = dOf(g), at1 = g.val(1);
-  const all = g.geo ? [[g.c, d], [a, terms[1] - a], [at1, d], [terms[1], d], [d, a]] : [[at1, d], [a, g.c], [a, -d], [g.c, d]];
-  return all.filter(([x, y]) => x !== a || y !== d);
-};
-/* a and d (or r) in one step. whole = the terms are not written out yet */
-const pairPartOf = (g, whole = false) => tapPart(`What are a and ${ds(g)}?`, pair(g, g.s.a, dOf(g)), slips(g).map(([a, d]) => pair(g, a, d)), [
-  ...(whole ? [hintLines(START_AT(g), g.put(g.from)), hintLines(NEXT_TWO(g), g.put(g.from + 1), g.put(g.from + 2))] : []),
-  whole ? [ORDER(g), ...smallPower(g), A_IS(g)].join("<br>") : A_IS(g),
-  hintLines(D_IS(g), dLine(g)),
-]);
 /* n. When the bottom number is 1, n is the top number itself: then the line with the
    numbers in it would give the answer away */
 const countPart = (g) => calcPart("How many terms do we add?", "n", g.n, [WHERE(g), COUNT_RULE, ...(g.from === 1 ? [] : [hintLines("Put in the two numbers:", nLine(g))])], { allowNeg: false });
@@ -262,12 +170,7 @@ const longSum = (con) => (g) => {
   const q = calcQ(con, `Work out the sum:<br>${SIG(g)}`, ans,
     { dp: 0, allowNeg: true, answerLabel: `${S(g.n)} = ${C(ans)}`, solution: [...readSteps(g), ...countSteps(g), ...sumSteps(g)] });
   return withHints(q, [
-    LOOK(g), TYPE_RULE(g),
-    hintLines(START_AT(g), worked(g, g.from)),
-    ...smallPower(g),
-    hintLines(NEXT_TWO(g), worked(g, g.from + 1), worked(g, g.from + 2)),
-    hintLines(A_IS(g), `a = ${C(g.s.a)}`),
-    hintLines(D_IS(g), `${dLine(g)} = ${C(dOf(g))}`),
+    ...readHints(g),
     hintLines(`Now count the terms: top number ${MINUS} bottom number + 1.`, nLine(g), `n = ${g.n}`),
     ...sumHints(g),
   ]);
@@ -276,18 +179,7 @@ const longSum = (con) => (g) => {
 const stepsAll = (con) => (g) => inSteps(longSum(con)(g), [typePart(g), termsPart(g), pairPartOf(g), countPart(g), substitutePart(g), sumPart(g)]);
 /* 4 and 6: the terms and a and d (or r) are one step now */
 const stepsMid = (con) => (g) => inSteps(longSum(con)(g), [typePart(g), pairPartOf(g, true), countPart(g), substitutePart(g), sumPart(g)]);
-/* 7: three big steps. The type comes with a and d (or r). Wrong ones: the other type
-   with the same numbers, then the slips */
-const whatPart = (g) => {
-  const name = (geo, a, d) => `${geo ? "geometric" : "arithmetic"}, a = ${C(a)} and ${geo ? "r" : "d"} = ${C(d)}`, d = dOf(g);
-  return tapPart(`What type of series is it, and what are a and d or r?`, name(g.geo, g.s.a, d),
-    [name(!g.geo, g.s.a, d), ...slips(g).map(([x, y]) => name(g.geo, x, y))], [
-      `${LOOK(g)} ${TYPE_RULE(g)}`,
-      hintLines(START_AT(g), g.put(g.from)),
-      hintLines(NEXT_TWO(g), g.put(g.from + 1), g.put(g.from + 2)),
-      [ORDER(g), ...smallPower(g), A_IS(g), D_IS(g), dLine(g)].join("<br>"),
-    ]);
-};
+/* 7: three big steps. The type comes with a and d (or r) */
 const stepsMixed = (g) => inSteps(longSum(CON_READ)(g), [whatPart(g), countPart(g), sumPart(g, false)]);
 
 /* [id, concept, deal, long question, step problem] */

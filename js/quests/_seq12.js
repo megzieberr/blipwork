@@ -822,3 +822,433 @@ export function sigma(v, from, to, expr) {
     + `<span class="sg"><span class="sg-t">${t(to)}</span>${HID(" ")}<span class="sg-s">Σ</span>${HID(" [")}<span class="sg-b">${v} = ${t(from)}</span>${HID("] ")}</span>`
     + `<span class="sg-e">${expr}</span></span></span>`;
 }
+
+/* ============================================================
+   THE SUM IS GIVEN: FIND n, ARITHMETIC (moved here from sq5 with round sq10, 26 Dec 2026)
+   ============================================================ */
+/* the series in her booklet and her 2027 question list, as "a|d": never dealt */
+export const HER_ARITH = new Set(["-1|4", "1|3", "3|2", "4|3", "34|6", "3|4", "40|-3", "4|5", "-5|4", "7|3", "2|2", "5|4", "5|6", "30|-4", "2|3", "10|-3"]);
+export const sumADHint = (ch) => hintLines("Find a and d:", `${ch.aLine} (the first term)`, ch.dLine);
+export const sumADStep = (ch) => ({ s: `${ch.aLine} and ${ch.dLine}`, r: `a = the first term, d = T₂ ${MINUS} T₁` });
+
+const KNOW_SUM = "We know the sum, but we do not know how many terms we add. That number is n. So we use the sum formula and look for n:";
+export const X_IS_N = "The calculator calls the unknown X. For us it is n. So X₁ and X₂ are two values of n.";
+/* everything the working needs. n is CHOSEN, the sum follows. */
+export function arithSumFacts(s, n) {
+  const { a, d } = s, sum = s.Sn(n), B = 2 * a - d;
+  // An² + Bn + K = 0 with A positive: the side that is taken over depends on d
+  const up = d > 0, q = up ? [d, B, -2 * sum] : [-d, -B, 2 * sum];
+  const g = gcd(gcd(q[0], q[1]), q[2]), [A, M, K] = q.map((v) => v / g);
+  const other = ratio(-K / n, -A);                      // n · other = K/A
+  return { ...s, n, sum, B, up, q, g, A, M, K, other };
+}
+export const arithOneRoot = (s, n) => s.Sn(n) * s.d > 0 && 2 * s.a !== s.d;   // see the note at the top of sq5
+
+export function arithSumLines(f) {
+  const { a, d, sum, B, up, q, g, A, M, K, n, other } = f;
+  const V = C(sum), inside = simplest(d, B);
+  const eq = (e) => (up ? `0 = ${e}` : `${e} = 0`);     // her page 42 keeps the 0 where the sum was
+  return {
+    sub: `Sₙ = n/2 [2(${C(a)}) + (n ${MINUS} 1)(${C(d)})]`,
+    put: `${V} = n/2 [2(${C(a)}) + (n ${MINUS} 1)(${C(d)})]`,
+    two: `${V} = n/2 [${C(2 * a)} + (n ${MINUS} 1)(${C(d)})]`,
+    open: `${V} = n/2 [${C(2 * a)}${d < 0 ? ` ${MINUS} ` : " + "}${nTerm(Math.abs(d))}${tailNum(-d)}]`,
+    tidy: `${V} = n/2 (${inside})`,
+    times2: `${C(2 * sum)} = n(${inside})`,
+    multIn: `${C(2 * sum)} = ${lin(d, 0, "n²")}${B < 0 ? ` ${MINUS} ` : " + "}${nTerm(Math.abs(B))}`,
+    zero: eq(quadN(...q)),
+    small: eq(quadN(A, M, K)),
+    factors: eq(`(${lin(1, -n, "n")})(${lin(A, -K / n, "n")})`),
+    other: rText(other),
+    g,
+  };
+}
+/* the hints from the formula to "2S = dn² + Bn" */
+export function arithStartHints(f) {
+  const ch = chain(f), W = arithSumLines(f), V = C(f.sum);
+  return [
+    hintLines(KNOW_SUM, SUM_FORMULA),
+    sumADHint(ch),
+    hintLines("Substitute a and d:", W.sub),
+    hintLines(`We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown:`, W.put),
+    hintLines("Work inside the square bracket first. Start with 2 times a:", W.two),
+    hintLines("Now multiply out the small bracket:", ch.bracket, W.open),
+    hintLines("Add the plain numbers. Write the n term in front:", W.tidy),
+    hintLines("We want to get rid of the fraction. The right side is divided by 2, so multiply both sides by 2:", W.times2),
+    hintLines("Multiply the n into the bracket. n times n gives n²:", W.multIn),
+  ];
+}
+export function arithStartSteps(f) {
+  const ch = chain(f), W = arithSumLines(f);
+  return [
+    { s: SUM_FORMULA, r: "write down the sum formula" },
+    sumADStep(ch),
+    { s: W.put, r: `substitute a and d, and the sum is ${C(f.sum)}` },
+    { s: W.open, r: "multiply out inside the square bracket" },
+    { s: W.tidy, r: "add the plain numbers" },
+    { s: W.times2, r: "multiply both sides by 2" },
+    { s: W.multIn, r: "multiply the n into the bracket" },
+  ];
+}
+export const arithOverStep = (f) => (f.up
+  ? "take the left side over to the right: its sign changes, and 0 is left on the left"
+  : "take the whole right side over to the left: every sign changes, and 0 is left on the right");
+
+/* the sum in the place of Sₙ. Wrong lines: the sum in the place of n, a not multiplied
+   by 2, and n for n − 1 (or a and d swapped). from: "formula" = the formula was the step
+   before; "start" = the formula, a and d here too; "ad" = only a and d are known.
+   lead = the sentence in front of the formula */
+export const arithPutPart = (f, from = "formula", lead = KNOW_SUM) => {
+  const { a, d } = f, V = C(f.sum), W = arithSumLines(f), line = (x, y, br = `(n ${MINUS} 1)`) => `${V} = n/2 [${x} + ${br}(${C(y)})]`;
+  return tapPart("Put what we know into the sum formula. Which line is right?", W.put, [
+    `Sₙ = ${V}/2 [2(${C(a)}) + (${V} ${MINUS} 1)(${C(d)})]`,
+    line(C(a), d),
+    from === "start" ? line(`2(${C(d)})`, a) : line(`2(${C(a)})`, d, "(n)"),
+  ], [
+    ...(from === "formula" ? [] : [hintLines(lead, SUM_FORMULA)]),
+    ...(from === "ad" ? [] : [sumADHint(chain(f))]),
+    hintLines("Substitute a and d:", W.sub),
+    `We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown.`,
+  ]);
+};
+/* the number behind the n term inside the bracket, wrong ways: the −1 forgotten, the
+   sign of the last number lost, the −1 not multiplied */
+const wrongInside = ({ a, d }) => [2 * a, 2 * a + d, 2 * a - 1].filter((c) => c !== 0).map((c) => simplest(d, c));
+const insideHints = (f) => {
+  const W = arithSumLines(f);
+  return [hintLines("Work inside the square bracket first. Start with 2 times a:", W.two), hintLines("Now multiply out the small bracket:", chain(f).bracket, W.open)];
+};
+const TIMES2 = "We want to get rid of the fraction. The right side is divided by 2, so multiply both sides by 2";
+export const insidePart = (f) => tapPart("Simplify inside the square bracket. Which line is right?", arithSumLines(f).tidy,
+  wrongInside(f).map((e) => `${C(f.sum)} = n/2 (${e})`), [...insideHints(f), "Add the plain numbers. Write the n term in front."]);
+/* wrong lines: only the right side multiplied, the left side divided, the bracket multiplied too */
+export const times2Part = (f) => {
+  const { d, B, sum } = f, inside = simplest(d, B);
+  return tapPart("Get rid of the fraction. Which line is right?", arithSumLines(f).times2, [
+    `${C(sum)} = n(${inside})`, `${C(sum / 2)} = n(${inside})`, `${C(2 * sum)} = n(${simplest(2 * d, 2 * B)})`,
+  ], [`${TIMES2}.`, hintLines("On the right the 2 cancels. On the left, work out:", `2 · ${P(sum)}`)]);
+};
+/* both in one step (findNDown) */
+export const insideTimes2Part = (f) => {
+  const { d, B, sum } = f, W = arithSumLines(f), [forgot, slip] = wrongInside(f);
+  return tapPart("Simplify inside the square bracket. Then get rid of the fraction. Which line is right?", W.times2, [
+    ...(slip ? [`${C(2 * sum)} = n(${slip})`] : []), `${C(sum)} = n(${simplest(d, B)})`, `${C(2 * sum)} = n(${forgot})`,
+  ], [...insideHints(f), hintLines("Add the plain numbers. Write the n term in front:", W.tidy), `${TIMES2}.`]);
+};
+const N_IN = "Multiply the n into the bracket. n times n gives n²";
+/* dn² + Bn, and the wrong ways: n only into the first piece, n times n left as n */
+const squareText = (d, B) => lin(d, 0, "n²") + tailVar(B, "n");
+export const multInPart = (f, from = "bracket") => {
+  const { d, B, sum } = f, W = arithSumLines(f), line = (v, e) => `${C(v)} = ${e}`, half = `${lin(d, 0, "n²")}${tailNum(B)}`;
+  if (from === "fraction") {
+    return tapPart("Get rid of the fraction. Then multiply the n into the bracket. Which line is right?", W.multIn,
+      [line(sum, squareText(d, B)), line(2 * sum, half), line(2 * sum, squareText(2 * d, 2 * B))], [hintLines(`${TIMES2}:`, W.times2), `${N_IN}.`]);
+  }
+  return tapPart("Multiply the n into the bracket. Which line is right?", W.multIn,
+    [line(2 * sum, half), line(2 * sum, `${nTerm(d)}${tailVar(B, "n")}`), line(2 * sum, `${lin(d, 0, "n²")}${tailVar(B, "n²")}`)], [
+      "Multiply the n with each piece in the bracket. n times n gives n².",
+      hintLines("Work out:", `n · ${d < 0 ? `(${nTerm(d)})` : nTerm(d)}`, `n · ${P(B)}`),
+    ]);
+};
+/* where the 0 comes from. show = write the line too (only when it is not the answer yet) */
+export const zeroHint = (f, show) => {
+  const say = f.up
+    ? `There is an n², so this is a quadratic equation. Take the ${C(2 * f.sum)} over to the right side of the =. Its sign changes. That leaves 0 on the left side, and a quadratic equation on the right side`
+    : "There is an n², so this is a quadratic equation. The n² has a minus in front of it. So take the equation from above, and take the whole right side over to the left side of the =. Every sign you take over changes. That leaves 0 on the right side, and a quadratic equation on the left side";
+  return show ? hintLines(`${say}:`, arithSumLines(f).zero) : `${say}.`;
+};
+/* wrong equations: one number not divided, a sign that did not change (the plain
+   number, the n term, both). from: "line" = 2S = dn² + Bn is found; "bracket" = n
+   still has to be multiplied in */
+export const quadPart = (f, from = "line") => {
+  const { A, M, K, g, up } = f, eq = (e) => (up ? `0 = ${e}` : `${e} = 0`);
+  const wrong = [...(g > 1 ? [[A, M, K * g]] : []), [A, M, -K], [A, -M, K], [A, -M, -K]].map((e) => eq(quadN(...e)));
+  const small = g > 1 ? " Make the numbers as small as you can." : "";
+  return tapPart(`${from === "bracket" ? "Multiply the n into the bracket. Then take" : "Take"} everything over to one side.${small} Which quadratic equation do we get?`,
+    arithSumLines(f).small, wrong, [
+      ...(from === "bracket" ? [hintLines(`${N_IN}:`, arithSumLines(f).multIn)] : []),
+      zeroHint(f, g > 1),
+      g > 1 ? `We want smaller numbers. Every term can be divided by ${g}. So divide every term by ${g}.`
+        : "Only a piece that goes to the other side changes its sign. A piece that stays where it is keeps its sign.",
+    ]);
+};
+/* The calculator gives the bigger value first (X₁), so every option does too.
+   Wrong pairs: both signs lost (the wrong sign typed for the n term), one of them */
+export const valuesPart = (f) => {
+  const { n, other, A, M, K } = f, one = ratio(n), neg = (r) => ratio(-r.p, r.q);
+  const pair = (...v) => { const [x, y] = v.sort((r, t) => t.p * r.q - r.p * t.q); return `n = ${rText(x)} or n = ${rText(y)}`; };
+  return tapPart("Solve the quadratic equation on your calculator. Which two values of n do we get?", pair(one, other),
+    [pair(neg(one), neg(other)), pair(one, neg(other)), pair(neg(one), other)], [
+      hintLines("Go one key at a time:", ...eqnKeys(A, M, K)),
+      X_IS_N,
+    ]);
+};
+/* the ± key is on: without it the keypad would tell which value to keep */
+export const keepPart = (f) => calcPart("Only one of these two values can be a number of terms. What is n?", "n", f.n, [
+  "n counts the terms that we add. You cannot add a negative number of terms.",
+  "So n must be a positive whole number. Throw the other value away.",
+]);
+/* from "2S = dn² + Bn" to the two values of n (the long version) */
+export const arithRootHints = (f) => [
+  zeroHint(f, true),
+  ...(f.g > 1 ? [hintLines(`We want smaller numbers. Every term can be divided by ${f.g}. So divide every term by ${f.g}:`, arithSumLines(f).small)] : []),
+  hintLines("Now solve the quadratic equation on your calculator. Go one key at a time:", ...eqnKeys(f.A, f.M, f.K)),
+  X_IS_N,
+  "Only one of them fits. n counts the terms, so n must be a positive whole number. You cannot add a negative number of terms. So throw the negative value away, and keep the other one.",
+];
+export function arithRootSteps(f) {
+  const { n, sum, A, M, K, g } = f, W = arithSumLines(f);
+  return [
+    { s: W.zero, r: arithOverStep(f) },
+    ...(g > 1 ? [{ s: W.small, r: `divide every term by ${g}` }] : []),
+    { s: W.factors, r: `factorise: type ${C(A)}, ${C(M)} and ${C(K)} into the calculator (MODE 5 3)` },
+    { s: `n = ${n} or n = ${W.other}`, r: "make each bracket equal to 0" },
+    { s: `n = ${W.other} does not fit`, r: "n counts the terms, so it must be a positive whole number" },
+    { s: `n = ${n}`, r: `the first ${n} terms add up to ${C(sum)}` },
+  ];
+}
+
+/* ============================================================
+   THE SUM IS GIVEN: FIND n, GEOMETRIC (moved here from sq6 with round sq10, 26 Dec 2026)
+   ============================================================ */
+/* the series in her booklet and her 2027 question list, as "a|r": never dealt */
+export const HER_GEO = new Set(["2|3", "2|2", "4|2", "5|2", "6|2", "1|3", "81|1/3", "20|4/5"]);
+export const sumARHint = (s, say = "Find a and r:") => { const ch = geoChain(s); return hintLines(say, `${ch.aLine} (the first term)`, ch.rLine); };
+export const sumARStep = (s) => { const ch = geoChain(s); return { s: `${ch.aLine} and ${ch.rLine}`, r: "a = the first term, r = T₂ ÷ T₁" }; };
+export const BAP_SAY = "Label the parts with BAP. B = Base, A = Answer, P = Power:";
+export const stuckLog = (b, ans) => `n is stuck in the exponent. A log gets it out. A log asks: which power of ${rText(b)} gives ${rText(ans)}?`;
+export const logKeysHint = (b, ans) => hintLines(`Work out the log on your calculator.${b.q === 1 ? "" : " Type each fraction with the fraction key."} Go one key at a time:`, ...logKeys(b, ans));
+
+export function geoSumFindLines(s) {
+  const { a, r, n } = s, A = C(a), V = geoSn(s, n), whole = rFirst(r);
+  const bottom = whole ? ratio(r.p - 1) : ratio(r.q - r.p, r.q);
+  const left = ratio(V * bottom.p, bottom.q);                 // V times the bottom
+  const pw = ratioPow(r, n);                                  // rⁿ
+  const Y = whole ? ratio(pw.p - 1) : ratio(pw.q - pw.p, pw.q);  // what is left after "divide by a"
+  const rn = rPow(r, "n"), bracket = whole ? `${rn} ${MINUS} 1` : `1 ${MINUS} ${rn}`;
+  const B = rText(bottom);
+  return {
+    V, whole, bottom, left, bracket, Y, pw, B,
+    sub: `Sₙ = ${geoSumRhs(r, A, rBase(r), rText(r), "n")}`,
+    put: `${C(V)} = ${geoSumRhs(r, A, rBase(r), rText(r), "n")}`,
+    bot: bottom.p === 1 && bottom.q === 1 ? null : `${C(V)} = ${frac(`${A}(${bracket})`, B)}`,
+    times: `${C(V)} · ${B} = ${rText(left)}`,
+    noFrac: `${rText(left)} = ${A}(${bracket})`,
+    div: `${rText(left)} ÷ ${A} = ${rText(Y)}`,
+    alone: `${rText(Y)} = ${bracket}`,
+    over: `${rn} + ${rText(Y)} = 1`,
+    minus: `${rn} = 1 ${MINUS} ${rText(Y)}`,
+    power: whole ? expLine(r, pw, "n") : `${rn} = ${rText(pw)}`,
+  };
+}
+/* the hints from the formula to "Y = rⁿ − 1" (or 1 − rⁿ).
+   Hint 1 shows where r comes from: r = T₂/T₁ = 16/8 = 2 (play-test, 23 Dec) */
+export function geoStartHints(s, W) {
+  const V = C(W.V), A = C(s.a), ch = geoChain(s);
+  return [
+    hintLines("We know the sum, but we do not know how many terms we add. That number is n. We will use the sum formula to look for n. So find a and r first. For r, divide the second term by the first term:",
+      `${ch.aLine} (the first term)`, ch.rLine.replace("r = ", "r = T₂/T₁ = ")),
+    hintLines(formWhy(s.r), geoSumFormula(s.r)),
+    hintLines("Substitute a and r:", W.sub),
+    hintLines(`We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown:`, W.put),
+    ...(W.bot
+      ? [hintLines("Work out the bottom first:", W.bot),
+        hintLines(`We want to get rid of the fraction. The right side is divided by ${W.B}, so multiply both sides by ${W.B}:`, W.times, W.noFrac)]
+      : [hintLines(`Work out the bottom first. ${rText(s.r)} ${MINUS} 1 = 1, and if you divide by 1, nothing changes. So the fraction is gone:`, W.noFrac)]),
+    hintLines(`The bracket is multiplied by ${A}. So divide both sides by ${A}:`, W.div, W.alone),
+  ];
+}
+export function geoStartSteps(s, W) {
+  return [
+    sumARStep(s),
+    formStep(s.r),
+    { s: W.put, r: `substitute a and r, and the sum is ${C(W.V)}` },
+    ...(W.bot ? [{ s: W.bot, r: "work out the bottom" }, { s: W.noFrac, r: `multiply both sides by ${W.B}` }]
+      : [{ s: W.noFrac, r: `the bottom is ${rText(s.r)} ${MINUS} 1 = 1, so the fraction is gone` }]),
+    { s: W.alone, r: `divide both sides by ${C(s.a)}` },
+  ];
+}
+
+/* the sum in the place of Sₙ. Wrong lines: the sum in the place of n, the exponent of
+   Tₙ, the two forms mixed up. first = the hints before "Substitute a and r" */
+export const geoPutPart = (s, first = [formulaHint(s.r)]) => {
+  const { r } = s, A = C(s.a), W = geoSumFindLines(s), V = C(W.V), args = [r, A, rBase(r), rText(r)];
+  return tapPart("Put what we know into the sum formula. Which line is right?", W.put, [
+    `Sₙ = ${geoSumRhs(...args, V)}`, `${V} = ${geoSumRhs(...args, N1)}`, `${V} = ${geoMixedRhs(...args, "n")}`,
+  ], [
+    ...first,
+    geoStartHints(s, W)[2],
+    `We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown.`,
+  ]);
+};
+/* the bottom worked out and multiplied over. Wrong lines: the left side not multiplied,
+   divided in the place of multiplied, a multiplied into the first piece only, r in the
+   place of the bottom, a and r multiplied together. Only those with another left side than the right one. */
+export const noFractionPart = (s) => {
+  const { r } = s, A = C(s.a), W = geoSumFindLines(s), { bottom: b, left, V } = W, rn = rPow(r, "n");
+  const line = (l) => `${rText(l)} = ${A}(${W.bracket})`, same = (x, y) => x.p === y.p && x.q === y.q;
+  const lefts = [ratio(V), ratio(V * b.q, b.p), ratio(V * r.p, r.q)].filter((l) => !same(l, left));
+  const half = `${rText(left)} = ${W.whole ? `${A} · ${rn} ${MINUS} 1` : `${A} ${MINUS} ${rn}`}`;
+  const merged = `${rText(left)} = ${pow(C(s.a * r.p), "n")} ${MINUS} 1`;     // r = 2: the bottom is 1, so fewer lines are left
+  const [first, ...rest] = [...lefts.map(line), ...(W.bot ? [] : [merged])];
+  return tapPart("Get rid of the fraction. Which line is right?", W.noFrac, [first, half, ...rest], W.bot ? [
+    hintLines("Work out the bottom first:", W.bot),
+    `We want to get rid of the fraction. The right side is divided by ${W.B}, so multiply both sides by ${W.B}.`,
+    hintLines("On the right the bottom cancels. On the left, work out:", `${C(V)} · ${W.B}`),
+  ] : [
+    hintLines("Work out the bottom first:", `${rText(r)} ${MINUS} 1 = 1`),
+    "If you divide by 1, nothing changes. So you can leave the bottom out.",
+  ]);
+};
+export const DIVIDE_A = (s) => `The bracket is multiplied by ${C(s.a)}. So divide both sides by ${C(s.a)}`;
+/* whole r: a divided away and the 1 taken over. Wrong lines: the 1 forgotten, the 1
+   subtracted, a not divided away */
+export const powerUpPart = (s) => {
+  const W = geoSumFindLines(s), Y = W.Y.p, line = (v) => `${C(v)} = ${rPow(s.r, "n")}`;
+  return tapPart("Get the power alone. Which line is right?", W.power, [line(Y), line(Y - 1), line(W.left.p + 1)], [
+    hintLines(`${DIVIDE_A(s)}:`, W.alone),
+    `We want the power alone. There is still a ${MINUS} 1 next to it. So add 1 to both sides.`,
+  ]);
+};
+/* from "Y = rⁿ − 1" (or 1 − rⁿ) to n (the long version) */
+export function geoLogHints(s, W) {
+  const { r } = s, down = !W.whole;
+  return [
+    ...(down
+      ? [hintLines("We want the power alone, and without the minus in front of it. So take the power over to the left side of the =. Its sign changes:", W.over),
+        hintLines(`Now subtract ${rText(W.Y)} from both sides:`, W.minus),
+        hintLines("Work out the right side:", W.power)]
+      : [hintLines(`We want the power alone. There is still a ${MINUS} 1 next to it. So add 1 to both sides:`, W.power)]),
+    stuckLog(r, W.pw),
+    hintLines(`${BAP_SAY.slice(0, -1)}. Here the power is n, not ${N1}:`, ...bapLines(r, W.pw, "n")),
+    hintLines("Write it as a log. Put each part in the place of its letter:", LOG_RULE, logLine(r, W.pw, "n")),
+    logKeysHint(r, W.pw),
+    `The log is equal to n. So the number on your calculator is n itself, and you do not have to add 1 this time.`,
+  ];
+}
+export function geoLogSteps(s, W) {
+  const { r, n } = s, V = C(W.V), down = !W.whole;
+  return [
+    ...(down ? [{ s: W.over, r: "take the power over to the left side: its sign changes" }, { s: W.minus, r: `subtract ${rText(W.Y)} from both sides` }] : []),
+    { s: expLineBAP(r, W.pw, "n"), r: `${down ? "work out the right side" : "add 1 to both sides"}, then label B (Base), A (Answer), P (Power)` },
+    { s: logLine(r, W.pw, "n"), r: "write it as a log: the exponent in the sum formula is n" },
+    { s: `n = ${n}`, r: "work out the log on your calculator (the log□ key)" },
+    { s: `n counts the terms, so it must be a whole number. ${n} is a whole number, so the first ${n} terms add up to ${V}.` },
+  ];
+}
+
+/* ============================================================
+   READING A SIGMA (moved here from sq8 with round sq10, 26 Dec 2026)
+   ============================================================ */
+/* the numbers. g = { v, from, to, n, geo, expr, put(k), val(k), s, … }
+     put(k) = the formula with k filled in, not worked out: "5(3) − 3"
+     val(k) = its value, s = the series that is added (makeAS or makeGS) */
+const SIGMA_LETTERS = ["k", "p", "m"];
+/* m·k + c. A falling one is written her way, the plain number first: 7 − 2k */
+export function arithSigma(from, n, down = false, letters = SIGMA_LETTERS) {
+  for (;;) {
+    const m = down ? -randInt(2, 7) : randInt(2, 9), c = down ? randInt(3, 30) : pick([-1, 1]) * randInt(1, 12);
+    if (Math.abs(c) === Math.abs(m) || (m === 5 && c === -3) || (m === -2 && c === 7)) continue;   // 5k − 3 and 7 − 2m are hers
+    const v = pick(letters), val = (k) => m * k + c, s = makeAS(val(from), m);
+    if (s.terms.includes(0) || s.a === m || Math.abs(s.Sn(n)) < 20) continue;
+    const put = (k) => (down ? `${C(c)} ${MINUS} ${-m}(${k})` : `${m}(${k})${lin(1, c, "")}`);
+    return { v, from, to: from + n - 1, n, geo: false, m, c, val, put, s, expr: `(${down ? `${C(c)} ${MINUS} ${-m}${v}` : lin(m, c, v)})` };
+  }
+}
+/* c · b^(k + e), e = −1, 0 or 1. Never b = 2 with 3 in front (her two geometric examples). */
+const LENGTHS = { 2: [6, 11], 3: [5, 8], 4: [5, 7], 5: [5, 6] };
+export function geoSigma(from, e, maxA = 150, letters = SIGMA_LETTERS) {
+  for (;;) {
+    const b = pick([2, 3, 4, 5]), c = randInt(2, 9) * (from + e < 0 ? b : 1), n = randInt(...LENGTHS[b]);
+    const v = pick(letters), val = (k) => Math.round(c * b ** (k + e)), s = makeGS(val(from), ratio(b));
+    if ((b === 2 && c === 3) || c === b || s.a === b || s.a > maxA) continue;
+    const ex = (k) => (e === 0 ? `${k}` : e < 0 ? `${k} ${MINUS} 1` : `${k} + 1`);
+    return { v, from, to: from + n - 1, n, geo: true, b, c, e, val, s, put: (k) => `${C(c)} · ${pow(b, ex(k))}`, expr: `${C(c)} · ${pow(b, ex(v))}` };
+  }
+}
+/* g.top = the letter above the Σ, when the top number is unknown (sq10) */
+export const sigmaText = (g) => sigma(g.v, g.from, g.top ?? g.to, g.expr);
+/* the bottom number, when it is not 1 */
+export const sigmaStart = () => pick([0, 2, 3, 4, 5, 6]);
+/* where the number in front of the power is NOT the first term: [bottom number, e] */
+export const GEO_STARTS = [[0, -1], [0, 1], [2, -1], [2, 0]];
+
+/* the letter and the value of the second number */
+export const dOrR = (g) => (g.geo ? "r" : "d");
+export const dValue = (g) => (g.geo ? g.b : g.m);
+export const sigmaPair = (g, a, d, letter = dOrR(g)) => `a = ${C(a)} and ${letter} = ${C(d)}`;
+/* step 1: the type */
+export const sigmaLook = (g) => `The letter under the Σ is ${g.v}. Look for that ${g.v} in the formula next to the Σ.`;
+export const sigmaTypeRule = (g) => `If the ${g.v} is in the exponent, then the series is geometric. If the ${g.v} is not in the exponent, then the series is arithmetic.`;
+export const sigmaTypeText = (g) => `The ${g.v} is ${g.geo ? "" : "not "}in the exponent, so the series is ${g.geo ? "geometric" : "arithmetic"}.`;
+
+/* step 2: the first three terms */
+export const sigmaStartAt = (g) => `Write out the first 3 terms. Start at the number under the Σ.${g.from === 1 ? "" : ` That number is not always 1. In this question it is ${g.from}.`} So put ${g.from} in the place of ${g.v}:`;
+export const sigmaNextTwo = (g) => `Then ${g.v} goes up by 1 every time. So put in ${g.from + 1}, and then ${g.from + 2}:`;
+export const sigmaOrder = (g) => (g.geo ? "Work out the power before you multiply." : `Multiply before you ${g.m > 0 && g.c > 0 ? "add" : "subtract"}.`);
+/* only when the exponent starts at 0 or at −1 */
+export const smallPower = (g) => {
+  const x = g.geo ? g.from + g.e : 9;
+  return x === 0 ? [hintLines("The first exponent works out to 0. A power of 0 always gives 1:", `${pow(g.b, 0)} = 1`)]
+    : x < 0 ? [hintLines(`The first exponent works out to ${C(-1)}. A power of ${C(-1)} means 1 divided by the base:`, `${pow(g.b, C(-1))} = 1/${g.b}`)] : [];
+};
+export const sigmaWorked = (g, k) => `${g.put(k)} = ${C(g.val(k))}`;
+
+/* step 3: a, and d or r */
+export const sigmaAIs = (g) => `a is the first term that you wrote out.${g.from === 1 ? "" : ` It is not always the term for ${g.v} = 1. Read in the sigma notation which value of ${g.v} gives the first term. In this question it is ${g.v} = ${g.from}.`}`;
+export const sigmaDIs = (g) => (g.geo ? "r is the constant ratio. Divide the second term by the first term:" : "d is the constant difference. Subtract the first term from the second term:");
+export const sigmaDLine = (g) => (g.geo ? `r = ${C(g.s.terms[1])}/${C(g.s.a)}` : `d = ${C(g.s.terms[1])} ${MINUS} ${P(g.s.a)}`);
+
+/* step 4: how many terms */
+export const sigmaWhere = (g) => `The number under the Σ is the value of ${g.v} that gives the first term. The number above the Σ is the value of ${g.v} that gives the last term.`;
+export const COUNT_RULE = hintLines("Subtract the bottom number from the top number. Then add 1:", `n = top number ${MINUS} bottom number + 1`);
+export const sigmaNLine = (g) => `n = ${g.to} ${MINUS} ${g.from} + 1`;
+/* her steps 1 to 3 as hints, for a long question */
+export const sigmaReadHints = (g) => [
+  sigmaLook(g), sigmaTypeRule(g),
+  hintLines(sigmaStartAt(g), sigmaWorked(g, g.from)),
+  ...smallPower(g),
+  hintLines(sigmaNextTwo(g), sigmaWorked(g, g.from + 1), sigmaWorked(g, g.from + 2)),
+  hintLines(sigmaAIs(g), `a = ${C(g.s.a)}`),
+  hintLines(sigmaDIs(g), `${sigmaDLine(g)} = ${C(dValue(g))}`),
+];
+/* the worked solution of her steps 1 to 3 */
+export const sigmaReadSteps = (g) => [
+  { s: sigmaText(g), r: sigmaTypeText(g) },
+  { s: sigmaWorked(g, g.from), r: `first term: start at the bottom number, ${g.v} = ${g.from}` },
+  { s: sigmaWorked(g, g.from + 1), r: `second term: ${g.v} = ${g.from + 1}` },
+  { s: sigmaWorked(g, g.from + 2), r: `third term: ${g.v} = ${g.from + 2}` },
+  { s: `a = ${C(g.s.a)} and ${sigmaDLine(g)} = ${C(dValue(g))}`, r: `a = the first term, ${dOrR(g)} = second term ${g.geo ? "÷" : MINUS} first term` },
+];
+
+/* Wrong ones: a reason that is not true here, or a true fact that says nothing about the type */
+export const sigmaTypePart = (g) => {
+  const { v } = g, inEx = `because the ${v} is in the exponent`, notEx = `because the ${v} is not in the exponent`;
+  return tapPart("What type of series is it, and why?", g.geo ? `geometric, ${inEx}` : `arithmetic, ${notEx}`, g.geo
+    ? [`arithmetic, ${notEx}`, `arithmetic, because the ${v} goes up by 1 every time`, `geometric, ${notEx}`]
+    : [`geometric, ${inEx}`, `geometric, because the ${v} is multiplied by a number`, `arithmetic, ${inEx}`], [sigmaLook(g), sigmaTypeRule(g)]);
+};
+/* the believable wrong pairs [a, d or r]: the term for k = 1, the number in front of
+   the power, the plain number as d, the sign of d lost, the difference as r */
+export const sigmaSlips = (g) => {
+  const { a, terms } = g.s, d = dValue(g), at1 = g.val(1);
+  const all = g.geo ? [[g.c, d], [a, terms[1] - a], [at1, d], [terms[1], d], [d, a]] : [[at1, d], [a, g.c], [a, -d], [g.c, d]];
+  return all.filter(([x, y]) => x !== a || y !== d);
+};
+/* a and d (or r) in one step. whole = the terms are not written out yet */
+export const sigmaPairPart = (g, whole = false) => tapPart(`What are a and ${dOrR(g)}?`, sigmaPair(g, g.s.a, dValue(g)), sigmaSlips(g).map(([a, d]) => sigmaPair(g, a, d)), [
+  ...(whole ? [hintLines(sigmaStartAt(g), g.put(g.from)), hintLines(sigmaNextTwo(g), g.put(g.from + 1), g.put(g.from + 2))] : []),
+  whole ? [sigmaOrder(g), ...smallPower(g), sigmaAIs(g)].join("<br>") : sigmaAIs(g),
+  hintLines(sigmaDIs(g), sigmaDLine(g)),
+]);
+/* the type with a and d (or r) in one step. Wrong ones: the other type with the same numbers, then the slips */
+export const sigmaWhatPart = (g) => {
+  const name = (geo, a, d) => `${geo ? "geometric" : "arithmetic"}, a = ${C(a)} and ${geo ? "r" : "d"} = ${C(d)}`, d = dValue(g);
+  return tapPart(`What type of series is it, and what are a and d or r?`, name(g.geo, g.s.a, d),
+    [name(!g.geo, g.s.a, d), ...sigmaSlips(g).map(([x, y]) => name(g.geo, x, y))], [
+      `${sigmaLook(g)} ${sigmaTypeRule(g)}`,
+      hintLines(sigmaStartAt(g), g.put(g.from)),
+      hintLines(sigmaNextTwo(g), g.put(g.from + 1), g.put(g.from + 2)),
+      [sigmaOrder(g), ...smallPower(g), sigmaAIs(g), sigmaDIs(g), sigmaDLine(g)].join("<br>"),
+    ]);
+};

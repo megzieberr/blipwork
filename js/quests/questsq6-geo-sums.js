@@ -36,12 +36,12 @@ import { randInt, pick } from "../ui.js";
 import { calcQ } from "./_patterns.js";
 import { C } from "../patternlib.js";
 import {
-  S, MINUS, N1, GEO_FORMULA, guarded, withHints, hintLines, seriesText,
-  pow, logOf, ratio, rText, rBase, rPow, ratioPow, makeGS, geoChain, expLine, expLineBAP, logLine, LOG_RULE, bapLines,
-  frac, rFirst, geoSumRhs, geoMixedRhs, geoSumFormula, geoSn, formWhy, geoSumLines, logKeys,
-  inSteps, calcPart, tapPart, formulaWhyPart, S_OR_T, sumCountPart, geoRPart, geoPowerPart, powerAlonePart, geoEqPart, logPart, logValuePart,
-  geoSumAPart, sumARPart, geoSumWhyPart, geoSubLines, geoSumSubPart, TWICE_R, CHECK_POW,
-  formStep, formulaHint, workOutHints, workOutSteps,
+  S, MINUS, N1, GEO_FORMULA, guarded, withHints, hintLines, seriesText, pow, logOf, ratio, rText, rBase, rPow, ratioPow, makeGS, geoChain, expLine,
+  expLineBAP, logLine, LOG_RULE, bapLines, rFirst, geoSumFormula, geoSn, formWhy, geoSumLines, inSteps, calcPart, tapPart, formulaWhyPart, S_OR_T,
+  sumCountPart, geoRPart, geoPowerPart, powerAlonePart, geoEqPart, logPart, logValuePart, geoSumAPart, sumARPart, geoSumWhyPart, geoSubLines,
+  geoSumSubPart, TWICE_R, CHECK_POW, formStep, formulaHint, workOutHints, workOutSteps, HER_GEO as HERS, sumARHint as arHint, sumARStep as arStep,
+  BAP_SAY, stuckLog as askLog, logKeysHint as keysHint, geoSumFindLines as sumLines, geoStartHints as startHints, geoStartSteps as startSteps,
+  geoPutPart as putPart, noFractionPart, DIVIDE_A, powerUpPart, geoLogHints as logHints, geoLogSteps as logSteps,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
@@ -49,8 +49,6 @@ const CON_N = "sqGeoSumN";
 const CON_LAST = "sqGeoSumLast";
 const CON_FIND = "sqGeoSumFindN";
 
-/* the series in her booklet and her 2027 question list, as "a|r": never dealt */
-const HERS = new Set(["2|3", "2|2", "4|2", "5|2", "6|2", "1|3", "81|1/3", "20|4/5"]);
 const isHers = (a, r) => HERS.has(`${a}|${rText(r)}`);
 
 /* a series with a whole r, and how many terms */
@@ -74,8 +72,6 @@ const WHOLE = [[2, 6, 11], [3, 5, 8], [4, 5, 7], [5, 5, 6]];
 const FRACS = [[1, 2, 6, 9], [1, 2, 6, 9], [1, 3, 5, 7], [1, 3, 5, 7], [1, 4, 5, 5], [2, 3, 5, 7]];
 const NEG = [[-2, 6, 11], [-3, 5, 8], [-4, 5, 7]];
 
-const arHint = (s, say = "Find a and r:") => { const ch = geoChain(s); return hintLines(say, `${ch.aLine} (the first term)`, ch.rLine); };
-const arStep = (s) => { const ch = geoChain(s); return { s: `${ch.aLine} and ${ch.rLine}`, r: "a = the first term, r = T₂ ÷ T₁" }; };
 const AR_SAY = "Sₙ means the sum of the first n terms. This is a geometric series, so find a and r first:";
 
 /* ============================================================
@@ -154,10 +150,6 @@ function randLast() {
     if (last !== s.n) return { ...s, last };
   }
 }
-const BAP_SAY = "Label the parts with BAP. B = Base, A = Answer, P = Power:";
-const askLog = (b, ans) => `n is stuck in the exponent. A log gets it out. A log asks: which power of ${rText(b)} gives ${rText(ans)}?`;
-const keysHint = (b, ans) => hintLines(`Work out the log on your calculator.${b.q === 1 ? "" : " Type each fraction with the fraction key."} Go one key at a time:`, ...logKeys(b, ans));
-
 /* the lines of "last term → n − 1" */
 function lastLines(s) {
   const ch = geoChain(s), ans = ratioPow(s.r, s.n - 1);
@@ -285,98 +277,7 @@ const stepsLast = (s) => {
 /* ============================================================
    (c) the sum is given: find n
    ============================================================ */
-function sumLines(s) {
-  const { a, r, n } = s, A = C(a), V = geoSn(s, n), whole = rFirst(r);
-  const bottom = whole ? ratio(r.p - 1) : ratio(r.q - r.p, r.q);
-  const left = ratio(V * bottom.p, bottom.q);                 // V times the bottom
-  const pw = ratioPow(r, n);                                  // rⁿ
-  const Y = whole ? ratio(pw.p - 1) : ratio(pw.q - pw.p, pw.q);  // what is left after "divide by a"
-  const rn = rPow(r, "n"), bracket = whole ? `${rn} ${MINUS} 1` : `1 ${MINUS} ${rn}`;
-  const B = rText(bottom);
-  return {
-    V, whole, bottom, left, bracket, Y, pw, B,
-    sub: `Sₙ = ${geoSumRhs(r, A, rBase(r), rText(r), "n")}`,
-    put: `${C(V)} = ${geoSumRhs(r, A, rBase(r), rText(r), "n")}`,
-    bot: bottom.p === 1 && bottom.q === 1 ? null : `${C(V)} = ${frac(`${A}(${bracket})`, B)}`,
-    times: `${C(V)} · ${B} = ${rText(left)}`,
-    noFrac: `${rText(left)} = ${A}(${bracket})`,
-    div: `${rText(left)} ÷ ${A} = ${rText(Y)}`,
-    alone: `${rText(Y)} = ${bracket}`,
-    over: `${rn} + ${rText(Y)} = 1`,
-    minus: `${rn} = 1 ${MINUS} ${rText(Y)}`,
-    power: whole ? expLine(r, pw, "n") : `${rn} = ${rText(pw)}`,
-  };
-}
-/* the hints from the formula to "Y = rⁿ − 1" (or 1 − rⁿ).
-   Hint 1 shows where r comes from: r = T₂/T₁ = 16/8 = 2 (play-test, 23 Dec) */
-function startHints(s, W) {
-  const V = C(W.V), A = C(s.a), ch = geoChain(s);
-  return [
-    hintLines("We know the sum, but we do not know how many terms we add. That number is n. We will use the sum formula to look for n. So find a and r first. For r, divide the second term by the first term:",
-      `${ch.aLine} (the first term)`, ch.rLine.replace("r = ", "r = T₂/T₁ = ")),
-    hintLines(formWhy(s.r), geoSumFormula(s.r)),
-    hintLines("Substitute a and r:", W.sub),
-    hintLines(`We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown:`, W.put),
-    ...(W.bot
-      ? [hintLines("Work out the bottom first:", W.bot),
-        hintLines(`We want to get rid of the fraction. The right side is divided by ${W.B}, so multiply both sides by ${W.B}:`, W.times, W.noFrac)]
-      : [hintLines(`Work out the bottom first. ${rText(s.r)} ${MINUS} 1 = 1, and if you divide by 1, nothing changes. So the fraction is gone:`, W.noFrac)]),
-    hintLines(`The bracket is multiplied by ${A}. So divide both sides by ${A}:`, W.div, W.alone),
-  ];
-}
-function startSteps(s, W) {
-  return [
-    arStep(s),
-    formStep(s.r),
-    { s: W.put, r: `substitute a and r, and the sum is ${C(W.V)}` },
-    ...(W.bot ? [{ s: W.bot, r: "work out the bottom" }, { s: W.noFrac, r: `multiply both sides by ${W.B}` }]
-      : [{ s: W.noFrac, r: `the bottom is ${rText(s.r)} ${MINUS} 1 = 1, so the fraction is gone` }]),
-    { s: W.alone, r: `divide both sides by ${C(s.a)}` },
-  ];
-}
-
 /* ---------- the steps from the sum to the power ---------- */
-/* the sum in the place of Sₙ. Wrong lines: the sum in the place of n, the exponent of
-   Tₙ, the two forms mixed up. whole = from the start: a, r and the form too */
-const putPart = (s, whole = false) => {
-  const { r } = s, A = C(s.a), W = sumLines(s), V = C(W.V), start = startHints(s, W), args = [r, A, rBase(r), rText(r)];
-  return tapPart("Put what we know into the sum formula. Which line is right?", W.put, [
-    `Sₙ = ${geoSumRhs(...args, V)}`, `${V} = ${geoSumRhs(...args, N1)}`, `${V} = ${geoMixedRhs(...args, "n")}`,
-  ], [
-    ...(whole ? start.slice(0, 2) : [formulaHint(r)]),
-    start[2],
-    `We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown.`,
-  ]);
-};
-/* the bottom worked out and multiplied over. Wrong lines: the left side not multiplied,
-   divided in the place of multiplied, a multiplied into the first piece only, r in the
-   place of the bottom, a and r multiplied together. Only those with another left side than the right one. */
-const noFractionPart = (s) => {
-  const { r } = s, A = C(s.a), W = sumLines(s), { bottom: b, left, V } = W, rn = rPow(r, "n");
-  const line = (l) => `${rText(l)} = ${A}(${W.bracket})`, same = (x, y) => x.p === y.p && x.q === y.q;
-  const lefts = [ratio(V), ratio(V * b.q, b.p), ratio(V * r.p, r.q)].filter((l) => !same(l, left));
-  const half = `${rText(left)} = ${W.whole ? `${A} · ${rn} ${MINUS} 1` : `${A} ${MINUS} ${rn}`}`;
-  const merged = `${rText(left)} = ${pow(C(s.a * r.p), "n")} ${MINUS} 1`;     // r = 2: the bottom is 1, so fewer lines are left
-  const [first, ...rest] = [...lefts.map(line), ...(W.bot ? [] : [merged])];
-  return tapPart("Get rid of the fraction. Which line is right?", W.noFrac, [first, half, ...rest], W.bot ? [
-    hintLines("Work out the bottom first:", W.bot),
-    `We want to get rid of the fraction. The right side is divided by ${W.B}, so multiply both sides by ${W.B}.`,
-    hintLines("On the right the bottom cancels. On the left, work out:", `${C(V)} · ${W.B}`),
-  ] : [
-    hintLines("Work out the bottom first:", `${rText(r)} ${MINUS} 1 = 1`),
-    "If you divide by 1, nothing changes. So you can leave the bottom out.",
-  ]);
-};
-const DIVIDE_A = (s) => `The bracket is multiplied by ${C(s.a)}. So divide both sides by ${C(s.a)}`;
-/* whole r: a divided away and the 1 taken over. Wrong lines: the 1 forgotten, the 1
-   subtracted, a not divided away */
-const powerUpPart = (s) => {
-  const W = sumLines(s), Y = W.Y.p, line = (v) => `${C(v)} = ${rPow(s.r, "n")}`;
-  return tapPart("Get the power alone. Which line is right?", W.power, [line(Y), line(Y - 1), line(W.left.p + 1)], [
-    hintLines(`${DIVIDE_A(s)}:`, W.alone),
-    `We want the power alone. There is still a ${MINUS} 1 next to it. So add 1 to both sides.`,
-  ]);
-};
 /* fraction r: first only a. Wrong lines: a subtracted, a ÷ the left side, a dropped */
 const bracketAlonePart = (s) => {
   const W = sumLines(s), { left, Y } = W, line = (l) => `${rText(l)} = ${W.bracket}`;
@@ -433,37 +334,24 @@ const stepsLog = (s) => {
 
 /* ---------- 6 + 7. how many terms add up to the sum? ---------- */
 function longFind(s) {
-  const { n, r } = s, W = sumLines(s), V = C(W.V), down = !W.whole;
+  const { n } = s, W = sumLines(s), V = C(W.V);
   const q = calcQ(CON_FIND,
     `How many terms of the geometric series <b>${seriesText(s.terms)}</b> add up to <b>${V}</b>?<br>Give the value of n.`,
     n,
     { dp: 0, allowNeg: false, answerLabel: `n = ${n}: the first ${n} terms add up to ${V}.`,
       solution: [
         ...startSteps(s, W),
-        ...(down ? [{ s: W.over, r: "take the power over to the left side: its sign changes" }, { s: W.minus, r: `subtract ${rText(W.Y)} from both sides` }] : []),
-        { s: expLineBAP(r, W.pw, "n"), r: `${down ? "work out the right side" : "add 1 to both sides"}, then label B (Base), A (Answer), P (Power)` },
-        { s: logLine(r, W.pw, "n"), r: "write it as a log: the exponent in the sum formula is n" },
-        { s: `n = ${n}`, r: "work out the log on your calculator (the log□ key)" },
-        { s: `n counts the terms, so it must be a whole number. ${n} is a whole number, so the first ${n} terms add up to ${V}.` },
+        ...logSteps(s, W),
       ] });
   return withHints(q, [
     ...startHints(s, W),
-    ...(down
-      ? [hintLines("We want the power alone, and without the minus in front of it. So take the power over to the left side of the =. Its sign changes:", W.over),
-        hintLines(`Now subtract ${rText(W.Y)} from both sides:`, W.minus),
-        hintLines("Work out the right side:", W.power)]
-      : [hintLines(`We want the power alone. There is still a ${MINUS} 1 next to it. So add 1 to both sides:`, W.power)]),
-    askLog(r, W.pw),
-    hintLines(`${BAP_SAY.slice(0, -1)}. Here the power is n, not ${N1}:`, ...bapLines(r, W.pw, "n")),
-    hintLines("Write it as a log. Put each part in the place of its letter:", LOG_RULE, logLine(r, W.pw, "n")),
-    keysHint(r, W.pw),
-    `The log is equal to n. So the number on your calculator is n itself, and you do not have to add 1 this time.`,
+    ...logHints(s, W),
   ]);
 }
 const stepsFind = (s) => {
   const { r, n } = s, { pw, whole } = sumLines(s);
   return inSteps(longFind(s), [
-    putPart(s, true), noFractionPart(s), ...(whole ? [powerUpPart(s)] : [bracketAlonePart(s), powerDownPart(s)]),
+    putPart(s, startHints(s, sumLines(s)).slice(0, 2)), noFractionPart(s), ...(whole ? [powerUpPart(s)] : [bracketAlonePart(s), powerDownPart(s)]),
     logPart(r, pw, { ex: "n" }), logValuePart(r, pw, n, "n"),
   ]);
 };

@@ -33,10 +33,11 @@ import { randInt, pick } from "../ui.js";
 import { calcQ } from "./_patterns.js";
 import { C } from "../patternlib.js";
 import {
-  T, S, P, ord, chain, guarded, MINUS, nTerm, tailNum, simplest, withHints, hintLines, lin, tailVar, undo, ratio, rText,
-  SUM_FORMULA, SUM_LAST_FORMULA, makeAS, seriesText, quadN, eqnKeys,
-  inSteps, calcPart, tapPart, dPart, simplestPart, formulaWhyPart, S_OR_T, sumAPart, sumCountPart, adPart,
-  sumRhs, wrongSubs, TWICE, CHECK_BR, subPart, sumWork, HALF_HINT,
+  S, P, chain, guarded, MINUS, nTerm, tailNum, simplest, withHints, hintLines, undo, SUM_FORMULA, SUM_LAST_FORMULA, makeAS, seriesText, quadN,
+  inSteps, calcPart, tapPart, dPart, simplestPart, formulaWhyPart, S_OR_T, sumAPart, sumCountPart, adPart, sumRhs, wrongSubs, TWICE, CHECK_BR,
+  subPart, sumWork, HALF_HINT, HER_ARITH as HERS, sumADHint as adHint, sumADStep as adStep, arithSumFacts as sumFacts, arithOneRoot as oneRoot,
+  arithSumLines as sumLines, arithStartHints as startHints, arithStartSteps as startSteps, arithOverStep as overStep, arithPutPart as putPart,
+  insidePart, times2Part, insideTimes2Part, multInPart, quadPart, valuesPart, keepPart, arithRootHints as rootHints, arithRootSteps as rootSteps,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
@@ -44,8 +45,6 @@ const CON_N = "sqSumN";
 const CON_LAST = "sqSumLast";
 const CON_FIND = "sqSumFindN";
 
-/* the series in her booklet and her 2027 question list, as "a|d": never dealt */
-const HERS = new Set(["-1|4", "1|3", "3|2", "4|3", "34|6", "3|4", "40|-3", "4|5", "-5|4", "7|3", "2|2", "5|4", "5|6", "30|-4", "2|3", "10|-3"]);
 /* a series from two pickers, never one of hers, no 0 among the terms shown */
 function randSeries(pickA, pickD) {
   for (;;) {
@@ -59,9 +58,6 @@ const DOWN_A = () => randInt(20, 60);
 const DOWN_D = () => -randInt(2, 7);
 /* half of the series go up, half go down */
 const anySeries = () => (pick([true, false]) ? randSeries(UP_A, UP_D) : randSeries(DOWN_A, DOWN_D));
-
-const adHint = (ch) => hintLines("Find a and d:", `${ch.aLine} (the first term)`, ch.dLine);
-const adStep = (ch) => ({ s: `${ch.aLine} and ${ch.dLine}`, r: `a = the first term, d = T₂ ${MINUS} T₁` });
 
 /* ============================================================
    (a) n is known
@@ -305,69 +301,6 @@ const stepsLast = (s) => inSteps(longLast(s), [
 /* ============================================================
    (c) the sum is given: find n
    ============================================================ */
-const gcd = (x, y) => (y ? gcd(y, x % y) : Math.abs(x));
-
-/* everything the working needs. n is CHOSEN, the sum follows. */
-function sumFacts(s, n) {
-  const { a, d } = s, sum = s.Sn(n), B = 2 * a - d;
-  // An² + Bn + K = 0 with A positive: the side that is taken over depends on d
-  const up = d > 0, q = up ? [d, B, -2 * sum] : [-d, -B, 2 * sum];
-  const g = gcd(gcd(q[0], q[1]), q[2]), [A, M, K] = q.map((v) => v / g);
-  const other = ratio(-K / n, -A);                      // n · other = K/A
-  return { ...s, n, sum, B, up, q, g, A, M, K, other };
-}
-const oneRoot = (s, n) => s.Sn(n) * s.d > 0 && 2 * s.a !== s.d;   // see the note at the top
-
-function sumLines(f) {
-  const { a, d, sum, B, up, q, g, A, M, K, n, other } = f;
-  const V = C(sum), inside = simplest(d, B);
-  const eq = (e) => (up ? `0 = ${e}` : `${e} = 0`);     // her page 42 keeps the 0 where the sum was
-  return {
-    sub: `Sₙ = n/2 [2(${C(a)}) + (n ${MINUS} 1)(${C(d)})]`,
-    put: `${V} = n/2 [2(${C(a)}) + (n ${MINUS} 1)(${C(d)})]`,
-    two: `${V} = n/2 [${C(2 * a)} + (n ${MINUS} 1)(${C(d)})]`,
-    open: `${V} = n/2 [${C(2 * a)}${d < 0 ? ` ${MINUS} ` : " + "}${nTerm(Math.abs(d))}${tailNum(-d)}]`,
-    tidy: `${V} = n/2 (${inside})`,
-    times2: `${C(2 * sum)} = n(${inside})`,
-    multIn: `${C(2 * sum)} = ${lin(d, 0, "n²")}${B < 0 ? ` ${MINUS} ` : " + "}${nTerm(Math.abs(B))}`,
-    zero: eq(quadN(...q)),
-    small: eq(quadN(A, M, K)),
-    factors: eq(`(${lin(1, -n, "n")})(${lin(A, -K / n, "n")})`),
-    other: rText(other),
-    g,
-  };
-}
-/* the hints from the formula to "2S = dn² + Bn" */
-function startHints(f) {
-  const ch = chain(f), W = sumLines(f), V = C(f.sum);
-  return [
-    hintLines("We know the sum, but we do not know how many terms we add. That number is n. So we use the sum formula and look for n:", SUM_FORMULA),
-    adHint(ch),
-    hintLines("Substitute a and d:", W.sub),
-    hintLines(`We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown:`, W.put),
-    hintLines("Work inside the square bracket first. Start with 2 times a:", W.two),
-    hintLines("Now multiply out the small bracket:", ch.bracket, W.open),
-    hintLines("Add the plain numbers. Write the n term in front:", W.tidy),
-    hintLines("We want to get rid of the fraction. The right side is divided by 2, so multiply both sides by 2:", W.times2),
-    hintLines("Multiply the n into the bracket. n times n gives n²:", W.multIn),
-  ];
-}
-function startSteps(f) {
-  const ch = chain(f), W = sumLines(f);
-  return [
-    { s: SUM_FORMULA, r: "write down the sum formula" },
-    adStep(ch),
-    { s: W.put, r: `substitute a and d, and the sum is ${C(f.sum)}` },
-    { s: W.open, r: "multiply out inside the square bracket" },
-    { s: W.tidy, r: "add the plain numbers" },
-    { s: W.times2, r: "multiply both sides by 2" },
-    { s: W.multIn, r: "multiply the n into the bracket" },
-  ];
-}
-const overStep = (f) => (f.up
-  ? "take the left side over to the right: its sign changes, and 0 is left on the left"
-  : "take the whole right side over to the left: every sign changes, and 0 is left on the right");
-
 /* ---------- the steps to the quadratic ---------- */
 const whySumPart = (f) => {
   const V = C(f.sum), why = `${V} is the sum, and we can find a and d`;
@@ -381,99 +314,6 @@ const whySumPart = (f) => {
     "ℓ is the last term. The formula with ℓ in it only works if you know the last term.",
   ]);
 };
-/* the sum in the place of Sₙ. Wrong lines: the sum in the place of n, a not multiplied
-   by 2, and n for n − 1 (or a and d swapped). whole = from the start, a and d too */
-const putPart = (f, whole = false) => {
-  const { a, d } = f, V = C(f.sum), W = sumLines(f), line = (x, y, br = `(n ${MINUS} 1)`) => `${V} = n/2 [${x} + ${br}(${C(y)})]`;
-  return tapPart("Put what we know into the sum formula. Which line is right?", W.put, [
-    `Sₙ = ${V}/2 [2(${C(a)}) + (${V} ${MINUS} 1)(${C(d)})]`,
-    line(C(a), d),
-    whole ? line(`2(${C(d)})`, a) : line(`2(${C(a)})`, d, "(n)"),
-  ], [
-    ...(whole ? [hintLines("We know the sum, but we do not know how many terms we add. That number is n. So we use the sum formula and look for n:", SUM_FORMULA)] : []),
-    adHint(chain(f)),
-    hintLines("Substitute a and d:", W.sub),
-    `We want to find out what value of n will give us a sum (left hand side) of ${V}. So we put ${V} in the place of Sₙ and keep n unknown.`,
-  ]);
-};
-/* the number behind the n term inside the bracket, wrong ways: the −1 forgotten, the
-   sign of the last number lost, the −1 not multiplied */
-const wrongInside = ({ a, d }) => [2 * a, 2 * a + d, 2 * a - 1].filter((c) => c !== 0).map((c) => simplest(d, c));
-const insideHints = (f) => {
-  const W = sumLines(f);
-  return [hintLines("Work inside the square bracket first. Start with 2 times a:", W.two), hintLines("Now multiply out the small bracket:", chain(f).bracket, W.open)];
-};
-const TIMES2 = "We want to get rid of the fraction. The right side is divided by 2, so multiply both sides by 2";
-const insidePart = (f) => tapPart("Simplify inside the square bracket. Which line is right?", sumLines(f).tidy,
-  wrongInside(f).map((e) => `${C(f.sum)} = n/2 (${e})`), [...insideHints(f), "Add the plain numbers. Write the n term in front."]);
-/* wrong lines: only the right side multiplied, the left side divided, the bracket multiplied too */
-const times2Part = (f) => {
-  const { d, B, sum } = f, inside = simplest(d, B);
-  return tapPart("Get rid of the fraction. Which line is right?", sumLines(f).times2, [
-    `${C(sum)} = n(${inside})`, `${C(sum / 2)} = n(${inside})`, `${C(2 * sum)} = n(${simplest(2 * d, 2 * B)})`,
-  ], [`${TIMES2}.`, hintLines("On the right the 2 cancels. On the left, work out:", `2 · ${P(sum)}`)]);
-};
-/* both in one step (findNDown) */
-const insideTimes2Part = (f) => {
-  const { d, B, sum } = f, W = sumLines(f), [forgot, slip] = wrongInside(f);
-  return tapPart("Simplify inside the square bracket. Then get rid of the fraction. Which line is right?", W.times2, [
-    ...(slip ? [`${C(2 * sum)} = n(${slip})`] : []), `${C(sum)} = n(${simplest(d, B)})`, `${C(2 * sum)} = n(${forgot})`,
-  ], [...insideHints(f), hintLines("Add the plain numbers. Write the n term in front:", W.tidy), `${TIMES2}.`]);
-};
-const N_IN = "Multiply the n into the bracket. n times n gives n²";
-/* dn² + Bn, and the wrong ways: n only into the first piece, n times n left as n */
-const squareText = (d, B) => lin(d, 0, "n²") + tailVar(B, "n");
-const multInPart = (f, from = "bracket") => {
-  const { d, B, sum } = f, W = sumLines(f), line = (v, e) => `${C(v)} = ${e}`, half = `${lin(d, 0, "n²")}${tailNum(B)}`;
-  if (from === "fraction") {
-    return tapPart("Get rid of the fraction. Then multiply the n into the bracket. Which line is right?", W.multIn,
-      [line(sum, squareText(d, B)), line(2 * sum, half), line(2 * sum, squareText(2 * d, 2 * B))], [hintLines(`${TIMES2}:`, W.times2), `${N_IN}.`]);
-  }
-  return tapPart("Multiply the n into the bracket. Which line is right?", W.multIn,
-    [line(2 * sum, half), line(2 * sum, `${nTerm(d)}${tailVar(B, "n")}`), line(2 * sum, `${lin(d, 0, "n²")}${tailVar(B, "n²")}`)], [
-      "Multiply the n with each piece in the bracket. n times n gives n².",
-      hintLines("Work out:", `n · ${d < 0 ? `(${nTerm(d)})` : nTerm(d)}`, `n · ${P(B)}`),
-    ]);
-};
-/* where the 0 comes from. show = write the line too (only when it is not the answer yet) */
-const zeroHint = (f, show) => {
-  const say = f.up
-    ? `There is an n², so this is a quadratic equation. Take the ${C(2 * f.sum)} over to the right side of the =. Its sign changes. That leaves 0 on the left side, and a quadratic equation on the right side`
-    : "There is an n², so this is a quadratic equation. The n² has a minus in front of it. So take the equation from above, and take the whole right side over to the left side of the =. Every sign you take over changes. That leaves 0 on the right side, and a quadratic equation on the left side";
-  return show ? hintLines(`${say}:`, sumLines(f).zero) : `${say}.`;
-};
-/* wrong equations: one number not divided, a sign that did not change (the plain
-   number, the n term, both). from: "line" = 2S = dn² + Bn is found; "bracket" = n
-   still has to be multiplied in */
-const quadPart = (f, from = "line") => {
-  const { A, M, K, g, up } = f, eq = (e) => (up ? `0 = ${e}` : `${e} = 0`);
-  const wrong = [...(g > 1 ? [[A, M, K * g]] : []), [A, M, -K], [A, -M, K], [A, -M, -K]].map((e) => eq(quadN(...e)));
-  const small = g > 1 ? " Make the numbers as small as you can." : "";
-  return tapPart(`${from === "bracket" ? "Multiply the n into the bracket. Then take" : "Take"} everything over to one side.${small} Which quadratic equation do we get?`,
-    sumLines(f).small, wrong, [
-      ...(from === "bracket" ? [hintLines(`${N_IN}:`, sumLines(f).multIn)] : []),
-      zeroHint(f, g > 1),
-      g > 1 ? `We want smaller numbers. Every term can be divided by ${g}. So divide every term by ${g}.`
-        : "Only a piece that goes to the other side changes its sign. A piece that stays where it is keeps its sign.",
-    ]);
-};
-/* The calculator gives the bigger value first (X₁), so every option does too.
-   Wrong pairs: both signs lost (the wrong sign typed for the n term), one of them */
-const valuesPart = (f) => {
-  const { n, other, A, M, K } = f, one = ratio(n), neg = (r) => ratio(-r.p, r.q);
-  const pair = (...v) => { const [x, y] = v.sort((r, t) => t.p * r.q - r.p * t.q); return `n = ${rText(x)} or n = ${rText(y)}`; };
-  return tapPart("Solve the quadratic equation on your calculator. Which two values of n do we get?", pair(one, other),
-    [pair(neg(one), neg(other)), pair(one, neg(other)), pair(neg(one), other)], [
-      hintLines("Go one key at a time:", ...eqnKeys(A, M, K)),
-      "The calculator calls the unknown X. For us it is n. So X₁ and X₂ are two values of n.",
-    ]);
-};
-/* the ± key is on: without it the keypad would tell which value to keep */
-const keepPart = (f) => calcPart("Only one of these two values can be a number of terms. What is n?", "n", f.n, [
-  "n counts the terms that we add. You cannot add a negative number of terms.",
-  "So n must be a positive whole number. Throw the other value away.",
-]);
-
 /* ---------- 5. which quadratic equation do we get? ----------
    d is odd and there is no common factor, so there is no "divide" step yet. */
 function dealQuad() {
@@ -516,37 +356,26 @@ function dealFind(down) {
   }
 }
 function longFind(f) {
-  const { n, sum, A, M, K, g, up } = f, W = sumLines(f), V = C(sum);
+  const { n, sum } = f, V = C(sum);
   const q = calcQ(CON_FIND,
     `How many terms of the arithmetic series <b>${seriesText(f.terms)}</b> add up to <b>${V}</b>?<br>Give the value of n.`,
     n,
     { dp: 0, allowNeg: false, answerLabel: `n = ${n}: the first ${n} terms add up to ${V}.`,
       solution: [
         ...startSteps(f),
-        { s: W.zero, r: overStep(f) },
-        ...(g > 1 ? [{ s: W.small, r: `divide every term by ${g}` }] : []),
-        { s: W.factors, r: `factorise: type ${C(A)}, ${C(M)} and ${C(K)} into the calculator (MODE 5 3)` },
-        { s: `n = ${n} or n = ${W.other}`, r: "make each bracket equal to 0" },
-        { s: `n = ${W.other} does not fit`, r: "n counts the terms, so it must be a positive whole number" },
-        { s: `n = ${n}`, r: `the first ${n} terms add up to ${V}` },
+        ...rootSteps(f),
       ] });
   return withHints(q, [
     ...startHints(f),
-    up
-      ? hintLines(`There is an n², so this is a quadratic equation. Take the ${C(2 * sum)} over to the right side of the =. Its sign changes. That leaves 0 on the left side, and a quadratic equation on the right side:`, W.zero)
-      : hintLines("There is an n², so this is a quadratic equation. The n² has a minus in front of it. So take the equation from above, and take the whole right side over to the left side of the =. Every sign you take over changes. That leaves 0 on the right side, and a quadratic equation on the left side:", W.zero),
-    ...(g > 1 ? [hintLines(`We want smaller numbers. Every term can be divided by ${g}. So divide every term by ${g}:`, W.small)] : []),
-    hintLines("Now solve the quadratic equation on your calculator. Go one key at a time:", ...eqnKeys(A, M, K)),
-    "The calculator calls the unknown X. For us it is n. So X₁ and X₂ are two values of n.",
-    "Only one of them fits. n counts the terms, so n must be a positive whole number. You cannot add a negative number of terms. So throw the negative value away, and keep the other one.",
+    ...rootHints(f),
   ]);
 }
 const stepsFind = (f) => inSteps(longFind(f), [
-  putPart(f, true), insidePart(f), multInPart(f, "fraction"), quadPart(f), valuesPart(f), keepPart(f),
+  putPart(f, "start"), insidePart(f), multInPart(f, "fraction"), quadPart(f), valuesPart(f), keepPart(f),
 ]);
 /* the last problem of the round: the biggest steps */
 const stepsFindDown = (f) => inSteps(longFind(f), [
-  putPart(f, true), insideTimes2Part(f), quadPart(f, "bracket"), valuesPart(f), keepPart(f),
+  putPart(f, "start"), insideTimes2Part(f), quadPart(f, "bracket"), valuesPart(f), keepPart(f),
 ]);
 
 /* [id, concept, deal, long question, step problem] */

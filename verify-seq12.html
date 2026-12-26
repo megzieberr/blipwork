@@ -483,6 +483,55 @@ function sigmaOptions(q, options, all, issue) {
   return R;
 }
 
+/* ---------- sq10: the sum is given, the top number is a letter ---------- */
+/* The sigma is read from the HTML. Then EVERY top number is tried: the terms are added one
+   by one, in exact fractions, and each top number that gives the sum is noted (3000 of them
+   for a formula with the letter in front, 400 with the letter in the exponent). Wanted: one.
+   After that the question is handed to the readers of sq8 (with the number above the Σ) and
+   of sq5 / sq6 (as a written-out series), so their checks run here too. */
+function topOf(q, issue, count = null) {
+  const box = document.createElement("div"); box.innerHTML = q.prompt;
+  const all = box.querySelectorAll(".sigma"), el = all[0]; if (all.length !== 1) { issue(`${all.length} sigmas in the question`); return null; }
+  const letter = el.querySelector(".sg-t").textContent.trim(), m = el.querySelector(".sg-b").textContent.trim().match(/^([kp]) = (\d+)$/), expr = strip(el.querySelector(".sg-e").innerHTML);
+  if (!m) { issue(`under the Σ: ${el.querySelector(".sg-b").textContent}`); return null; }
+  const v = m[1], from = Number(m[2]);
+  if (letter !== (from === 1 ? "n" : "m")) issue(`starts at ${from}, and the letter on top is ${letter}`);
+  const say = el.getAttribute("aria-label") || ""; if (!say.endsWith(`, for ${v} from ${from} to ${letter}`)) issue(`screen reader text: "${say}"`);
+  const G = expr.match(new RegExp(`^(\\d+) · (\\d+)\\^\\(${v}(?: ([+−]) 1)?\\)$`)), up = expr.match(new RegExp(`^\\((−?\\d+)${v} ([+−]) (\\d+)\\)$`)), dn = expr.match(new RegExp(`^\\((\\d+) − (\\d+)${v}\\)$`));
+  if (!G && !up && !dn) { issue(`formula not readable: ${expr}`); return null; }
+  const c = up ? num(up[3]) * (up[2] === "−" ? -1 : 1) : dn ? num(dn[1]) : 0, d = up ? num(up[1]) : dn ? -num(dn[2]) : 0;
+  if (dn && d === -3 && c === 22 || up && d === 6 && c === -1) issue(`her own example: ${expr}`);
+  const term = (k) => { if (!G) return Q(BigInt(d * k + c)); const e = k + (G[3] ? (G[3] === "+" ? 1 : -1) : 0), b = BigInt(G[2]); return e < 0 ? Q(BigInt(G[1]), b ** BigInt(-e)) : Q(BigInt(G[1]) * b ** BigInt(e)); };
+  const tail = strip(q.prompt).match(/ = (−?\d+)$/), V = tail ? num(tail[1]) : null, tops = [];
+  if (count == null && !tail) { issue(`no sum in the question: ${strip(q.prompt)}`); return null; }
+  let sum = Q(0n);
+  for (let k = from; k < from + (count != null ? 100 : G ? 400 : 3000); k++) {
+    if (count != null) { if (k - from + 1 === count) tops.push(k); continue; }
+    sum = qAdd(sum, term(k)); if (qEq(sum, Q(BigInt(V)))) tops.push(k);
+  }
+  if (tops.length !== 1) { issue(`${tops.length} top numbers give the sum ${V}: ${tops.join(", ")}`); return null; }
+  const top = tops[0], n = top - from + 1, t = [0, 1, 2].map((i) => qNum(term(from + i)));
+  if (from !== 1 && top === n) issue("the top number is the same as the number of terms");
+  if (V != null && show(V).replace("−", "").length > 6) issue(`the sum ${V} is too long`);
+  // the same question with a number above the Σ (sq8), and written out as a series (sq5, sq6)
+  el.querySelector(".sg-t").textContent = String(top); el.setAttribute("aria-label", say.replace(/ to [nm]$/, ` to ${top}`));
+  const prompt8 = el.outerHTML, prompt5 = `<b>${t.map((x, i) => (i ? (x < 0 ? " − " : " + ") + show(Math.abs(x)) : show(x))).join("")} + …</b> <b>${show(V ?? 0)}</b>`;
+  return { v, from, letter, top, n, V, t, a: t[0], geo: !!G, d: t[1] - t[0], r: t[1] / t[0], front: G ? num(G[1]) : null, prompt8, prompt5, isN: from === 1 };
+}
+/* "12 = m − 3 + 1" and "m = 14" with the real m in them, so the sq5 / sq6 line checkers read them */
+function withTop(q, s) {
+  const line = (l) => (/^(\d+ = m( [+−] \d+)*|m = \d+)$/.test(strip(l)) ? strip(l).replace(/m/, String(s.top)) : l);
+  const text = (h) => String(h).split(/<br\s*\/?>/i).filter((l) => !/top number/.test(l)).map(line).join("<br>");
+  return { ...q, hints: q.hints.map(text), solution: q.solution.filter((x) => !/class="sigma"/.test(x.s)).map((x) => ({ ...x, s: text(x.s) })) };
+}
+/* the words of the key idea: the rule, the numbers in it, the simplified line, and the T's that may not be there */
+function topWords(q, s, issue) {
+  const sol = q.solution.map((x) => strip(x.s)), hs = q.hints.flatMap((h) => String(h).split(/<br\s*\/?>/i).map(strip)), c = 1 - s.from;
+  for (const l of [`${s.n} = m − ${s.from} + 1`, `${s.n} = m ${c < 0 ? "−" : "+"} ${Math.abs(c)}`]) if (!sol.includes(l) || !hs.includes(l)) issue(`missing in the hints or the worked solution: ${l}`);
+  if (!hs.includes("n = top number − bottom number + 1")) issue("the rule is not in the hints");
+  if (!hs.some((l) => new RegExp(`${c < 0 ? "add" : "subtract"} ${Math.abs(c)} (to|from) both sides`).test(l))) issue("the last hint does not say what to do to both sides");
+}
+
 /* ---------- sq7: Sₙ as a formula, two facts together ---------- */
 /* "Sₙ = −2n² + 25n" → the sums, and every term as the difference of two sums.
    The terms must be arithmetic, T₁ must be S₁, and the terms added up again
@@ -1867,6 +1916,66 @@ const ROUNDS = {
       mixed(q, issue) { const z = ROUNDS.sq9.steps._kit(q, issue); return [z.tn, z.s.n, z.sig]; },
     },
   },
+
+  /* ---------------- sq10 · Sigma: how many terms ---------------- */
+  sq10: {
+    chapter: "seq12", skillCount: 7, runs: 2000, maxSteps: { arithUp: 7, geoUp: 7, geoStart: 7 },
+    solve: {
+      topFromCount(q, issue) {
+        const m = strip(q.prompt).match(/^This sum has (\d+) terms\. What is m\?/); if (!m) { issue(`question not readable: ${strip(q.prompt)}`); return "?"; }
+        const s = topOf(q, issue, Number(m[1])); if (!s) return "?";
+        if (s.isN) issue("the sum starts at 1");
+        sigmaOf({ prompt: s.prompt8 }, issue);
+        if (q.expected !== s.top) issue(`expected ${q.expected}, counted to ${s.top}`);
+        if (q.allowNeg) issue("m is never negative, the ± key should be off");
+        if (q.hints.length > 4) issue("more than 4 hints");
+        topWords(q, s, issue);
+        sumLinesTrue(withTop(q, s), { a: 1, d: 1, n: s.n }, issue, 5);
+        return show(s.top);
+      },
+      _find(q, issue, want) {
+        const s = topOf(q, issue); if (!s) return "?";
+        if (!want(s)) issue(`not this kind of question: ${strip(q.prompt)}`);
+        if (/arithmetic|geometric/.test(strip(q.prompt))) issue("the question says which type it is");
+        if (!strip(q.prompt).startsWith(`Find the value of ${s.letter}: `)) issue(`prompt: ${strip(q.prompt)}`);
+        const ans = s.isN ? s.n : s.top;
+        if (q.expected !== ans) issue(`expected ${q.expected}, tried every top number and found ${ans}`);
+        // in steps the learner has two values of n and drops the negative one: the ± key must be ON there
+        if (!!q.allowNeg !== (!!q.fromSteps && s.isN && !s.geo)) issue(`± key ${q.allowNeg ? "on" : "off"}`);
+        if (!s.isN) topWords(q, s, issue);
+        const z = withTop(q, s), like = { ...z, prompt: s.prompt5 }, f = (s.geo ? ROUNDS.sq6 : ROUNDS.sq5).solve._find(like, issue);
+        if (f.n !== s.n) issue(`the series gives n = ${f.n}, the sigma ${s.n}`);
+        if (s.geo) { if (!Number.isInteger(s.r) || s.r < 2) issue(`r = ${s.r}`); gsLinesTrue(z, { t: s.t, a: s.a, r: s.r, n: s.n }, issue, 20); }
+        else {
+          sumLinesTrue(z, { a: s.a, d: s.d, n: s.n, V: s.V, other: f.other }, issue, 24);
+          if (!q.solution.some((x) => /does not fit$/.test(strip(x.s)) && /positive whole number/.test(x.r))) issue("worked solution does not say why a value is thrown away");
+        }
+        for (const x of learnerText(q)) if (/T[₀-₉]/.test(strip(x)) || /\b[kp] is not \d/.test(strip(x))) issue(`wording: ${strip(x)}`);
+        return show(ans);
+      },
+      arithUp(q, issue) { return ROUNDS.sq10.solve._find(q, issue, (s) => !s.geo && s.d > 1 && s.isN); },
+      arithDown(q, issue) { return ROUNDS.sq10.solve._find(q, issue, (s) => !s.geo && s.d < -1 && s.isN); },
+      geoUp(q, issue) { return ROUNDS.sq10.solve._find(q, issue, (s) => s.geo && s.isN); },
+      arithStart(q, issue) { return ROUNDS.sq10.solve._find(q, issue, (s) => !s.geo && !s.isN); },
+      geoStart(q, issue) { return ROUNDS.sq10.solve._find(q, issue, (s) => s.geo && !s.isN && s.a !== s.front); },
+      mixed(q, issue) { return ROUNDS.sq10.solve._find(q, issue, (s) => !s.isN && (!s.geo || s.a !== s.front)); },
+    },
+    /* the steps, from the prompt alone: step 1 is read by sq8's kit, the way to n by sq5's or sq6's */
+    steps: {
+      _kit(q, issue) {
+        const s = topOf(q, issue), z = ROUNDS.sq8.steps._kit({ ...q, prompt: s.prompt8 }, issue), like = { ...q, prompt: s.prompt5 };
+        const w = s.geo ? ROUNDS.sq6.steps._find(like, issue) : ROUNDS.sq5.steps._quad(like, issue);
+        q.steps.forEach((st) => { if (st.kind === "calc" && /What is n\?$/.test(stepAsk(st)) && !!st.allowNeg === s.geo) issue("± key on the step that asks for n"); });
+        return { s, z, w };
+      },
+      arithUp(q, issue) { const { s, z, w } = ROUNDS.sq10.steps._kit(q, issue); return [z.type, z.pair, w.put, w.times2, w.std, w.two, s.n]; },
+      arithDown(q, issue) { const { s, z, w } = ROUNDS.sq10.steps._kit(q, issue); return [z.what, w.put, w.times2, w.std, s.n]; },
+      geoUp(q, issue) { const { s, z, w } = ROUNDS.sq10.steps._kit(q, issue); return [z.type, z.pair, w.put, w.flat, w.up, w.form, s.n]; },
+      arithStart(q, issue) { const { s, z, w } = ROUNDS.sq10.steps._kit(q, issue); return [z.what, w.put, w.times2, w.std, s.n, s.top]; },
+      geoStart(q, issue) { const { s, z, w } = ROUNDS.sq10.steps._kit(q, issue); return [z.what, w.put, w.flat, w.up, w.form, s.n, s.top]; },
+      mixed(q, issue) { const { s, z, w } = ROUNDS.sq10.steps._kit(q, issue); return [z.what, w.put, s.n, s.top]; },
+    },
+  },
 };
 
 /* ---------- ?only=sq6 or ?only=sq5,sq6: check only those rounds ----------
@@ -2154,6 +2263,27 @@ if (wanted("sq9")) {
   box.innerHTML = ""; box.style.cssText = old;
   tick(seen === 7 * 60 * 4, `sq9: ${seen} sigma options measured`);
   wl.push(`${good ? "✓" : "✗"} sq9: every sigma fits in its option button at phone width, ${seen} measured, the widest ${Math.round(widest)} px`);
+}
+// sq10: enough variety in what is dealt, and the sigma with its sum fits on one line of the phone
+if (wanted("sq10")) {
+  const none = () => {}, get = (id) => questDef("sq10").skills.find((x) => x.id === id), many = (id) => Array.from({ length: 400 }, (_, i) => withSeed(i * 101 + 7, () => get(id).gen()));
+  const share = (id, test) => many(id).filter((q) => { const s = topOf(q, none); return !!s && test(s); }).length;
+  for (const [name, c, lo, hi] of [
+    ["arithStart: a falling series", share("arithStart", (s) => s.d < 0), 120, 280],
+    ["arithStart: starts at 0", share("arithStart", (s) => s.from === 0), 30, 120],
+    ["geoStart: starts at 0", share("geoStart", (s) => s.from === 0), 100, 300],
+    ["geoUp: r is 2", share("geoUp", (s) => s.r === 2), 20, 200],
+    ["mixed: geometric", share("mixed", (s) => s.geo), 120, 280],
+  ]) if (tick(c >= lo && c <= hi, `sq10 mix, ${name}: ${c} of 400`)) wl.push(`✓ sq10 ${name} in ${c} of 400`);
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "343px";
+  let widest = 0, good = true, seen = 0;
+  for (const id of ["arithUp", "arithDown", "geoUp", "arithStart", "geoStart", "mixed"]) for (const q of many(id).slice(0, 60)) {
+    box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const el = box.querySelector(".q-prompt .sigma"), w = el.closest(".nowrap:not(.sigma *)").parentElement.closest(".nowrap") || el.closest(".nowrap"), r = w.getBoundingClientRect(), p = box.querySelector(".q-prompt").getBoundingClientRect(); seen++; widest = Math.max(widest, r.width);
+    if (!tick(r.right <= p.right && r.height < 90 && / = −?\d+$/.test(strip(w.innerHTML)), `sq10.${id}: "${strip(w.innerHTML)}" is ${Math.round(r.width)} × ${Math.round(r.height)} in ${Math.round(p.width)}`)) good = false;
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} sq10: the sigma and its sum fit on one line at phone width, ${seen} measured, the widest ${Math.round(widest)} px`);
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 
