@@ -36,7 +36,7 @@ import {
   P, MINUS, guarded, withHints, hintLines, lin, tailNum, simplest, seriesText, makeAS, makeGS, chain,
   ratio, rText, rBase, rPow, ratioPow, N1, GEO_FORMULA, geoRules, sameRule, geoSubstPart, geoEqPart,
   expLine, expLineBAP, logLine, logKeys, bapLines, LOG_RULE, powerAlonePart, logPart,
-  inSteps, calcPart, tapPart, adPart, substPart, simplestPart, sigma,
+  inSteps, calcPart, tapPart, adPart, substPart, simplestPart, sigma, placeAR,
 } from "./_seq12.js";
 
 /* concept ids (js/concepts/seq12.js) */
@@ -284,15 +284,15 @@ function pickSigma() {
 }
 
 /* ---------- 2. rising, last term given: every line gets its own step ---------- */
-const stepsArith = (g) => inSteps(longWrite(CON_W)(g), [typePart(g), adPart(g.s), substPart(g.s), simplestPart(g.s, "subst"), eqPart(g), nPart(g), sigmaPart(g)]);
+const stepsArith = (g) => inSteps(longWrite(CON_W)(g), [typePart(g), adPart(g.s), substPart(g.s, { place: true }), simplestPart(g.s, "subst"), eqPart(g), nPart(g), sigmaPart(g)]);
 /* ---------- 3. falling, last term given ---------- */
 const stepsDown = (g) => inSteps(longWrite(CON_W)(g), [whatPart(g), simplestPart(g.s, "formula"), eqPart(g), nPart(g), sigmaPart(g)]);
 /* ---------- 4. geometric, "to 12 terms" ---------- */
 const TN_ASK = "Substitute a and r into the formula. What is Tₙ?";
-const stepsCount = (g) => inSteps(longWrite(CON_WG)(g), [typePart(g), arPart(g), geoSubstPart(g.s, TN_ASK), sigmaPart(g)]);
+const stepsCount = (g) => inSteps(longWrite(CON_WG)(g), [typePart(g), arPart(g), geoSubstPart(g.s, TN_ASK, { place: true }), sigmaPart(g)]);
 /* ---------- 5. geometric, last term given: n with a log ---------- */
 const stepsGeoLast = (g) => inSteps(longWrite(CON_WG)(g), [
-  whatPart(g), geoSubstPart(g.s, TN_ASK), eqPart(g), powerAlonePart(g.V, g.s.a, g.s.r, g.ans), logPart(g.s.r, g.ans), nLogPart(g), sigmaPart(g),
+  whatPart(g), geoSubstPart(g.s, TN_ASK, { place: true }), eqPart(g), powerAlonePart(g.V, g.s.a, g.s.r, g.ans, N1, { simplified: true }), logPart(g.s.r, g.ans), nLogPart(g), sigmaPart(g),
 ]);
 
 /* ---------- 6. every term is the same number (3 hints: a plain question) ---------- */
@@ -331,7 +331,7 @@ const tnPart = (g) => {
   return tapPart("What type of series is it, and what is Tₙ?", right, wrongs, [
     TYPE_RULE,
     hintLines(`${A_IS} ${g.geo ? "To find r, divide the second term by the first term" : "To find d, subtract the first term from the second term"}:`, g.geo ? rRaw(g) : dRaw(g)),
-    ...(g.geo ? [hintLines("Put a and r in their places in the formula. Do not multiply a and r with each other, because the power belongs only to r:", GEO_FORMULA)]
+    ...(g.geo ? [hintLines("Write down the formula. Do not multiply a and r with each other, because the power belongs only to r:", GEO_FORMULA), placeAR(s)]
       : [hintLines("Substitute a and d into the formula:", ch.formula, ch.subst), hintLines("Multiply out the bracket. Then add the plain numbers:", ch.expanded)]),
   ]);
 };

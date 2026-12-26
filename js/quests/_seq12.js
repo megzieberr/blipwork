@@ -215,12 +215,18 @@ export const dHints = (s) => {
 };
 export const dPart = (s) => calcPart("What is d?", "d", s.d, dHints(s));
 /* wrong lines: a and d swapped, n in the place of n − 1, d with its sign lost */
-export const substPart = (s) => {
+/* Janko's sq9 play-test (26 Dec 2026): a hint that says "substitute" SHOWS the swap, it does not
+   only state the values again. One letter at a time, so the finished line stays the learner's. */
+export const placeAD = (s) => hintLines("Put your value in the place of a:", `Tₙ = ${C(s.a)} + (n − 1)d`, "In the same way, put your value in the place of d. d goes in a bracket:", `Tₙ = a + (n − 1)(${C(s.d)})`);
+export const placeAR = (s) => hintLines("Put your value in the place of a:", `Tₙ = ${C(s.a)} · ${pow("r", N1)}`,
+  `In the same way, put your value in the place of r.${rBase(s.r) !== rText(s.r) ? " r goes in a bracket" : ""}:`.replace(".:", ":"), `Tₙ = a · ${rPow(s.r, N1)}`);
+/* place = true: the hint shows the swap (sq9). Without it: the values only (sq1) */
+export const substPart = (s, { place = false } = {}) => {
   const line = (a, d, br = "(n − 1)") => `Tₙ = ${C(a)} + ${br}(${C(d)})`;
   return tapPart("Substitute a and d into the formula. Which line is right?", line(s.a, s.d),
     [line(s.d, s.a), line(s.a, s.d, "(n)"), line(s.a, -s.d)], [
       hintLines("Write down the formula:", chain(s).formula),
-      hintLines("Put your values in the place of a and d. d goes in a bracket:", `a = ${C(s.a)}`, `d = ${C(s.d)}`),
+      place ? placeAD(s) : hintLines("Put your values in the place of a and d. d goes in a bracket:", `a = ${C(s.a)}`, `d = ${C(s.d)}`),
     ]);
 };
 /* wrong lines: the sign of the last number lost, the −1 not multiplied, the −1 forgotten */
@@ -426,12 +432,12 @@ export function geoRules(s) {
 }
 export const sameRule = (x, y) => sameRatio(x.c, y.c) && sameRatio(x.b, y.b);
 const NOT_TOGETHER = "Do not multiply a and r with each other, because the power belongs only to r.";
-export const geoSubstPart = (s, ask = "Substitute a and r into the formula. Which line is right?") => {
+export const geoSubstPart = (s, ask = "Substitute a and r into the formula. Which line is right?", { place = false } = {}) => {
   const { right, expN, merged, swapped, flipped } = geoRules(s), keep = [right];
   for (const o of [expN, merged, swapped, flipped]) if (!keep.some((k) => sameRule(k, o))) keep.push(o);
   return tapPart(ask, right.label, keep.slice(1).map((o) => o.label), [
     hintLines("Write down the formula:", GEO_FORMULA),
-    hintLines(`Put your values in the place of a and r.${rBase(s.r) !== rText(s.r) ? " Put r in a bracket." : ""}`, `a = ${C(s.a)}`, `r = ${rText(s.r)}`),
+    place ? placeAR(s) : hintLines(`Put your values in the place of a and r.${rBase(s.r) !== rText(s.r) ? " Put r in a bracket." : ""}`, `a = ${C(s.a)}`, `r = ${rText(s.r)}`),
     NOT_TOGETHER,
     "Look at the exponent too. For the first term we have not multiplied by r yet. So for n = 1 the exponent must work out to 0.",
   ]);
@@ -546,12 +552,13 @@ export const geoEqPart = (s, V, lead = "") => {
   ]);
 };
 /* V = a · r^(n − 1) → V ÷ a = r^(n − 1). Wrong lines: a subtracted, a ÷ V, a dropped */
-export const powerAlonePart = (V, a, r, ans, ex = N1) => {
+/* simplified = true: the last hint shows the simplified left side (sq9, Janko 26 Dec 2026), not V/a again */
+export const powerAlonePart = (V, a, r, ans, ex = N1, { simplified = false } = {}) => {
   const line = (left) => `${left} = ${rPow(r, ex)}`;
   return tapPart("Get the power alone. Which line is right?", expLine(r, ans, ex),
     [line(C(V - a)), line(rText(flip(ans))), line(C(V))], [
       `${C(a)} is multiplied with the power. We want the power alone. So divide both sides by ${C(a)}.`,
-      hintLines("On the left you get a fraction. Simplify it:", `${C(V)}/${C(a)}`),
+      hintLines("On the left you get a fraction. Simplify it:", simplified ? rText(ans) : `${C(V)}/${C(a)}`),
     ]);
 };
 
