@@ -1870,6 +1870,8 @@ sup.den{line-height:0;vertical-align:.32em;font-size:.72em}
 .sigma .sg{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;margin-right:.35em}
 .sigma .sg-t,.sigma .sg-b{font-size:.82em}
 .sigma .sg-s{font-size:2.6em;line-height:1}
+/* a finished step whose answer is a sigma (Grade 12, sq9, 2026-12-26): the round pill would cut through its corners */
+.q-step-ans:has(.sigma){border-radius:12px}
 /* a formula fragment never breaks across lines (her rule: "(90° ± θ)" on one line) */
 .nowrap,.q-f{white-space:nowrap}
 /* FORMULA LINE-BREAKING, app-wide (js/ui.js formulaHtml, her /go ruling

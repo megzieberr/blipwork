@@ -809,7 +809,7 @@ export function workOutSteps(s, n, ans) {
    A screen reader gets one sentence; plain text reads "9 Σ [k = 3] (5k − 3)". */
 export function sigma(v, from, to, expr) {
   const t = (x) => (typeof x === "number" ? C(x) : x);
-  const say = plainMath(expr).replace(/^\((.*)\)$/, "$1").replace(/\^\(([^()]*)\)/g, " to the power $1")
+  const say = plainMath(expr).replace(/^\(([^()]*)\)$/, "$1").replace(/\^\(([^()]*)\)/g, " to the power $1")
     .replace(/ · /g, " times ").replace(/\//g, " over ").replace(/ − /g, " minus ").replace(/−/g, "minus ");
   return `<span class="nowrap"><span class="sigma" role="img" aria-label="the sum of ${say}, for ${v} from ${t(from)} to ${t(to)}">`
     + `<span class="sg"><span class="sg-t">${t(to)}</span>${HID(" ")}<span class="sg-s">Σ</span>${HID(" [")}<span class="sg-b">${v} = ${t(from)}</span>${HID("] ")}</span>`

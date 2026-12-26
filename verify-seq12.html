@@ -424,6 +424,65 @@ function sigmaLinesTrue(q, s, issue, min) {
   for (const t of learnerText(q)) if (/[T][₀-₉]/.test(strip(t))) issue(`a term is called T₁, T₂ …: ${strip(t)}`);
 }
 
+/* ---------- sq9: a series and the sigmas that should stand for it ---------- */
+/* "14 Σ [k = 1] (3k + 2)" → the terms it stands for, each one worked out. A top number
+   that is a letter n gets the value N. */
+function sigmaTerms(lab, issue, N = null) {
+  const m = strip(lab).match(/^(−?\d+|n) Σ \[([kpm]) = (\d+)\] (.+)$/);
+  if (!m) { issue(`sigma not readable: ${strip(lab)}`); return null; }
+  const [, top, v, bottom, expr] = m, to = top === "n" ? N : num(top), from = Number(bottom);
+  if (to == null) issue(`the top is the letter n: ${strip(lab)}`);
+  const js = expr.replace(/−/g, "-").replace(/·/g, "*").replace(/\^/g, "**").replace(new RegExp(`(\\d)${v}`, "g"), `$1*${v}`);
+  if (!new RegExp(`^[\\d\\s+*/()${v}-]+$`).test(js)) { issue(`formula not readable: ${expr}`); return null; }
+  const f = Function(v, `"use strict";return (${js});`), out = [];
+  for (let k = from; k <= to; k++) out.push(f(k));
+  // the last TERM on top can be 12500: 5 to that power is too big for the computer (Infinity), but it is a number
+  if (out.some(Number.isNaN)) issue(`a term of ${strip(lab)} is not a number`);
+  return { v, from, to, expr, out };
+}
+/* the terms of the series in the question, by stepping along it with whole numbers.
+   Arithmetic or geometric is decided here, from the first three terms */
+const HERS9 = ["2,5,8", "5,8,11", "4,9,14", "3,-6,12", "-18,6,-2"];
+function writeSeries(q, issue) {
+  const raw = bolds(q.prompt)[0], [head, tail] = raw.split(" + …"), to = strip(q.prompt).match(/\(to (\d+) terms\)/);
+  const t = head.split(/ (?=[+−] )/).map((x) => num(x.replace(/^\+ /, "").replace(/^− /, "−")));
+  if (t.length !== 3 || !t.every(Number.isInteger) || t.includes(0)) issue(`want 3 whole terms: ${raw}`);
+  if ([...HERS9, ...HERS5, ...HERS6].includes(t.join(","))) issue(`her own example: ${raw}`);
+  const isA = t[1] - t[0] === t[2] - t[1], isG = t[1] * t[1] === t[0] * t[2];
+  if (isA === isG) issue(`neither arithmetic nor geometric, or both: ${raw}`);
+  if (!!tail === !!to) issue(`want a last term or a number of terms, not both: ${strip(q.prompt)}`);
+  const last = tail ? num(tail.replace(/^ \+ /, "").replace(/^ − /, "−")) : null, all = [];
+  let top = BigInt(t[0]), bot = 1n;
+  for (let k = 1; k <= 60; k++) {
+    all.push(isA ? t[0] + (k - 1) * (t[1] - t[0]) : Number(top) / Number(bot));
+    if (to ? k === Number(to[1]) : isA ? all[k - 1] === last : top === BigInt(last) * bot) break;
+    if (!isA) { top *= BigInt(t[1]); bot *= BigInt(t[0]); if (bot < 0n) { top = -top; bot = -bot; } }
+  }
+  const n = all.length;
+  if (n === 60) issue(`the last term is not a term of the series: ${raw}`);
+  if (n < 5 || last === n) issue(`${n} terms, last term ${last}`);
+  return { t, a: t[0], d: isA ? t[1] - t[0] : null, r: isG ? t[1] / t[0] : null, geo: isG, n, last, all };
+}
+const sameList = (x, y) => x.length === y.length && x.every((v, i) => close(v, y[i]));
+/* every sigma that can be tapped is written out: one gives the series, the others do not. It
+   starts at 1 with n on top, in her form; no wrong one differs only in its letter */
+function sigmaOptions(q, options, all, issue) {
+  const S1 = options.map((o) => sigmaTerms(o.label, issue));
+  if (S1.some((x) => !x)) return;
+  if (options.length !== 4) issue(`${options.length} sigma options, want 4`);
+  options.forEach((o, i) => { const hit = sameList(S1[i].out, all); if (hit !== !!o.correct) issue(`option marked ${!!o.correct}: ${strip(o.label)}`); });
+  S1.forEach((x, i) => S1.forEach((y, j) => { if (i < j && sameList(x.out, y.out)) issue(`two sigmas with the same terms: ${strip(options[i].label)} and ${strip(options[j].label)}`); }));
+  if (new Set(S1.map((x) => x.v)).size !== 1) issue("the letter is not the same in every option");
+  const R = S1[options.findIndex((o) => o.correct)];
+  if (!R || R.from !== 1 || R.to !== all.length) { issue("the right sigma does not go from 1 to the number of terms"); return; }
+  options.forEach((o) => { const box = document.createElement("div"); box.innerHTML = o.label; const e = box.querySelector(".sigma"), says = e.getAttribute("aria-label"), open = (says.match(/\(/g) || []).length;
+    if (e.getAttribute("role") !== "img" || !/^the sum of .+, for [kpm] from \d+ to (−?\d+|n)$/.test(says) || /[<^·/]/.test(says) || open !== (says.match(/\)/g) || []).length) issue(`screen reader text: "${says}"`); });
+  // no hint writes the finished formula next to the Σ, in the new letter
+  const hs = q.type === "steps" ? q.steps.flatMap((s) => s.hints) : q.hints;
+  hs.forEach((h) => { if (strip(h).includes(R.expr) || strip(h).includes(R.expr.replace(/^\(|\)$/g, "")) || /Σ \[/.test(strip(h))) issue(`a hint shows the formula of the answer: ${strip(h)}`); });
+  return R;
+}
+
 /* ---------- sq7: Sₙ as a formula, two facts together ---------- */
 /* "Sₙ = −2n² + 25n" → the sums, and every term as the difference of two sums.
    The terms must be arithmetic, T₁ must be S₁, and the terms added up again
@@ -1721,6 +1780,93 @@ const ROUNDS = {
       mixed(q, issue) { const z = ROUNDS.sq8.steps._kit(q, issue); return [z.what, z.s.n, z.s.sum]; },
     },
   },
+
+  /* ---------------- sq9 · Sigma: write it ---------------- */
+  sq9: {
+    chapter: "seq12", skillCount: 7, runs: 2000, maxSteps: { arithLast: 7, geoLast: 7 },
+    solve: {
+      pickSigma(q, issue) {
+        const m = strip(q.prompt).match(/^The general term of a series is Tₙ = (−?\d*)n ([+−]) (\d+) We add (\d+) terms\. Which sigma is right\?$/);
+        if (!m) { issue(`question not readable: ${strip(q.prompt)}`); return "?"; }
+        const d = num(m[1]), c = Number(m[3]) * (m[2] === "−" ? -1 : 1), all = Array.from({ length: Number(m[4]) }, (_, i) => d * (i + 1) + c);
+        if ([...HERS9, ...HERS5].includes(all.slice(0, 3).join(","))) issue(`her own example: ${all.slice(0, 3)}`);
+        sigmaOptions(q, q.options, all, issue);
+        if (q.hints.length > 4) issue("more than 4 hints");
+        return strip(rightLabel(q));
+      },
+      constant(q, issue) {
+        const t = bolds(q.prompt)[0].replace(/ \+ …$/, "").split(" + ").map(num), c = t[0];
+        if (t.length !== 4 || t.some((x) => x !== c) || c === 7 || !/\(to n terms\)/.test(strip(q.prompt))) issue(`question not readable, or hers: ${strip(q.prompt)}`);
+        // n is a letter, so the option must hold for EVERY n: tried at n = 5 to 60
+        const Ns = Array.from({ length: 56 }, (_, i) => i + 5), holds = (o) => Ns.map((N) => { const s = sigmaTerms(o.label, issue, N); return !!s && sameList(s.out, Array(N).fill(c)); });
+        q.options.forEach((o) => { if (holds(o).every(Boolean) !== !!o.correct) issue(`option marked ${!!o.correct}: ${strip(o.label)}`); });
+        if (q.options.length !== 4 || !new RegExp(`^n Σ \\[[kpm] = 1\\] ${c}$`).test(strip(rightLabel(q)))) issue(`right option ${strip(rightLabel(q))}`);
+        q.hints.forEach((h) => { if (hasToken(h, c) || /\bn\b/.test(strip(h))) issue(`hint shows the number or the n: ${strip(h)}`); });
+        if (q.hints.length > 4) issue("more than 4 hints");
+        return strip(rightLabel(q));
+      },
+      _write(q, issue, want) {
+        const s = writeSeries(q, issue);
+        if (!want(s)) issue(`not this kind of question: ${strip(q.prompt)}`);
+        if (!strip(q.prompt).startsWith("Write this series in sigma notation: ")) issue(`prompt: ${strip(q.prompt)}`);
+        const R = sigmaOptions(q, q.options, s.all, issue);
+        if (R && !(s.geo ? new RegExp(`^−?\\d+ · \\S+\\^\\(${R.v} − 1\\)$`) : new RegExp(`^\\(−?\\d+${R.v} [+−] \\d+\\)$`)).test(R.expr)) issue(`not her form: ${R.expr}`);
+        // every line of the working is true; the line with the symbol itself is read above
+        const z = { ...q, solution: q.solution.filter((x) => !/class="sigma"/.test(x.s)) };
+        if (z.solution.length !== q.solution.length - 1) issue("the worked solution does not have one line with the Σ");
+        if (s.geo) { geoLinesTrue(z, { a: s.a, r: s.r, n: s.n, T: (k) => s.a * s.r ** (k - 1) }, issue, s.last == null ? 4 : 8); logsLegal(q, issue); if (s.last != null) logValueHidden(q, s.n - 1, issue); }
+        else sumLinesTrue(z, { a: s.a, d: s.d, n: s.n }, issue, 10);
+        for (const x of learnerText(q)) if (/S[₀-₉ₙ]/.test(strip(x))) issue(`a sum formula in a round that adds nothing up: ${strip(x)}`);
+        return strip(rightLabel(q));
+      },
+      arithLast(q, issue) { return ROUNDS.sq9.solve._write(q, issue, (s) => !s.geo && s.d > 1 && s.last != null); },
+      arithDown(q, issue) { return ROUNDS.sq9.solve._write(q, issue, (s) => !s.geo && s.d < -1 && s.last != null); },
+      geoCount(q, issue) { return ROUNDS.sq9.solve._write(q, issue, (s) => s.geo && s.last == null && (s.r < 0 || !Number.isInteger(s.r))); },
+      geoLast(q, issue) { return ROUNDS.sq9.solve._write(q, issue, (s) => s.geo && s.last != null && s.r > 0 && s.r !== 1); },
+      mixed(q, issue) {
+        if (/arithmetic|geometric/.test(strip(q.prompt))) issue("the question says which type it is");
+        return ROUNDS.sq9.solve._write(q, issue, (s) => s.last != null && (!s.geo || s.r > 0));
+      },
+    },
+    /* the steps, from the prompt alone */
+    steps: {
+      _kit(q, issue) {
+        const s = writeSeries(q, issue), no = (lab) => { issue(`option not readable: ${lab}`); return false; };
+        const T = (k) => (s.geo ? s.a * s.r ** (k - 1) : s.a + (k - 1) * s.d), val = (x) => valueG(x, {});
+        // right = the type is right, and the reason is the one that decides
+        const type = (lab) => {
+          const m = lab.match(/^(arithmetic|geometric), because (we add the same number every time|we multiply by the same number every time|the signs change every time|the terms get (?:bigger|smaller) every time)$/);
+          if (!m) return no(lab);
+          if (/signs/.test(m[2]) && !(s.r < 0)) issue(`the signs do not change: ${lab}`);
+          if (/bigger|smaller/.test(m[2]) && Math.sign(s.t[1] - s.t[0]) !== Math.sign(s.t[2] - s.t[1])) issue(`not true of these terms: ${lab}`);
+          return (m[1] === "geometric") === s.geo && m[2] === (s.geo ? "we multiply by the same number every time" : "we add the same number every time");
+        };
+        const pair = (lab) => { const m = lab.match(/^a = (\S+) and ([dr]) = (\S+)$/); return m ? val(m[1]) === s.a && m[2] === (s.geo ? "r" : "d") && close(val(m[3]), s.geo ? s.r : s.d) : no(lab); };
+        const what = (lab) => { const m = lab.match(/^(arithmetic|geometric), (a = \S+ and ([dr]) = \S+)$/); if (!m || (m[1] === "geometric") !== (m[3] === "r")) return no(lab); return (m[1] === "geometric") === s.geo && pair(m[2]); };
+        // a rule: true at n = 1 to 6, and a true one must have the shape that the step asks for
+        const shape = s.geo ? /^Tₙ = −?\d+ · \S+\^\(n − 1\)$/ : /^Tₙ = −?\d+n [+−] \d+$/;
+        const rule = (form) => (lab) => { const [l, r] = lab.split(" = ");
+          const v = [1, 2, 3, 4, 5, 6].map((n) => (/\^/.test(r) ? valueG(r, { n }) : valueS(r, { n }))); if (l !== "Tₙ" || !v.every(Number.isFinite)) return no(lab);
+          const ok = v.every((x, i) => close(x, T(i + 1))); if (ok && !form.test(lab)) issue(`a wrong rule is true: ${lab}`); return ok && form.test(lab); };
+        const tn = (lab) => { const m = lab.match(/^(arithmetic|geometric), (Tₙ = .+)$/); if (!m) return no(lab); const ok = rule(shape)(m[2]); return (m[1] === "geometric") === s.geo && ok; };
+        // an equation: true at the real n and not at the next one
+        const at = (lab, n) => { const v = lab.split(" = ").map((p) => (p === "Tₙ" ? s.last : /\^/.test(p) || /\//.test(p) ? valueG(p, { n }) : valueS(p, { n }))); if (v.length !== 2 || v.some(Number.isNaN)) no(lab); return close(v[0], v[1]); };
+        const holds = (form) => (lab) => { const ok = at(lab, s.n) && !at(lab, s.n + 1); if (ok && !form.test(lab)) issue(`a wrong line is true: ${lab}`); return ok && form.test(lab); };
+        const L = show(s.last ?? 0);
+        const eq = holds(s.geo ? new RegExp(`^${L} = ${s.a} · \\S+\\^\\(n − 1\\)$`) : new RegExp(`^${L} = −?\\d+n [+−] \\d+$`));
+        const alone = holds(/^[\d/]+ = [\d()/]+\^\(n − 1\)$/), log = s.geo && s.last != null ? ROUNDS.sq3.steps._log(s.r, s.last / s.a, s.n, issue).form : null;
+        // the Σ step: sigmaOptions() has all the checks; here only "is it the series?"
+        const last = q.steps[q.steps.length - 1]; sigmaOptions(q, last.options, s.all, issue);
+        const sig = (lab) => { const x = sigmaTerms(lab, issue); return !!x && sameList(x.out, s.all); };
+        return { s, type, pair, what, sub: rule(/^Tₙ = −?\d+ \+ \(n − 1\)\(−?\d+\)$/), tn, rule: rule(shape), eq, alone, log, sig };
+      },
+      arithLast(q, issue) { const z = ROUNDS.sq9.steps._kit(q, issue); return [z.type, z.pair, z.sub, z.rule, z.eq, z.s.n, z.sig]; },
+      arithDown(q, issue) { const z = ROUNDS.sq9.steps._kit(q, issue); return [z.what, z.rule, z.eq, z.s.n, z.sig]; },
+      geoCount(q, issue) { const z = ROUNDS.sq9.steps._kit(q, issue); return [z.type, z.pair, z.rule, z.sig]; },
+      geoLast(q, issue) { const z = ROUNDS.sq9.steps._kit(q, issue); return [z.what, z.rule, z.eq, z.alone, z.log, z.s.n, z.sig]; },
+      mixed(q, issue) { const z = ROUNDS.sq9.steps._kit(q, issue); return [z.tn, z.s.n, z.sig]; },
+    },
+  },
 };
 
 /* ---------- ?only=sq6 or ?only=sq5,sq6: check only those rounds ----------
@@ -1974,6 +2120,40 @@ if (wanted("sq8")) {
   box.innerHTML = "";
   tick(seen >= 12, `sq8: the sigma was measured in only ${seen} places`);
   wl.push(`${good === seen ? "✓" : "✗"} sq8: the sigma keeps its shape in a question, a step, an option, a hint and a worked solution, ${good}/${seen}`);
+}
+// sq9: enough variety in what is dealt, every kind of wrong sigma comes up, and a sigma fits
+// in an option button on a 375 px phone (the page of a real round is 291 px wide inside a button)
+if (wanted("sq9")) {
+  const none = () => {}, get = (id) => questDef("sq9").skills.find((x) => x.id === id), many = (id) => Array.from({ length: 400 }, (_, i) => withSeed(i * 101 + 7, () => get(id).gen()));
+  const share = (id, test) => many(id).filter((q) => test(writeSeries(q, none), q)).length;
+  const lastSig = (q) => q.steps[q.steps.length - 1].options.map((o) => ({ ok: !!o.correct, ...sigmaTerms(o.label, none) }));
+  const wrongTop = (test) => (s, q) => lastSig(q).some((o) => !o.ok && test(o, s));
+  for (const [name, c, lo, hi] of [
+    ["arithLast: starts below 0", share("arithLast", (s) => s.a < 0), 60, 260],
+    ["arithDown: the last term is negative", share("arithDown", (s) => s.last < 0), 280, 400],
+    ["geoCount: r is negative", share("geoCount", (s) => s.r < 0), 200, 340],
+    ["geoCount: r is a fraction", share("geoCount", (s) => !Number.isInteger(s.r)), 180, 330],
+    ["geoCount: the first term is negative", share("geoCount", (s) => s.a < 0), 70, 200],
+    ["geoLast: r is a fraction", share("geoLast", (s) => s.r < 1), 120, 280],
+    ["mixed: geometric", share("mixed", (s) => s.geo), 140, 260],
+    ["arithLast: a wrong one that starts at 0", share("arithLast", wrongTop((o) => o.from === 0)), 150, 330],
+    ["arithLast: a wrong one with the last term on top", share("arithLast", wrongTop((o, s) => o.to === s.last)), 150, 330],
+    ["arithLast: a wrong one with the top one too small", share("arithLast", wrongTop((o, s) => o.to === s.n - 1)), 150, 330],
+    ["geoCount: a wrong one with another formula", share("geoCount", wrongTop((o, s) => o.from === 1 && o.to === s.n)), 250, 400],
+  ]) if (tick(c >= lo && c <= hi, `sq9 mix, ${name}: ${c} of 400`)) wl.push(`✓ sq9 ${name} in ${c} of 400`);
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "343px";
+  let seen = 0, widest = 0, good = true;
+  for (const id of ["pickSigma", "constant", "arithLast", "arithDown", "geoCount", "geoLast", "mixed"]) for (const q of many(id).slice(0, 60)) {
+    const one = q.type === "steps" ? { ...q, steps: [q.steps[q.steps.length - 1]] } : q;
+    box.innerHTML = ""; mountQuestion(box, one, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    box.querySelectorAll(".opt .sigma").forEach((el) => {
+      const o = el.closest(".opt").getBoundingClientRect(), w = el.getBoundingClientRect(), R = (c) => el.querySelector(c).getBoundingClientRect(), t = R(".sg-t"), g = R(".sg-s"), b = R(".sg-b"), e = R(".sg-e"); seen++; widest = Math.max(widest, w.width);
+      if (!tick(w.left >= o.left + 6 && w.right <= o.right - 6 && w.top >= o.top && w.bottom <= o.bottom && e.left >= g.right && e.top >= o.top && e.bottom <= o.bottom && t.bottom <= g.top + 2 && b.top >= g.bottom - 2, `sq9.${id}: a sigma does not fit in its option: ${Math.round(w.width)} in ${Math.round(o.width)}`)) good = false;
+    });
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  tick(seen === 7 * 60 * 4, `sq9: ${seen} sigma options measured`);
+  wl.push(`${good ? "✓" : "✗"} sq9: every sigma fits in its option button at phone width, ${seen} measured, the widest ${Math.round(widest)} px`);
 }
 document.getElementById("wiring").textContent = wl.join("\n");
 

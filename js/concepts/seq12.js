@@ -31,6 +31,20 @@ const SUM_SHEET = `<p><b>Cheat sheet: which Sₙ formula?</b></p>
       <p><b>Geometric</b>, r is a <b>fraction</b> smaller than 1 (like ${fr("1", "2")}): the 1 comes first</p>
       <div class="formula">Sₙ = ${fr(`a(1 − ${pw("r", "n")})`, "1 − r")}</div>`;
 
+/* sq9: her four steps the other way round, from a series to a sigma. No Sₙ here: nothing is added up */
+const WRITE_STEPS = `<ol style="margin:0 0 12px 22px">
+        <li><b>Type.</b> If we add the same number every time, then it is arithmetic: find a and d. If we multiply by the same number every time, then it is geometric: find a and r.</li>
+        <li><b>Build the Tₙ formula.</b> For an arithmetic series, simplify it. For a geometric series, leave it as it is.</li>
+        <li><b>Count the terms.</b> Set the last term equal to the Tₙ formula, and find n. If the question says "to 12 terms", then you have n already.</li>
+        <li><b>Write the Σ.</b> Write 1 below it and the number of terms above it. Next to it goes the Tₙ formula, with another letter in the place of n.</li>
+      </ol>`;
+const TN_SHEET = `<p><b>The two Tₙ formulas</b></p>
+      <p><b>Arithmetic</b> (it has a d):</p>
+      <div class="formula">Tₙ = a + (n − 1)d</div>
+      <p><b>Geometric</b> (it has an r):</p>
+      <div class="formula">Tₙ = a·${pw("r", "n − 1")}</div>`;
+const WRITE_WHY = `<p><b>Why is the top number the number of terms?</b> The number above the Σ is the value of k that gives the last term. We start at k = 1. So the first term has k = 1, the second term has k = 2, and the last term has k = the number of terms.</p>`;
+
 export const CONCEPTS_SEQ12 = {
   /* ---------------- sq1: Arithmetic, general term ---------------- */
   sqArithD: {
@@ -409,5 +423,32 @@ export const CONCEPTS_SEQ12 = {
       <div class="eg">e.g. the sigma above:<br>k is in the exponent: geometric<br>first term: 4 · ${pw("3", "2 − 1")} = 12<br>second term: 4 · ${pw("3", "3 − 1")} = 36<br>third term: 4 · ${pw("3", "4 − 1")} = 108<br>a = 12<br>r = 36/12 = 3<br>n = 6 − 2 + 1 = 5<br>S₅ = ${fr(`12(${pw("3", "5")} − 1)`, "3 − 1")}<br>S₅ = ${fr("12 · 242", "2")}<br>S₅ = 1452</div>
       <p><b>Watch out:</b> a is not always the number in front of the power. Here the number in front is 4, but the first term is 12.</p>
       ${SUM_SHEET}`,
+  },
+
+  /* ---------------- sq9: Sigma, write it ----------------
+     Her booklet, pages 40 to 42: her four steps, always in this order. */
+  sqSigmaWrite: {
+    title: "Sigma notation: how to write it",
+    body: `
+      <p><b>Σ</b> means: <b>add the terms</b>. We have a series, and we want to write it in a short way.</p>
+      <p><b>The four steps:</b></p>
+      ${WRITE_STEPS}
+      ${TN_SHEET}
+      <div class="eg">e.g. 6 + 10 + 14 + … + 30<br>10 − 6 = 4 and 14 − 10 = 4: arithmetic<br>a = 6<br>d = 4<br>Tₙ = 6 + (n − 1)(4)<br>Tₙ = 6 + 4n − 4<br>Tₙ = 4n + 2<br>The last term is 30:<br>30 = 4n + 2<br>30 − 2 = 4n<br>28 = 4n<br>n = 7<br>${sg("k", 1, 7, "(4k + 2)", "4k + 2")}<br>Check: k = 1 gives 6, and k = 7 gives 30</div>
+      ${WRITE_WHY}
+      <div class="eg">e.g. 50 + 50 + 50 + … (to n terms)<br>Every term is 50, so the formula is just 50:<br>${sg("k", 1, "n", "50", "50")}</div>
+      <p><b>Watch out:</b> the last term does not go above the Σ. The number of terms goes there.</p>`,
+  },
+  sqSigmaWriteGeo: {
+    title: "Write a geometric series with a Σ",
+    body: `
+      <p><b>The four steps:</b></p>
+      ${WRITE_STEPS}
+      ${TN_SHEET}
+      <p>Do not multiply a and r with each other. If r is negative or a fraction, then put it in a bracket.</p>
+      <div class="eg">e.g. 16 − 8 + 4 − … (to 9 terms)<br>We multiply by the same number every time: geometric<br>a = 16<br>r = −8/16 = −1/2<br>Tₙ = 16 · ${pw("(−1/2)", "n − 1")}<br>The question says 9 terms, so n = 9<br>${sg("k", 1, 9, `16 · ${pw("(−1/2)", "k − 1")}`, "16 times minus 1 over 2 to the power k minus 1")}</div>
+      <p>If they give you the last term, then you need a log to find n:</p>
+      <div class="eg">e.g. 5 + 15 + 45 + … + 1215<br>a = 5<br>r = 15/5 = 3<br>Tₙ = 5 · ${pw("3", "n − 1")}<br>The last term is 1215:<br>1215 = 5 · ${pw("3", "n − 1")}<br>243 = ${pw("3", "n − 1")}<br>log<sub>3</sub>(243) = n − 1<br>5 = n − 1<br>n = 6<br>${sg("k", 1, 6, `5 · ${pw("3", "k − 1")}`, "5 times 3 to the power k minus 1")}</div>
+      ${WRITE_WHY}`,
   },
 };

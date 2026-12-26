@@ -77,6 +77,7 @@ import { questSq5 } from "./questsq5-arith-sums.js";
 import { questSq6 } from "./questsq6-geo-sums.js";
 import { questSq7 } from "./questsq7-sum-twist.js";
 import { questSq8 } from "./questsq8-sigma-read.js";
+import { questSq9 } from "./questsq9-sigma-write.js";
 import { questEs1 } from "./queses1-laws.js";
 import { questEs2 } from "./queses2-traps.js";
 import { questEs3 } from "./queses3-method.js";
@@ -144,5 +145,6 @@ export const QUEST_DEFS = {
   sq6: questSq6,
   sq7: questSq7,
   sq8: questSq8,
+  sq9: questSq9,
 };
 export function questDef(id) { return QUEST_DEFS[id] || null; }

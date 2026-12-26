@@ -149,6 +149,7 @@ export const QUEST_MODULES = {
   sq6: ["./questsq6-geo-sums.js", "questSq6"],
   sq7: ["./questsq7-sum-twist.js", "questSq7"],
   sq8: ["./questsq8-sigma-read.js", "questSq8"],
+  sq9: ["./questsq9-sigma-write.js", "questSq9"],
 };
 
 /* ---------------- the sync flags ----------------
