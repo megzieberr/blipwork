@@ -17,10 +17,19 @@ const sg = (v, from, to, expr, say) => `<span class="nowrap"><span class="sigma"
 const SIGMA_STEPS = `<ol style="margin:0 0 12px 22px">
         <li><b>Type.</b> Is the letter in the exponent? If yes, then it is geometric. If no, then it is arithmetic.</li>
         <li><b>Write out the first 3 terms.</b> Start at the bottom number, not always at 1.</li>
-        <li><b>Find a, and d or r.</b> a is the first term that you wrote out.</li>
+        <li><b>Find a, and d or r.</b> a is the first term that you wrote out. For an arithmetic series we need d. For a geometric series we need r.</li>
         <li><b>Count the terms.</b> n = top number − bottom number + 1</li>
         <li><b>Use the sum formula</b>, and work it out.</li>
       </ol>`;
+
+/* the cheat sheet at the bottom of every sigma card (Janko, 26 Dec 2026) */
+const SUM_SHEET = `<p><b>Cheat sheet: which Sₙ formula?</b></p>
+      <p><b>Arithmetic</b> (it has a d, no r):</p>
+      <div class="formula">Sₙ = n/2 [2a + (n − 1)d]</div>
+      <p><b>Geometric</b>, r is a <b>whole number</b> (like 2 or 5): r comes first</p>
+      <div class="formula">Sₙ = ${fr(`a(${pw("r", "n")} − 1)`, "r − 1")}</div>
+      <p><b>Geometric</b>, r is a <b>fraction</b> smaller than 1 (like ${fr("1", "2")}): the 1 comes first</p>
+      <div class="formula">Sₙ = ${fr(`a(1 − ${pw("r", "n")})`, "1 − r")}</div>`;
 
 export const CONCEPTS_SEQ12 = {
   /* ---------------- sq1: Arithmetic, general term ---------------- */
@@ -368,34 +377,37 @@ export const CONCEPTS_SEQ12 = {
     body: `
       <p><b>Σ</b> is the Greek letter sigma. It means: <b>add the terms</b>.</p>
       <div class="formula">${sg("k", 3, 7, "(2k + 1)", "2k + 1")}</div>
-      <p><b>Σ</b> = add<br><b>7</b> (above the Σ, the top number) = the number of the last term<br><b>3</b> (below the Σ, the bottom number) = the number of the first term<br><b>k</b> = the letter that changes: 3, then 4, then 5, up to 7<br><b>(2k + 1)</b> (next to the Σ) = the formula for a term</p>
+      <p><b>Σ</b> = add<br><b>7</b> (above the Σ, the top number) = the value of k that gives the last term<br><b>3</b> (below the Σ, the bottom number) = the value of k that gives the first term<br><b>k</b> = the letter that changes: 3, then 4, then 5, up to 7<br>k can be any letter. To see which letter they use, look at the bottom of the Σ (k = 3)<br><b>(2k + 1)</b> (next to the Σ) = the formula for a term</p>
       <p><b>The five steps:</b></p>
       ${SIGMA_STEPS}
       <div class="eg">e.g. the sigma above:<br>k is not in the exponent: arithmetic<br>first term: 2(3) + 1 = 7<br>second term: 2(4) + 1 = 9<br>third term: 2(5) + 1 = 11<br>a = 7<br>d = 9 − 7 = 2<br>n = 7 − 3 + 1 = 5<br>S₅ = 5/2 [2(7) + (5 − 1)(2)]<br>S₅ = 55<br>Check: 7 + 9 + 11 + 13 + 15 = 55</div>
-      <p><b>Why + 1?</b> Count 3, 4, 5, 6, 7. That is 5 numbers, but 7 − 3 is only 4. If you only subtract, the first one gets lost.</p>`,
+      <p><b>Why + 1?</b> Count 3, 4, 5, 6, 7. That is 5 numbers, but 7 − 3 is only 4. If you only subtract, the first one gets lost.</p>
+      ${SUM_SHEET}`,
   },
   sqSigmaArith: {
     title: "Sigma: an arithmetic sum",
     body: `
       <div class="formula">${sg("k", 2, 6, "(10 − 3k)", "10 minus 3k")}</div>
-      <p><b>Σ</b> = add<br><b>6</b> (the top number) = the number of the last term<br><b>2</b> (the bottom number) = the number of the first term<br><b>k</b> = the letter that changes: 2, then 3, up to 6<br><b>(10 − 3k)</b> = the formula for a term</p>
+      <p><b>Σ</b> = add<br><b>6</b> (the top number) = the value of k that gives the last term<br><b>2</b> (the bottom number) = the value of k that gives the first term<br><b>k</b> = the letter that changes: 2, then 3, up to 6<br>k can be any letter. To see which letter they use, look at the bottom of the Σ (k = 2)<br><b>(10 − 3k)</b> = the formula for a term</p>
       <p><b>The five steps:</b></p>
       ${SIGMA_STEPS}
       <p>The sum formula for an arithmetic series:</p>
       <div class="formula">Sₙ = n/2 [2a + (n − 1)d]</div>
       <div class="eg">e.g. the sigma above:<br>k is not in the exponent: arithmetic<br>first term: 10 − 3(2) = 4<br>second term: 10 − 3(3) = 1<br>third term: 10 − 3(4) = −2<br>a = 4<br>d = 1 − 4 = −3<br>n = 6 − 2 + 1 = 5<br>S₅ = 5/2 [2(4) + (5 − 1)(−3)]<br>S₅ = 5/2 [8 − 12]<br>S₅ = 5/2 · (−4)<br>S₅ = −10</div>
-      <p><b>Watch out:</b> a is not the plain number 10, and it is not the term for k = 1. It is the first term that you add.</p>`,
+      <p><b>Watch out:</b> a is not the plain number 10. It is also not always the term for k = 1. In this example k = 2 gives the first term.</p>
+      ${SUM_SHEET}`,
   },
   sqSigmaGeo: {
     title: "Sigma: a geometric sum",
     body: `
       <div class="formula">${sg("k", 2, 6, `4·${pw("3", "k − 1")}`, "4 times 3 to the power k minus 1")}</div>
-      <p><b>Σ</b> = add<br><b>6</b> (the top number) = the number of the last term<br><b>2</b> (the bottom number) = the number of the first term<br><b>k</b> = the letter that changes: 2, then 3, up to 6<br><b>4 · ${pw("3", "k − 1")}</b> = the formula for a term</p>
+      <p><b>Σ</b> = add<br><b>6</b> (the top number) = the value of k that gives the last term<br><b>2</b> (the bottom number) = the value of k that gives the first term<br><b>k</b> = the letter that changes: 2, then 3, up to 6<br>k can be any letter. To see which letter they use, look at the bottom of the Σ (k = 2)<br><b>4 · ${pw("3", "k − 1")}</b> = the formula for a term</p>
       <p><b>The five steps:</b></p>
       ${SIGMA_STEPS}
       <p><b>If</b> r is a <b>whole number</b>, then r comes first in our equation:</p>
       <div class="formula">Sₙ = ${fr(`a(${pw("r", "n")} − 1)`, "r − 1")}</div>
       <div class="eg">e.g. the sigma above:<br>k is in the exponent: geometric<br>first term: 4 · ${pw("3", "2 − 1")} = 12<br>second term: 4 · ${pw("3", "3 − 1")} = 36<br>third term: 4 · ${pw("3", "4 − 1")} = 108<br>a = 12<br>r = 36/12 = 3<br>n = 6 − 2 + 1 = 5<br>S₅ = ${fr(`12(${pw("3", "5")} − 1)`, "3 − 1")}<br>S₅ = ${fr("12 · 242", "2")}<br>S₅ = 1452</div>
-      <p><b>Watch out:</b> a is not always the number in front of the power. Here the number in front is 4, but the first term is 12.</p>`,
+      <p><b>Watch out:</b> a is not always the number in front of the power. Here the number in front is 4, but the first term is 12.</p>
+      ${SUM_SHEET}`,
   },
 };

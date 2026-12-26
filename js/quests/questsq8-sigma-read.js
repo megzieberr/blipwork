@@ -8,7 +8,7 @@
    Megan's method (her Gr12 booklet, pages 37 to 39, and her own worked copy
    of page 39). Five steps, always in this order:
      1. Type: is the unknown letter in the exponent? Yes: geometric. No: arithmetic.
-     2. Write out the first 3 terms. Start at the number UNDER the Σ, not at 1.
+     2. Write out the first 3 terms. Start at the number UNDER the Σ, not always at 1.
      3. a = the first term she just wrote out. d or r from those terms.
      4. Number of terms: n = top − bottom + 1, the subtraction written out.
      5. Put it into the sum formula and work it out.
@@ -17,7 +17,11 @@
    (Her printed page 37 writes d = T₂ − T₁ for what are really T₅ and T₄.)
 
    The help fades: problem 3 and 5 have six steps, 4 and 6 have five, 7 has three.
-   Problem 1 has only 4 hints, so it stays a plain question.
+   Problem 1 has only 3 hints, so it stays a plain question.
+
+   Wording from Janko's play-test (26 Dec 2026): the numbers under and above the Σ are
+   "the value of k that gives the first / last term". Never say that the bottom number
+   is "not 1": say "not always 1, in this question it is …".
 
    Letters: k, p, m (r is the ratio, n counts the terms). r is a positive whole
    number here. Never one of her own examples. The keypad takes 6 digits, so
@@ -88,7 +92,7 @@ const TYPE_RULE = (g) => `If the ${g.v} is in the exponent, then the series is g
 const typeText = (g) => `The ${g.v} is ${g.geo ? "" : "not "}in the exponent, so the series is ${g.geo ? "geometric" : "arithmetic"}.`;
 
 /* step 2: the first three terms */
-const START_AT = (g) => `Write out the first 3 terms. Start at the number under the Σ${g.from === 1 ? "" : ", not at 1"}. So put ${g.from} in the place of ${g.v}:`;
+const START_AT = (g) => `Write out the first 3 terms. Start at the number under the Σ.${g.from === 1 ? "" : ` That number is not always 1. In this question it is ${g.from}.`} So put ${g.from} in the place of ${g.v}:`;
 const NEXT_TWO = (g) => `Then ${g.v} goes up by 1 every time. So put in ${g.from + 1}, and then ${g.from + 2}:`;
 const ORDER = (g) => (g.geo ? "Work out the power before you multiply." : `Multiply before you ${g.m > 0 && g.c > 0 ? "add" : "subtract"}.`);
 /* only when the exponent starts at 0 or at −1 */
@@ -100,12 +104,12 @@ const smallPower = (g) => {
 const worked = (g, k) => `${g.put(k)} = ${C(g.val(k))}`;
 
 /* step 3: a, and d or r */
-const A_IS = (g) => `a is the first term that you wrote out.${g.from === 1 ? "" : ` It is not the term for ${g.v} = 1.`}`;
+const A_IS = (g) => `a is the first term that you wrote out.${g.from === 1 ? "" : ` It is not always the term for ${g.v} = 1. Read in the sigma notation which value of ${g.v} gives the first term. In this question it is ${g.v} = ${g.from}.`}`;
 const D_IS = (g) => (g.geo ? "r is the constant ratio. Divide the second term by the first term:" : "d is the constant difference. Subtract the first term from the second term:");
 const dLine = (g) => (g.geo ? `r = ${C(g.s.terms[1])}/${C(g.s.a)}` : `d = ${C(g.s.terms[1])} ${MINUS} ${P(g.s.a)}`);
 
 /* step 4: how many terms */
-const WHERE = "The number under the Σ is the number of the first term. The number above the Σ is the number of the last term.";
+const WHERE = (g) => `The number under the Σ is the value of ${g.v} that gives the first term. The number above the Σ is the value of ${g.v} that gives the last term.`;
 const COUNT_RULE = hintLines("Subtract the bottom number from the top number. Then add 1:", `n = top number ${MINUS} bottom number + 1`);
 const nLine = (g) => `n = ${g.to} ${MINUS} ${g.from} + 1`;
 
@@ -186,7 +190,7 @@ const pairPartOf = (g, whole = false) => tapPart(`What are a and ${ds(g)}?`, pai
 ]);
 /* n. When the bottom number is 1, n is the top number itself: then the line with the
    numbers in it would give the answer away */
-const countPart = (g) => calcPart("How many terms do we add?", "n", g.n, [WHERE, COUNT_RULE, ...(g.from === 1 ? [] : [hintLines("Put in the two numbers:", nLine(g))])], { allowNeg: false });
+const countPart = (g) => calcPart("How many terms do we add?", "n", g.n, [WHERE(g), COUNT_RULE, ...(g.from === 1 ? [] : [hintLines("Put in the two numbers:", nLine(g))])], { allowNeg: false });
 const substitutePart = (g) => (g.geo
   ? geoSumSubPart(g.s, g.n, [hintLines(formWhy(g.s.r), geoSumFormula(g.s.r))])
   : subPart(g.s, g.n));
@@ -203,7 +207,7 @@ const sumPart = (g, filled = true) => {
 /* ============================================================
    the problems
    ============================================================ */
-/* ---------- 1. how many terms? (4 hints: a plain question) ---------- */
+/* ---------- 1. how many terms? (3 hints: a plain question) ---------- */
 function countTerms() {
   const from = START(), n = randInt(9, 60);
   const g = { ...(pick([true, false]) ? arithSigma(from, 10) : geoSigma(from, pick([-1, 0, 1]), Infinity)), n, to: from + n - 1 };
@@ -214,9 +218,8 @@ function countTerms() {
         ...countSteps(g),
       ] });
   return withHints(q, [
-    WHERE,
-    COUNT_RULE,
-    "Why do we add 1? Count the numbers 3, 4, 5. There are three of them, but if you only subtract, you get 2. The first one got lost, so you add it back.",
+    WHERE(g),
+    COUNT_RULE + "<br>Why do we add 1? Count the numbers 3, 4, 5. There are three of them, but if you only subtract, you get 2. The first one got lost, so you add it back.",
     hintLines("Put in the two numbers:", nLine(g)),
   ]);
 }
@@ -241,12 +244,12 @@ function longRead(g) {
 const stepsRead = (g) => inSteps(longRead(g), [
   typePart(g),
   calcPart("Now write out the terms. What is the first term?", NAME1, g.val(g.from), [
-    "The number under the Σ tells you where to start. That is not always 1.",
+    `The number under the Σ tells you where to start. That is not always 1. In this question it is ${g.from}.`,
     hintLines(`So put ${g.from} in the place of ${g.v}:`, g.put(g.from)), ORDER(g)]),
   calcPart("What is the second term?", NAME2, g.val(g.from + 1), [
-    hintLines(`For the next term, ${g.v} goes up by 1. So put ${g.from + 1} in the place of ${g.v}:`, g.put(g.from + 1)), ORDER(g)]),
+    hintLines(`We used ${g.v} = ${g.from} for our previous term (the first term). So now we use ${g.v} = ${g.from + 1}:`, g.put(g.from + 1)), ORDER(g)]),
   calcPart("What is the third term?", NAME3, g.val(g.from + 2), [
-    hintLines(`${g.v} goes up by 1 again. So put ${g.from + 2} in the place of ${g.v}:`, g.put(g.from + 2)), ORDER(g)]),
+    hintLines(`We used ${g.v} = ${g.from + 1} for our previous term (the second term). So now we use ${g.v} = ${g.from + 2}:`, g.put(g.from + 2)), ORDER(g)]),
   tapPart("What is the first term a, and what is d or r?", pair(g, g.s.a, g.m), readWrongs(g), [
     A_IS(g),
     "In an arithmetic series you add the same number every time. We call that number d.",
