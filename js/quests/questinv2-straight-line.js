@@ -253,8 +253,6 @@ const openPart = (g) => tapPart("Which y-value is not included in the range of f
 const downRange = (g) => rangeOf(g, [otherBrackets(g.range), bigToSmall(g.range), { ...g.range, loIn: true, hiIn: true }], [
   RANGE_IS,
   "Now the brackets. Look at your answer in Step 4. The y-value that is not included gets the round bracket. The other y-value gets the square bracket.",
-  "Every y-value keeps its own bracket. The biggest x gives the smallest y. So the two ends change places, and their brackets go with them.",
-  picHint(g),
 ]);
 const downBoth = (g) => ({ kind: "mc", ask: `What are the domain and the range of ${INV}?`, options: domRangeOptions(g), hints: [
   `To get ${INV}, we swap x and y. So the domain and the range swap too.`,

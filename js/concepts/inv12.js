@@ -85,7 +85,7 @@ const CARDS = {
       <p><b>The inverse, f⁻¹:</b> swap x and y.</p>
       ${SWAP}
       <p>So if ${nw("(2 ; 9)")} lies on f, then ${nw("(9 ; 2)")} lies on f⁻¹.</p>
-      <p><b>The equation of f⁻¹</b> in four steps. We use ${nw("f(x) = 7x + 14")}.</p>
+      <p><b>The equation of f⁻¹</b> in four steps. Let's, for example, get the inverse of ${nw("f(x) = 7x + 14")}.</p>
       <p>1. Write y in the place of f(x):</p>
       <div class="formula">${nw("y = 7x + 14")}</div>
       <p>2. Swap x and y. The numbers stay where they are:</p>

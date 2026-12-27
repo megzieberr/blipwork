@@ -434,15 +434,17 @@ async function inv2More(def) {
     const n = q.answerLabel; kinds[n] = (kinds[n] || 0) + 1;
   }
   say(kinds.inverse === N && !kinds["?"] && ["x-axis", "y-axis", "parallel"].every((k) => kinds[k] > N * .5) && ["Line A", "Line B", "Line C"].every((k) => kinds[k] > N * .25), `the slips are not dealt evenly: ${JSON.stringify(kinds)}`);
-  for (const id of ["domainRange", "bracketsSwitch"]) for (let i = 1; i <= N; i++) {
-    const q = gen(id, i), p = pieceOf(q, none), hs = q.steps[id === "domainRange" ? 2 : 4].hints, svg0 = parse(hs[hs.length - 1]); say(!!svg0 && !q.steps.flatMap((s) => s.hints).slice(0, 6).some((h) => /<svg/.test(h)), `${id}: the sketch is not in the last hint of the range`);
+  // problem 7: only two hints at the range, and no sketch (Janko's play-test, 27 Dec)
+  for (let i = 1; i <= N; i++) { const st = gen("bracketsSwitch", i).steps; say(st[4].hints.length === 2 && !st.some((x) => x.hints.some((h) => /<svg/.test(h))), `bracketsSwitch ${i}: not two hints at the range, or a sketch`); }
+  for (const id of ["domainRange"]) for (let i = 1; i <= N; i++) {
+    const q = gen(id, i), p = pieceOf(q, none), hs = q.steps[2].hints, svg0 = parse(hs[hs.length - 1]); say(!!svg0 && !q.steps.flatMap((s) => s.hints).slice(0, 6).some((h) => /<svg/.test(h)), `${id}: the sketch is not in the last hint of the range`);
     box.innerHTML = hs[hs.length - 1]; const svg = box.querySelector("svg"), o = overlaps(svg); say(!o.length, `${id} ${i}: ${o.join(", ")}`);
     const g = (e, k) => Number(e.getAttribute(k)), ax = [...svg.querySelectorAll(".fg-axis")], y0 = g(ax[0], "y1"), x0 = g(ax[1], "x1"), ds = [...svg.querySelectorAll(".rg-dot")].map((d) => [g(d, "cx") - x0, y0 - g(d, "cy"), d.classList.contains("open")]).sort((a, b) => a[0] - b[0]), u = (ds[1][0] - ds[0][0]) / (p.dom.b - p.dom.a);
     say(ds.length === 2 && [[p.dom.a, p.y0, p.dom.l === "("], [p.dom.b, p.y1, p.dom.r === ")"]].every(([x, y, op], k) => Math.abs(ds[k][0] - x * u) < .1 && Math.abs(ds[k][1] - y * u) < .1 && ds[k][2] === op), `${id} ${i}: a dot is in the wrong place, or open and closed are mixed up`);
     const L = svg.querySelector(".rg-f").getAttribute("d").match(/-?\d+(\.\d+)?/g).map(Number); say(ds.every(([x, y]) => [0, 2].some((k) => Math.abs(L[k] - x0 - x) < .1 && Math.abs(y0 - L[k + 1] - y) < .1)), `${id} ${i}: the line does not end at its dots`);
     say([...svg.querySelectorAll(".rg-num")].map((t) => t.textContent).sort().join() === [[p.dom.a, p.y0], [p.dom.b, p.y1]].map(([x, y]) => `(${show(x)} ; ${show(y)})`).sort().join(), `${id} ${i}: the coordinates on the sketch`);
   }
-  wl.push(`${good ? "✓" : "✗"} inv2 sketches: ${3 * N} drawings read back, ${seen} checks (no name or number on a line, an axis, a dot or another text) · ${JSON.stringify(kinds)}`);
+  wl.push(`${good ? "✓" : "✗"} inv2 sketches: ${2 * N} drawings read back, ${seen} checks (no name or number on a line, an axis, a dot or another text) · ${JSON.stringify(kinds)}`);
   // 2. the deal: every kind of question comes up, and the right option moves
   const bag = {}, add = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; };
   for (let i = 1; i <= N; i++) for (const s of def.skills) {
