@@ -130,7 +130,7 @@ const rootBoth = ({ a }) => tapPart("Swap x and y, and make y the subject. Which
 ]);
 const half = ({ a }, s) => inversePart(a, s, [
   `For ${INV}, we swap x and y. So the restriction ${domT("x", s)} on f becomes a restriction on y: ${domT("y", s)}.`,
-  `Look at your line in Step 2. Which sign gives y-values that are 0 or ${s > 0 ? "positive" : "negative"}? Keep only that sign.`,
+  `Remember, the restriction on f is now ${domT("x", s)}. So ${INV} may give only y-values that are 0 or ${s > 0 ? "positive" : "negative"}. Look at your line in Step 2. Which sign in front of the square root gives only those y-values? Keep only that sign.`,
 ], `${s > 0 ? "First way" : "Second way"}: ${domT("x", s)}. What is ${FINV}?`);
 const waysParts = (g) => [bothWays(g.t), rootBoth(g), half(g, 1), half(g, -1)];
 const pairT = (a, up, down) => `${domT("x", 1)}: ${fInv(up, a)}<br>${domT("x", -1)}: ${fInv(down, a)}`;
