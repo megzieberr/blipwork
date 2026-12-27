@@ -859,7 +859,11 @@ function stepRules(q, truths, issue, max = 6) {   // 6 since sq2: two terms → 
     const at = `step ${i + 1}: `, hs = st.hints || [], ask = stepAsk(st);
     if (strip(st.prompt).indexOf(`Step ${i + 1} of ${n} `) !== 0) issue(at + `no "Step ${i + 1} of ${n}" in front: "${strip(st.prompt)}"`);
     if (!/\?$/.test(strip(ask).trim())) issue(at + "does not end in a question");
-    if (hs.length < 1 || hs.length > 4) issue(at + `${hs.length} hints (want 1 to 4)`);
+    // Janko, 27 Dec 2026: the "which sum gives AC" step (sq12) has a plain 5th hint
+    const maxH = /Which sum gives the length of AC\?$/.test(strip(ask)) ? 5 : 4;
+    if (hs.length < 1 || hs.length > maxH) issue(at + `${hs.length} hints (want 1 to ${maxH})`);
+    // showsOwn: only a "put the values in" step, and only its last hint may show the finished line
+    if (st.showsOwn && !/^(Put a and r into|Put a, r and n into)/.test(strip(ask).trim())) issue(at + "showsOwn on a step that is not a substitution");
     for (const t of [st.prompt, st.took, ...hs, ...(st.options || []).map((o) => o.label)].filter((x) => x != null)) {
       const p = strip(t);
       if (/NaN|undefined|null|\[object|Infinity/.test(p)) issue(at + `bad text: "${p}"`);
@@ -870,6 +874,7 @@ function stepRules(q, truths, issue, max = 6) {   // 6 since sq2: two terms → 
     if (new Set(eqs).size !== eqs.length) issue(at + "the same line twice in the hints");
     // no question and no hint shows this step's answer, or a later one
     [ask, ...hs].forEach((t, k) => gives.slice(i).forEach((g, j) => g.forEach((tok) => {
+      if (st.showsOwn && j === 0 && k === hs.length) return;
       if (hasToken(noOne(t), tok)) issue(at + `${k ? `hint ${k}` : "the question"} shows the answer of step ${i + j + 1} (${tok})`);
     })));
     const truth = truths[i];
@@ -2330,10 +2335,10 @@ const ROUNDS = {
       circleArea(q, issue) { const s = circ12(q, true, issue); ROUNDS.sq12.steps._len(q, 4, issue);
         q.steps.forEach((st, i) => { if (st.kind === "calc" && (strip(st.unit) !== `π ${s.u}²` || !/Type only the number in front of π\./.test(strip(st.prompt)))) issue(`step ${i + 1} does not say what to type`); });
         return [s.R ** 2, (l) => near(val12(l), .25), ROUNDS.sq12.steps._put(q, s.ar, issue), s.ar]; },
-      sigmaSplit(q, issue) { const s = split12(q, false, issue); ROUNDS.sq12.steps._len(q, 5, issue);
+      sigmaSplit(q, issue) { const s = split12(q, false, issue); ROUNDS.sq12.steps._len(q, 6, issue);
         const html = new Map(q.steps[0].options.map((o) => [strip(o.label), o.label]));
-        return [(l) => { const v = sum12(html.get(l), issue); if (!Number.isFinite(v)) issue(`option not readable: ${l}`); return near(v, s.V); }, tuple12({ a: s.a, d: s.d, n: s.n }, issue), s.VA, s.VG, s.V]; },
-      sigmaSplitStart(q, issue) { const s = split12(q, true, issue); ROUNDS.sq12.steps._len(q, 4, issue); return [s.n, s.VA, s.VG, s.V]; },
+        return [(l) => { const v = sum12(html.get(l), issue); if (!Number.isFinite(v)) issue(`option not readable: ${l}`); return near(v, s.V); }, tuple12({ a: s.a, d: s.d, n: s.n }, issue), s.VA, tuple12({ r: s.b }, issue), s.VG, s.V]; },
+      sigmaSplitStart(q, issue) { const s = split12(q, true, issue); ROUNDS.sq12.steps._len(q, 6, issue); return [s.n, tuple12({ a: s.a, d: s.d }, issue), s.VA, tuple12({ a: s.b ** s.from, r: s.b }, issue), s.VG, s.V]; },
       sigmaTwo(q, issue) { const s = two12(q, issue); ROUNDS.sq12.steps._len(q, 5, issue); return [s.V1, tuple12({ a: s.a2, r: s.r, n: s.n }, issue), ROUNDS.sq12.steps._put(q, s.V2, issue), s.V2, s.V]; },
     },
   },
@@ -2698,6 +2703,14 @@ if (wanted("sq12")) {
   const { renderCircles, verifyCircles } = await import("./js/engine/circle-chain.js");
   const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "343px"; await document.fonts.ready;
   let good = true, seen = 0, small = 99;
+  // Janko, 27 Dec 2026: a letter that is filled in stays filled in, down the lines of one hint
+  { let bad = 0, looked = 0;
+    for (const s of def.skills) for (const q of many(s.id)) for (const st of q.steps) for (const h of st.hints) {
+      const L = String(h).split(/<br\s*\/?>/i).map(lt).filter((l) => /^(S|T|Base|\d+\^)/.test(l) && /=/.test(l)); if (!/In the same way/.test(h)) continue; looked++;
+      const free = (l) => ["a", "d", "r", "Base", "Power"].filter((w) => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`, "i").test(l.replace(/^[^=]*=/, (x) => (/Base|Power|\^/.test(x) ? x : "")))).length;
+      const f = L.map(free); if (f.length < 2 || f.some((x, i) => i && x > f[i - 1]) || f[f.length - 1] !== 0) { bad++; if (bad < 4) tick(false, `sq12.${s.id} a filled-in value falls out again: ${lt(h)}`); }
+    }
+    if (tick(!bad && looked > 1000, `sq12 filled-in values: ${bad} bad of ${looked}`)) wl.push(`✓ sq12: a filled-in value stays filled in, ${looked} substitute hints read`); }
   const say = (ok, m) => { seen++; if (!tick(ok, `sq12 circles: ${m}`)) good = false; };
   for (const id of ["circleLength", "circleArea"]) for (const spec of [...new Map(many(id).map((q) => [JSON.stringify(q.graph), q.graph])).values()]) {
     const v = verifyCircles(spec); say(v.ok, v.issues.join(", "));

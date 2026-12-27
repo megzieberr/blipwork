@@ -181,10 +181,12 @@ const answerTokens = (st) => {
 /* the 1 in "(n − 1)" belongs to the formula, it is not a number the learner is asked for */
 const noFormulaOne = (t) => plainMath(t).replace(/(^|[^\d,])n − 1(?![\d,])/g, "$1n − ◦");
 /* Does a step's question or hint show the answer of that step, or of a later
-   one? Results of EARLIER steps are allowed: the learner found them. */
+   one? Results of EARLIER steps are allowed: the learner found them. showsOwn = a
+   "put the values in" step whose LAST hint shows the finished line on purpose (Janko,
+   27 Dec 2026: a letter that is filled in stays filled in). */
 export function stepsLeak(q) {
   return q.steps.some((st, i) => [st.ask, ...st.hints].map(noFormulaOne)
-    .some((text) => q.steps.slice(i).some((later) => answerTokens(later).some((t) => containsToken(text, t)))));
+    .some((text) => q.steps.slice(st.showsOwn ? i + 1 : i).some((later) => answerTokens(later).some((t) => containsToken(text, t)))));
 }
 
 /* ---------- hints (moved here from sq1 with round sq2, 22 Dec 2026) ---------- */
@@ -1331,13 +1333,15 @@ export const infCheckPart = (s) => tapPart("Which line shows that the series con
   ]);
 
 /* ---------- a/(1 − r) ---------- */
-export const infPutPart = (s) => {
+/* keep = the value of a stays in when r goes in, so the last hint is the finished line (sq12) */
+export const infPutPart = (s, keep = false) => {
   const { R, neg, put } = infLines(s), A = C(s.a), size = rText({ p: Math.abs(s.r.p), q: s.r.q });
-  return tapPart(`Put a and r into the formula for ${SINF}. Which line is right?`, put,
+  const part = tapPart(`Put a and r into the formula for ${SINF}. Which line is right?`, put,
     [infEq(A, neg ? `1 ${MINUS} ${size}` : `1 + ${R}`), infEq(rText(s.r), `1 ${MINUS} ${A}`), infEq(A, `${rText(s.r)} ${MINUS} 1`)], [
       hintLines("Write down the formula. There is no n in it, because we never stop adding:", INF_FORMULA),
-      hintLines("Put your value in the place of a:", infEq(A, `1 ${MINUS} r`), `In the same way, put your value in the place of r.${neg ? " r is negative, so it goes in a bracket" : ""}:`.replace(".:", ":"), infEq("a", `1 ${MINUS} ${R}`)),
+      hintLines("Put your value in the place of a:", infEq(A, `1 ${MINUS} r`), `In the same way, put your value in the place of r.${neg ? " r is negative, so it goes in a bracket" : ""}:`.replace(".:", ":"), infEq(keep ? A : "a", `1 ${MINUS} ${R}`)),
     ]);
+  return keep ? { ...part, showsOwn: true } : part;
 };
 /* only for r > 0 */
 export const infBottomPart = (s) => {
@@ -1386,18 +1390,17 @@ export const spanX = (lo, hi, mid = "x") => between(rText(lo), mid, rText(hi));
    HELPERS ADDED WITH ROUND sq12 (27 Dec 2026)
    ============================================================ */
 /* "substitute" hints for the two sum formulas: the values go in one letter at a time (Janko, sq9).
-   full = also show the finished line (only when that line is not what the step asks for) */
+   A letter that is filled in STAYS filled in, or it reads like two equations (Janko, 27 Dec) */
 export const placeSumAD = (s, n) => hintLines(`Write down the sum formula, with ${n} in the place of n:`, `${S(n)} = ${n}/2 [2a + (${n} ${MINUS} 1)d]`,
   "Put your value in the place of a:", `${S(n)} = ${n}/2 [2(${C(s.a)}) + (${n} ${MINUS} 1)d]`,
   "In the same way, put your value in the place of d. d goes in a bracket:", `${S(n)} = ${sumRhs(s.a, s.d, n)}`);
-export const placeSumAR = (s, n, full = false) => {
+export const placeSumAR = (s, n) => {
   const { r } = s, A = C(s.a), br = rBase(r) !== rText(r);
   return hintLines("Put your value in the place of a:", `Sₙ = ${geoSumRhs(r, A, "r", "r", "n")}`,
-    `In the same way, put your value in the place of r. r is in two places, so it goes in twice:`, `Sₙ = ${geoSumRhs(r, "a", rBase(r), rText(r), "n")}`,
-    `n is the exponent${br ? ", outside the bracket" : ""}. Put ${n} in the place of n:`, `${S(n)} = ${geoSumRhs(r, "a", "r", "r", n)}`,
-    ...(full ? ["Now all three together:", geoSubLines(s, n).right] : []));
+    `In the same way, put your value in the place of r. r is in two places, so it goes in twice:`, `Sₙ = ${geoSumRhs(r, A, rBase(r), rText(r), "n")}`,
+    `n is the exponent${br ? ", outside the bracket" : ""}. Put ${n} in the place of n:`, geoSubLines(s, n).right);
 };
 /* the long one-answer version out of the step parts, so the two can never disagree: the hints of
    every step, and after each step the line it found (part.found, else its answer) */
 export const flatHints = (parts) => parts.flatMap((p, i) => (i === parts.length - 1 ? p.hints
-  : [...p.hints, hintLines("That gives:", p.found || p.took || p.options.find((o) => o.correct).label)]));
+  : p.showsOwn ? p.hints : [...p.hints, hintLines("That gives:", p.found || p.took || p.options.find((o) => o.correct).label)]));

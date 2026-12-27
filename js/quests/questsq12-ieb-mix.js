@@ -22,7 +22,8 @@
      · the IEB's own numbers.
      · a term in logs that is just log₃x, or a d that is also one of the terms shown.
 
-   The help fades: 1, 3, 5 and 7 have 4 or 5 steps, 2 has three, 4 and 6 have four.
+   Steps: 4, 3, 5, 4, 6, 6, 5 (r, and a with d, got steps of their own after Janko's
+   play-test, 27 Dec).
    English only. Fresh numbers on every call.
    ============================================================ */
 import { randInt, pick } from "../ui.js";
@@ -30,7 +31,7 @@ import { calcQ } from "./_patterns.js";
 import { C } from "../patternlib.js";
 import {
   MINUS, T, S, P, ord, guarded, withHints, hintLines, inSteps, calcPart, tapPart, tailNum, tailVar, lin, pow, over, frac, ratio, ratioPow, rText, rBase,
-  makeAS, makeGS, sumWork, HALF_HINT, adPart, sumARPart, formWhy, geoSn, geoSumFormula, geoSumLines, geoSumSubPart, CHECK_POW, formStep,
+  makeAS, makeGS, sumWork, HALF_HINT, adPart, sumARPart, formWhy, geoSn, geoSumFormula, geoSumLines, geoSumSubPart, formStep,
   sigma, INFTY, sigmaStartAt, sigmaNextTwo, sigmaAIs, sigmaDIs, sigmaDLine, sigmaWhere, COUNT_RULE, sigmaNLine,
   INF_FORMULA, SINF, infTerms, infSeriesText, infTyped, infLines, infPutPart, infEndPart, infSteps, infEq, SUM_FORMULA, BAP_RULE, LOG_RULE,
   placeSumAD, placeSumAR, flatHints,
@@ -80,7 +81,8 @@ const logTermPart = ({ a, d, b, k, c, neg }) => {
   const line = (m) => `${T(k)} = ${lt(m, b)}`, wrongs = [a + k * d, ...(neg ? [(k - 1) * d - a] : []), a + k - 1, (a + d) * (k - 1), a + (k - 2) * d];
   return tapPart(`What is ${T(k)} in terms of ${lx(b)}?`, line(c), wrongs.filter((m) => m !== c && m !== 0).map(line), [
     hintLines("Write down the formula:", "Tₙ = a + (n − 1)d", `We want the ${ord(k)} term. So put ${k} in the place of n:`, `${T(k)} = a + (${k} ${MINUS} 1)d`),
-    hintLines("Put your value in the place of a:", `${T(k)} = ${lt(a, b)} + (${k} ${MINUS} 1)d`, "In the same way, put your value in the place of d. d goes in a bracket:", `${T(k)} = a + (${k} ${MINUS} 1)(${lt(d, b)})`),
+    neg ? hintLines("Put your value in the place of a:", `${T(k)} = ${lt(a, b)} + (${k} ${MINUS} 1)d`, "In the same way, put your value in the place of d. d goes in a bracket:", `${T(k)} = ${lt(a, b)} + (${k} ${MINUS} 1)(${lt(d, b)})`)
+      : hintLines("Substitute a and d. We read a from the given sequence, and we found d in the previous step:", `${T(k)} = ${lt(a, b)} + (${k} ${MINUS} 1)(${lt(d, b)})`),
     hintLines("Multiply d by the number in the first bracket:", `(${k - 1})(${lt(d, b)}) = ${lt((k - 1) * d, b)}`),
     hintLines(`Both pieces now have ${lx(b)}. It is one thing, like a letter. So add only the numbers in front of it:${a === -1 ? ` (${lt(-1, b)} has a ${C(-1)} in front)` : ""}`, `${C(a)} + ${(k - 1) * d}`),
   ]);
@@ -92,7 +94,7 @@ const logValuePart = ({ b, k, c, p, V }) => calcPart(`What is ${lx(b)}?`, lx(b),
 const logXPart = ({ b, p, x }) => calcPart("Now find x. What is x?", "x", x, [
   hintLines("x is stuck inside the log. Think of BAP. B = Base, A = Answer, P = Power:", LOG_RULE),
   hintLines("Look at your log. Which part is which?", `B = ${b}`, "A = x", `P = ${C(p)}`),
-  hintLines("The same three parts without a log:", BAP_RULE, "Put your value in the place of the base:", `${pow(b, "Power")} = Answer`, "In the same way, put your value in the place of the power:", `${pow("Base", C(p))} = Answer`, "The Answer is x."),
+  hintLines("The same three parts without a log:", BAP_RULE, "Put your value in the place of the base:", `${pow(b, "Power")} = Answer`, "In the same way, put your value in the place of the power:", `${pow(b, C(p))} = Answer`, "The Answer is x."),
   ...(p < 0 ? [hintLines("A minus in the exponent means 1 divided by the power. Then type your answer as a decimal:", `${pow(b, C(p))} = ${frac("1", pow(b, -p))}`)] : []),
 ]);
 const logParts = (g) => [...(g.neg ? [] : [logDPart(g)]), logTermPart(g), logValuePart(g), logXPart(g)];
@@ -124,13 +126,14 @@ const inUnit = (part, unit) => ({ ...part, unit });
 const CONVERGES = (s) => hintLines("First check that the series converges. r lies between −1 and 1, so it does:", infLines(s).check);
 
 const lengthParts = ({ R, u }) => {
-  const s = makeGS(2 * R, HALF), dia = seriesOf(2 * R, HALF), rad = seriesOf(R, HALF), put = infPutPart(s);
+  const s = makeGS(2 * R, HALF), dia = seriesOf(2 * R, HALF), rad = seriesOf(R, HALF), put = infPutPart(s, true);
   return [
     { ...tapPart("Walk along the line from A to C. Which sum gives the length of AC?", `(${dia}) ${MINUS} ${R}`, [dia, rad, `(${rad}) ${MINUS} ${R}`], [
       "Walk from A to C along the line. How much of the first circle do you cross? And how much of every other circle?",
       "The line goes through the centre of every circle. So you cross the whole diameter of every circle after the first one. A diameter is 2 times the radius.",
       hintLines("Write down the first three diameters:", `2 · ${R} = ${2 * R}`, `2 · ${R / 2} = ${R}`, `2 · ${R / 4} = ${R / 2}`),
       "If you add all the diameters, then the whole first circle is in your sum. But you start at A, in the middle of it. So your sum is one radius of the first circle too long.",
+      "So add all the diameters. Then subtract one radius of the biggest circle. One radius is half of its diameter.",
     ]), found: `AC = (${dia}) ${MINUS} ${R}` },
     sumARPart(s, null, "Look at the sum in the bracket. "),
     { ...put, hints: [CONVERGES(s), ...put.hints] },
@@ -157,7 +160,7 @@ const dealArea = () => ({ R: 6 * randInt(1, 12), u: pick(UNITS) });       // R²
 const QUARTER = ratio(1, 4);
 const PI = "π";
 const areaParts = ({ R, u }) => {
-  const s = makeGS(R * R, QUARTER), sq = `${PI} ${u}²`, h = R / 2, put = infPutPart(s);
+  const s = makeGS(R * R, QUARTER), sq = `${PI} ${u}²`, h = R / 2, put = infPutPart(s, true);
   return [
     inUnit(calcPart(`a is the area of the largest circle. Type only the number in front of ${PI}. What is a?`, "a", R * R, [
       hintLines("Write down the area of a circle:", `area = ${PI} · ${pow("radius", 2)}`),
@@ -230,28 +233,38 @@ const insideHint = (g) => {
   const w = sumWork({ s: g.A.s, n: g.n });
   return hintLines("Work inside the square bracket first:", ...w.products, w.add, HALF_HINT(g.n));
 };
-/* known = a, d and n were a step of their own */
-const splitArithPart = (g, known) => calcPart(known ? "What is the sum of the arithmetic part?" : "Take only the arithmetic part. What is its sum?", S(g.n), g.VA, known
-  ? [hintLines("This sum is arithmetic, and we know a, d and n. So use:", SUM_FORMULA), placeSumAD(g.A.s, g.n), insideHint(g)]
-  : [
-    hintLines(`Split the Σ into two sums. The piece with ${g.v} in the exponent is geometric. The rest is arithmetic:`, sg(g, g.A.expr)),
-    hintLines(`Start at ${g.v} = ${g.from}, and write out the first two terms:`, worked(g.A, g.from), worked(g.A, g.from + 1), "The first one is a. To find d, subtract the first term from the second term:", `${sigmaDLine(g.A)} = ${C(g.A.m)}`),
-    placeSumAD(g.A.s, g.n), insideHint(g),
-  ]);
+const splitArithPart = (g) => calcPart("What is the sum of the arithmetic part?", S(g.n), g.VA,
+  [hintLines("This sum is arithmetic, and we know a, d and n. So use:", SUM_FORMULA), placeSumAD(g.A.s, g.n), insideHint(g)]);
+/* problem 6: a and d without the split as a step of its own */
+const splitADLess = (g) => ({ ...adPart(g.A.s, null, "Take only the arithmetic part. "), hints: [
+  hintLines(`Split the Σ into two sums. The piece with ${g.v} in the exponent is geometric. The rest is arithmetic:`, sg(g, g.A.expr)),
+  hintLines(`Start at ${g.v} = ${g.from}, and write out the first two terms:`, worked(g.A, g.from), worked(g.A, g.from + 1)),
+  "The first one is a.",
+  hintLines("To find d, subtract the first term from the second term:", sigmaDLine(g.A)),
+] });
 const zeroPower = (g) => (g.from === 0 ? ["A power of 0 always gives 1."] : []);
-const splitGeoPart = (g) => {
+const geoTwoHint = (g) => hintLines("This is the geometric part. Write out its first two terms:", sg(g, g.G.expr), worked(g.G, g.from), worked(g.G, g.from + 1), ...zeroPower(g));
+const geoRHint = (g) => hintLines("To find r, divide the second term by the first term:", sigmaDLine(g.G));
+/* problem 5: r alone. A tap step, because r also stands in the question. Wrong: upside down, T₂, T₂ − T₁, −r */
+const splitRPart = (g) => {
+  const { b } = g.G, [t1, t2] = g.G.s.terms, lab = (r) => `r = ${r}`;
+  return tapPart("Now take only the geometric part. What is r?", lab(b), [`1/${b}`, C(t2), C(t2 - t1), C(-b)].map(lab), [geoTwoHint(g), geoRHint(g)]);
+};
+const splitARPart = (g) => ({ ...sumARPart(g.G.s, null, "Now take only the geometric part. "), hints: [geoTwoHint(g), "The first one is a.", geoRHint(g)] });
+/* aFirst = a was not a step, so the first hint says what it is */
+const splitGeoPart = (g, aFirst) => {
   const { G, n } = g, W = geoSumLines(G.s, n);
-  return calcPart("Now take only the geometric part. What is its sum?", S(n), g.VG, [
-    hintLines(`This is the geometric part. Write out its first two terms:`, sg(g, G.expr), worked(G, g.from), worked(G, g.from + 1), ...zeroPower(g), "The first one is a. To find r, divide the second term by the first term:", `${sigmaDLine(G)} = ${G.b}`),
+  return calcPart("What is the sum of the geometric part?", S(n), g.VG, [
+    ...(aFirst ? [hintLines("We know r. a is the first term that you wrote out:", `a = ${C(G.s.a)}`)] : []),
     hintLines(formWhy(G.s.r), geoSumFormula(G.s.r)),
-    placeSumAR(G.s, n, true),
+    placeSumAR(G.s, n),
     hintLines("Work out the power first, then the bracket at the top, and then the bottom:", W.pw, W.bottom, "Now divide the top by the bottom."),
   ]);
 };
 const totalPart = (x, y, V, say) => calcPart("What is the total?", "total", V, [say, hintLines("Add your two answers:", `${C(x)} + ${P(y)}`)]);
 const splitTotal = (g) => totalPart(g.VG, g.VA, g.V, "We split one Σ into two sums. So now put them together again: the geometric sum plus the arithmetic sum.");
-const splitParts = (g) => [splitPart(g), splitADPart(g), splitArithPart(g, true), splitGeoPart(g), splitTotal(g)];
-const splitLess = (g) => [splitCountPart(g), splitArithPart(g, false), splitGeoPart(g), splitTotal(g)];
+const splitParts = (g) => [splitPart(g), splitADPart(g), splitArithPart(g), splitRPart(g), splitGeoPart(g, true), splitTotal(g)];
+const splitLess = (g) => [splitCountPart(g), splitADLess(g), splitArithPart(g), splitARPart(g), splitGeoPart(g), splitTotal(g)];
 const longSplit = (build) => (g) => {
   const { A, G, n } = g, wa = sumWork({ s: A.s, n }), wg = geoSumLines(G.s, n);
   return longOf(CON_SPLIT, `Work out this sum:<br>${g.text}`, g.V, build(g), { answerLabel: `total = ${C(g.V)}`, solution: [
@@ -318,7 +331,7 @@ const twoFactsPart = (g) => {
 };
 const twoPutPart = (g) => {
   const p = geoSumSubPart(g.s2, g.n, [], ["less", "mixed", "swapped"]);
-  return { ...p, hints: [hintLines(formWhy(g.r), geoSumFormula(g.r)), placeSumAR(g.s2, g.n), CHECK_POW] };
+  return { ...p, showsOwn: true, hints: [hintLines(formWhy(g.r), geoSumFormula(g.r)), "The power n belongs only to r. So do not multiply a and r with each other. The exponent is the number of terms itself, not one less.", placeSumAR(g.s2, g.n)] };
 };
 const twoSumPart = (g) => {
   const W = geoSumLines(g.s2, g.n);

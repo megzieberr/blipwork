@@ -577,7 +577,7 @@ export const CONCEPTS_SEQ12 = {
       <p><b>The steps:</b></p>
       <ol style="margin:0 0 12px 22px">
         <li><b>Find a and d.</b> Both have ${lgx(2)} in them.</li>
-        <li><b>Use Tₙ = a + (n − 1)d</b> for the term that they give you.</li>
+        <li><b>Substitute the info they give you for a specific term</b> into Tₙ = a + (n − 1)d. If they give you T₅, then n = 5.</li>
         <li><b>Set it equal</b> to the value of that term, and divide. Now you know what ${lgx(2)} is.</li>
         <li><b>Use BAP</b> to find x.</li>
       </ol>
@@ -598,7 +598,7 @@ export const CONCEPTS_SEQ12 = {
       <p>The line goes through the centre of every circle, so you cross the whole <b>diameter</b>. But if you start at the <b>centre</b> of the first circle, then you cross only one <b>radius</b> of it. So add all the diameters, and take one radius away.</p>
       <div class="eg">e.g. the largest radius is 100 cm. How far is it from its centre to the end?<br>(200 + 100 + 50 + …) − 100<br>a = 200<br>r = 100/200 = 1/2<br>${SI} = ${wfr("200", "1 − 1/2")}<br>${SI} = 400<br>length = 400 − 100<br>length = 300 cm</div>
       <p><b>An area</b></p>
-      <div class="formula">area = π · ${pw("radius", "2")}</div>
+      <div class="formula"><span class="nowrap">area = π·${pw("radius", "2")}</span></div>
       <p>If the radius halves, then the area becomes a <b>quarter</b>, because the half is squared.</p>
       <div class="eg">e.g. the largest radius is 3 cm. Find the total area.<br>first area = π · ${pw("3", "2")} = 9π<br>second area = π · ${pw("(3/2)", "2")} = 9/4 π<br>The numbers in front of π:<br>a = 9<br>r = 9/4 ÷ 9 = 1/4<br>${SI} = ${wfr("9", "1 − 1/4")}<br>${SI} = 9 × 4/3<br>${SI} = 12<br>total area = 12π cm²</div>
       <p><b>Watch out:</b> for the areas, r is 1/4 and not 1/2.</p>`,
