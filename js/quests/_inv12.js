@@ -1,0 +1,242 @@
+/* ============================================================
+   GRADE 12 · INVERSE FUNCTIONS (chapter inv12): shared helpers
+   ------------------------------------------------------------
+   Written with round inv1 (27 Dec 2026, GR12-SETUP-SPEC.md R11). Rounds inv2 to
+   inv11 import from here. The machinery that is not about inverses (steps,
+   hints, the guard) lives in _seq12.js and is imported from there, never copied.
+
+   Megan's method (her Gr12 booklet p.119 to 121, "funksies & inverses" and
+   "relasies"; her signed 2027 page "Relations"):
+     · Function: for every x-value there is only one y-value.
+     · VERTICAL line test: is the GRAPH a function? Cuts only once.
+     · HORIZONTAL line test: is the INVERSE a function? Cuts only once.
+     · The name: horizontal test (x-word) - to - vertical test (y-word).
+       "...-to-one" = function, "...-to-many" = not a function.
+     · Inverse: swap, (x ; y) becomes (y ; x). Written f⁻¹, never f'.
+   English only: plain strings, no L() twins.
+   ============================================================ */
+import { C } from "../patternlib.js";
+import { randInt, pick, shuffled } from "../ui.js";
+import { mc } from "./_shared.js";
+import { withHints, hintLines, tapPart, flatHints } from "./_seq12.js";
+import { renderRelation, verifyRelation, bestTest } from "../engine/relation-graph.js";
+
+export const INV = "f⁻¹";
+export const bold = (t) => `<b>${t}</b>`;
+const nw = (t) => `<span class="nowrap">${t}</span>`;
+
+/* "x-value", "y-axis" and "one-to-many" never break over two lines at their hyphen */
+const WHOLE = /\b(?:[xy]-(?:values?|word|axis)|(?:one|many)-to-(?:one|many))\b/g;
+export const wholeWords = (t) => (typeof t === "string" ? t.replace(WHOLE, (m) => nw(m)) : t);
+/* the same for every line that a learner reads in a question: the last thing a round does to it */
+export function wholeQuestion(q) {
+  const lab = (o) => ({ ...o, label: wholeWords(o.label) }), all = (h) => h && h.map(wholeWords);
+  const part = (x) => ({ ...x, prompt: wholeWords(x.prompt), hint: wholeWords(x.hint), ...(x.hints ? { hints: all(x.hints) } : {}), ...(x.options ? { options: x.options.map(lab) } : {}) });
+  return { ...part(q), answerLabel: wholeWords(q.answerLabel), solution: q.solution.map((l) => ({ s: wholeWords(l.s), r: wholeWords(l.r) })), ...(q.steps ? { steps: q.steps.map(part) } : {}) };
+}
+
+/* ============================================================
+   SHAPES. v / h = the most times that a vertical / horizontal line can cut the
+   WHOLE graph (not only the part in the frame). verify-inv12.html counts them
+   again from the drawing.
+   make() works from the middle of the frame, in units of 20 px: the frame is 16 wide
+   and 9,5 high. Everything about (p ; q) is moved to the origin in dealShape().
+   ============================================================ */
+const INF = Infinity;
+const ru = (lo, hi) => randInt(Math.round(lo * 100), Math.round(hi * 100)) / 100;
+const sign = () => pick([-1, 1]);
+const r3 = (v) => Math.round(v * 1000) / 1000;
+
+export const SHAPES = {
+  /* one-to-one */
+  line: { v: 1, h: 1, make: () => ({ kind: "line", m: sign() * ru(0.5, 1.6), p: ru(-2, 2), q: ru(-1, 1) }) },
+  exponential: { v: 1, h: 1, make: () => {
+    // 0,42 of a unit from its asymptote at the flat end, so it never seems to touch it
+    const s = sign(), d = sign(), q = -s * ru(2.2, 3.6), k = Math.log((4.4 + Math.abs(q)) / 0.42) / (8 + ru(4.5, 7.5));
+    return { kind: "exponential", a: s * r3(0.42 * Math.exp(8 * k)), b: r3(Math.exp(d * k)), p: 0, q, oy: pick([q, q + s * ru(1.2, 2)]) };
+  } },
+  hyperbola: { v: 1, h: 1, make: () => {
+    const p = ru(-1.2, 1.2), q = ru(-0.6, 0.6), away = randInt(1, 5) > 2;
+    return { kind: "hyperbola", a: sign() * ru(5, 6.5), p, q, ox: away ? p + sign() * ru(1.2, 2.5) : p, oy: away ? q + sign() * ru(1, 1.6) : q };
+  } },
+  cubicUp: { v: 1, h: 1, make: () => ({ kind: "cubic", a: sign() * ru(0.4, 0.5), c: 3, s: 2.5, p: ru(-2.5, 2.5), q: ru(-0.6, 0.6) }) },
+  root: { v: 1, h: 1, make: () => { const dir = sign(), s = sign(); return { kind: "root", dir, a: s * ru(1.2, 1.6), p: -dir * ru(4, 6.5), q: -s * ru(1.2, 2.6) }; } },
+  /* many-to-one */
+  hline: { v: 1, h: INF, make: () => ({ kind: "hline", p: 0, q: ru(-3.4, 3.4) }) },
+  parabola: { v: 1, h: 2, make: () => { const s = sign(), q = -s * ru(2, 3.4); return { kind: "parabola", a: s * r3((4.4 + Math.abs(q)) / ru(4.6, 6) ** 2), p: ru(-2, 2), q }; } },
+  halfUpDown: { v: 1, h: 2, make: () => { const side = pick(["up", "down"]), r = ru(2.6, 3.7); return { kind: "half", side, r, p: ru(-4, 4), q: (side === "up" ? -1 : 1) * (r / 2) + ru(-0.8, 0.8) }; } },
+  cubic: { v: 1, h: 3, make: () => ({ kind: "cubic", a: sign() * ru(0.7, 1), c: -3, s: ru(2.5, 3), p: ru(-1.6, 1.6), q: ru(-0.6, 0.6) }) },
+  wave: { v: 1, h: INF, make: () => ({ kind: "wave", a: ru(1.4, 2.1), T: ru(3.8, 4.8), p: ru(-2, 2), q: ru(-0.8, 0.8) }) },
+  /* one-to-many */
+  vline: { v: INF, h: 1, make: () => ({ kind: "vline", p: ru(-5, 5), q: 0 }) },
+  sideparabola: { v: 2, h: 1, make: () => { const s = sign(); return { kind: "sideparabola", a: s * r3(ru(6, 8) / 19.4), p: -s * ru(3, 5.5), q: ru(-0.8, 0.8) }; } },
+  halfLeftRight: { v: 2, h: 1, make: () => ({ kind: "half", side: pick(["left", "right"]), r: ru(2.4, 3.5), p: ru(-4, 4), q: ru(-0.6, 0.6) }) },
+  sidecubic: { v: 3, h: 1, make: () => ({ kind: "sidecubic", a: sign() * ru(0.55, 0.65), c: -3, s: ru(1.8, 2), p: ru(-2.5, 2.5), q: ru(-0.3, 0.3) }) },
+  /* many-to-many */
+  circle: { v: 2, h: 2, make: () => ({ kind: "circle", r: ru(2.2, 3.5), p: ru(-4, 4), q: ru(-0.7, 0.7) }) },
+  ellipse: { v: 2, h: 2, make: () => ({ kind: "ellipse", ...pick([{ rx: ru(4, 5.5), ry: ru(2, 2.8) }, { rx: ru(1.8, 2.3), ry: ru(3.3, 3.8) }]), p: ru(-2.5, 2.5), q: ru(-0.5, 0.5) }) },
+  // no side of a square or a triangle may be vertical or horizontal: then a line could lie on top of it
+  square: { v: 2, h: 2, make: () => polygon([0, 90, 180, 270], ru(3, 4), 20) },
+  triangle: { v: 2, h: 2, make: () => polygon([0, 120 + randInt(-18, 18), 240 + randInt(-18, 18)], ru(3.4, 4.2), 13) },
+};
+function polygon(turns, r, clear) {
+  for (;;) {
+    const from = randInt(0, 359), at = (d) => ((d + from) * Math.PI) / 180;
+    const pts = turns.map((d) => [r3(r * Math.cos(at(d))), r3(r * Math.sin(at(d)))]);
+    const off = pts.map((a, i) => { const b = pts[(i + 1) % pts.length], t = Math.abs((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI) % 90; return Math.min(t, 90 - t); });
+    if (Math.min(...off) >= clear) return { kind: "polygon", pts, p: ru(-3.5, 3.5), q: ru(-0.5, 0.5) };
+  }
+}
+export const shapesWhere = (test) => Object.keys(SHAPES).filter((id) => test(SHAPES[id]));
+export const isFn = (s) => s.v === 1;
+export const relName = (s) => `${s.h === 1 ? "one" : "many"}-to-${s.v === 1 ? "one" : "many"}`;
+export const REL_NAMES = ["one-to-one", "many-to-one", "one-to-many", "many-to-many"];
+
+/* one shape from a list of ids, with a random size, place and direction, that nobody can misread.
+   → { id, v, h, spec } */
+export function dealShape(ids) {
+  const id = pick(ids);
+  for (;;) {
+    const m = SHAPES[id].make(), ox = m.ox ?? ru(-3, 3), oy = m.oy ?? ru(-1.4, 1.4);
+    const spec = { type: "relation", ...m, ox: r3(ox), oy: r3(oy), p: r3(m.p - ox), q: r3(m.q - oy) };
+    if (verifyRelation(spec).ok) return { id, v: SHAPES[id].v, h: SHAPES[id].h, spec };
+  }
+}
+/* the kind of relation first, then the shape: so every kind comes up equally often */
+export const dealNamed = (names) => { const n = pick(names); return dealShape(shapesWhere((s) => relName(s) === n)); };
+
+/* ============================================================
+   THE STEPS FOR A GRAPH. s = dealShape(…): it has v and h
+   ============================================================ */
+const COUNTS = [[1, "1 time"], [2, "2 times"], [3, "3 times"], [INF, "infinitely many times"]];
+export const timesText = (n) => COUNTS.find(([k]) => k === n)[1];
+const WAY = { v: { word: "vertical", hold: "Hold your pen straight up and down on the screen. Move it slowly from left to right, over the whole graph." },
+  h: { word: "horizontal", hold: "Hold your pen flat on the screen, from left to right. Move it slowly from the bottom to the top, over the whole graph." } };
+const ENDS = {
+  arrow: "Look at the ends of the graph. An arrow shows that the graph goes on and on, also past the picture.",
+  dot: "Look at the ends of the graph. A dot shows that the graph stops there.",
+  both: "Look at the ends of the graph. A dot shows that the graph stops there. An arrow shows that it goes on and on, also past the picture.",
+};
+const endsOf = (spec) => (["circle", "ellipse", "polygon"].includes(spec.kind) ? null : spec.kind === "half" ? "dot" : spec.kind === "root" ? "both" : "arrow");
+/* the question with its picture. The picture is part of the prompt and not q.graph, because the prompt
+   is the part that stays at the top of the screen (css .q-stay): so the learner still sees the graph
+   while they work on the last step. */
+export const askWithPicture = (text, s) => `${text}<br>${renderRelation(s.spec)}`;
+/* the same graph with one dashed test line, at a place where it cuts the most times */
+export const testPicture = (s, dir) => renderRelation({ ...s.spec, test: { [dir]: bestTest(s.spec, dir).at } });
+
+/* "What is the most times …": always the same four options, in the same order.
+   again = the second count step of one problem: it does not repeat the hint about the ends */
+export function countPart(s, dir, again = false) {
+  const { word, hold } = WAY[dir], right = s[dir], ends = again ? null : endsOf(s.spec), pic = testPicture(s, dir), onTop = s.spec.kind === `${dir}line`;
+  return { kind: "mc", layout: "grid2", ask: `What is the most times that one ${word} line can cut this graph?`,
+    options: COUNTS.map(([n, label]) => ({ label, correct: n === right })),
+    found: `${word} line: ${timesText(right)}`,
+    hints: [hold,
+      "A line can cut a graph more times in one place than in another place. We want the place where it cuts the graph the most times.",
+      ...(ends ? [ENDS[ends]] : []),
+      onTop ? hintLines(`The dashed ${word} line lies right on top of the graph. So they meet at every point of the graph. How many points does the whole graph have?`, pic)
+        : hintLines(`Here is a dashed ${word} line at a place where it cuts the graph the most times. Count how many times the dashed line cuts the graph${s.id === "wave" ? ". Remember that the wave goes on past the picture" : ""}:`, pic)] };
+}
+
+const NAME_ORDER = hintLines("The name has two words, with -to- between them. The x-word comes first, and then the y-word:", "x-word -to- y-word");
+const nameOptions = (s) => [relName(s), REL_NAMES.filter((n) => n !== relName(s))];
+export const namePart = (s) => tapPart("What is the name of this relation?", ...nameOptions(s), [
+  NAME_ORDER,
+  "The horizontal line gives the first word, for the x-values. If it can cut the graph only once, then the first word is <b>one</b>. If it can cut the graph more than once, then the first word is <b>many</b>.",
+  "The vertical line gives the second word, for the y-values. If it can cut the graph only once, then the second word is <b>one</b>. If it can cut the graph more than once, then the second word is <b>many</b>.",
+  "Look at your two answers above. Write down the word for the horizontal line, then -to-, and then the word for the vertical line.",
+]);
+
+/* ---------- function or not, always with the reason ----------
+   Exactly one option can be defended. A true sentence that belongs to the other test
+   only ever stands behind the WRONG yes or no. */
+const X_ONE = "every x-value has only one y-value", X_MORE = "there is an x-value with more than one y-value";
+const Y_ONE = "every y-value has only one x-value", Y_MORE = "there is a y-value with more than one x-value";
+export const FN_RULE = "Function: for every x-value there is only one y-value.";
+export const fnRight = (s) => (isFn(s) ? `Yes, ${X_ONE}` : `No, ${X_MORE}`);
+export function functionPart(s, ask, hints) {
+  const yes = isFn(s), other = s.h === 1 ? Y_ONE : Y_MORE;      // true, but it is about the inverse
+  return tapPart(ask, fnRight(s), yes ? [`No, ${X_MORE}`, `No, ${other}`, `Yes, ${X_MORE}`] : [`Yes, ${X_ONE}`, `Yes, ${other}`, `No, ${X_ONE}`], hints);
+}
+export const graphFunctionPart = (s, named = false) => functionPart(s, "Is this graph a function?", [
+  FN_RULE,
+  "All the points on one vertical line have the same x-value. So the vertical line test shows how many y-values one x-value can have.",
+  named ? "Look at the second word of your name. If the name ends in <b>-to-one</b>, then it is a function. If the name ends in <b>-to-many</b>, then it is not a function."
+    : "Look at your answer in Step 1. If a vertical line can cut the graph only once, then it is a function. If it can cut the graph more than once, then it is not a function.",
+]);
+
+/* ---------- the inverse, from the graph of a function ---------- */
+export const whichTestPart = () => tapPart("Which test on this graph tells us if the inverse is a function?", "the horizontal line test",
+  ["the vertical line test", "see if the graph cuts the x-axis", "see if the graph cuts the line y = x"], [
+    hintLines("To get the inverse, we swap x and y. Every point changes like this:", nw("(x ; y) becomes (y ; x)")),
+    "When x and y swap, up-and-down and left-to-right swap too.",
+    "For the graph itself we use a line that goes straight up and down. So for the inverse we use the line that goes the other way. What is that line called?",
+  ]);
+export const inverseRight = (s) => (s.h === 1 ? `Yes, ${Y_ONE}` : `No, ${Y_MORE}`);
+const ALWAYS = "Yes, the inverse of a function is always a function";
+export const inverseFunctionPart = (s) => tapPart("Look at the x-values and the y-values of this graph. Is the inverse a function?", inverseRight(s),
+  s.h === 1 ? [`No, ${Y_MORE}`, `No, ${X_ONE}`, ALWAYS] : [ALWAYS, `Yes, ${Y_ONE}`, "No, this graph is not a function"], [
+    "For the inverse we swap x and y. So the y-values of this graph become the x-values of the inverse.",
+    "In a function, every x-value has only one y-value. So for the inverse to be a function, every y-value of <b>this</b> graph must have only one x-value.",
+    "Look at your answer in the previous step. If a horizontal line can cut the graph only once, then the inverse is a function. If it can cut the graph more than once, then the inverse is not a function.",
+  ]);
+
+/* ============================================================
+   ORDERED PAIRS. A set: { pairs: [[x, y], …], v, h, xRep, yRep }
+   v = 1: no x-value repeats, h = 1: no y-value repeats (the same v and h as a shape,
+   so relName, isFn and functionPart work on both). xRep / yRep = the value that repeats, or null
+   ============================================================ */
+export const pairT = ([x, y]) => nw(`(${C(x)} ; ${C(y)})`);
+/* a pair, its comma and the bracket next to it stay together, so a pair never breaks over two lines */
+export const setT = (pairs) => pairs.map(([x, y], i) => nw(`${i ? "" : "{"}(${C(x)} ; ${C(y)})${i === pairs.length - 1 ? "}" : ","}`)).join(" ");
+export const listT = (vals) => vals.map(C).join(" ; ");
+export const valuesT = (vals) => nw(`{${listT(vals)}}`);
+/* the numbers of Nov 2025 Paper 1 Q10: never two of these pairs in one set */
+const IEB = ["-1,2", "2,-1", "4,7", "-3,1", "5,6"];
+const values = (n) => shuffled(Array.from({ length: 16 }, (_, i) => i - 6)).slice(0, n);
+export function dealPairs({ x = false, y = false, n = 5 }) {
+  for (;;) {
+    const xs = values(n), ys = values(n), [i, j] = [0, 1], [k, l] = x ? pick([[2, 3], [0, 2]]) : [0, 1];
+    if (x) xs[j] = xs[i];
+    if (y) ys[l] = ys[k];
+    const pairs = shuffled(xs.map((v, a) => [v, ys[a]])), key = pairs.map(String);
+    if (pairs.some(([a, b]) => a === b || key.includes(`${b},${a}`)) || key.filter((s) => IEB.includes(s)).length > 1) continue;
+    const xRep = x ? xs[i] : null, yRep = y ? ys[k] : null;
+    if (x && y && xRep === yRep) continue;
+    return { pairs, xRep, yRep, v: x ? 2 : 1, h: y ? 2 : 1 };
+  }
+}
+export const swapped = (pairs) => pairs.map(([x, y]) => [y, x]);
+export const sorted = (vals) => [...new Set(vals)].sort((a, b) => a - b);
+
+const PAIR_ORDER = hintLines("In an ordered pair, the x-value comes first and the y-value comes second:", nw("(x ; y)"));
+/* does an x-value (k = 0) or a y-value (k = 1) repeat, and which one?
+   The best wrong option is the value that repeats on the OTHER side. */
+export function repeatPart(s, k) {
+  const L = "xy"[k], rep = k ? s.yRep : s.xRep, other = k ? s.xRep : s.yRep, mine = s.pairs.map((p) => p[k]);
+  const none = `No ${L}-value repeats`, lab = (v) => nw(`${L} = ${C(v)}`) + " repeats";
+  const wrong = [...(rep == null ? [] : [none]), ...(other == null ? [] : [lab(other)]), ...shuffled(sorted(mine).filter((v) => v !== rep && v !== other)).map(lab)];
+  return tapPart(`Does ${k ? "a y-value" : "an x-value"} repeat?`, rep == null ? none : lab(rep), wrong, [
+    PAIR_ORDER,
+    `Look only at the ${k ? "second" : "first"} number in every pair. A value repeats if you see it in more than one pair.`,
+    hintLines(`Here are only the ${L}-values:`, listT(mine), "Do you see the same number twice?"),
+  ]);
+}
+export const pairsNamePart = (s) => tapPart("What is the name of this relation?", ...nameOptions(s), [
+  NAME_ORDER,
+  "First word: how many x-values can one y-value have? If a y-value repeats, then it has more than one x-value, and the first word is <b>many</b>. If no y-value repeats, then the first word is <b>one</b>.",
+  "Second word: how many y-values can one x-value have? If an x-value repeats, then it has more than one y-value, and the second word is <b>many</b>. If no x-value repeats, then the second word is <b>one</b>.",
+  "Look at your two answers above. Write down the word that you get from the y-values, then -to-, and then the word that you get from the x-values.",
+]);
+export const pairsFunctionPart = (s) => functionPart(s, "Is this relation a function?", [
+  FN_RULE,
+  "It does not matter if a y-value repeats. Only the x-values count here.",
+  "Look at your answer in Step 1. If no x-value repeats, then it is a function. If an x-value repeats with different y-values, then it is not a function.",
+]);
+
+/* ---------- the one-answer version (longSkills), out of the parts of the last step ---------- */
+export function longTap(concept, prompt, parts, { options, ...o }) {
+  const opts = options || parts[parts.length - 1].options, right = opts.find((x) => x.correct).label;
+  return withHints(mc(concept, prompt, right, opts.filter((x) => !x.correct).map((x) => x.label), { answerLabel: right, ...o }), flatHints(parts));
+}

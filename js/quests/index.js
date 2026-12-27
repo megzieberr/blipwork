@@ -81,6 +81,7 @@ import { questSq9 } from "./questsq9-sigma-write.js";
 import { questSq10 } from "./questsq10-sigma-how-many.js";
 import { questSq11 } from "./questsq11-sum-to-infinity.js";
 import { questSq12 } from "./questsq12-ieb-mix.js";
+import { questInv1 } from "./questinv1-function-or-not.js";
 import { questEs1 } from "./queses1-laws.js";
 import { questEs2 } from "./queses2-traps.js";
 import { questEs3 } from "./queses3-method.js";
@@ -152,5 +153,6 @@ export const QUEST_DEFS = {
   sq10: questSq10,
   sq11: questSq11,
   sq12: questSq12,
+  inv1: questInv1,
 };
 export function questDef(id) { return QUEST_DEFS[id] || null; }

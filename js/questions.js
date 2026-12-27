@@ -131,6 +131,7 @@ import { renderAnalytic, computeAnalytic } from "./engine/analytical-graph.js";
 import { renderPattern, computePattern } from "./engine/pattern-graph.js";
 import { renderQuadTri, computeQuadTri } from "./engine/quadrant-triangle.js";
 import { renderCircles } from "./engine/circle-chain.js";
+import { renderRelation } from "./engine/relation-graph.js";
 import { mountKeypad } from "./keypad.js";
 import { mountTapcross, mountDoubleTick } from "./tapcross.js";
 import { mountTokenpad, SLOT } from "./tokenpad.js";
@@ -158,6 +159,7 @@ function renderSpec(spec) {
          spec.type === "pattern"  ? renderPattern(spec) :
          spec.type === "quadtri"  ? renderQuadTri(spec) :
          spec.type === "circles"  ? renderCircles(spec) :
+         spec.type === "relation" ? renderRelation(spec) :
          renderGraph(spec);
 }
 

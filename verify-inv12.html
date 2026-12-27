@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 12 Inverse Functions · verification</title>
+<link rel="stylesheet" href="./css/styles.css">
+<style>
+  body{font-family:"JetBrains Mono",monospace;padding:24px;max-width:1100px;margin:0 auto}
+  #banner{font-weight:700;font-size:18px;padding:14px 18px;border-radius:14px;margin:14px 0 22px;border:1px solid var(--brd)}
+  #banner.pass{background:var(--good-bg);color:var(--good)} #banner.fail{background:var(--bad-bg);color:var(--bad)}
+  pre{white-space:pre-wrap;font-size:12px;color:var(--muted);background:rgba(255,255,255,.03);padding:12px;border-radius:10px;border:1px solid var(--brd)}
+  h2{font-size:15px;margin:22px 0 10px}
+  #stage{position:absolute;left:-9999px;top:0;width:360px}
+</style>
+</head>
+<body>
+<h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
+<p id="partial" hidden style="font-weight:700"></p>
+<div id="banner">running…</div>
+<p class="muted small">One section per round. inv1 is the first (27 Dec 2026); rounds inv2 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
+
+<h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
+<pre id="wiring">…</pre>
+<h2>Rounds</h2>
+<pre id="rounds">…</pre>
+<div id="stage"></div>
+
+<script type="module">
+/* ============================================================
+   HOW THIS PAGE CHECKS (built with round inv1, modelled on verify-seq12.html)
+   ------------------------------------------------------------
+   Every skill is dealt many times under fixed seeds. The answer to every step is
+   worked out again HERE, from what a learner can see: a graph question from the
+   DRAWN svg (its path is read back and swept with vertical and horizontal lines), a
+   question about ordered pairs from the words of the prompt. Never from the quest's
+   own numbers. Then the house rules, and every problem is played in the real
+   component, once clean and once with a miss.
+
+   A NEW ROUND: add an entry to ROUNDS: { chapter, skillCount, steps: { skillId(q, issue)
+   → one truth per step: a number for a keypad step, (label) => true/false for a tap step },
+   more(def): its own extra checks }.
+   ============================================================ */
+import { chapterById } from "./js/config.js";
+import { questDef } from "./js/quests/index.js";
+import { QUEST_MODULES, loadQuest } from "./js/quests/load.js";
+import { getConcept } from "./js/concepts.js";
+import { withSeed } from "./js/dice.js";
+import { answerCorrect } from "./js/check.js";
+import { mountQuestion } from "./js/questions.js";
+import { renderRelation } from "./js/engine/relation-graph.js";
+import { SHAPES, dealShape } from "./js/quests/_inv12.js";
+
+let total = 0, passed = 0; const fails = [];
+const tick = (cond, label) => { total++; if (cond) passed++; else if (fails.length < 300) fails.push(label); return !!cond; };
+
+/* ---------- independent helpers (no app code) ---------- */
+/* an exponent reads "^(5)" and a log base "_(2)" (sq3), so 2 with the exponent 5 is
+   never "25"; the B, A, P letters above a line are dropped */
+const strip = (h) => String(h == null ? "" : h).replace(/<i class="bl">.*?<\/i>/g, "")
+  .replace(/<sup[^>]*>/g, "^(").replace(/<sub[^>]*>/g, "_(").replace(/<\/su[bp]>/g, ")").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
+const num = (s) => Number(String(s).trim().replace(/−/g, "-").replace(",", "."));
+const near = (x, y) => Math.abs(x - y) < 1e-6;
+/* how a number must look on screen: decimal comma, real minus, no float dust */
+const show = (x) => String(Math.round(x * 1e6) / 1e6).replace(".", ",").replace("-", "−");
+const SUB = { "₀": 0, "₁": 1, "₂": 2, "₃": 3, "₄": 4, "₅": 5, "₆": 6, "₇": 7, "₈": 8, "₉": 9 };
+const unsub = (s) => Number([...s].map((c) => SUB[c]).join(""));
+/* a whole-token search: "21" is not inside "121", "2,1" or "−21" */
+function hasToken(text, token) {
+  const s = strip(text), t = String(token);
+  for (let i = s.indexOf(t); i >= 0; i = s.indexOf(t, i + 1)) {
+    const b = s[i - 1], a = s[i + t.length];
+    const dig = (c) => c != null && /[0-9]/.test(c);
+    if (dig(b) || b === "−" || (b === "," && dig(s[i - 2]))) continue;
+    if (dig(a) || (a === "," && dig(s[i + t.length + 1]))) continue;
+    return true;
+  }
+  return false;
+}
+/* the names one-to-one and so on are written with hyphens; anywhere else a hyphen is a wrong minus */
+const words = (t) => String(t).replace(/(x-word|y-word|x-value|y-value|x-axis|y-axis|one|many|…)?\s?-to-\s?(one|many|y-word)?/g, " ").replace(/\b([xy])-(word|value|axis)/g, "$1 $2").replace(/up-and-down|left-to-right/g, " ");
+
+/* ============================================================
+   THE STEP PROBLEMS (the rules of GR12-STEPS-SPEC.md, the same as in verify-seq12.html)
+   ============================================================ */
+const stepAsk = (st) => String(st.prompt).replace(/<span class="muted small">.*?<\/span>/, "");
+/* the 1 of "(n − 1)" is part of the formula, not a number that is asked for */
+const noOne = (h) => strip(h).replace(/(^|[^\d,])n − 1(?![\d,])/g, "$1n − ◦");
+const rightLabel = (st) => (st.options.find((o) => o.correct) || {}).label;
+function stepRules(q, truths, issue, max = 6) {
+  const n = q.steps.length;
+  if (q.type !== "steps" || q.collapseSteps !== true) issue("not a folding step problem");
+  if (n < 2 || n > max) issue(`${n} steps (want 2 to ${max})`);
+  if (truths.length !== n) issue(`${truths.length} answers worked out for ${n} steps`);
+  if (!q.prompt || q.answerLabel == null || !(q.solution || []).length) issue("prompt, answer line or worked solution missing");
+  if (q.hints) issue("a step problem has question-level hints");
+  // what gives an answer away: the number, the right line, and the right side of a Tₙ or Sₙ rule
+  const gives = q.steps.map((st) => {
+    if (st.kind === "calc") return [show(st.expected)];
+    const lab = strip(rightLabel(st)), m = lab.match(/^[TS]ₙ = (.* [+−] .*)$/);
+    return m ? [lab, m[1]] : [lab];
+  });
+  q.steps.forEach((st, i) => {
+    const at = `step ${i + 1}: `, hs = st.hints || [], ask = stepAsk(st);
+    if (strip(st.prompt).indexOf(`Step ${i + 1} of ${n} `) !== 0) issue(at + `no "Step ${i + 1} of ${n}" in front: "${strip(st.prompt)}"`);
+    if (!/\?$/.test(strip(ask).trim())) issue(at + "does not end in a question");
+    if (hs.length < 1 || hs.length > 4) issue(at + `${hs.length} hints (want 1 to 4)`);
+    for (const t of [st.prompt, st.took, ...hs, ...(st.options || []).map((o) => o.label)].filter((x) => x != null)) {
+      const p = strip(t);
+      if (/NaN|undefined|null|\[object|Infinity/.test(p)) issue(at + `bad text: "${p}"`);
+      if (/\d\.\d|-/.test(words(p))) issue(at + `decimal point or ASCII hyphen: "${p}"`);
+    }
+    hs.forEach((h) => String(h).split(/<br\s*\/?>/i).forEach((ln) => { if (/\d,\d/.test(ln) && /[.!?](\s|$)/.test(strip(ln))) issue(at + `decimal inside a sentence: "${strip(ln)}"`); }));
+    const eqs = hs.flatMap((h) => String(h).split(/<br\s*\/?>/i).slice(1).map(strip)).filter((l) => /=/.test(l));
+    if (new Set(eqs).size !== eqs.length) issue(at + "the same line twice in the hints");
+    // no question and no hint shows this step's answer, or a later one
+    [ask, ...hs].forEach((t, k) => gives.slice(i).forEach((g, j) => g.forEach((tok) => {
+      if (st.showsOwn && j === 0 && k === hs.length) return;
+      if (hasToken(noOne(t), tok)) issue(at + `${k ? `hint ${k}` : "the question"} shows the answer of step ${i + j + 1} (${tok})`);
+    })));
+    const truth = truths[i];
+    if (st.kind === "calc") {
+      if (typeof truth !== "number" || !near(st.expected, truth)) issue(at + `expected ${st.expected}, recomputed ${truth}`);
+      const txt = show(st.expected);
+      // decimals: as many as the step itself allows, and never more than 3 (sq3: 0,125)
+      if (txt.replace(/[−,]/g, "").length > 6 || (txt.split(",")[1] || "").length > Math.min(st.dp, 3)) issue(at + `${txt} cannot be typed`);
+      if (st.expected < 0 && !st.allowNeg) issue(at + "negative answer but no ± key");
+      if (!answerCorrect(num(txt), st.expected, { dp: st.dp, tol: st.tol })) issue(at + "the right answer fails its own check");
+      if (answerCorrect(st.expected + 0.4, st.expected, { dp: st.dp, tol: st.tol })) issue(at + "a near miss (0,4 too much) is marked right");
+      if (st.took != null && !String(st.took).endsWith(`= ${txt}`)) issue(at + `the folded line reads "${st.took}"`);
+    } else if (st.kind === "mc") {
+      if (typeof truth !== "function") { issue(at + "no test for the options"); return; }
+      if (st.options.filter((o) => o.correct).length !== 1) issue(at + "not exactly one right option");
+      if (st.options.length < 3 || new Set(st.options.map((o) => strip(o.label))).size !== st.options.length) issue(at + "fewer than 3 options, or two that look the same");
+      st.options.forEach((o) => { if (!!truth(strip(o.label)) !== !!o.correct) issue(at + `option marked ${!!o.correct}: ${strip(o.label)}`); });
+    } else issue(at + `kind ${st.kind}`);
+  });
+}
+/* play a problem in the real component. missAt = the step that gets wrong
+   answers first (−1: none). Hints are opened by hand, which is never a miss. */
+function walkSteps(q, missAt, issue) {
+  stage.innerHTML = "";
+  let result = null;
+  mountQuestion(stage, q, { onResult: (ok) => { result = ok; }, onContinue() {}, onSibling() {}, onLost() {} });
+  const n = q.steps.length, tag = missAt < 0 ? "clean walk" : "walk with a miss";
+  const hintBtn = [...stage.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+  const answer = (w, st, right, k = 0) => {
+    if (st.kind === "calc") return typeOnKeypad(w, right ? st.expected : st.expected + 1 + k);
+    const idx = right ? st.options.findIndex((o) => o.correct) : st.options.map((o, j) => (o.correct ? -1 : j)).filter((j) => j >= 0)[k];
+    const b = w.querySelectorAll(".q-options .opt")[idx]; if (!b) return false; b.click(); return true;
+  };
+  q.steps.forEach((st, i) => {
+    const at = `DOM ${tag}, step ${i + 1}: `, steps = stage.querySelectorAll(".q-step"), w = steps[steps.length - 1], total = st.hints.length;
+    if (steps.length !== i + 1) { issue(at + `${steps.length} steps on screen`); return; }
+    if (stage.querySelectorAll(".q-step.collapsed").length !== i) issue(at + "the steps before it are not folded");
+    if (!stage.querySelector(".q-prompt")) issue(at + "the full question is gone");
+    const box = w.querySelector(".step-hint"), lis = () => box.querySelectorAll(".hint-steps li").length;
+    if (!box.hidden || lis() !== 0 || hintBtn.textContent !== "💡 Hint" || hintBtn.disabled) issue(at + "hints do not start over");
+    if (i === missAt) {
+      hintBtn.click();                                       // one by hand, then the misses
+      const wrongs = st.kind === "calc" ? total + 1 : st.options.length - 1;
+      for (let k = 0; k < wrongs; k++) {
+        if (!answer(w, st, false, k)) issue(at + "could not give a wrong answer");
+        if (lis() !== Math.min(total, k + 2)) issue(at + `${lis()} hints open after ${k + 1} misses (${total} in all)`);
+        if (!/^Not yet/.test((box.querySelector(".step-miss") || {}).textContent || "")) issue(at + "a miss says nothing");
+        if (k + 2 > total && !/All the hints are open/.test(box.textContent)) issue(at + "no word when the hints are finished");
+      }
+      if (w.dataset.state !== "retry" || result !== null) issue(at + "a miss does not let the learner retry");
+    } else {
+      for (let k = 0; k < total; k++) {
+        hintBtn.click();
+        if (lis() !== k + 1 || box.querySelector(".tag").textContent !== `HINT ${k + 1} of ${total}`) issue(at + `hint ${k + 1} of ${total} does not open`);
+      }
+      if (stage.querySelector(".q").dataset.clean !== (missAt >= 0 && i > missAt ? "0" : "1")) issue(at + "opening a hint counted as a miss");
+      if (!hintBtn.disabled) issue(at + "the hint button is still live after the last hint");
+    }
+    if ([...stage.querySelectorAll(".hint-box")].filter((b) => !b.hidden && !b.closest(".collapsed")).length !== 1) issue(at + "want one hint box on screen");
+    if (!answer(w, st, true)) issue(at + "could not give the right answer");
+  });
+  if (stage.querySelectorAll(".q-step.collapsed").length !== n) issue(`DOM ${tag}: not every step folded`);
+  if (result !== (missAt < 0)) issue(`DOM ${tag}: marked ${result}`);
+  const fb = stage.querySelector(".feedback");
+  if (fb.hidden || !fb.classList.contains(missAt < 0 ? "good" : "soft")) issue(`DOM ${tag}: verdict class ${fb.className}`);
+  if (missAt >= 0 && fb.querySelectorAll(".sol-step").length < 3) issue(`DOM ${tag}: fewer than 3 worked lines`);
+  if (/NaN|undefined|\[object/.test(stage.textContent)) issue(`DOM ${tag}: NaN/undefined on screen`);
+}
+
+
+/* ============================================================
+   READING A DRAWING BACK, from the svg only
+   ============================================================ */
+const parse = (html) => { const b = document.createElement("div"); b.innerHTML = html; return b.querySelector("svg"); };
+const curvesOf = (svg) => [...svg.querySelectorAll(".fg-curve")].map((e) => {
+  const d = e.getAttribute("d"), n = d.match(/-?\d+(\.\d+)?/g).map(Number), pts = [];
+  for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+  if (/Z\s*$/.test(d)) pts.push(pts[0]);
+  return pts;
+});
+/* where a line at px cuts the curves (k = 0 vertical, k = 1 horizontal) */
+const cutsAt = (cs, k, px) => { const out = []; for (const c of cs) for (let i = 1; i < c.length; i++) { const a = c[i - 1][k], b = c[i][k]; if ((a < px) !== (b < px)) out.push(c[i - 1][1 - k] + (c[i][1 - k] - c[i - 1][1 - k]) * (px - a) / (b - a)); } return out; };
+/* the most cuts of any line in one direction. A curve that lies along such a line, or 4 cuts and more
+   (a wave that runs on past the frame), is the "infinitely many" case */
+function mostCuts(cs, k, size) {
+  if (cs.some((c) => Math.max(...c.map((p) => p[k])) - Math.min(...c.map((p) => p[k])) < .05)) return Infinity;
+  let most = 0; for (let px = 5.013; px < size - 5; px += .73) most = Math.max(most, cutsAt(cs, k, px).length);
+  return most >= 4 ? Infinity : most;
+}
+/* the graph of a question stands in its prompt; seenIn also takes a bare svg */
+const seenIn = (html) => { const svg = parse(html), [, , W, H] = svg.getAttribute("viewBox").split(" ").map(Number), cs = curvesOf(svg); return { svg, W, H, cs, v: mostCuts(cs, 0, W), h: mostCuts(cs, 1, H) }; };
+const TIMES = { "1 time": 1, "2 times": 2, "3 times": 3, "infinitely many times": Infinity };
+const timesTruth = (n, issue) => (l) => { if (!(l in TIMES)) issue(`option not readable: ${l}`); return TIMES[l] === n; };
+const nameOf = (s) => `${s.h === 1 ? "one" : "many"}-to-${s.v === 1 ? "one" : "many"}`;
+/* "Yes, every x-value has only one y-value": is the yes/no right, and is the sentence true? s = most y-values per x (v) and
+   most x-values per y (h) of the relation we look at. about = which of the two decides the question */
+const SENTENCES = {
+  "every x-value has only one y-value": ["v", (s) => s.v === 1], "there is an x-value with more than one y-value": ["v", (s) => s.v > 1],
+  "every y-value has only one x-value": ["h", (s) => s.h === 1], "there is a y-value with more than one x-value": ["h", (s) => s.h > 1],
+  "the inverse of a function is always a function": ["", () => false], "this graph is not a function": ["", (s) => s.v > 1], "f is not a function": ["", () => false], "it is one-to-one": ["h", (s) => s.v === 1 && s.h === 1],
+};
+function reasonTruth(s, about, issue) {
+  return (l) => {
+    const m = l.match(/^(Yes|No), (.+)$/), t = m && SENTENCES[m[2]]; if (!t) { issue(`option not readable: ${l}`); return false; }
+    const word = (m[1] === "Yes") === (s[about] === 1), fact = t[1](s);
+    if (word && fact && t[0] !== about) issue(`can be argued: the right yes/no with a true sentence of the other test: ${l}`);
+    return word && fact && t[0] === about;
+  };
+}
+/* a count step: the last hint shows the same graph with one dashed line that cuts it the most times, and no dots on it */
+function dashedHint(q, i, dir, want, issue) {
+  const hs = q.steps[i].hints, last = hs[hs.length - 1], at = `step ${i + 1}: `;
+  if (hs.slice(0, -1).some((h) => /<svg/.test(h))) issue(at + "a picture before the last hint");
+  const svg = parse(last); if (!svg) { issue(at + "no picture in the last hint"); return; }
+  const lines = [...svg.querySelectorAll(".rg-test")]; if (lines.length !== 1) { issue(at + `${lines.length} dashed lines`); return; }
+  const g = (k) => Number(lines[0].getAttribute(k)), k = dir === "v" ? 0 : 1, px = dir === "v" ? g("x1") : g("y1");
+  if (dir === "v" ? g("x1") !== g("x2") : g("y1") !== g("y2")) issue(at + "the dashed line is not straight up or flat");
+  const cs = curvesOf(svg), hits = cutsAt(cs, k, px).sort((a, b) => a - b), same = parse(q.prompt);
+  if (JSON.stringify(cs) !== JSON.stringify(curvesOf(same)) || svg.querySelectorAll("circle").length !== same.querySelectorAll("circle").length) issue(at + "the hint does not show the same graph");
+  if (want === Infinity) { const flat = cs.some((c) => c.every((p) => Math.abs(p[k] - px) < .05)); if (!flat && hits.length < 5) issue(at + `the dashed line cuts only ${hits.length} times`); }
+  else if (hits.length !== want) issue(at + `the dashed line cuts ${hits.length} times, want ${want}`);
+  if (cs[0].length < 6 && cs[0].length > 3 && cs[0].some((p) => Math.abs(p[k] - px) < 5)) issue(at + "the dashed line runs through a corner");
+  if (hits.some((y, j) => j && y - hits[j - 1] < 18)) issue(at + `two cuts only ${Math.min(...hits.slice(1).map((y, j) => y - hits[j])).toFixed(1)} px apart`);
+}
+/* ---------- ordered pairs, from the words on the screen ---------- */
+const pairsIn = (text) => [...strip(text).matchAll(/\((−?\d+) ; (−?\d+)\)/g)].map((m) => [num(m[1]), num(m[2])]);
+const setKey = (ps) => ps.map(String).sort().join("|");
+const most = (ps, k) => Math.max(...ps.map((p) => new Set(ps.filter((r) => r[k] === p[k]).map((r) => r[1 - k])).size));
+const IEB = ["-1,2", "2,-1", "4,7", "-3,1", "5,6"];
+function setOf(q, issue, n) {
+  const ps = pairsIn(q.prompt), keys = ps.map(String);
+  if (ps.length !== n) issue(`${ps.length} pairs, want ${n}`);
+  if (!/\{\(.*\)\}/.test(strip(q.prompt))) issue("no set brackets");
+  if (new Set(keys).size !== ps.length) issue("the same pair twice");
+  if (ps.some(([a, b]) => a === b || keys.includes(`${b},${a}`))) issue(`a pair that does not change when it is swapped: ${keys}`);
+  if (keys.filter((k) => IEB.includes(k)).length > 1) issue("the IEB's own pairs");
+  return { ps, v: most(ps, 0), h: most(ps, 1) };
+}
+const repTruth = (ps, k, issue) => (l) => {
+  const vals = ps.map((p) => p[k]), L = "xy"[k], twice = vals.filter((x, i) => vals.indexOf(x) !== i);
+  if (l === `No ${L}-value repeats`) return twice.length === 0;
+  const m = l.match(/^([xy]) = (−?\d+) repeats$/); if (!m || m[1] !== L) { issue(`option not readable: ${l}`); return false; }
+  return twice.includes(num(m[2]));
+};
+const label = (q, want, issue) => { if (strip(q.answerLabel) !== want) issue(`answer line "${strip(q.answerLabel)}", want "${want}"`); };
+const fnWord = (s) => (s.v === 1 ? "a function" : "not a function");
+
+/* ============================================================
+   ROUNDS
+   ============================================================ */
+const ROUNDS = {
+  inv1: {
+    chapter: "inv12", skillCount: 7, runs: 400,
+    steps: {
+      _look(q, issue) { const s = seenIn(q.prompt); if (strip(q.prompt).match(/[0-9]/)) issue("a number in the prompt"); return s; },
+      _counts(q, at, s, issue) { for (const [i, d] of at) { dashedHint(q, i, d, s[d], issue); if (q.steps[i].options.map((o) => o.label).join() !== Object.keys(TIMES).join()) issue("the four counts are not in the fixed order"); if (!strip(q.steps[i].prompt).endsWith(`What is the most times that one ${d === "v" ? "vertical" : "horizontal"} line can cut this graph?`)) issue("wrong count question"); } },
+      graphFunction(q, issue) { const R = ROUNDS.inv1.steps, s = R._look(q, issue); R._counts(q, [[0, "v"]], s, issue); label(q, fnWord(s), issue); return [timesTruth(s.v, issue), reasonTruth(s, "v", issue)]; },
+      graphNameA(q, issue) { const R = ROUNDS.inv1.steps, s = R._look(q, issue); R._counts(q, [[0, "v"], [1, "h"]], s, issue); label(q, `${nameOf(s)}, so it is ${fnWord(s)}`, issue);
+        return [timesTruth(s.v, issue), timesTruth(s.h, issue), (l) => l === nameOf(s), reasonTruth(s, "v", issue)]; },
+      graphNameB(q, issue) { return ROUNDS.inv1.steps.graphNameA(q, issue); },
+      graphInverse(q, issue) { const R = ROUNDS.inv1.steps, s = R._look(q, issue); R._counts(q, [[1, "h"]], s, issue); if (s.v !== 1) issue("the graph is not a function"); label(q, `the inverse is ${s.h === 1 ? "a function" : "not a function"}`, issue);
+        return [(l) => l === "the horizontal line test", timesTruth(s.h, issue), reasonTruth(s, "h", issue)]; },
+      pairsFunction(q, issue) { const s = setOf(q, issue, 5); label(q, fnWord(s), issue); return [repTruth(s.ps, 0, issue), reasonTruth(s, "v", issue)]; },
+      pairsName(q, issue) { const s = setOf(q, issue, 5); label(q, nameOf(s), issue); return [repTruth(s.ps, 0, issue), repTruth(s.ps, 1, issue), (l) => l === nameOf(s)]; },
+      pairsInverse(q, issue) {
+        const s = setOf(q, issue, 4), inv = s.ps.map(([a, b]) => [b, a]), dom = [...new Set(s.ps.map((p) => p[1]))].sort((a, b) => a - b), t = { v: s.h, h: s.v };
+        if (nameOf(s) !== "many-to-one") issue(`f is ${nameOf(s)}`);
+        label(q, "f⁻¹ is not a function", issue);
+        return [(l) => { const x = SENTENCES[l]; if (!x) issue(`option not readable: ${l}`); return x[1](s); },
+          (l) => { const ps = pairsIn(l); if (ps.length !== 4) issue(`option not readable: ${l}`); return setKey(ps) === setKey(inv); },
+          (l) => { const m = l.match(/^\{(.*)\}$/); return !!m && m[1].split(" ; ").map(num).join() === dom.join(); }, reasonTruth(t, "v", issue)];
+      },
+    },
+    more: inv1More,
+  },
+};
+
+/* ---------- inv1: the shapes, the deal, and the fit on a phone ---------- */
+async function inv1More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "343px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen());
+  // the checker itself: a circle, a line on top, a wave
+  const flat = [[[0, 50], [100, 50]]], ring = [Array.from({ length: 41 }, (_, i) => [50 + 30 * Math.cos(i * Math.PI / 20), 50 + 30 * Math.sin(i * Math.PI / 20)])];
+  tick(mostCuts(flat, 1, 100) === Infinity && mostCuts(flat, 0, 100) === 1 && mostCuts(ring, 0, 100) === 2 && mostCuts(ring, 1, 100) === 2, "inv1: the sweep itself");
+  // 1. every shape, many times: counted on the drawing, and on the whole curve from its own equation
+  const f = { line: (s) => (x) => s.m * (x - s.p) + s.q, hline: (s) => () => s.q, parabola: (s) => (x) => s.a * (x - s.p) ** 2 + s.q, cubic: (s) => (x) => s.a * (((x - s.p) / s.s) ** 3 + s.c * (x - s.p) / s.s) + s.q,
+    exponential: (s) => (x) => s.a * s.b ** (x - s.p) + s.q, hyperbola: (s) => (x) => s.a / (x - s.p) + s.q, root: (s) => (x) => s.a * Math.sqrt(Math.max(0, s.dir * (x - s.p))) + s.q, wave: (s) => (x) => s.a * Math.sin(2 * Math.PI * (x - s.p) / s.T) + s.q };
+  const turned = { vline: (s) => () => s.p, sideparabola: (s) => (y) => s.a * (y - s.q) ** 2 + s.p, sidecubic: (s) => (y) => s.a * (((y - s.q) / s.s) ** 3 + s.c * (y - s.q) / s.s) + s.p };
+  let good = true, seen = 0, steep = 0; const say = (ok, m) => { seen++; if (!tick(ok, `inv1 shapes: ${m}`)) good = false; };
+  for (const [id, S] of Object.entries(SHAPES)) for (let i = 1; i <= 60; i++) {
+    const s = withSeed(i * 31 + 7, () => dealShape([id])), g = seenIn(renderRelation(s.spec)), sp = s.spec, U = 20, X = (x) => g.W / 2 + (x + sp.ox) * U, Y = (y) => g.H / 2 - (y + sp.oy) * U;
+    say(g.v === S.v && g.h === S.h && s.v === S.v && s.h === S.h, `${id}: drawn ${g.v}/${g.h}, declared ${S.v}/${S.h}`);
+    // the drawn points lie on the curve that the numbers describe, and that curve is counted far outside the frame
+    const fn = f[sp.kind] && f[sp.kind](sp), tn = turned[sp.kind] && turned[sp.kind](sp);
+    if (fn || tn) {
+      const off = Math.max(...g.cs.flat().slice(3, -3).map(([a, b]) => (fn ? Math.abs(Y(fn((a - g.W / 2) / U - sp.ox)) - b) : Math.abs(X(tn((g.H / 2 - b) / U - sp.oy)) - a))));
+      say(off < 1.6, `${id}: the drawing is ${off.toFixed(2)} px off its own equation`);
+      const w = fn || tn, mid = fn ? sp.p : sp.q, vals = []; for (let x = mid - 60.0137; x < mid + 60; x += .021) vals.push(w(x));
+      let far = 0; for (let k = 0; k < 120; k++) { const c = -12 + k * .2 + .0071; let n = 0; for (let j = 1; j < vals.length; j++) { const a = vals[j - 1] - c, b = vals[j] - c; if (a * b < 0 && !(sp.kind === "hyperbola" && Math.abs(a - b) > 40)) n++; } far = Math.max(far, n); }
+      if (Math.max(...vals.filter(Number.isFinite)) - Math.min(...vals.filter(Number.isFinite)) < 1e-9 || far > 3) far = Infinity;
+      say(far === (fn ? S.h : S.v), `${id}: over the whole curve a line cuts ${far} times, declared ${fn ? S.h : S.v}`);
+    }
+    // round means round, and the ends are honest: a dot only where the graph stops
+    if (sp.kind === "circle") { const xs = g.cs[0].map((p) => p[0]), ys = g.cs[0].map((p) => p[1]); say(Math.abs((Math.max(...xs) - Math.min(...xs)) - (Math.max(...ys) - Math.min(...ys))) < .1, "a circle is not round"); }
+    const dots = g.svg.querySelectorAll(".rg-end").length, tips = g.svg.querySelectorAll(".rg-tip").length;
+    say(dots === (sp.kind === "half" ? 2 : sp.kind === "root" ? 1 : 0) && tips === (/half|circle|ellipse|polygon/.test(sp.kind) ? 0 : sp.kind === "root" ? 1 : sp.kind === "hyperbola" ? 4 : 2), `${id}: ${dots} dots, ${tips} arrows`);
+    // a graph that is cut only once by a vertical line never stands (nearly) upright, except where a half circle or a root starts
+    if (S.v === 1 && !/half|root/.test(sp.kind)) for (const c of g.cs) for (let j = 3; j < c.length - 3; j++) { const dx = Math.abs(c[j][0] - c[j - 1][0]), dy = Math.abs(c[j][1] - c[j - 1][1]); if (dx > .05) steep = Math.max(steep, dy / dx); }
+    if (sp.kind === "exponential" || sp.kind === "hyperbola") { const y = Y(sp.q), near0 = Math.min(...g.cs.flat().map((p) => Math.abs(p[1] - y))); say(near0 > 7, `${id}: only ${near0.toFixed(1)} px from its asymptote`); }
+    // in the page: letters whole, inside the frame, on no curve; nothing drawn outside
+    box.innerHTML = `<div class="q-graph">${renderRelation(sp)}</div>`; const svg = box.querySelector("svg");
+    say([...svg.querySelectorAll("text")].map((e) => e.textContent).join("") === "xyO", `${id}: letters`);
+    const pts = [...svg.querySelectorAll(".fg-curve")].flatMap((e) => { const n = e.getTotalLength(), out = []; for (let d = 0; d <= n; d += 2) { const p = e.getPointAtLength(d); out.push([p.x, p.y]); } return out; });
+    say(pts.every(([x, y]) => x > 2 && x < g.W - 2 && y > 2 && y < g.H - 2), `${id}: drawn outside the frame`);
+    svg.querySelectorAll("text").forEach((e) => { const b = e.getBBox(), x0 = b.x, x1 = b.x + b.width, y0 = b.y + b.height * .25, y1 = b.y + b.height * .8;
+      say(x0 > 0 && x1 < g.W && y0 > 0 && y1 < g.H, `${id}: the letter ${e.textContent} is cut off`); say(!pts.some(([x, y]) => x > x0 - 1 && x < x1 + 1 && y > y0 - 1 && y < y1 + 1), `${id}: the letter ${e.textContent} lies on the curve`); });
+    say(svg.getAttribute("role") === "img" && !/[0-9]|function|\b(one|many)\b/.test(svg.getAttribute("aria-label")), `${id}: the screen reader text`);
+    if (i === 1) say(svg.getBoundingClientRect().height <= 200, `${id}: ${Math.round(svg.getBoundingClientRect().height)} px high on a phone`);
+  }
+  say(steep > 1 && steep < 6, `steepest place of a function: ${steep.toFixed(1)}`);
+  wl.push(`${good ? "✓" : "✗"} inv1 shapes: ${Object.keys(SHAPES).length} shapes, ${seen} checks on the drawings, steepest function ${steep.toFixed(1)} to 1`);
+  // 2. the deal: everything comes up, and the right option moves
+  const N = 600, bag = {}, add = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; }, shapeSeen = new Set();
+  for (let i = 1; i <= N; i++) for (const s of def.skills) {
+    const q = gen(s.id, i), none = () => {};
+    if (/^graph/.test(s.id)) { const g = seenIn(q.prompt), n = g.cs[0].length; shapeSeen.add([g.svg.getAttribute("aria-label"), g.v, g.h, /polygon|closed/.test(g.svg.getAttribute("aria-label")) ? n : ""].join()); }
+    if (s.id === "graphFunction") add("1 function", seenIn(q.prompt).v === 1);
+    if (s.id === "graphInverse") add("4 inverse", seenIn(q.prompt).h === 1);
+    if (s.id === "pairsFunction") { const p = setOf(q, none, 5); add("5 function", p.v === 1); if (p.v === 1) add("5 trap", p.h > 1); }
+    if (s.id === "pairsName") add("6 name", nameOf(setOf(q, none, 5)));
+    q.steps.forEach((st, k) => { if (st.layout !== "grid2") add(`${s.id} step ${k + 1} place`, st.options.findIndex((o) => o.correct)); else add(`${s.id} step ${k + 1} count`, st.options.findIndex((o) => o.correct)); });
+    if (s.id === "graphNameA") { const a = seenIn(q.prompt), b = seenIn(gen("graphNameB", i + 5000).prompt); add("2 name", nameOf(a)); add("3 name", nameOf(b)); add("2 function", a.v === 1); if (!tick((a.v === 1) !== (b.v === 1), "inv1: problems 2 and 3 are both functions, or both not")) break; }
+  }
+  const all = (k, n, min) => tick(Object.keys(bag[k]).length === n && Math.min(...Object.values(bag[k])) >= min * N, `inv1 deal, ${k}: ${JSON.stringify(bag[k])}`);
+  const okD = [all("1 function", 2, .35), all("2 function", 2, .35), all("2 name", 4, .15), all("3 name", 4, .15), all("4 inverse", 2, .35), all("5 function", 2, .35), all("6 name", 4, .15), tick(bag["5 trap"].true > bag["5 trap"].false, "inv1 deal: the repeated y-value is not dealt often"),
+    tick(shapeSeen.size >= 18, `inv1 deal: only ${shapeSeen.size} looks seen`), ...Object.keys(bag).filter((k) => / place$/.test(k)).map((k) => all(k, 4, .15)), ...Object.keys(bag).filter((k) => / count$/.test(k)).map((k) => tick(Object.keys(bag[k]).length >= (/graphInverse/.test(k) ? 4 : 3), `inv1 deal, ${k}: ${JSON.stringify(bag[k])}`))].every(Boolean);
+  wl.push(`${okD ? "✓" : "✗"} inv1 deal over ${N} rounds: ${shapeSeen.size} looks · ${Object.entries(bag).filter(([k]) => /^\d/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")}`);
+  // 3. on a phone: nothing wider than the screen, no pair broken over two lines, the picture above the steps and whole in the hint
+  good = true; seen = 0; const say3 = (ok, m) => { seen++; if (!tick(ok, `inv1 phone: ${m}`)) good = false; };
+  for (const s of def.skills) for (let i = 1; i <= 20; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, pic = box.querySelector(".q-prompt svg.rg");
+    say3(!!pic === /^graph/.test(s.id) && box.querySelectorAll(".q-prompt svg").length < 2 && getComputedStyle(p).position === "sticky", `${s.id}: the picture does not stay above the steps`);
+    if (pic) say3(p.getBoundingClientRect().height < 270 && pic.querySelectorAll("*").length === parse(q.prompt).querySelectorAll("*").length, `${s.id}: the question with its picture is ${Math.round(p.getBoundingClientRect().height)} px high, or damaged`);
+    for (const st of q.steps) {
+      const all = box.querySelectorAll(".q-step"), w = all[all.length - 1], hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+      while (!hb.disabled) hb.click();
+      for (const e of [p, ...p.querySelectorAll(".nowrap"), ...w.querySelectorAll(".opt, .hint-steps li, .nowrap, svg")]) { const r = e.getBoundingClientRect(); say3(r.right <= right && (e.tagName === "svg" || e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === "inline"), `${s.id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); }
+      for (const e of [...p.querySelectorAll(".nowrap"), ...w.querySelectorAll(".nowrap")]) say3(e.getClientRects().length === 1, `${s.id}: broken over two lines: "${strip(e.innerHTML)}"`);
+      const drawn = w.querySelector(".hint-steps svg"), raw = st.hints.map(parse).find(Boolean);
+      if (raw) say3(drawn && drawn.querySelectorAll("*").length === raw.querySelectorAll("*").length && drawn.querySelector(".rg-test").getAttribute("x1") === raw.querySelector(".rg-test").getAttribute("x1"), `${s.id}: the picture in the hint is damaged`);
+      w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => o.correct)].click();
+    }
+  }
+  // the concept cards at the width of the sheet
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:335px">${getConcept(c).body}</div>`;
+    box.querySelectorAll("p, .formula, .eg, svg, .nowrap").forEach((e) => say3(e.getBoundingClientRect().right <= box.getBoundingClientRect().left + 336, `card ${c}: too wide: ${strip(e.innerHTML).slice(0, 50)}`));
+    box.querySelectorAll("svg").forEach((v) => { const cs = curvesOf(v), text = v.parentNode.textContent, [, , W, H] = v.getAttribute("viewBox").split(" ").map(Number), a = { v: mostCuts(cs, 0, W), h: mostCuts(cs, 1, H) };
+      const lines = [...v.querySelectorAll(".rg-test")].map((t) => { const up = t.getAttribute("x1") === t.getAttribute("x2"); return [up ? "v" : "h", cutsAt(cs, up ? 0 : 1, Number(t.getAttribute(up ? "x1" : "y1"))).length]; });
+      say3(lines.length && lines.every(([d, n]) => n === a[d]), `card ${c}: a dashed line does not cut the most times: ${JSON.stringify(lines)}`);
+      const name = (text.match(/(one|many)-to-(one|many)/) || [])[0]; if (name) say3(name === nameOf(a) && /✓/.test(text) === (a.v === 1), `card ${c}: ${name} under a ${nameOf(a)} picture`);
+      else { const d = lines[0][0]; say3(/✓/.test(text) === (a[d] === 1) && /only once/.test(text) === (a[d] === 1) && /inverse/.test(text) === (d === "h"), `card ${c}: wrong words under a picture: ${text}`); } });
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv1 on a phone: ${seen} pieces measured, the cards too`);
+}
+
+/* ---------- ?only=inv1: check only that round ---------- */
+const onlyParam = new URLSearchParams(location.search).get("only");
+const ONLY = onlyParam == null ? null : onlyParam.split(",").map((x) => x.trim()).filter(Boolean);
+const wanted = (id) => !ONLY || ONLY.includes(id);
+const PARTIAL = ONLY ? `partial run, only ${ONLY.join(", ") || "(no round named)"}` : "";
+const RUN = Object.entries(ROUNDS).filter(([id]) => wanted(id));
+if (ONLY) {
+  tick(ONLY.length > 0 && ONLY.every((id) => id in ROUNDS), `?only=${onlyParam}: not a round on this page (${Object.keys(ROUNDS).join(", ")})`);
+  const note = document.getElementById("partial");
+  note.hidden = false;
+  note.textContent = `⚠ This is a ${PARTIAL}. The other rounds are NOT checked. Take ?only= out of the address for the full run.`;
+  document.getElementById("banner").textContent = `running… (${PARTIAL})`;
+}
+
+const stage = document.getElementById("stage");
+/* ---------- wiring ---------- */
+const wl = [];
+const ch = chapterById("inv12");
+tick(ch && ch.grade === 12 && ch.paper === "Paper 1", "inv12 shell: grade 12, Paper 1") && wl.push("✓ inv12 is a Grade 12 Paper 1 chapter");
+const { LocalBackend: B } = await import("./js/local-backend.js");
+await B.adminLogin("admin");   // runs the local seed
+const g12 = await B.getState("naledi_test", "demo1234"), g11 = await B.getState("lerato_test", "demo1234");
+for (const [id, R] of RUN) {
+  const meta = ch && ch.quests.find((x) => x.id === id), def = questDef(id);
+  const ok = [
+    tick(!!meta && meta.built === true && typeof meta.title === "string" && typeof meta.blurb === "string", `${id}: config entry, plain English strings, built`),
+    tick(!!def && def.id === id && def.skills.length === R.skillCount, `${id}: registry def with ${R.skillCount} skills`),
+    tick(!!QUEST_MODULES[id] && (await loadQuest(id).catch(() => null)) === def, `${id}: the lazy loader gives the registry def`),
+    tick(def.longSkills.map((s) => s.id).join() === def.skills.map((s) => s.id).join() && def.longSkills.every((s, i) => s.gen().type !== "steps" && s.concept === def.skills[i].concept), `${id}: longSkills has the one-answer version of every problem`),
+    tick(g12 && g12.openQuests.includes(id) && g11 && !g11.openQuests.includes(id), `${id}: local mode opens it for Grade 12 only`)];
+  const cons = [...new Set(def.skills.map((s) => s.concept))], cards = cons.map(getConcept);
+  ok.push(tick(cards.every((k) => k && typeof k.title === "string" && typeof k.body === "string" && k.body.length > 100), `${id}: every concept card exists, English only`));
+  const text = cards.filter(Boolean).map((k) => k.title + " " + k.body).join(" ");
+  ok.push(tick(!/NaN|undefined|\d\.\d|f'/.test(strip(text)) && !/-/.test(words(strip(text))), `${id}: concept cards: comma decimals, real minus, f⁻¹`));
+  wl.push(`${ok.every(Boolean) ? "✓" : "✗"} ${id}: config, registry (${def.skills.length} skills), loader, local mode, longSkills, ${cons.length} concept cards: ${cons.join(", ")}`);
+  if (R.more) await R.more(def);
+}
+document.getElementById("wiring").textContent = wl.join("\n");
+
+/* ---------- rounds: seeded fuzz, re-solve, house rules, played ---------- */
+const SIB = 200, DOM_PER_SKILL = 6;
+const lines = [];
+let gens = 0, genFails = 0;
+function typeOnKeypad(host, value) {
+  const keys = [...host.querySelectorAll(".keypad .key")];
+  const key = (lab) => keys.find((k) => k.textContent.trim() === lab);
+  const s = show(value);
+  for (const ch of s.replace("−", "")) { const k = key(ch); if (!k) return false; k.click(); }
+  if (s.startsWith("−")) { const k = key("±"); if (!k) return false; k.click(); }
+  const sub = keys.find((k) => k.classList.contains("submit")); if (!sub) return false;
+  sub.click(); return true;
+}
+
+/* fresh on a retry: the same words can stand above another graph */
+const face = (q) => q.prompt;
+for (const [rid, R] of RUN) {
+  const def = questDef(rid), runs = R.runs || 400, out = [];
+  for (const skill of def.skills) {
+    const issues = new Map(), issue = (seed) => (m) => { if (!issues.has(m)) issues.set(m, seed); }, counts = new Set(), long = def.longSkills.find((x) => x.id === skill.id);
+    if (!R.steps[skill.id]) issues.set("no steps entry for this skill in verify-inv12.html", 0);
+    for (let seed = 1; seed <= runs && R.steps[skill.id]; seed++) {
+      const before = issues.size, note = issue(seed), roll = (s) => withSeed(seed * 7919 + 13, () => s.gen());
+      try {
+        const q = roll(skill); gens++; counts.add(q.steps.length);
+        stepRules(q, R.steps[skill.id](q, note), note);
+        if (q.concept !== skill.concept) note("wrong concept card");
+        for (const t of [q.prompt, q.answerLabel, ...q.solution.flatMap((s) => [s.s, s.r])]) if (/NaN|undefined|null|Infinity|\[object|\d\.\d|−0|f'|-/.test(words(strip(t)))) note(`bad text: "${strip(t)}"`);
+        if (q.solution.length < 3 || !strip(q.solution[q.solution.length - 1].s).endsWith(strip(q.answerLabel).replace(/^.*so it is /, ""))) note("the worked solution is short, or does not reach the answer");
+        if (seed <= 20 && JSON.stringify(roll(skill)) !== JSON.stringify(q)) note("same seed gave a different question");
+        // the one-answer version: the same truth as the last step, or the name with what it means
+        const L = roll(long), T = R.steps[skill.id]({ ...L, steps: q.steps.map((s) => ({ ...s, options: L.options })) }, () => {}), last = T[T.length - 1], rights = L.options.filter((o) => o.correct);
+        if (rights.length !== 1 || new Set(L.options.map((o) => o.label)).size !== L.options.length || L.options.length < 3) note("long version: options");
+        if (/so it is/.test(rights[0].label) ? rights[0].label !== L.answerLabel : !last(strip(rights[0].label))) note(`long version: wrong option marked right: ${rights[0].label}`);
+        if (L.hints.length < 5 || L.hints.some((h) => hasToken(h, strip(rights[0].label)))) note("long version: hints");
+      } catch (e) { note("threw: " + e.message); }
+      if (issues.size > before) genFails++;
+    }
+    let same = 0;
+    for (let i = 0; i < SIB; i++) if (face(skill.gen()) === face(skill.gen())) same++;
+    if (same > SIB * 0.02) issues.set(`siblings repeat too often: ${same}/${SIB} identical pairs`, 0);
+    // once clean, and once with the misses at each step in turn
+    let walks = 0;
+    for (let i = 0; i < DOM_PER_SKILL; i++) { walkSteps(skill.gen(), -1, issue(0)); const q = skill.gen(); walkSteps(q, i % q.steps.length, issue(0)); walks += 2; }
+    stage.innerHTML = "";
+    const ok = issues.size === 0;
+    tick(ok, `${rid}.${skill.id}: ${[...issues.keys()].slice(0, 3).join(" | ")}`);
+    out.push(`  ${ok ? "✓" : "✗"} ${skill.id.padEnd(14)} in ${[...counts].sort().join(" or ")} steps · ${runs} seeds · ${SIB} sibling pairs · ${walks} walked, half of them with a miss`
+      + (ok ? "" : "\n      " + [...issues.entries()].slice(0, 8).map(([m, x]) => `${m}${x ? `  (seed ${x})` : ""}`).join("\n      ")));
+  }
+  lines.push(`${rid}  ${chapterById(R.chapter).quests.find((x) => x.id === rid).title}\n` + out.join("\n"));
+}
+document.getElementById("rounds").textContent = `${gens} generations re-solved · ${genFails} with a problem\n\n` + lines.join("\n\n");
+
+const banner = document.getElementById("banner");
+const ok = passed === total && genFails === 0;
+const mark = PARTIAL && `${PARTIAL}: `;
+banner.className = ok ? "pass" : "fail";
+banner.textContent = ok
+  ? `✓ ${mark}ALL GOOD: ${passed}/${total} checks passed, ${gens} generations re-solved clean`
+  : `✗ ${mark}${total - passed} check(s) failed — ${passed}/${total} checks passed, ${genFails} generation problems`;
+window.__VERIFY__ = { total, passed, gens, genFails, ok, fails, only: ONLY };
+console.log(`[verify-inv12] ${mark}${passed}/${total}, generations ${gens}, problems ${genFails} — ${ok ? "OK" : "FAIL"}`);
+if (fails.length) console.log("FAILS:\n" + fails.slice(0, 40).join("\n"));
+</script>
+</body>
+</html>

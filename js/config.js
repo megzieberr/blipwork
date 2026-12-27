@@ -265,7 +265,9 @@ export const CHAPTERS = [
     id: "inv12", name: "Inverse Functions", paper: "Paper 1", icon: "f⁻¹", term: "term1", grade: 12,
     signature: PALETTE.blue, open: true,
     blurb: "Swap x and y: the inverse, its graph in the line y = x, and when it is a function.",
-    quests: [],
+    quests: [
+      { id: "inv1", n: 1, title: "Function or not", blurb: "The vertical and the horizontal line test, the four kinds of relations, and a function given as ordered pairs.", built: true },
+    ],
   },
   {
     id: "log12", name: "Log Laws", paper: "Paper 1", icon: "log", term: "term1", grade: 12,
