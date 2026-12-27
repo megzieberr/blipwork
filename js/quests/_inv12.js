@@ -18,15 +18,15 @@
 import { C } from "../patternlib.js";
 import { randInt, pick, shuffled } from "../ui.js";
 import { mc } from "./_shared.js";
-import { withHints, hintLines, tapPart, flatHints } from "./_seq12.js";
-import { renderRelation, verifyRelation, bestTest } from "../engine/relation-graph.js";
+import { withHints, hintLines, tapPart, calcPart, flatHints, frac, tailNum, ratio, MINUS } from "./_seq12.js";
+import { renderRelation, verifyRelation, verifyLines, bestTest } from "../engine/relation-graph.js";
 
 export const INV = "f⁻¹";
 export const bold = (t) => `<b>${t}</b>`;
 const nw = (t) => `<span class="nowrap">${t}</span>`;
 
 /* "x-value", "y-axis" and "one-to-many" never break over two lines at their hyphen */
-const WHOLE = /\b(?:[xy]-(?:values?|word|axis)|(?:one|many)-to-(?:one|many))\b/g;
+const WHOLE = /\b(?:[xy]-(?:values?|word|axis|intercepts?)|(?:one|many)-to-(?:one|many))\b/g;
 export const wholeWords = (t) => (typeof t === "string" ? t.replace(WHOLE, (m) => nw(m)) : t);
 /* the same for every line that a learner reads in a question: the last thing a round does to it */
 export function wholeQuestion(q) {
@@ -239,4 +239,58 @@ export const pairsFunctionPart = (s) => functionPart(s, "Is this relation a func
 export function longTap(concept, prompt, parts, { options, ...o }) {
   const opts = options || parts[parts.length - 1].options, right = opts.find((x) => x.correct).label;
   return withHints(mc(concept, prompt, right, opts.filter((x) => !x.correct).map((x) => x.label), { answerLabel: right, ...o }), flatHints(parts));
+}
+
+/* ============================================================
+   STRAIGHT LINES (added with round inv2, 27 Dec 2026)
+   ------------------------------------------------------------
+   Megan's method (booklet p.123 and 124): write y = …, swap x and y, make y the
+   subject, write f⁻¹(x) = … . The intercepts swap, and so do the domain and the range.
+   A gradient is an exact fraction { p, q } (ratio() of _seq12.js); her form is ½x − 5,
+   two separate terms, never (x − 10)/2.
+   ============================================================ */
+export const eqn = nw;                                  // one line of maths that never breaks
+export const FINV = `${INV}(x)`;
+/* "3x", "−2x", "½x" (stacked) */
+export const mTerm = (m, v = "x") => `${m.p < 0 ? MINUS : ""}${m.q === 1 ? (Math.abs(m.p) === 1 ? "" : C(Math.abs(m.p))) : frac(C(Math.abs(m.p)), m.q)}${v}`;
+/* the right side: "3x + 6", or with the plain number first: "7 − 2x" */
+export const lineRhs = (m, c, v = "x", first = false) => (first ? `${C(c)} ${m.p < 0 ? MINUS : "+"} ${mTerm({ p: Math.abs(m.p), q: m.q }, v)}` : `${mTerm(m, v)}${tailNum(c)}`);
+export const pointT = (x, y) => nw(`(${C(x)} ; ${C(y)})`);
+export const SWAP_LINE = nw("(x ; y) becomes (y ; x)");
+export const INV_SIGN = `${INV} is the inverse of f. The ⁻¹ is not an exponent here. It is only the sign for "inverse".`;
+
+/* ---------- intercepts: a = the x-intercept of f, c = the y-intercept of f ---------- */
+const twoPoints = (x, y) => `${pointT(x, 0)} and ${pointT(0, y)}`;
+export const inverseCuts = (a, c) => twoPoints(c, a);
+/* "At which two points does f⁻¹ cut the axes?" by swapping, without the equation of f⁻¹ */
+export const swapCutsPart = (a, c) => tapPart(`At which two points does ${INV} cut the axes?`, inverseCuts(a, c), [twoPoints(a, c), twoPoints(-c, -a), twoPoints(-a, -c)], [
+  hintLines("Write the two intercepts of f as points:", pointT(a, 0), pointT(0, c)),
+  hintLines(`To get ${INV}, we swap x and y. So we do not need the equation of ${INV}. Every point changes like this:`, SWAP_LINE),
+  "Do this with both points of f. The two numbers in a point change places. Their signs stay the same.",
+]);
+
+/* ---------- intervals: { lo, hi, loIn, hiIn }, "x ∈ (−1 ; 4]" ---------- */
+export const intervalT = (i, v) => nw(`${v} ∈ ${i.loIn ? "[" : "("}${C(i.lo)} ; ${C(i.hi)}${i.hiIn ? "]" : ")"}`);
+/* the slips: brackets not switched (or switched for nothing), from big to small, every sign changed */
+export const otherBrackets = (i) => ({ ...i, loIn: i.hiIn, hiIn: i.loIn });
+export const bigToSmall = (i) => ({ lo: i.hi, hi: i.lo, loIn: i.hiIn, hiIn: i.loIn });
+export const negated = (i) => ({ lo: -i.hi, hi: -i.lo, loIn: i.hiIn, hiIn: i.loIn });
+export const sameInterval = (a, b) => a.lo === b.lo && a.hi === b.hi && a.loIn === b.loIn && a.hiIn === b.hiIn;
+/* the domain and the range as one answer */
+export const domRangeT = (dom, ran) => `domain: ${intervalT(dom, "x")}<br>range: ${intervalT(ran, "y")}`;
+
+/* a line on a restricted domain: the range, and which end is the open one. m = a whole number */
+export function restricted(m, c, dom) {
+  const yLo = m * dom.lo + c, yHi = m * dom.hi + c, up = m > 0;
+  const range = up ? { lo: yLo, hi: yHi, loIn: dom.loIn, hiIn: dom.hiIn } : { lo: yHi, hi: yLo, loIn: dom.hiIn, hiIn: dom.loIn };
+  const open = dom.loIn ? { x: dom.hi, y: yHi } : { x: dom.lo, y: yLo }, shut = dom.loIn ? { x: dom.lo, y: yLo } : { x: dom.hi, y: yHi };
+  return { m, c, dom, range, yLo, yHi, open, shut };
+}
+/* the sketch of such a piece, to scale, with an open and a closed dot. null = no clear picture */
+export function pieceSpec({ m, c, dom, open, shut }, { w = 280, h = 200, maxUnit = 20 } = {}) {
+  const xs = [dom.lo, dom.hi, 0], ys = [m * dom.lo + c, m * dom.hi + c, 0], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const unit = Math.min(maxUnit, (w - 130) / (x1 - x0), (h - 44) / (y1 - y0)), at = (d, o) => ({ x: d.x, y: d.y, open: o, text: `(${C(d.x)} ; ${C(d.y)})` });
+  const spec = { type: "relation", kind: "lines", w, h, unit, ox: -(x0 + x1) / 2, oy: -(y0 + y1) / 2, lines: [{ m, c, role: "f", from: dom.lo, to: dom.hi }], dots: [at(open, true), at(shut, false)],
+    say: "A sketch of a piece of a straight line on a set of axes, with an open dot at one end and a closed dot at the other end." };
+  return verifyLines(spec).ok ? spec : null;
 }

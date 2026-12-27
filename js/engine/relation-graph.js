@@ -21,6 +21,9 @@
      hyperbola y = a/(x−p)+q · root y = a√(dir(x−p))+q · wave y = a·sin(2π(x−p)/T)+q
      half (side up/down/left/right, r) · circle r · ellipse rx, ry
      polygon pts = [[dx, dy], …] measured from (p ; q)
+
+   kind "lines" (round inv2, 27 Dec 2026) = one or more straight lines, or pieces of them, with
+   names and marked points. See the second half of this file.
    ============================================================ */
 const N = (v) => Math.round(v * 100) / 100;
 const PAD = 7;                 // the drawing stays this far inside the frame
@@ -158,6 +161,7 @@ export function bestTest(spec, dir) {
 }
 
 export function renderRelation(spec) {
+  if (spec.kind === "lines") return renderLines(spec);
   const g = computeRelation(spec), { W, H, x0, y0 } = g, L = 6, R = W - 6, T = 6, B = H - 6;
   const line = (cls, xa, ya, xb, yb, more = "") => `<line class="${cls}" x1="${N(xa)}" y1="${N(ya)}" x2="${N(xb)}" y2="${N(yb)}"${more}/>`;
   const tri = (cls, pts, more = "") => `<path class="${cls}" d="M ${pts.map(([x, y]) => `${N(x)} ${N(y)}`).join(" L ")} Z"${more}/>`;
@@ -194,5 +198,124 @@ export function verifyRelation(spec) {
   if (spec.kind === "vline" && Math.abs(spec.p) < 1.4) bad("the line lies too close to the y-axis");
   g.dots.forEach(([x, y]) => { if (Math.abs(x - g.x0) < 12 || Math.abs(y - g.y0) < 12) bad("an end dot lies on an axis"); });
   g.asym.forEach((a) => { if (a.y != null ? Math.abs(a.y - g.y0) < 16 : Math.abs(a.x - g.x0) < 16) bad("an asymptote lies too close to an axis"); });
+  return { ok: issues.length === 0, issues };
+}
+
+/* ============================================================
+   STRAIGHT LINES  (Grade 12, round inv2, 27 Dec 2026)
+   ------------------------------------------------------------
+   spec: { type: "relation", kind: "lines", ox, oy, w?, h?, unit?,
+           grid?: true,                                   // faint blocks of 1 unit
+           lines: [{ m, c, role, name?, from?, to? }],    // y = mx + c
+             role "f" (thick, the accent colour), "mirror" (dashed) or "pick" (a line to choose)
+             from / to = the piece from x = from to x = to; without them the line runs on (arrows)
+           dots: [{ x, y, open?, text? }],                // open = not included
+           say }                                          // the words for a screen reader
+   Every text looks for its own place: clear of every line, axis, dot and other text, and the
+   name of a line stands closer to that line than to any other one. No place = verifyLines() fails.
+   ============================================================ */
+const TXT = { dot: 12.5, name: 14.5, mirror: 12.5 };      // font sizes: still readable at 360 px
+const textBox = (t, size) => ({ w: t.length * size * 0.62 + 2, h: size * 0.92 });
+/* how far a segment stays from a box (0 = it touches it). Exact: they are closest at an end of
+   the segment or at a corner of the box */
+function boxGap([a, b], x, y, { w, h }) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], dd = dx * dx + dy * dy, hw = w / 2, hh = h / 2; let best = Infinity, up = 0, down = 0;
+  for (const p of [a, b]) best = Math.min(best, Math.hypot(Math.max(0, Math.abs(p[0] - x) - hw), Math.max(0, Math.abs(p[1] - y) - hh)));
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const cx = x + sx * hw, cy = y + sy * hh, t = dd ? Math.max(0, Math.min(1, ((cx - a[0]) * dx + (cy - a[1]) * dy) / dd)) : 0;
+    best = Math.min(best, Math.hypot(cx - a[0] - t * dx, cy - a[1] - t * dy));
+    if (dx * (cy - a[1]) - dy * (cx - a[0]) > 0) up++; else down++;
+  }
+  // corners on both sides of the line, and the two really overlap: the segment runs through the box
+  const meet = Math.min(a[0], b[0]) <= x + hw && Math.max(a[0], b[0]) >= x - hw && Math.min(a[1], b[1]) <= y + hh && Math.max(a[1], b[1]) >= y - hh;
+  return dd && up && down && meet ? 0 : best;
+}
+const boxesGap = (p, q) => Math.max(Math.abs(p.x - q.x) - (p.w + q.w) / 2, Math.abs(p.y - q.y) - (p.h + q.h) / 2);
+
+export function computeLines(spec, bare = false) {     // bare = without the texts (quick)
+  const f = relationFrame(spec), x0 = f.X(0), y0 = f.Y(0), dots = (spec.dots || []).map((d) => ({ ...d, px: f.X(d.x), py: f.Y(d.y) }));
+  const lines = spec.lines.map((l) => {
+    const at = (x) => [x, l.m * x + l.c], piece = l.from != null, lo = piece ? l.from : f.xOf(0) - 1, hi = piece ? l.to : f.xOf(f.W) + 1;
+    const pts = Array.from({ length: 201 }, (_, i) => at(lo + ((hi - lo) * i) / 200)), c = clip({ pts, ends: [piece, piece] }, f)[0];
+    if (!c) return { ...l, lost: true, seg: [[0, 0], [0, 0]], tips: [] };
+    const a = c.pts[0], b = c.pts[c.pts.length - 1], tips = [];
+    if (l.role !== "mirror" && c.start === "arrow") tips.push(arrowAt([b, a]).corners);
+    if (l.role !== "mirror" && c.end === "arrow") tips.push(arrowAt([a, b]).corners);
+    return { ...l, seg: [a, b], tips, whole: !piece || (c.start === "dot" && c.end === "dot") };
+  });
+  if (bare) return { ...f, x0, y0, lines, dots, texts: [] };
+  const axes = [[[6, y0], [f.W - 6, y0]], [[x0, 6], [x0, f.H - 6]]], texts = [];
+  const free = (x, y, box, skip) => {
+    if (x - box.w / 2 < 3 || x + box.w / 2 > f.W - 3 || y - box.h / 2 < 3 || y + box.h / 2 > f.H - 3) return -1;
+    let gap = Infinity;
+    for (const s of axes) gap = Math.min(gap, boxGap(s, x, y, box));
+    for (const l of lines) if (l !== skip) gap = Math.min(gap, boxGap(l.seg, x, y, box));
+    for (const d of dots) gap = Math.min(gap, boxGap([[d.px, d.py], [d.px, d.py]], x, y, box) - DOT - 1);
+    for (const t of texts) gap = Math.min(gap, boxesGap(t, { x, y, ...box }));
+    return gap;
+  };
+  const put = (text, cls, size, places, need, skip, rate = () => 0) => {
+    const box = textBox(text, size); let best = null;
+    for (const [x, y] of places) {
+      const gap = free(x, y, box, skip); if (gap < need) continue;
+      const own = skip ? boxGap(skip.seg, x, y, box) : 0; if (skip && (own < 2.5 || gap < own + 3)) continue;   // closest to its own line
+      const score = Math.min(gap, 14) + rate(x, y); if (!best || score > best.score) best = { x, y, score };
+    }
+    texts.push({ text, cls, size, ...box, x: best ? best.x : -99, y: best ? best.y : -99, clear: !!best });
+  };
+  // the numbers and points first (they must stand at their dot), then the axis letters, then the names
+  for (const d of dots) if (d.text) {
+    const { w, h } = textBox(d.text, TXT.dot), P = [];
+    for (const r of [7, 10, 14]) for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) P.push([d.px + sx * (w / 2 + (sy ? r * 0.6 : r)), d.py + sy * (h / 2 + (sx ? r * 0.6 : r))]);
+    put(d.text, "rg-num", TXT.dot, P, 1.5, null, (x, y) => -0.9 * Math.hypot(Math.max(0, Math.abs(x - d.px) - w / 2), Math.max(0, Math.abs(y - d.py) - h / 2)));
+  }
+  put("x", "fg-axlab", 11, [[f.W - 10, y0 + 12], [f.W - 10, y0 - 11], [f.W - 24, y0 + 12], [f.W - 24, y0 - 11]], 1);
+  put("y", "fg-axlab", 11, [[x0 - 11, 12], [x0 + 11, 12], [x0 - 11, 26], [x0 + 11, 26]], 1);
+  put("O", "fg-axlab", 11, [6, 9, 13].flatMap((r) => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => [x0 + sx * (r + 3), y0 + sy * (r + 4)])), 1);
+  for (const l of lines) if (l.name) {
+    const [a, b] = l.seg, d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, size = l.role === "mirror" ? TXT.mirror : TXT.name, { w, h } = textBox(l.name, size), P = [];
+    const half = Math.abs(uy) * (w / 2) + Math.abs(ux) * (h / 2);      // the box measured straight away from the line
+    for (let t = 6; t < d - 6; t += 5) for (const s of [1, -1]) for (const r of [4, 6, 8]) P.push([a[0] + ux * t - s * uy * (half + r), a[1] + uy * t + s * ux * (half + r)]);
+    put(l.name, l.role === "mirror" ? "rg-mirror-name" : `rg-name rg-name-${l.role}`, size, P, 4, l, (x, y) => Math.hypot(x - x0, y - y0) / 14);     // rather far from the middle
+  }
+  return { ...f, x0, y0, lines, dots, texts };
+}
+
+const ROLE = { f: "stroke:var(--accent);stroke-width:3", pick: "stroke:var(--g-ink);stroke-width:1.8", mirror: "stroke:var(--g-read);stroke-width:1.6;stroke-dasharray:6 5" };
+const NAME_FILL = { f: "var(--accent)", pick: "var(--g-ink)", mirror: "var(--g-read)" };
+export function renderLines(spec) {
+  const g = computeLines(spec), { W, H, x0, y0, u } = g, L = 6, R = W - 6, T = 6, B = H - 6;
+  const line = (cls, xa, ya, xb, yb, more = "") => `<line class="${cls}" x1="${N(xa)}" y1="${N(ya)}" x2="${N(xb)}" y2="${N(yb)}"${more}/>`;
+  const tri = (cls, pts, more = "") => `<path class="${cls}" d="M ${pts.map(([x, y]) => `${N(x)} ${N(y)}`).join(" L ")} Z"${more}/>`;
+  let out = "";
+  if (spec.grid) {
+    for (let k = Math.ceil((L - x0) / u); x0 + k * u <= R; k++) if (k) out += line("fg-grid", x0 + k * u, T, x0 + k * u, B, ' style="stroke-width:1"');
+    for (let k = Math.ceil((T - y0) / u); y0 + k * u <= B; k++) if (k) out += line("fg-grid", L, y0 + k * u, R, y0 + k * u, ' style="stroke-width:1"');
+  }
+  out += line("fg-axis", L, y0, R, y0) + line("fg-axis", x0, T, x0, B);
+  out += [[[R, y0], [R - 7, y0 - 3.5], [R - 7, y0 + 3.5]], [[L, y0], [L + 7, y0 - 3.5], [L + 7, y0 + 3.5]], [[x0, T], [x0 - 3.5, T + 7], [x0 + 3.5, T + 7]], [[x0, B], [x0 - 3.5, B - 7], [x0 + 3.5, B - 7]]].map((p) => tri("fg-arrow", p)).join("");
+  // the lines to choose from first, so that f lies on top
+  for (const l of [...g.lines].sort((a, b) => (a.role === "f") - (b.role === "f"))) {
+    const [a, b] = l.seg;
+    out += `<path class="rg-line rg-${l.role}" d="M ${N(a[0])} ${N(a[1])} L ${N(b[0])} ${N(b[1])}" style="fill:none;${ROLE[l.role]}"/>`;
+    out += l.tips.map((c) => tri("rg-tip", c, ` style="fill:${NAME_FILL[l.role]}"`)).join("");
+  }
+  out += g.dots.map((d) => `<circle class="rg-dot${d.open ? " open" : ""}" cx="${N(d.px)}" cy="${N(d.py)}" r="${DOT + 0.6}" style="fill:${d.open ? "var(--bg)" : "var(--accent)"};stroke:var(--accent);stroke-width:2"/>`).join("");
+  const halo = "paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round";
+  out += g.texts.map((t) => `<text class="${t.cls}" x="${N(t.x)}" y="${N(t.y)}" text-anchor="middle" dominant-baseline="middle"${t.cls === "fg-axlab" ? "" : ` style="font-size:${t.size}px;font-weight:700;${halo};fill:${t.cls === "rg-mirror-name" ? NAME_FILL.mirror : /name-pick/.test(t.cls) ? NAME_FILL.pick : NAME_FILL.f}"`}>${t.text}</text>`).join("");
+  return `<svg class="sg fg rg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.say}" preserveAspectRatio="xMidYMid meet" style="max-width:min(${N(W * 1.04)}px,42vh);margin:0 auto">${out}</svg>`;
+}
+
+/* The dealer throws away every spec with an issue. */
+export function verifyLines(spec) {
+  const g = computeLines(spec, true), issues = [];
+  g.lines.forEach((l) => { if (l.lost || !l.whole) issues.push("a line is not whole inside the frame"); });
+  g.dots.forEach((d) => { if (d.px < 8 || d.px > g.W - 8 || d.py < 8 || d.py > g.H - 8) issues.push("a dot lies outside the frame"); });
+  // two arrowheads on top of each other, or on the arrow of an axis: then the lines run together there
+  const tips = g.lines.flatMap((l) => l.tips.map((c) => c[0])), ends = [[g.W - 6, g.y0], [6, g.y0], [g.x0, 6], [g.x0, g.H - 6]];
+  if (tips.some((a, i) => [...tips.slice(i + 1), ...ends].some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 13))) issues.push("two arrows overlap");
+  // the texts take the most work, so they come last
+  if (!issues.length) computeLines(spec).texts.forEach((t) => { if (!t.clear) issues.push(`no clear place for "${t.text}"`); });
+  if (g.x0 < 20 || g.x0 > g.W - 20 || g.y0 < 16 || g.y0 > g.H - 16) issues.push("an axis lies too close to the edge");
   return { ok: issues.length === 0, issues };
 }

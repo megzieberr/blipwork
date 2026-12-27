@@ -3,12 +3,15 @@
    worker, GR12-SETUP-SPEC.md R11 step 6); later rounds inv2 to inv11 add theirs here.
    English only: plain strings with no L() twin. Megan's method from her Grade 12
    booklet p.119 to 121: vertical line test for the graph, horizontal line test for
-   the inverse, and the four relation names. Example numbers are fresh. */
+   the inverse, and the four relation names. Example numbers are fresh.
+   inv2 (p.123, 124): invLine, invIntercepts, invDomainRange. Their examples have a gradient that
+   the round never deals (7, −8, ½ and −½ on a restricted domain). */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
 /* a small sketch with its words under it; two of them stand next to each other on a phone */
 const pic = (shape, words) => `<div style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;line-height:1.45">${renderRelation({ w: 160, h: 130, unit: 13, ...shape })}<div style="margin-top:4px">${words}</div></div>`;
+const piece = (spec, words) => `<div style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;line-height:1.45">${renderRelation(spec)}<div style="margin-top:4px">${words}</div></div>`;
 const row = (...pics) => `<div style="display:flex;gap:10px;margin:0 0 14px">${pics.join("")}</div>`;
 const good = (t) => `<span style="color:var(--good)">✓ ${t}</span>`, bad = (t) => `<span style="color:var(--bad)">✗ ${t}</span>`;
 
@@ -16,6 +19,14 @@ const PARABOLA = { kind: "parabola", a: 0.45, p: 1, q: -2, ox: -1, oy: -1 };
 const SIDE = { kind: "sideparabola", a: 0.55, p: -2.5, q: 0.8, ox: -1, oy: -0.8 };
 const LINE = { kind: "line", m: 1, p: 0, q: 0.9, ox: 0.4, oy: -0.9 };
 const CIRCLE = { kind: "circle", r: 2.9, p: 1, q: 0.5, ox: -0.6, oy: -0.4 };
+
+/* inv2: a stacked fraction, and pieces of a line with an open and a closed dot */
+const half = `<span class="sfrac"><span class="sf-n">1</span><span class="sf-d">2</span></span>`;
+const fr = (a, b) => `<span class="sfrac"><span class="sf-n">${a}</span><span class="sf-d">${b}</span></span>`;
+const dot = (x, y, open) => ({ x, y, open });
+const PIECE = { type: "relation", kind: "lines", w: 160, h: 150, unit: 13, say: "A sketch of a piece of a straight line, with an open dot at one end and a closed dot at the other end." };
+const UP = { ...PIECE, ox: -0.6, oy: -2.4, lines: [{ m: 0.5, c: 3, role: "f", from: -2, to: 4 }], dots: [dot(-2, 2, true), dot(4, 5, false)] };
+const DOWN = { ...PIECE, ox: -2, oy: -2.4, lines: [{ m: -0.5, c: 4, role: "f", from: -2, to: 6 }], dots: [dot(-2, 5, true), dot(6, 1, false)] };
 
 const FUNCTION_RULE = `<div class="formula">Function: for every x-value there is only one y-value</div>`;
 const SWAP = `<div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>`;
@@ -68,8 +79,63 @@ const CARDS = {
       <div class="eg">domain of f = ${nw("{1 ; 2 ; 3}")}<br>domain of f⁻¹ = ${nw("{8 ; 10}")}</div>
       <p>So the y-values of f are the x-values of f⁻¹.</p>`,
   },
+  invLine: {
+    title: "The inverse of a straight line",
+    body: `
+      <p><b>The inverse, f⁻¹:</b> swap x and y.</p>
+      ${SWAP}
+      <p>So if ${nw("(2 ; 9)")} lies on f, then ${nw("(9 ; 2)")} lies on f⁻¹.</p>
+      <p><b>The equation of f⁻¹</b> in four steps. We use ${nw("f(x) = 7x + 14")}.</p>
+      <p>1. Write y in the place of f(x):</p>
+      <div class="formula">${nw("y = 7x + 14")}</div>
+      <p>2. Swap x and y. The numbers stay where they are:</p>
+      <div class="formula">${nw("x = 7y + 14")}</div>
+      <p>3. Make y the subject. First take the plain number over. Its sign changes:</p>
+      <div class="formula">${nw("x − 14 = 7y")}</div>
+      <p>Then divide <b>every</b> term by 7:</p>
+      <div class="formula">${nw(`${fr(1, 7)}x − 2 = y`)}</div>
+      <p>4. This y is the inverse. Write f⁻¹(x) in its place:</p>
+      <div class="formula">${nw(`f⁻¹(x) = ${fr(1, 7)}x − 2`)}</div>
+      <p><b>Is there a fraction in front of y?</b> Then multiply every term by the bottom number.</p>
+      <div class="eg">e.g. ${nw(`x + 2 = ${fr(1, 8)}y`)}<br>${nw("8x + 16 = y")}</div>
+      <p><b>Watch out:</b> the ⁻¹ in f⁻¹ is not an exponent. It is only the sign for "inverse".</p>`,
+  },
+  invIntercepts: {
+    title: "The intercepts swap",
+    body: `
+      <p>For the inverse, we swap x and y in every point:</p>
+      ${SWAP}
+      <p>So the x-intercept of f becomes the y-intercept of f⁻¹.</p>
+      <p>And the y-intercept of f becomes the x-intercept of f⁻¹.</p>
+      <div class="eg">e.g. ${nw("f(x) = −8x + 24")}</div>
+      <p><b>x-intercept of f:</b> put 0 in the place of y.</p>
+      <div class="eg">${nw("0 = −8x + 24")}<br>${nw("−24 = −8x")}<br>${nw("x = 3")}<br>${nw("(3 ; 0)")}</div>
+      <p><b>y-intercept of f:</b> put 0 in the place of x.</p>
+      <div class="eg">${nw("y = −8(0) + 24")}<br>${nw("y = 24")}<br>${nw("(0 ; 24)")}</div>
+      <p><b>Intercepts of f⁻¹:</b> swap the two numbers in each point.</p>
+      <div class="eg">${nw("(0 ; 3)")}<br>${nw("(24 ; 0)")}</div>
+      <p><b>On a sketch:</b> f and f⁻¹ are mirror images of each other in the line ${nw("y = x")}.</p>
+      <p>To find f⁻¹ on a sketch, swap the intercepts of f. Then look for the line that goes through those two points.</p>`,
+  },
+  invDomainRange: {
+    title: "The domain and the range swap",
+    body: `
+      <p>For the inverse, we swap x and y. So:</p>
+      <div class="formula">domain of f⁻¹ = range of f<br>range of f⁻¹ = domain of f</div>
+      <p><b>The range of f:</b> work out y at both ends of the domain.</p>
+      <p>If an x-value is not included, then its y-value is also not included.</p>
+      <p>Always write an interval from small to big.</p>
+      <p><b>Positive gradient:</b> the brackets stay on their sides.</p>
+      <div class="eg">e.g. ${nw(`f(x) = ${half}x + 3,`)} ${nw("x ∈ (−2 ; 4]")}<br>${nw("x = −2 gives y = 2")} (not included)<br>${nw("x = 4 gives y = 5")} (included)<br>range of f: ${nw("y ∈ (2 ; 5]")}</div>
+      <p><b>Negative gradient:</b> the brackets change ends.</p>
+      <div class="eg">e.g. ${nw(`f(x) = 4 − ${half}x,`)} ${nw("x ∈ (−2 ; 6]")}<br>${nw("x = −2 gives y = 5")} (not included)<br>${nw("x = 6 gives y = 1")} (included)<br>range of f: ${nw("y ∈ [1 ; 5)")}</div>
+      ${row(piece(UP, "positive gradient"), piece(DOWN, "negative gradient"))}
+      <p><b>Why do they change ends?</b> With a negative gradient, the biggest x gives the smallest y. The smallest y goes on the left, and it takes its own bracket with it.</p>
+      <p><b>The inverse of the second one:</b> swap the domain and the range.</p>
+      <div class="eg">domain of f⁻¹: ${nw("x ∈ [1 ; 5)")}<br>range of f⁻¹: ${nw("y ∈ (−2 ; 6]")}</div>`,
+  },
 };
 
 /* "x-value" and "one-to-many" never break over two lines at their hyphen (the same rule as wholeWords() in _inv12.js) */
-const whole = (t) => t.replace(/\b(?:[xy]-(?:values?|word|axis)|(?:one|many)-to-(?:one|many))\b/g, (m) => nw(m));
+const whole = (t) => t.replace(/\b(?:[xy]-(?:values?|word|axis|intercepts?)|(?:one|many)-to-(?:one|many))\b/g, (m) => nw(m));
 export const CONCEPTS_INV12 = Object.fromEntries(Object.entries(CARDS).map(([id, c]) => [id, { ...c, body: whole(c.body) }]));

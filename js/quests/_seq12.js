@@ -173,6 +173,7 @@ export function inSteps(long, parts) {
 /* what a step's answer looks like in a text. A rule "Tₙ = 3n + 1" is also given
    away by "3n + 1" on its own. */
 const answerTokens = (st) => {
+  if (st.given) return [];      // inv2: the answer is a number that already stands in the question (the c of y = mx + c)
   if (st.kind === "calc") return [C(st.expected)];
   const lab = st.options.find((o) => o.correct).label;
   const rhs = plainMath(lab).startsWith("Tₙ = ") ? lab.slice(lab.indexOf("=") + 2) : "";

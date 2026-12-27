@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. inv1 is the first (27 Dec 2026); rounds inv2 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
+<p class="muted small">One section per round. inv1 and inv2 are built (27 Dec 2026); rounds inv3 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -78,7 +78,7 @@ function hasToken(text, token) {
   return false;
 }
 /* the names one-to-one and so on are written with hyphens; anywhere else a hyphen is a wrong minus */
-const words = (t) => String(t).replace(/(x-word|y-word|x-value|y-value|x-axis|y-axis|one|many|…)?\s?-to-\s?(one|many|y-word)?/g, " ").replace(/\b([xy])-(word|value|axis)/g, "$1 $2").replace(/up-and-down|left-to-right/g, " ");
+const words = (t) => String(t).replace(/(x-word|y-word|x-value|y-value|x-axis|y-axis|one|many|…)?\s?-to-\s?(one|many|y-word)?/g, " ").replace(/\b([xy])-(word|value|axis|intercept)/g, "$1 $2").replace(/up-and-down|left-to-right/g, " ");
 
 /* ============================================================
    THE STEP PROBLEMS (the rules of GR12-STEPS-SPEC.md, the same as in verify-seq12.html)
@@ -96,8 +96,10 @@ function stepRules(q, truths, issue, max = 6) {
   if (q.hints) issue("a step problem has question-level hints");
   // what gives an answer away: the number, the right line, and the right side of a Tₙ or Sₙ rule
   const gives = q.steps.map((st) => {
+    // given: the number already stands in the question (inv2, the c of y = mx + c)
+    if (st.given) { if (!hasToken(q.prompt, show(Math.abs(st.expected)))) issue("a step is marked given, but its answer does not stand in the question"); return []; }
     if (st.kind === "calc") return [show(st.expected)];
-    const lab = strip(rightLabel(st)), m = lab.match(/^[TS]ₙ = (.* [+−] .*)$/);
+    const lab = strip(rightLabel(st)), m = lab.match(/^(?:[TS]ₙ|f⁻¹\(x\)) = (.* [+−] .*)$/);
     return m ? [lab, m[1]] : [lab];
   });
   q.steps.forEach((st, i) => {
@@ -291,7 +293,193 @@ const ROUNDS = {
     },
     more: inv1More,
   },
+  inv2: {
+    chapter: "inv12", skillCount: 7, runs: 400, plain: ["swapPoint"], same: 0.03,      // inverseEq has about 90 different questions, so 1 pair in 80 is the same by chance
+    steps: {
+      /* one tap, no steps: P(a ; b) */
+      swapPoint(q, issue) {
+        const m = strip(q.prompt).match(/^The point P\((−?\d+) ; (−?\d+)\) lies on f\. Which point lies on f⁻¹\?$/); if (!m) { issue("prompt not readable"); return [() => false]; }
+        const a = num(m[1]), b = num(m[2]); if (!a || !b || Math.abs(a) === Math.abs(b)) issue(`a point that does not change clearly: ${a}, ${b}`); if (["3,-2", "-4,1"].includes(`${a},${b}`)) issue("her own point");
+        return [(l) => { const p = pointsIn(l); if (p.length !== 1) issue(`option not readable: ${l}`); return p[0][0] === b && p[0][1] === a; }];
+      },
+      inverseEq(q, issue) { const f = fOf(q, issue), T = lineTruths(q, f, issue); if (!(f.m > 1 && f.m % 1 === 0)) issue(`gradient ${f.m}`); return [T.swap, T.over, T.inverse]; },
+      inverseEqHard(q, issue) { const f = fOf(q, issue), T = lineTruths(q, f, issue); if (!(f.m < -1 || (f.m > 0 && f.m < 1))) issue(`gradient ${f.m}`); return [T.over, T.inverse]; },
+      interceptsSwap(q, issue) { const f = fOf(q, issue), x = -f.c / f.m; if (x % 1) issue("x-intercept is not whole"); return [x, f.c, cutsTruth(f, issue)]; },
+      whichLine(q, issue) {
+        const s = sketchOf(q.prompt, issue), a = s.f.x, c = s.f.y;
+        if (HERS2.some(([m, k]) => near(m, -c / a) && near(k, c))) issue("her own line");
+        return [cutsTruth({ m: -c / a, c }, issue), (l) => { const n = (l.match(/^Line ([ABC])$/) || [])[1]; if (!n) { issue(`option not readable: ${l}`); return false; } return near2(s.pick[n].x, c) && near2(s.pick[n].y, a); }];
+      },
+      domainRange(q, issue) {
+        const p = pieceOf(q, issue); if (p.m < 2) issue(`gradient ${p.m}`); if (p.ran.l !== p.dom.l) issue("the brackets do not stay on their sides");
+        return [p.y0, p.y1, isInt("y", p.ran, issue), isInt("x", p.ran, issue), isInt("y", p.dom, issue)];
+      },
+      bracketsSwitch(q, issue) {
+        const p = pieceOf(q, issue); if (p.m > -2) issue(`gradient ${p.m}`); if (p.ran.l === p.dom.l) issue("the brackets do not change ends");
+        // the three slips the foreman asked for: brackets not switched, and from big to small
+        for (const i of [4, 5]) { const t = q.steps[i].options.map((o) => ints(strip(o.label))[0]); if (!t.some((o) => o.a === p.ran.a && o.b === p.ran.b && o.l === p.dom.l && o.r === p.dom.r)) issue("no option with the brackets not switched"); if (!t.some((o) => o.a === p.ran.b && o.b === p.ran.a)) issue("no option from big to small"); }
+        const openX = p.dom.l === "(" ? p.dom.a : p.dom.b, openY = p.m * openX + p.c;
+        return [p.y0, p.y1,
+          (l) => { const m = l.match(/^the (smallest|biggest) y-value, because (.*)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return m[1] === "smallest" && p.y1 < p.y0 && m[2] === "the gradient is negative"; },
+          (l) => { if (/^None of them/.test(l)) return false; const m = l.match(/^y = (−?\d+), because (?:x = (−?\d+) is not included|the round bracket always stays on the (left|right))$/); if (!m) { issue(`option not readable: ${l}`); return false; } return num(m[1]) === openY && m[2] != null && num(m[2]) === openX; },
+          isInt("y", p.ran, issue), both(p, issue)];
+      },
+    },
+    long: { domainRange: (q, issue) => both(pieceOf(q, issue), issue) },
+    more: inv2More,
+  },
 };
+
+/* ---------- inv2: everything is read from the words and the drawing ---------- */
+const HERS2 = [[2, 10], [3, -6], [-2, 3], [-3, 2], [2, 1], [-2, 4], [2, -8], [-3, 6]];
+const near2 = (a, b) => Math.abs(a - b) < .06;           // read from a drawing
+const pointsIn = (t) => [...t.matchAll(/\((−?\d+) ; (−?\d+)\)/g)].map((m) => [num(m[1]), num(m[2])]);
+/* one side of a line as [x, y, number]: "(1)÷(3)x − 2", "8 − 2y", "−x + 4" */
+function side(t) {
+  const v = [0, 0, 0]; let s = t.replace(/−/g, "-").replace(/\s+/g, "").replace(/\((\d+)\)÷\((\d+)\)/g, "$1/$2"), ok = s.length > 0;
+  s = s.replace(/([+-]?)(\d+(?:\/\d+)?)?([xy])?/g, (all, sg, n, l) => { if (!all) return ""; if (!n && !l) { ok = false; return all; } const [p, q = 1] = (n || "1").split("/").map(Number); v["xy".indexOf(l || "?") < 0 ? 2 : "xy".indexOf(l)] += (sg === "-" ? -1 : 1) * p / q; return ""; });
+  return ok && !s ? v : null;
+}
+/* an equation as a line px + qy + r = 0. f⁻¹(x) and f(x) are read as y */
+function eqOf(t) { const [l, r, x] = t.replace(/f(⁻¹)?\(x\)/, "y").split(" = "), a = r != null && x == null && side(l), b = a && side(r); return b ? a.map((v, i) => v - b[i]) : null; }
+const sameLine = (a, b) => near(a[0] * b[1], a[1] * b[0]) && near(a[0] * b[2], a[2] * b[0]) && near(a[1] * b[2], a[2] * b[1]);
+function fOf(q, issue) {
+  const t = strip(q.prompt).match(/f\(x\) = [^,WF]*?(?=,| What| Find)/), e = t && eqOf(t[0]); if (!e) { issue(`f not readable: ${strip(q.prompt)}`); return { m: 2, c: 1 }; }
+  const m = -e[0] / e[1], c = -e[2] / e[1]; if (!c || Math.abs(m) === 1 || near(m, 0)) issue(`f(x) = ${m}x + ${c}`); if (HERS2.some(([a, b]) => near(a, m) && near(b, c))) issue("her own line");
+  return { m, c };
+}
+/* x = my + c is the inverse in every form. In each step only ONE option may be that line, and it must have the form of that step */
+function lineTruths(q, { m, c }, issue) {
+  const inv = [1, -m, -c], test = (form) => (l) => { const e = eqOf(l); if (!e) { issue(`option not readable: ${l}`); return false; } const same = sameLine(e, inv); if (same && !form.test(l)) issue(`a second option is also right: ${l}`); return same; };
+  // f⁻¹(f(x)) = x, from the option itself
+  const inverse = (l) => { const ok = test(/^f⁻¹\(x\) = /)(l), e = eqOf(l); if (!e) return false; const g = (x) => -(e[0] * x + e[2]) / e[1], back = [-3, 0, 1, 7.5].every((x) => near(g(m * x + c), x)); if (back !== ok) issue("f⁻¹(f(x)) = x disagrees"); return back; };
+  q.steps.forEach((st, i) => { const L = (st.options || []).map((o) => eqOf(strip(o.label))); if (L.some((a, j) => a && L.some((b, k) => k > j && b && sameLine(a, b)))) issue(`step ${i + 1}: two options are the same line`); });
+  return { swap: test(/^x = .*y/), over: test(/^x [+−] \d+ = (−?\d+|\(1\)÷\(\d+\))y$/), inverse };
+}
+/* "(6 ; 0) and (0 ; −2)": both points on f⁻¹, one on each axis */
+const cutsTruth = ({ m, c }, issue) => (l) => { const p = pointsIn(l); if (p.length !== 2 || p[0][1] !== 0 || p[1][0] !== 0 || !/^\(.*\) and \(.*\)$/.test(l)) { issue(`option not readable: ${l}`); return false; } return p.every(([x, y]) => near(m * y + c, x)); };
+const ints = (t) => [...t.matchAll(/([xy]) ∈ ([[(])(−?\d+) ; (−?\d+)([\])])/g)].map((m) => ({ v: m[1], l: m[2], a: num(m[3]), b: num(m[4]), r: m[5] }));
+const eqInt = (o, w) => o.a === w.a && o.b === w.b && o.l === w.l && o.r === w.r;
+const isInt = (v, w, issue) => (l) => { const o = ints(l); if (o.length !== 1 || o[0].v !== v) { issue(`option not readable: ${l}`); return false; } return eqInt(o[0], w); };
+const both = (p, issue) => (l) => { const o = ints(l); if (!/^domain: x ∈ .* range: y ∈ /.test(l) || o.length !== 2) { issue(`option not readable: ${l}`); return false; } return eqInt(o[0], p.ran) && eqInt(o[1], p.dom); };
+/* the range worked out by brute force: many x-values of the domain, ends in or out by their bracket */
+function pieceOf(q, issue) {
+  const { m, c } = fOf(q, issue), dom = ints(strip(q.prompt))[0], ys = []; if (!dom || dom.v !== "x" || dom.a >= dom.b || (dom.l === "[") === (dom.r === "]")) { issue("domain not readable, or not one round and one square bracket"); return { m, c, dom: { a: 0, b: 1, l: "(", r: "]" }, ran: { a: 0, b: 1, l: "(", r: "]" } }; }
+  for (let i = 0; i <= 1000; i++) { const inn = i === 0 ? dom.l === "[" : i === 1000 ? dom.r === "]" : true; ys.push([m * (dom.a + (dom.b - dom.a) * i / 1000) + c, inn]); }
+  ys.sort((a, b) => a[0] - b[0]); const lo = ys[0], hi = ys[1000];
+  const ran = { v: "y", l: lo[1] ? "[" : "(", a: Math.round(lo[0] * 1e6) / 1e6, b: Math.round(hi[0] * 1e6) / 1e6, r: hi[1] ? "]" : ")" };
+  if (ran.a === dom.a && ran.b === dom.b) issue("the range has the same numbers as the domain");
+  if (strip(q.answerLabel) !== `domain: x ∈ ${ran.l}${show(ran.a)} ; ${show(ran.b)}${ran.r} range: y ∈ ${dom.l}${show(dom.a)} ; ${show(dom.b)}${dom.r}`) issue(`answer line: ${strip(q.answerLabel)}`);
+  return { m, c, dom, ran, y0: m * dom.a + c, y1: m * dom.b + c };
+}
+/* the lines of a drawing, in units: the origin from the axes, the unit from the grid. A name belongs to the nearest line */
+function sketchOf(html, issue) {
+  const svg = parse(html), g = (e, k) => Number(e.getAttribute(k)), ax = [...svg.querySelectorAll(".fg-axis")], y0 = g(ax[0], "y1"), x0 = g(ax[1], "x1");
+  const gx = [...svg.querySelectorAll(".fg-grid")].filter((e) => g(e, "x1") === g(e, "x2")).map((e) => g(e, "x1")).concat(x0).sort((a, b) => a - b), u = (gx[gx.length - 1] - gx[0]) / (gx.length - 1);
+  if (gx.some((v, i) => i && Math.abs(v - gx[i - 1] - u) > .02)) issue("the blocks are not equal");
+  const lines = [...svg.querySelectorAll(".rg-line")].map((e) => { const [x1, y1, x2, y2] = e.getAttribute("d").match(/-?\d+(\.\d+)?/g).map(Number), m = -(y2 - y1) / (x2 - x1), y = (y0 - y1) / u - m * (x1 - x0) / u; return { role: e.getAttribute("class").replace("rg-line rg-", ""), seg: [x1, y1, x2, y2], m, y, x: -y / m }; });
+  const far = (t, [x1, y1, x2, y2]) => { const px = g(t, "x"), py = g(t, "y"), k = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2))); return Math.hypot(px - x1 - k * (x2 - x1), py - y1 - k * (y2 - y1)); };
+  const own = (t) => [...lines].sort((a, b) => far(t, a.seg) - far(t, b.seg))[0], names = [...svg.querySelectorAll(".rg-name, .rg-mirror-name")], by = Object.fromEntries(names.map((t) => [t.textContent, own(t)]));
+  if (names.map((t) => t.textContent).sort().join() !== "A,B,C,f,y = x" || new Set(Object.values(by)).size !== 5 || lines.length !== 5) issue("not five lines with five names");
+  if (by.f.role !== "f" || by["y = x"].role !== "mirror" || !near2(by["y = x"].m, 1) || !near2(by["y = x"].y, 0)) issue("f or y = x has the wrong name");
+  // the two numbers stand at the two dots, and those are the intercepts of f
+  const nums = [...svg.querySelectorAll(".rg-num")].map((t) => num(t.textContent)), dots = [...svg.querySelectorAll(".rg-dot")].map((d) => [(g(d, "cx") - x0) / u, (y0 - g(d, "cy")) / u]);
+  if (nums.length !== 2 || dots.length !== 2 || !near2(dots[0][0], nums[0]) || !near2(dots[0][1], 0) || !near2(dots[1][1], nums[1]) || !near2(dots[1][0], 0) || !near2(by.f.x, nums[0]) || !near2(by.f.y, nums[1])) issue("the numbers on the axes are not the intercepts of f");
+  return { svg, f: { x: nums[0], y: nums[1] }, pick: { A: by.A, B: by.B, C: by.C } };
+}
+/* real boxes of the letters against every line, axis and dot, and against each other. Font metrics are higher than the glyphs: cut to the digits */
+function overlaps(svg) {
+  const out = [], T = [...svg.querySelectorAll("text")].map((t) => { const b = t.getBBox(); return { t: t.textContent, x0: b.x, x1: b.x + b.width, y0: b.y + b.height * .2, y1: b.y + b.height * .84 }; }), vb = svg.viewBox.baseVal;
+  const run = (e, n = e.getTotalLength()) => Array.from({ length: Math.ceil(n) + 1 }, (_, i) => e.getPointAtLength(Math.min(i, n)));
+  const inks = [...svg.querySelectorAll(".rg-line, .fg-axis, .rg-dot")].map((e) => [e.getAttribute("class"), run(e)]);
+  T.forEach((a, i) => {
+    if (a.x0 < 0 || a.x1 > vb.width || a.y0 < 0 || a.y1 > vb.height) out.push(`"${a.t}" is cut off`);
+    inks.forEach(([c, ps]) => { if (ps.some((p) => p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1)) out.push(`"${a.t}" lies on ${c}`); });
+    T.slice(i + 1).forEach((b) => { if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) out.push(`"${a.t}" lies on "${b.t}"`); });
+  });
+  return out;
+}
+/* a question without steps (inv2, problem 1): one tap, 1 to 4 hints */
+function plainRules(q, truth, issue) {
+  if (q.type !== "mc" || q.steps) issue("not a one-tap question");
+  if (q.options.length < 3 || q.options.filter((o) => o.correct).length !== 1 || new Set(q.options.map((o) => strip(o.label))).size !== q.options.length) issue("options");
+  q.options.forEach((o) => { if (truth(strip(o.label)) !== !!o.correct) issue(`option marked ${!!o.correct}: ${strip(o.label)}`); });
+  if (q.hints.length < 1 || q.hints.length > 4) issue(`${q.hints.length} hints`);
+  q.hints.forEach((h) => { if (hasToken(h, strip(rightLabel(q)))) issue("a hint shows the answer"); if (/-|\d\.\d/.test(words(strip(h)))) issue("ASCII hyphen or decimal point in a hint"); });
+}
+function walkPlain(q, right, issue) {
+  stage.innerHTML = ""; let result = null;
+  mountQuestion(stage, q, { onResult: (ok) => { result = ok; }, onContinue() {}, onSibling() {}, onLost() {} });
+  const hb = [...stage.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)); q.hints.forEach(() => hb.click());
+  if (stage.querySelectorAll(".hint-steps li").length !== q.hints.length || !hb.disabled) issue("DOM: the hints do not open");
+  stage.querySelectorAll(".q-options .opt")[q.options.findIndex((o) => !!o.correct === right)].click();
+  if (result !== right) issue(`DOM: marked ${result}`);
+  if (!right && stage.querySelectorAll(".sol-step").length < 3) issue("DOM: fewer than 3 worked lines");
+}
+
+/* ---------- inv2: the deal, the drawings and the fit on a phone ---------- */
+async function inv2More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "328px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), none = () => {};
+  // 0. the readers themselves
+  tick(sameLine(eqOf("f⁻¹(x) = (1)÷(2)x − 3"), eqOf("x + (0) = 2y + 6".replace(" + (0)", ""))) && !sameLine(eqOf("x = 2y + 6"), eqOf("x = 2y − 6")) && sameLine(eqOf("y = 8 − 2x"), eqOf("y = −2x + 8")) && eqOf("rubbish = 2x") === null, "inv2: the equation reader itself");
+  { const p = pieceOf({ prompt: "f(x) = 3 − 2x, x ∈ (−1 ; 4] What", answerLabel: "" }, none); tick(p.ran.l === "[" && p.ran.a === -5 && p.ran.b === 5 && p.ran.r === ")", "inv2: her own example gives [−5 ; 5)"); }
+  // 1. the sketches: names and numbers clear of everything
+  let good = true, seen = 0; const say = (ok, m) => { seen++; if (!tick(ok, `inv2 sketches: ${m}`)) good = false; };
+  const kinds = {}, N = 400;
+  for (let i = 1; i <= N; i++) {
+    const q = gen("whichLine", i), s = sketchOf(q.prompt, (m) => say(false, m)), { x: a, y: c } = s.f; box.innerHTML = q.prompt; const o = overlaps(box.querySelector("svg")); say(!o.length, `whichLine ${i}: ${o.join(", ")}`);
+    say(Math.abs(Math.max(...Object.values(s.pick).map((l) => l.m)) - Math.min(...Object.values(s.pick).map((l) => l.m))) > .2, "the three lines look alike");
+    for (const l of Object.values(s.pick)) { const k = near2(l.x, c) && near2(l.y, a) ? "inverse" : near2(l.x, a) && near2(l.y, -c) ? "x-axis" : near2(l.x, -a) && near2(l.y, c) ? "y-axis" : near2(l.x, -a) && near2(l.y, -c) ? "parallel" : "?"; kinds[k] = (kinds[k] || 0) + 1; }
+    const n = q.answerLabel; kinds[n] = (kinds[n] || 0) + 1;
+  }
+  say(kinds.inverse === N && !kinds["?"] && ["x-axis", "y-axis", "parallel"].every((k) => kinds[k] > N * .5) && ["Line A", "Line B", "Line C"].every((k) => kinds[k] > N * .25), `the slips are not dealt evenly: ${JSON.stringify(kinds)}`);
+  for (const id of ["domainRange", "bracketsSwitch"]) for (let i = 1; i <= N; i++) {
+    const q = gen(id, i), p = pieceOf(q, none), hs = q.steps[id === "domainRange" ? 2 : 4].hints, svg0 = parse(hs[hs.length - 1]); say(!!svg0 && !q.steps.flatMap((s) => s.hints).slice(0, 6).some((h) => /<svg/.test(h)), `${id}: the sketch is not in the last hint of the range`);
+    box.innerHTML = hs[hs.length - 1]; const svg = box.querySelector("svg"), o = overlaps(svg); say(!o.length, `${id} ${i}: ${o.join(", ")}`);
+    const g = (e, k) => Number(e.getAttribute(k)), ax = [...svg.querySelectorAll(".fg-axis")], y0 = g(ax[0], "y1"), x0 = g(ax[1], "x1"), ds = [...svg.querySelectorAll(".rg-dot")].map((d) => [g(d, "cx") - x0, y0 - g(d, "cy"), d.classList.contains("open")]).sort((a, b) => a[0] - b[0]), u = (ds[1][0] - ds[0][0]) / (p.dom.b - p.dom.a);
+    say(ds.length === 2 && [[p.dom.a, p.y0, p.dom.l === "("], [p.dom.b, p.y1, p.dom.r === ")"]].every(([x, y, op], k) => Math.abs(ds[k][0] - x * u) < .1 && Math.abs(ds[k][1] - y * u) < .1 && ds[k][2] === op), `${id} ${i}: a dot is in the wrong place, or open and closed are mixed up`);
+    const L = svg.querySelector(".rg-f").getAttribute("d").match(/-?\d+(\.\d+)?/g).map(Number); say(ds.every(([x, y]) => [0, 2].some((k) => Math.abs(L[k] - x0 - x) < .1 && Math.abs(y0 - L[k + 1] - y) < .1)), `${id} ${i}: the line does not end at its dots`);
+    say([...svg.querySelectorAll(".rg-num")].map((t) => t.textContent).sort().join() === [[p.dom.a, p.y0], [p.dom.b, p.y1]].map(([x, y]) => `(${show(x)} ; ${show(y)})`).sort().join(), `${id} ${i}: the coordinates on the sketch`);
+  }
+  wl.push(`${good ? "✓" : "✗"} inv2 sketches: ${3 * N} drawings read back, ${seen} checks (no name or number on a line, an axis, a dot or another text) · ${JSON.stringify(kinds)}`);
+  // 2. the deal: every kind of question comes up, and the right option moves
+  const bag = {}, add = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; };
+  for (let i = 1; i <= N; i++) for (const s of def.skills) {
+    const q = gen(s.id, i); (q.steps || [q]).forEach((st, k) => { if (st.options) add(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)); });
+    if (s.id === "inverseEqHard") { const f = fOf(q, none); add("3 kind", f.m < 0 ? "negative" : "fraction"); }
+    if (/domainRange|bracketsSwitch/.test(s.id)) { const p = pieceOf(q, none); add(`${s.id} open end`, p.dom.l === "(" ? "left" : "right"); if (p.m < 0) add("7 form", /= −?\d+ −/.test(strip(q.prompt)) ? "c − mx" : "mx + c"); }
+  }
+  const okD = Object.entries(bag).map(([k, v]) => tick(Object.keys(v).length >= (/place/.test(k) ? (/whichLine 2/.test(k) ? 3 : 4) : 2) && Math.min(...Object.values(v)) >= .15 * N, `inv2 deal, ${k}: ${JSON.stringify(v)}`)).every(Boolean);
+  wl.push(`${okD ? "✓" : "✗"} inv2 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")}`);
+  // 3. at 360 px: nothing too wide, no maths broken over two lines, no damaged picture, with every hint open and the worked solution
+  good = true; seen = 0; const say3 = (ok, m) => { seen++; if (!tick(ok, `inv2 phone: ${m}`)) good = false; };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, svg, .sol-step, .q-step-ans")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right, `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); if (e.classList.contains("nowrap")) say3(e.getClientRects().length === 1, `${id}: broken over two lines: "${strip(e.innerHTML)}"`); } };
+  for (const s of def.skills) for (let i = 1; i <= 30; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+    if (/<svg/.test(q.prompt)) { say3(p.getBoundingClientRect().height < 300 && p.querySelector("svg").querySelectorAll("*").length === parse(q.prompt).querySelectorAll("*").length && !/aspect|style=/.test(p.textContent), `${s.id}: the question with its picture is ${Math.round(p.getBoundingClientRect().height)} px high, or damaged`); }
+    (q.steps || [q]).forEach((st, k) => {
+      while (!hb.disabled) hb.click(); measure(box, right, s.id);
+      const all = box.querySelectorAll(".q-step"), w = q.steps ? all[all.length - 1] : box, raw = st.hints.map(parse).find(Boolean);
+      say3(!/aspect|style=/.test(w.textContent), `${s.id}: code on the screen`); if (raw) say3(w.querySelector(".hint-steps svg").querySelectorAll("*").length === raw.querySelectorAll("*").length, `${s.id}: the picture in the hint is damaged`);
+      const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click();
+      if (st.options) { if (!q.steps || k === q.steps.length - 1) tap(false); if (q.steps) tap(true); } else typeOnKeypad(w, st.expected);
+    });
+    say3(box.querySelectorAll(".sol-step").length >= 3, `${s.id}: no worked solution`); measure(box, right, s.id);
+  }
+  // 4. the cards: fit, whole pictures, and an example that no learner can be dealt
+  const dealt = new Set(); for (let i = 1; i <= N; i++) for (const id of ["inverseEq", "inverseEqHard", "interceptsSwap", "domainRange", "bracketsSwitch"]) { const f = fOf(gen(id, i), none); dealt.add(`${f.m.toFixed(4)},${/domain|brackets/.test(id) ? "piece" : "line"}`); }
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:320px">${getConcept(c).body}</div>`; const L = box.getBoundingClientRect().left;
+    box.querySelectorAll("p, .formula, .eg, svg, .nowrap").forEach((e) => { say3(e.getBoundingClientRect().right <= L + 321, `card ${c}: too wide: ${strip(e.innerHTML).slice(0, 50)}`); if (e.classList.contains("nowrap")) say3(e.getClientRects().length === 1, `card ${c}: broken: ${strip(e.innerHTML)}`); });
+    box.querySelectorAll("svg").forEach((v) => say3(!overlaps(v).length, `card ${c}: ${overlaps(v).join(", ")}`)); say3(!/aspect|style=/.test(box.textContent), `card ${c}: code on the screen`);
+    for (const m of box.innerHTML.matchAll(/f\(x\) = (.*?)(?=,|<\/span>(?!<span|<\/span|x))/g)) { const t = strip(m[0]).replace(/f\(x\) = /, "").replace(/^12x/, "1/2x"); const mm = t.match(/^(−?\d+)x/); if (mm) say3(!dealt.has(`${num(mm[1]).toFixed(4)},line`), `card ${c}: its example can be dealt: ${t}`); }
+  }
+  say3(!dealt.has("0.5000,piece") && !dealt.has("-0.5000,piece"), "the domain card's examples can be dealt");
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv2 at 360 px: ${seen} pieces measured, every hint open, the worked solutions and the cards too`);
+}
 
 /* ---------- inv1: the shapes, the deal, and the fit on a phone ---------- */
 async function inv1More(def) {
@@ -447,26 +635,28 @@ for (const [rid, R] of RUN) {
     for (let seed = 1; seed <= runs && R.steps[skill.id]; seed++) {
       const before = issues.size, note = issue(seed), roll = (s) => withSeed(seed * 7919 + 13, () => s.gen());
       try {
-        const q = roll(skill); gens++; counts.add(q.steps.length);
-        stepRules(q, R.steps[skill.id](q, note), note);
+        const q = roll(skill), plain = (R.plain || []).includes(skill.id); gens++; counts.add(plain ? 0 : q.steps.length);
+        if (plain) plainRules(q, R.steps[skill.id](q, note)[0], note); else stepRules(q, R.steps[skill.id](q, note), note);
         if (q.concept !== skill.concept) note("wrong concept card");
         for (const t of [q.prompt, q.answerLabel, ...q.solution.flatMap((s) => [s.s, s.r])]) if (/NaN|undefined|null|Infinity|\[object|\d\.\d|−0|f'|-/.test(words(strip(t)))) note(`bad text: "${strip(t)}"`);
         if (q.solution.length < 3 || !strip(q.solution[q.solution.length - 1].s).endsWith(strip(q.answerLabel).replace(/^.*so it is /, ""))) note("the worked solution is short, or does not reach the answer");
         if (seed <= 20 && JSON.stringify(roll(skill)) !== JSON.stringify(q)) note("same seed gave a different question");
         // the one-answer version: the same truth as the last step, or the name with what it means
-        const L = roll(long), T = R.steps[skill.id]({ ...L, steps: q.steps.map((s) => ({ ...s, options: L.options })) }, () => {}), last = T[T.length - 1], rights = L.options.filter((o) => o.correct);
+        if (plain) continue;                                    // its long version is the question itself
+        const L = roll(long), T = (R.long || {})[skill.id] ? [R.long[skill.id](L, note)] : R.steps[skill.id]({ ...L, steps: q.steps.map((s) => ({ ...s, options: L.options })) }, () => {}), last = T[T.length - 1], rights = L.options.filter((o) => o.correct);
         if (rights.length !== 1 || new Set(L.options.map((o) => o.label)).size !== L.options.length || L.options.length < 3) note("long version: options");
         if (/so it is/.test(rights[0].label) ? rights[0].label !== L.answerLabel : !last(strip(rights[0].label))) note(`long version: wrong option marked right: ${rights[0].label}`);
-        if (L.hints.length < 5 || L.hints.some((h) => hasToken(h, strip(rights[0].label)))) note("long version: hints");
+        if (L.hints.length < (R.plain ? 4 : 5) || L.hints.some((h) => hasToken(h, strip(rights[0].label)))) note("long version: hints");
       } catch (e) { note("threw: " + e.message); }
       if (issues.size > before) genFails++;
     }
     let same = 0;
     for (let i = 0; i < SIB; i++) if (face(skill.gen()) === face(skill.gen())) same++;
-    if (same > SIB * 0.02) issues.set(`siblings repeat too often: ${same}/${SIB} identical pairs`, 0);
+    if (same > SIB * (R.same || 0.02)) issues.set(`siblings repeat too often: ${same}/${SIB} identical pairs`, 0);
     // once clean, and once with the misses at each step in turn
     let walks = 0;
-    for (let i = 0; i < DOM_PER_SKILL; i++) { walkSteps(skill.gen(), -1, issue(0)); const q = skill.gen(); walkSteps(q, i % q.steps.length, issue(0)); walks += 2; }
+    if ((R.plain || []).includes(skill.id)) for (; walks < DOM_PER_SKILL * 2; walks++) walkPlain(skill.gen(), walks % 2 === 0, issue(0));
+    else for (let i = 0; i < DOM_PER_SKILL; i++) { walkSteps(skill.gen(), -1, issue(0)); const q = skill.gen(); walkSteps(q, i % q.steps.length, issue(0)); walks += 2; }
     stage.innerHTML = "";
     const ok = issues.size === 0;
     tick(ok, `${rid}.${skill.id}: ${[...issues.keys()].slice(0, 3).join(" | ")}`);
