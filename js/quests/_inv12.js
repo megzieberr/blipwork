@@ -126,7 +126,7 @@ export const askWithPicture = (text, s) => `${text}<br>${renderRelation(s.spec)}
 export const testPicture = (s, dir) => renderRelation({ ...s.spec, test: { [dir]: bestTest(s.spec, dir).at } });
 
 /* "What is the most times …": always the same four options, in the same order.
-   again = the second count step of one problem: it does not repeat the hint about the ends */
+   again = leave out the hint about the ends of the graph */
 export function countPart(s, dir, again = false) {
   const { word, hold } = WAY[dir], right = s[dir], ends = again ? null : endsOf(s.spec), pic = testPicture(s, dir), onTop = s.spec.kind === `${dir}line`;
   return { kind: "mc", layout: "grid2", ask: `What is the most times that one ${word} line can cut this graph?`,

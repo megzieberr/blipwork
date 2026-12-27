@@ -54,7 +54,8 @@ let lastWasFn = null;
 const FNS = REL_NAMES.slice(0, 2), NOT_FNS = REL_NAMES.slice(2);
 const dealFirst = () => { lastWasFn = coin(); return dealNamed(lastWasFn ? FNS : NOT_FNS); };
 const dealSecond = () => dealNamed((lastWasFn == null ? coin() : !lastWasFn) ? FNS : NOT_FNS);
-const nameParts = (s) => [countPart(s, "v"), countPart(s, "h", true), namePart(s), graphFunctionPart(s, true)];
+/* true = no hint about the ends of the graph: the count does not depend on them (Janko's play-test, 27 Dec) */
+const nameParts = (s) => [countPart(s, "v", true), countPart(s, "h", true), namePart(s), graphFunctionPart(s, true)];
 const longName = (s) => longTap(CON_NAME, askWithPicture("Look at this graph. Name the relation, and say if it is a function.", s), nameParts(s), { options: nameEnds(s), solution: [
   { s: cuts(s, "h"), r: `so the first word is "${s.h === 1 ? "one" : "many"}"` },
   { s: cuts(s, "v"), r: `so the second word is "${s.v === 1 ? "one" : "many"}"` },
