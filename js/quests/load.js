@@ -155,6 +155,7 @@ export const QUEST_MODULES = {
   sq12: ["./questsq12-ieb-mix.js", "questSq12"],
   inv1: ["./questinv1-function-or-not.js", "questInv1"],
   inv2: ["./questinv2-straight-line.js", "questInv2"],
+  inv3: ["./questinv3-parabola.js", "questInv3"],
 };
 
 /* ---------------- the sync flags ----------------

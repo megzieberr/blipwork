@@ -5,7 +5,8 @@
    booklet p.119 to 121: vertical line test for the graph, horizontal line test for
    the inverse, and the four relation names. Example numbers are fresh.
    inv2 (p.123, 124): invLine, invIntercepts, invDomainRange. Their examples have a gradient that
-   the round never deals (7, −8, ½ and −½ on a restricted domain). */
+   the round never deals (7, −8, ½ and −½ on a restricted domain).
+   inv3 (p.127 to 130): invRestrict, invParabola. Their examples have 12 in front of x²: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -27,6 +28,14 @@ const dot = (x, y, open) => ({ x, y, open });
 const PIECE = { type: "relation", kind: "lines", w: 160, h: 150, unit: 13, say: "A sketch of a piece of a straight line, with an open dot at one end and a closed dot at the other end." };
 const UP = { ...PIECE, ox: -0.6, oy: -2.4, lines: [{ m: 0.5, c: 3, role: "f", from: -2, to: 4 }], dots: [dot(-2, 2, true), dot(4, 5, false)] };
 const DOWN = { ...PIECE, ox: -2, oy: -2.4, lines: [{ m: -0.5, c: 4, role: "f", from: -2, to: 6 }], dots: [dot(-2, 5, true), dot(6, 1, false)] };
+
+/* inv3: half parabolas, and f with its mirror image */
+const CURVES = { type: "relation", kind: "curves", w: 160, h: 150, unit: 15 };
+const WHOLE = { ...CURVES, h: 130, oy: -2, curves: [{ of: "x", a: 0.5, side: 0, role: "f" }], test: { h: 2.4 }, say: "A sketch of a whole parabola. A dashed horizontal line cuts it 2 times." };
+const HALF = { ...WHOLE, curves: [{ of: "x", a: 0.5, side: 1, role: "f" }], say: "A sketch of the right half of a parabola. A dashed horizontal line cuts it once." };
+const PAIR = { ...CURVES, mirror: true, say: "A sketch of half a parabola f, the dashed line y = x, and the inverse of f as its mirror image." };
+const both = (a, s, more) => ({ ...PAIR, curves: [{ of: "y", a, side: s, role: "pick", name: "f⁻¹" }, { of: "x", a, side: s, role: "f", name: "f" }], ...more });
+const RIGHT = both(0.6, 1, { ox: -0.5, oy: -0.5 }), LEFT = both(0.6, -1, {});
 
 const FUNCTION_RULE = `<div class="formula">Function: for every x-value there is only one y-value</div>`;
 const SWAP = `<div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>`;
@@ -133,6 +142,46 @@ const CARDS = {
       <p><b>Why do they change ends?</b> With a negative gradient, the biggest x gives the smallest y. The smallest y goes on the left, and it takes its own bracket with it.</p>
       <p><b>The inverse of the second one:</b> swap the domain and the range.</p>
       <div class="eg">domain of f⁻¹: ${nw("x ∈ [1 ; 5)")}<br>range of f⁻¹: ${nw("y ∈ (−2 ; 6]")}</div>`,
+  },
+  invRestrict: {
+    title: "Restrict the domain first",
+    body: `
+      <p>A horizontal line can cut a whole parabola 2 times. So the inverse of a whole parabola is not a function.</p>
+      <p>If we keep only one half, then a horizontal line cuts it only once.</p>
+      ${row(piece(WHOLE, `the whole parabola<br>${bad("the inverse is not a function")}`), piece(HALF, `${nw("x ≥ 0")}, only one half<br>${good("the inverse is a function")}`))}
+      <p>To keep only one half is called: to <b>restrict</b> the domain.</p>
+      <p><b>Where do we cut?</b> At the turning point. For ${nw("y = ax²")}, the turning point is at ${nw("x = 0")}. So there are two ways:</p>
+      <div class="formula">${nw("x ≥ 0")} (the right half)<br>${nw("x ≤ 0")} (the left half)</div>
+      <p><b>Watch out:</b> ${nw("x ≥ −3")} does not work. There are still x-values on both sides of 0.</p>
+      <p><b>Each half has its own inverse.</b> Let's, for example, take ${nw("f(x) = 12x²")}:</p>
+      <div class="eg">${nw("x ≥ 0")}<br>${nw(`f⁻¹(x) = √(${fr("x", 12)})`)}</div>
+      <div class="eg">${nw("x ≤ 0")}<br>${nw(`f⁻¹(x) = −√(${fr("x", 12)})`)}</div>
+      <p><b>On a sketch:</b> f and f⁻¹ are mirror images of each other in the line ${nw("y = x")}.</p>
+      ${row(piece(RIGHT, `f has ${nw("x ≥ 0")}`), piece(LEFT, `f has ${nw("x ≤ 0")}`))}
+      <p>To find f⁻¹ on a sketch, take a point on f and swap its two numbers. Then look for the graph that goes through the new point.</p>`,
+  },
+  invParabola: {
+    title: "The inverse of y = ax²",
+    body: `
+      <p>For the inverse, we swap x and y. The domain and the range swap too:</p>
+      <div class="formula">domain of f⁻¹ = range of f<br>range of f⁻¹ = domain of f</div>
+      <p>Let's, for example, get the inverse of ${nw("f(x) = 12x², x ≤ 0")}.</p>
+      <p>1. Write y in the place of f(x):</p>
+      <div class="formula">${nw("y = 12x², x ≤ 0")}</div>
+      <p>2. Swap x and y, in the restriction too:</p>
+      <div class="formula">${nw("x = 12y², y ≤ 0")}</div>
+      <p>3. Get y² alone:</p>
+      <div class="formula">${nw(`y² = ${fr("x", 12)}`)}</div>
+      <p>4. Take the square root on both sides. That gives two signs:</p>
+      <div class="formula">${nw(`y = ±√(${fr("x", 12)})`)}</div>
+      <p>5. Keep only one sign. Here ${nw("y ≤ 0")}, so we keep the minus:</p>
+      <div class="formula">${nw(`f⁻¹(x) = −√(${fr("x", 12)})`)}</div>
+      <p>If the restriction on f is ${nw("x ≥ 0")}, then ${nw("y ≥ 0")}, and we keep the plus.</p>
+      <p><b>Watch out:</b> the inverse never has ±. With two signs it is not a function.</p>
+      <p><b>A minus under the root</b> is not always a mistake. Let's, for example, take ${nw("f(x) = −12x², x ≥ 0")}:</p>
+      <div class="eg">${nw(`f⁻¹(x) = √(${fr("−x", 12)})`)}</div>
+      <p>The y-values of f are 0 or negative. So for f⁻¹, ${nw("x ≤ 0")}. A minus and a minus give a plus, so the number under the root is 0 or positive.</p>
+      <div class="eg">${nw("x = −48")} gives:<br>${nw(`√(${fr("−(−48)", 12)})`)}<br>${nw("= √4")}<br>${nw("= 2")}</div>`,
   },
 };
 

@@ -19,7 +19,7 @@ import { C } from "../patternlib.js";
 import { randInt, pick, shuffled } from "../ui.js";
 import { mc } from "./_shared.js";
 import { withHints, hintLines, tapPart, calcPart, flatHints, frac, tailNum, ratio, MINUS } from "./_seq12.js";
-import { renderRelation, verifyRelation, verifyLines, bestTest } from "../engine/relation-graph.js";
+import { renderRelation, verifyRelation, verifyLines, verifyCurves, bestTest } from "../engine/relation-graph.js";
 
 export const INV = "f⁻¹";
 export const bold = (t) => `<b>${t}</b>`;
@@ -293,4 +293,82 @@ export function pieceSpec({ m, c, dom, open, shut }, { w = 280, h = 200, maxUnit
   const spec = { type: "relation", kind: "lines", w, h, unit, ox: -(x0 + x1) / 2, oy: -(y0 + y1) / 2, lines: [{ m, c, role: "f", from: dom.lo, to: dom.hi }], dots: [at(open, true), at(shut, false)],
     say: "A sketch of a piece of a straight line on a set of axes, with an open dot at one end and a closed dot at the other end." };
   return verifyLines(spec).ok ? spec : null;
+}
+
+/* ============================================================
+   PARABOLAS (added with round inv3, 27 Dec 2026)
+   ------------------------------------------------------------
+   Megan's method (booklet p.127 to 130 and her page "limits"): the inverse of a whole parabola is not a
+   function, so limit the domain at the turning point; swap x and y, the domain and the range too; get y² alone;
+   square root; the restriction picks the sign. Restrictions are written with ≥ and ≤, as on her "limits"
+   page and in her 2027 exercises (her four sketches of ±x² use < and >).
+   a = an exact fraction { p, q } (ratio()), and p or q is 1. s = 1 for "≥ 0", −1 for "≤ 0".
+   ============================================================ */
+export const isPlus = (a) => a.p > 0;
+export const aVal = (a) => a.p / a.q;
+/* "x ≥ 0" */
+export const domT = (v, s) => nw(`${v} ${s > 0 ? "≥" : "≤"} 0`);
+/* "5x²", "−⅓y²" */
+export const sqT = (a, v = "x") => mTerm(a, `${v}²`);
+/* an equation with its restriction: "x = 5y², y ≥ 0" */
+export const restr = (line, v, s) => nw(`${line}, ${v} ${s > 0 ? "≥" : "≤"} 0`);
+/* x divided by a, as one term: x/5, −x/3, 7x, −7x. overA(flipA(a)) = the slip "multiplied by a" */
+export const overA = (a, x = "x") => (a.p === 1 || a.p === -1 ? mTerm(ratio(a.p * a.q), x) : frac(`${a.p < 0 ? MINUS : ""}${x}`, Math.abs(a.p)));
+export const flipA = (a) => ratio(a.q, a.p);
+export const negA = (a) => ratio(-a.p, a.q);
+/* sign = "", "−" or "±" */
+export const PM = "±";
+export const signT = (s) => (s > 0 ? "" : MINUS);
+export const rootT = (sign, a) => `${sign}√(${overA(a)})`;
+export const fInv = (sign, a) => nw(`${FINV} = ${rootT(sign, a)}`);
+
+/* ---------- the hints of each small step ---------- */
+export const swapHints = (a, s) => [
+  hintLines("First write y in the place of f(x):", s ? restr(`y = ${sqT(a)}`, "x", s) : nw(`y = ${sqT(a)}`)),
+  "Now swap x and y. Write x where you see y, and write y where you see x.",
+  ...(s ? ["The restriction stands behind the comma. Swap there too: its x becomes a y."] : []),
+];
+const undoA = (a) => (a.q > 1 && a.p < 0 ? `multiply both sides by ${C(-a.q)}` : a.q > 1 ? `multiply both sides by ${a.q}` : `divide both sides by ${C(a.p)}`);
+export const aloneHint = (a) => (a.q > 1
+  ? `${nw(sqT(a, "y"))} means that y² is divided by ${C(a.p * a.q)}. Do the opposite: ${undoA(a)}.`
+  : `y² is multiplied by ${C(a.p)}. Do the opposite: ${undoA(a)}.`);
+export const TWO_ROOTS = hintLines("Two numbers have the same square. For example:", nw("3² = 9"), nw("(−3)² = 9"));
+export const ONE_SIGN = "In a function, every x-value has only one y-value. So the inverse may keep only one of the two signs.";
+
+/* swap, and get y² alone, in one tap: "y² = x/5, y ≥ 0" */
+export const swapAlonePart = (a, s) => tapPart("Swap x and y, and get y² alone. Which line is right?", restr(`y² = ${overA(a)}`, "y", s), [
+  restr(`y² = ${overA(isPlus(a) ? flipA(a) : negA(a))}`, "y", s), restr(`y² = ${overA(a)}`, "y", -s), restr(`y² = ${overA(a)}`, "x", s)], [
+  swapHints(a, s)[0],
+  hintLines("Now swap x and y. Swap in the restriction too, because its x becomes a y:", restr(`x = ${sqT(a, "y")}`, "y", s)),
+  `We want y² alone. ${aloneHint(a)}`,
+]);
+
+/* which sign, and why. The sentence behind a wrong sign is never a reason for the right one */
+export const signPart = (a, s, lead, more = []) => {
+  const say = (k) => `the ${k > 0 ? "plus" : "minus"}, because ${domT("y", k)} for ${INV}`, m = isPlus(a) ? "no minus" : "a minus";
+  return tapPart(`Which sign of the root do we keep for ${INV}, and why?`, say(s), [say(-s), `the ${isPlus(a) ? "plus" : "minus"}, because there is ${m} in front of x² in f`, `both signs, because a square root always gives two answers`], [
+    ...lead, ONE_SIGN, ...more,
+    "Look at your line in Step 1. The restriction on y shows which y-values the inverse may have. Keep the sign that gives those y-values.",
+  ]);
+};
+/* the equation of f⁻¹. back = the hints before "write f⁻¹(x) in the place of y" */
+export const inversePart = (a, s, back, ask = `What is ${FINV}?`) => tapPart(ask, fInv(signT(s), a), [fInv(signT(-s), a), fInv(signT(s), isPlus(a) ? flipA(a) : negA(a)), fInv(PM, a)], back);
+export const THIS_INV = `The y that now stands alone is the inverse. So write ${FINV} in the place of y.`;
+
+/* the worked solution */
+export const parabolaSteps = (a, s) => [
+  { s: restr(`y = ${sqT(a)}`, "x", s), r: "write y in the place of f(x)" },
+  { s: restr(`x = ${sqT(a, "y")}`, "y", s), r: "swap x and y, in the restriction too" },
+  { s: nw(`y² = ${overA(a)}`), r: undoA(a) },
+  { s: nw(`y = ${rootT(PM, a)}`), r: "take the square root on both sides: two signs" },
+  { s: fInv(signT(s), a), r: `${domT("y", s)}, so we keep the ${s > 0 ? "plus" : "minus"}` },
+];
+
+/* ---------- the sketches ---------- f: y = ax² with x ≥ 0 or x ≤ 0 (side), and its mirror image x = ay² */
+export const halfF = (a, side, more = {}) => ({ of: "x", a, side, role: "f", name: "f", ...more });
+export const halfInv = (a, side, more = {}) => ({ of: "y", a, side, role: "pick", ...more });
+/* null = no clear picture. inverse = the name of the curve that must be the mirror image of f */
+export function curveSpec(curves, { inverse = null, ...more }) {
+  const spec = { type: "relation", kind: "curves", ox: 0, oy: 0, curves, ...more };
+  return verifyCurves(spec, inverse).ok ? spec : null;
 }
