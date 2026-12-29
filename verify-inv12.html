@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. inv1, inv2 and inv3 are built (27 Dec 2026); rounds inv4 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
+<p class="muted small">One section per round. inv1 to inv4 are built (27 and 28 Dec 2026); rounds inv5 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -369,7 +369,182 @@ const ROUNDS = {
     long: { twoWays: (q, issue) => { const f = parOf(q, issue); return (l) => { const m = l.match(/^x ≥ 0: (f⁻¹\(x\) = .*) x ≤ 0: (f⁻¹\(x\) = .*)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return swapT({ a: f.a, s: 1 }, "f⁻¹(x)", issue)(m[1]) && swapT({ a: f.a, s: -1 }, "f⁻¹(x)", issue)(m[2]); }; } },
     more: inv3More,
   },
+  /* inv4: the same idea, but with a reader of its own for (x − p)² + q */
+  inv4: {
+    chapter: "inv12", skillCount: 7, runs: 400, plain: ["restrictWhere"],
+    steps: {
+      restrictWhere(q, issue) {
+        const f = tpOf(q, issue), s = tpSketch(q.prompt, issue); if (f.s) issue("a restriction is given away");
+        if (s.lines.length !== 1 || !isPar(s.lines[0], "x", f.a, f.p, f.q, 0)) issue("the sketch is not the given f");
+        return [(l) => oneToOneTp(l, f, issue)];
+      },
+      endPoint(q, issue) { const f = tpOf(q, issue); if (f.a !== 1 || !f.s) issue("not a = 1 with a restriction"); return [ptIs([f.p, f.q], issue), ptIs([f.q, f.p], issue), rangeIs(f, issue), bothIs(f, issue)]; },
+      inversePlus(q, issue) {
+        const f = tpOf(q, issue), y = `y${sgn(-f.p)}`; if (f.a !== 1 || f.s !== 1) issue("not a = 1 and x ≥ p"); signHints(q, 3, f, issue);
+        return [invTp(f, "x", issue), invTp({ ...f, s: 0 }, `(${y})²`, issue), invTp({ ...f, s: 0 }, y, issue), signTp(f, issue), invTp(f, "f⁻¹(x)", issue)];
+      },
+      inverseMinus(q, issue) { const f = tpOf(q, issue); if (f.a !== 1 || f.s !== -1) issue("not a = 1 and x ≤ p"); signHints(q, 1, f, issue); return [invTp(f, `(y${sgn(-f.p)})²`, issue), signTp(f, issue), invTp(f, "f⁻¹(x)", issue)]; },
+      inverseNeg(q, issue) {
+        const f = tpOf(q, issue); if (f.a !== -1 || !f.s) issue("not a = −1 with a restriction"); signHints(q, 2, f, issue);
+        // the example under the root: a number from the domain, and its root really exists
+        if (q.steps.length > 2) { const m = strip(q.steps[2].hints[1]).match(/x = (−?\d+) under the root: (.*) = (\d+) That/); if (!m || val4(m[2], 0, 0) !== num(m[3]) || num(m[3]) <= 0 || num(m[1]) > f.q || f.q - num(m[1]) !== num(m[3])) issue(`the example under the root: ${m && m[0]}`); }
+        return [invTp(f, `(y${sgn(-f.p)})²`, issue), (l) => {
+          const k = l.match(/^(?:x ([≥≤]) (−?\d+)|no x-values), because (.*)$/); if (!k) { issue(`option not readable: ${l}`); return false; }
+          const ys = TT.map((t) => -t * t + f.q), xsOk = k[1] && ys.every((v) => (k[1] === "≥" ? v >= num(k[2]) : v <= num(k[2]))) && num(k[2]) === Math.max(...ys);
+          return !!xsOk && k[3] === `the y-values of f are ${show(f.q)} or smaller`;
+        }, signTp(f, issue), invTp(f, "f⁻¹(x)", issue)];
+      },
+      whichGraph(q, issue) {
+        const s = tpSketch(q.prompt, issue), [[p, r]] = pointsIn(strip(q.prompt)), f = s.by.f; if (!f || f.of !== "x" || !near2(f.p, p) || !near2(f.q, r) || !f.half) { issue("T is not the turning point of f, or f is not a half"); return []; }
+        return [ptIs([r, p], issue), (l) => { const n = (l.match(/^Graph ([ABC])$/) || [])[1]; if (!n) { issue(`option not readable: ${l}`); return false; } const c = s.by[n]; return isPar(c, "y", f.a, r, p, f.half); }];
+      },
+      domainRangeValue(q, issue) {
+        const f = tpOf(q, issue), k = num((strip(q.prompt).match(/f⁻¹\((−?\d+)\)\.$/) || [])[1]);
+        const hits = Array.from({ length: 801 }, (_, i) => (i - 400) / 8).filter((x) => (x - f.p) * f.s >= 0 && near(f.a * (x - f.p) ** 2 + f.q, k)); if (hits.length !== 1 || hits[0] % 1) issue(`f⁻¹(${k}) has ${hits.length} values`);
+        return [rangeIs(f, issue), bothIs(f, issue), invTp(f, "f⁻¹(x)", issue), hits[0]];
+      },
+    },
+    more: inv4More,
+  },
 };
+
+/* ---------- inv4: parabolas in turning point form ---------- */
+const TT = [0, .25, .5, 1, 1.5, 2, 3, 4.5], sgn = (n) => (n < 0 ? " − " : " + ") + Math.abs(n);
+/* the value of "−(y + 3)² − 4", "√(5 − x) + 3", "±√x − 2". ± = pm. NaN = not readable, or a root of a negative number */
+function val4(t, x, y, pm = 1) {
+  const s = t.replace(/−/g, "-").replace(/±/g, "P*").replace(/\(([^()]*)\)²/g, "S($1)").replace(/√([xy])/g, "R($1)").replace(/√\(/g, "R(");
+  if (!/^[-+*()\d\s.xyRPS]+$/.test(s)) return NaN;
+  return new Function("x", "y", "P", "R", "S", `return (${s})`)(x, y, pm, Math.sqrt, (v) => v * v);
+}
+/* is (x ; y) on the graph of this line of working? */
+function on4(l, x, y) {
+  const m = l.replace(/^f(⁻¹)?\(x\)/, "y").match(/^(.*?) = (.*?)(?:, ([xy]) ([≥≤]) (−?\d+))?$/); if (!m) return null;
+  const d = m[3] && (m[3] === "x" ? x : y) - num(m[5]);
+  return [1, -1].some((k) => Math.abs(val4(m[1], x, y, k) - val4(m[2], x, y, k)) < 1e-7) && (!m[3] || (m[4] === "≥" ? d >= -1e-9 : d <= 1e-9));
+}
+/* right = exactly the points of f with x and y swapped: (a·t² + q ; p + t), t on the side of the restriction (s = 0: both).
+   Tried on those points, and on a grid of other points */
+const invTp = ({ a, p, q, s = 0 }, left, issue) => (l) => {
+  if (on4(l, 0, 0) === null || !/^[^=]+ = [^=]+$/.test(l) || Number.isNaN(val4(l.split(" = ")[1].split(",")[0].replace(/√/g, ""), 1, 1))) { issue(`option not readable: ${l}`); return false; }
+  const want = (x, y) => near(a * (y - p) ** 2 + q, x) && (!s || (y - p) * s >= 0), pts = TT.flatMap((t) => [t, -t]).flatMap((t) => [[a * t * t + q, p + t], [a * t * t + p, q + t], [a * t * t + q, t - p], [a * t * t - q, p + t]]);
+  for (let x = -14; x <= 14; x += 3.5) for (let y = -12; y <= 12; y += 2) pts.push([x, y]);
+  const same = pts.every(([x, y]) => on4(l, x, y) === want(x, y));
+  if (same && !l.startsWith(`${left} = `)) issue(`a second option is also right, or the wrong form: ${l}`);
+  return same;
+};
+const ptIs = ([x, y], issue) => (l) => { const p = pointsIn(l); if (p.length !== 1 || !/^\(.*\)$/.test(l)) { issue(`option not readable: ${l}`); return false; } return p[0][0] === x && p[0][1] === y; };
+/* "y ≥ −3": exactly the values that really come up? vals = many of them, with the end value */
+const intervalIs = (l, v, vals) => { const m = l.match(new RegExp(`^${v} ([≥≤]) (−?\\d+)$`)); if (!m) return null; const n = num(m[2]); return vals.includes(n) && vals.every((x) => (m[1] === "≥" ? x >= n : x <= n)); };
+const yVals = (f) => TT.map((t) => f.a * t * t + f.q), xVals = (f) => TT.map((t) => f.p + f.s * t);
+const rangeIs = (f, issue) => (l) => { const r = intervalIs(l, "y", yVals(f)); if (r === null) issue(`option not readable: ${l}`); return !!r; };
+const bothIs = (f, issue) => (l) => { const m = l.match(/^domain: (x .*) range: (y .*)$/), d = m && intervalIs(m[1], "x", yVals(f)), r = m && intervalIs(m[2], "y", xVals(f)); if (d == null || r == null) { issue(`option not readable: ${l}`); return false; } return d && r; };
+/* a right sign with its right reason. A slip must be a wrong sign, or a false restriction */
+const signTp = (f, issue) => (l) => {
+  const m = l.match(/^(the plus|the minus|both signs), because (.*)$/); if (!m) { issue(`option not readable: ${l}`); return false; }
+  const r = m[2].match(/^(y [≥≤] −?\d+) for f⁻¹$/), ok = !!r && intervalIs(r[1], "y", xVals(f)) && m[1] === (f.s > 0 ? "the plus" : "the minus");
+  if (!ok && m[1] === (f.s > 0 ? "the plus" : "the minus")) issue(`a wrong option has the right sign: ${l}`); return ok;
+};
+/* Janko's inv3 note: before the hint that asks for the sign come the restriction of now and what it does to y, and what that does to y − p */
+function signHints(q, i, f, issue) {
+  if (q.type !== "steps") return;
+  const hs = q.steps[i].hints.map(strip), all = hs.join(" "), last = hs[hs.length - 1], w = f.s > 0 ? "≥" : "≤", y = `y${sgn(-f.p)}`, z = `0 or ${f.s > 0 ? "positive" : "negative"}`;
+  const need = [`the restriction on f is now x ${w} ${show(f.p)}`, `So for f⁻¹: y ${w} ${show(f.p)}`, `y is ${show(f.p)} or ${f.s > 0 ? "bigger" : "smaller"}. So ${y} is ${z}`], at = need.map((t) => all.indexOf(t));
+  if (at.some((k) => k < 0) || at[0] > at[1] || at[1] > at[2] || at[2] > all.indexOf("Which sign") || !/Which sign .*\?$/.test(last)) issue(`the sign hints: ${hs.join(" | ")}`);
+  if (/y-values that are 0 or|y is 0 or/.test(all)) issue("a sign hint says that y itself is 0 or positive");
+}
+function oneToOneTp(l, f, issue) {
+  const m = l.match(/^x ([≥≤]) (−?\d+)$/); if (!m) { issue(`option not readable: ${l}`); return false; }
+  const ys = Array.from({ length: 601 }, (_, i) => (i - 300) / 10).filter((x) => (m[1] === "≥" ? x >= num(m[2]) : x <= num(m[2]))).map((x) => Math.round(f.a * (x - f.p) ** 2 * 1e4)); return new Set(ys).size === ys.length;
+}
+function tpOf(q, issue) {
+  const t = strip(q.prompt), m = t.match(/^f\(x\) = (−?)\(x ([+−]) (\d+)\)² ([+−]) (\d+)(?:, x ([≥≤]) (−?\d+))? /); if (!m) { issue(`f not readable: ${t}`); return { a: 1, p: 3, q: 5, s: 1 }; }
+  const f = { a: m[1] ? -1 : 1, p: m[2] === "−" ? +m[3] : -m[3], q: m[4] === "−" ? -m[5] : +m[5], s: m[6] ? (m[6] === "≥" ? 1 : -1) : 0 };
+  if (m[6] && num(m[7]) !== f.p) issue("the restriction is not at the turning point");
+  if (!f.p || !f.q || Math.abs(f.p) === Math.abs(f.q)) issue(`p = ${f.p} and q = ${f.q}`);
+  if ([[1, 2, 1], [-1, -1, 9], [1, 8, 3], [-1, -8, 12]].some((h) => h[0] === f.a && h[1] === f.p && h[2] === f.q)) issue("her own function, or the one on the card");
+  return f;
+}
+const isPar = (c, of, a, p, q, half) => !!c && c.of === of && Math.abs(c.a - a) < .03 && near2(c.p, p) && near2(c.q, q) && c.half === half;
+/* the curves of a drawing: fitted from the px alone. Three points give the parabola, all the others must lie on it */
+function tpSketch(html, issue) {
+  const svg = parse(html), g = (e, k) => Number(e.getAttribute(k)), ax = [...svg.querySelectorAll(".fg-axis")], y0 = g(ax[0], "y1"), x0 = g(ax[1], "x1"), gx = [...svg.querySelectorAll(".fg-grid")].filter((e) => g(e, "x1") === g(e, "x2")).map((e) => g(e, "x1")).concat(x0).sort((a, b) => a - b);
+  const u = gx.length > 1 ? (gx[gx.length - 1] - gx[0]) / (gx.length - 1) : 18, dots = [...svg.querySelectorAll(".rg-dot")].map((e) => [(g(e, "cx") - x0) / u, (y0 - g(e, "cy")) / u]);
+  const lines = [...svg.querySelectorAll(".rg-line")].map((e) => {
+    const n = e.getAttribute("d").match(/-?\d+(\.\d+)?/g).map(Number), px = [], role = e.getAttribute("class").replace("rg-line rg-", ""); for (let i = 0; i < n.length; i += 2) px.push([n[i], n[i + 1]]);
+    const P = px.map(([x, y]) => [(x - x0) / u, (y0 - y) / u]); if (role === "mirror") { if (P.some(([x, y]) => !near2(x, y))) issue("the dashed line is not y = x"); return { role, px }; }
+    const fit = (k) => {      // v = a·w² + b·w + c, w = the x (k = 0) or the y (k = 1)
+      const [A, B, D] = [P[0], P[P.length >> 1], P[P.length - 1]].map((r) => [r[k], r[1 - k]]), a = ((D[1] - A[1]) / (D[0] - A[0]) - (B[1] - A[1]) / (B[0] - A[0])) / (D[0] - B[0]), b = (B[1] - A[1]) / (B[0] - A[0]) - a * (A[0] + B[0]), c = A[1] - a * A[0] ** 2 - b * A[0];
+      return P.every((r) => Math.abs(a * r[k] ** 2 + b * r[k] + c - r[1 - k]) < .03 * (1 + Math.abs(2 * a * r[k] + b))) ? { a, w: -b / (2 * a), v: c - b * b / (4 * a) } : null; };
+    const fx = fit(0), fy = fit(1), r = fx || fy, k = fx ? 0 : 1; if (!r || (fx && fy)) { issue("a curve is not a parabola"); return { role, px }; }
+    const lo = P.some((v) => v[k] < r.w - .06), hi = P.some((v) => v[k] > r.w + .06), half = lo && hi ? 0 : hi ? 1 : -1, [p, q] = k ? [r.v, r.w] : [r.w, r.v];
+    if (half && !(Math.min(...P.map((v) => Math.hypot(v[0] - p, v[1] - q))) < .07 && dots.some((d) => near2(d[0], p) && near2(d[1], q)))) issue("a half does not start in a dot at its turning point");
+    return { role, px, of: k ? "y" : "x", a: r.a, p, q, half, end: P[P.length - 1] };
+  });
+  const from = (tx, ty, l) => Math.min(...l.px.slice(1).map((b, i) => { const a = l.px[i], d = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, k = Math.max(0, Math.min(1, ((tx - a[0]) * (b[0] - a[0]) + (ty - a[1]) * (b[1] - a[1])) / d)); return Math.hypot(tx - a[0] - k * (b[0] - a[0]), ty - a[1] - k * (b[1] - a[1])); }));
+  const dist = (t, l) => { const w = t.textContent.length * parseFloat(t.style.fontSize) * .3; return Math.min(...[-w, 0, w].map((d) => from(g(t, "x") + d, g(t, "y"), l))); };
+  const names = [...svg.querySelectorAll(".rg-name, .rg-mirror-name")], by = Object.fromEntries(names.map((t) => [t.textContent, [...lines].sort((a, b) => dist(t, a) - dist(t, b))[0]]));
+  if (new Set(Object.values(by)).size !== lines.length || names.length !== lines.length || !by.f || by.f.role !== "f" || (by["y = x"] && by["y = x"].role !== "mirror")) issue("the names do not stand at their own curves");
+  if (lines.length > 1 && (names.map((t) => t.textContent).sort().join() !== "A,B,C,f,y = x" || [...svg.querySelectorAll(".rg-num")].map((t) => t.textContent).join() !== "T")) issue("not A, B, C, f, y = x and T");
+  if (/\d/.test([...svg.querySelectorAll("text")].map((t) => t.textContent).join())) issue("a number stands on the sketch");
+  if (!/^A sketch /.test(svg.getAttribute("aria-label")) || /\d|≥|≤|graph is|<|correct/.test(svg.getAttribute("aria-label"))) issue("the words for a screen reader are damaged, or give something away");
+  return { svg, u, lines, by, dots };
+}
+async function inv4More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "328px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), none = () => {}, N = 400;
+  // 0. the readers themselves, on her own two functions
+  const T = (f, left, l) => invTp(f, left, none)(l), H = { a: 1, p: 2, q: 1, s: 1 }, K = { a: -1, p: -1, q: 9, s: -1 };
+  tick(T(H, "f⁻¹(x)", "f⁻¹(x) = √(x − 1) + 2") && ["√(x − 1) − 2", "−√(x − 1) + 2", "±√(x − 1) + 2", "√(x + 1) + 2", "√(x − 2) + 1", "√(1 − x) + 2"].every((r) => !T(H, "f⁻¹(x)", `f⁻¹(x) = ${r}`)) && T(K, "f⁻¹(x)", "f⁻¹(x) = −√(9 − x) − 1") && ["√(9 − x) − 1", "−√(x − 9) − 1", "−√(9 − x) + 1", "−√(9 + x) − 1"].every((r) => !T(K, "f⁻¹(x)", `f⁻¹(x) = ${r}`)), "inv4: the reader of f⁻¹ itself");
+  tick(T(H, "x", "x = (y − 2)² + 1, y ≥ 2") && ["(y − 2)² + 1, x ≥ 2", "(y − 2)² + 1, y ≤ 2", "(y − 2)² + 1", "(y + 2)² + 1, y ≥ 2", "(y − 1)² + 2, y ≥ 1"].every((r) => !T(H, "x", `x = ${r}`)) && T({ ...H, s: 0 }, "y − 2", "y − 2 = ±√(x − 1)") && ["y − 2 = √(x − 1)", "y = ±√(x − 1)", "y − 2 = ±√x − 1", "y − 2 = ±(x − 1)"].every((l) => !T({ ...H, s: 0 }, "y − 2", l)) && T(K, "(y + 1)²", "(y + 1)² = 9 − x, y ≤ −1") && !T(K, "(y + 1)²", "(y + 1)² = x − 9, y ≤ −1"), "inv4: the reader of the working itself");
+  const D = (l, f) => oneToOneTp(l, f, none); tick(D("x ≥ 2", H) && D("x ≤ 2", H) && D("x ≥ 5", H) && D("x ≤ −1", K) && !D("x ≥ 0", H) && !D("x ≤ 3", H) && !D("x ≥ −2", K) && !D("x ≤ 0", K), "inv4: the one-to-one test itself");
+  tick(intervalIs("y ≥ 1", "y", yVals(H)) === true && !intervalIs("y ≤ 1", "y", yVals(H)) && !intervalIs("y ≥ 0", "y", yVals(H)) && intervalIs("y ≤ 9", "y", yVals(K)) === true && intervalIs("y ≤ −1", "y", xVals(K)) === true, "inv4: the range reader itself");
+  // 1. the sketches
+  let good = true, seen = 0; const say = (ok, m) => { seen++; if (!tick(ok, `inv4 sketches: ${m}`)) good = false; }, kinds = {}, add = (k) => { kinds[k] = (kinds[k] || 0) + 1; };
+  for (let i = 1; i <= N; i++) {
+    const q = gen("whichGraph", i), s = tpSketch(q.prompt, (m) => say(false, `whichGraph ${i}: ${m}`)), f = s.by.f, right = strip(q.answerLabel).slice(-1), all = ["A", "B", "C"].map((n) => s.by[n]); box.innerHTML = q.prompt; const o = overlaps(box.querySelector("svg")); say(!o.length, `whichGraph ${i}: ${o.join(", ")}`);
+    say(all.filter((c) => isPar(c, "y", f.a, f.q, f.p, f.half)).length === 1 && isPar(s.by[right], "y", f.a, f.q, f.p, f.half), `whichGraph ${i}: not exactly one mirror image`);
+    // the found point leaves two graphs, and those two go up and down from it: point and direction together leave one
+    const at = all.filter((c) => near2(c.p, f.q) && near2(c.q, f.p)); say(at.length === 2 && at[0].half === -at[1].half && at.every((c) => near2(c.a, f.a)), `whichGraph ${i}: the point and the direction do not leave one graph`);
+    const C3 = all.find((c) => !at.includes(c)); say(!!C3 && C3.of === "y" && C3.half === f.half && Math.hypot(C3.p - f.q, C3.q - f.p) > 1.5, `whichGraph ${i}: the third graph`);
+    // no dot of one graph lies on another graph
+    say(s.dots.every(([x, y]) => [...all, f].every((c) => (near2(c.p, x) && near2(c.q, y)) || Math.min(...c.px.map(([X, Y]) => Math.hypot((X - +s.svg.querySelectorAll(".fg-axis")[1].getAttribute("x1")) / s.u - x, (+s.svg.querySelector(".fg-axis").getAttribute("y1") - Y) / s.u - y))) > .5)), `whichGraph ${i}: a dot lies on another graph`);
+    add(`Graph ${right}`); add(f.a > 0 ? "a > 0" : "a < 0"); add(f.half > 0 ? "right half" : "left half"); if (C3) add(near2(C3.p, f.p) ? "slip: not swapped" : near2(C3.p, f.q) ? "slip: sign of p" : near2(C3.q, f.p) ? "slip: sign of q" : "slip: both signs");
+    const w = gen("restrictWhere", i), g0 = tpOf(w, none), h = parse(w.hints[1]), t = h && h.querySelector(".rg-test"); tpSketch(w.hints[1], (m) => say(false, `restrictWhere ${i}: ${m}`)); for (const html of [w.prompt, w.hints[1]]) { box.innerHTML = html; const p = overlaps(box.querySelector("svg")); say(!p.length, `restrictWhere ${i}: ${p.join(", ")}`); }
+    const c = [...h.querySelector(".rg-line").getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]), ty = +t.getAttribute("y1"), cut = cutsAt([c], 1, ty), x0 = +h.querySelectorAll(".fg-axis")[1].getAttribute("x1"), tp = x0 + g0.p * 18; say(cut.length === 2 && (cut[0] - tp) * (cut[1] - tp) < 0, `restrictWhere ${i}: the dashed line cuts ${cut.length} times`);
+    say([...box.querySelectorAll("text")].every((e) => { const b = e.getBBox(); return ty < b.y || ty > b.y + b.height; }), `restrictWhere ${i}: the dashed line runs through a letter`);
+    say(w.options.some((o) => /^x [≥≤] 0$/.test(strip(o.label)) && !o.correct), `restrictWhere ${i}: no slip with 0`); add(`1: ${strip(w.answerLabel)[2]}`); add(g0.a > 0 ? "1: happy" : "1: sad");
+  }
+  say(["Graph A", "Graph B", "Graph C", "slip: not swapped", "slip: sign of p", "slip: sign of q", "slip: both signs"].every((k) => kinds[k] > .1 * N) && ["a > 0", "a < 0", "right half", "left half", "1: ≥", "1: ≤", "1: happy", "1: sad"].every((k) => kinds[k] > .3 * N), `not dealt evenly: ${JSON.stringify(kinds)}`);
+  wl.push(`${good ? "✓" : "✗"} inv4 sketches: ${3 * N} drawings read back, ${seen} checks (turning point at (p ; q), true parabolas, f⁻¹ = the mirror image, no name on a curve) · ${JSON.stringify(kinds)}`);
+  // 2. the deal
+  const bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; };
+  for (let i = 1; i <= N; i++) for (const s of def.skills) { const q = gen(s.id, i); (q.steps || [q]).forEach((st, k) => { if (st.options) put(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)); }); if (s.id === "whichGraph") continue; const f = tpOf(q, none); put(`${s.id} p`, f.p > 0 ? "+" : "−"); put(`${s.id} q`, f.q > 0 ? "+" : "−"); if (/end|Neg|Value/.test(s.id)) put(`${s.id} side`, f.s > 0 ? "≥" : "≤"); if (/Value/.test(s.id)) { put(`${s.id} a`, f.a > 0 ? "+" : "−"); put(`${s.id} answer`, q.steps[3].expected > 0 ? "+" : "−"); } }
+  const okD = Object.entries(bag).map(([k, v]) => tick(Object.keys(v).length >= (/place/.test(k) ? (/whichGraph 2/.test(k) ? 3 : 4) : 2) && Math.min(...Object.values(v)) >= .15 * N, `inv4 deal, ${k}: ${JSON.stringify(v)}`)).every(Boolean);
+  wl.push(`${okD ? "✓" : "✗"} inv4 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")}`);
+  // 3. at 360 px, every hint open, and the worked solutions
+  good = true; seen = 0; const say3 = (ok, m) => { seen++; if (!tick(ok, `inv4 phone: ${m}`)) good = false; };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, svg, .sol-step, .q-step-ans, .formula, .eg, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right, `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); if (e.classList.contains("nowrap")) say3(e.getClientRects().length === 1, `${id}: broken over two lines: "${strip(e.innerHTML)}"`); } };
+  for (const s of def.skills) for (let i = 1; i <= 30; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+    if (/<svg/.test(q.prompt)) say3(p.getBoundingClientRect().height < 320 && p.querySelector("svg").querySelectorAll("*").length === parse(q.prompt).querySelectorAll("*").length && !/aspect|style=/.test(p.textContent), `${s.id}: the question with its picture is ${Math.round(p.getBoundingClientRect().height)} px high, or damaged`);
+    (q.steps || [q]).forEach((st, k) => {
+      while (!hb.disabled) hb.click(); measure(box, right, s.id); const all = box.querySelectorAll(".q-step"), w = q.steps ? all[all.length - 1] : box; say3(!/aspect|style=/.test(w.textContent), `${s.id}: code on the screen`);
+      const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click();
+      if (st.options) { if (!q.steps || k === q.steps.length - 1) tap(false); if (q.steps) tap(true); } else { typeOnKeypad(w, st.expected + 1); typeOnKeypad(w, st.expected); }
+    });
+    say3(box.querySelectorAll(".sol-step").length >= 3, `${s.id}: no worked solution`); measure(box, right, s.id);
+  }
+  // 4. the cards: they fit, and every line of working on them is the inverse of its own function
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:320px">${getConcept(c).body}</div>`; measure(box, box.getBoundingClientRect().left + 321, `card ${c}`);
+    box.querySelectorAll("svg").forEach((v) => say3(!overlaps(v).length, `card ${c}: ${overlaps(v).join(", ")}`)); say3(!/aspect|style=/.test(box.textContent) && /\(x − 8\)² \+ 3/.test(strip(box.innerHTML)), `card ${c}: code on the screen, or its example is not (x − 8)² + 3`);
+    const L = [...box.querySelectorAll(".formula .nowrap")].map((e) => strip(e.innerHTML)), F = { a: 1, p: 8, q: 3, s: -1 }, G = { a: -1, p: -8, q: 12, s: 1 };
+    if (c === "invTurningForm") say3([[2, F], [3, { ...F, s: 0 }], [4, { ...F, s: 0 }]].every(([k, f]) => invTp(f, L[k - 1].split(" = ")[0], none)(L[k - 1])) && L.includes("f⁻¹(x) = −√(x − 3) + 8") && invTp(F, "f⁻¹(x)", none)("f⁻¹(x) = −√(x − 3) + 8") && L.includes("f⁻¹(x) = √(12 − x) − 8") && invTp(G, "f⁻¹(x)", none)("f⁻¹(x) = √(12 − x) − 8") && invTp({ ...G, s: 0 }, "(y + 8)²", none)("(y + 8)² = 12 − x"), `card ${c}: a line of working is wrong: ${L.join(" | ")}`);
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv4 at 360 px: ${seen} pieces measured, every hint open, the worked solutions and the cards too`);
+}
 
 /* ---------- inv3: parabolas ---------- */
 const SAMP = [.3, .5, 1, 1.7, 2, 3, 4.5, 7];

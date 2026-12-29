@@ -6,7 +6,8 @@
    the inverse, and the four relation names. Example numbers are fresh.
    inv2 (p.123, 124): invLine, invIntercepts, invDomainRange. Their examples have a gradient that
    the round never deals (7, −8, ½ and −½ on a restricted domain).
-   inv3 (p.127 to 130): invRestrict, invParabola. Their examples have 12 in front of x²: never dealt. */
+   inv3 (p.127 to 130): invRestrict, invParabola. Their examples have 12 in front of x²: never dealt.
+   inv4 (p.129, 131, 132): invTurningPoint, invTurningForm. Their examples have x − 8 or x + 8: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -36,6 +37,11 @@ const HALF = { ...WHOLE, curves: [{ of: "x", a: 0.5, side: 1, role: "f" }], say:
 const PAIR = { ...CURVES, mirror: true, say: "A sketch of half a parabola f, the dashed line y = x, and the inverse of f as its mirror image." };
 const both = (a, s, more) => ({ ...PAIR, curves: [{ of: "y", a, side: s, role: "pick", name: "f⁻¹" }, { of: "x", a, side: s, role: "f", name: "f" }], ...more });
 const RIGHT = both(0.6, 1, { ox: -0.5, oy: -0.5 }), LEFT = both(0.6, -1, {});
+
+/* inv4: the same with the turning point away from O, and a dot at the turning point and at the end point */
+const TWO = "A sketch of half a parabola f, the dashed line y = x, and the inverse of f as its mirror image. The turning point of f does not lie at O.";
+const shifted = (a, s, p, q, more) => ({ ...PAIR, say: TWO, curves: [{ of: "y", a, side: s, p: q, q: p, role: "pick", name: "f⁻¹" }, { of: "x", a, side: s, p, q, role: "f", name: "f" }], ...more });
+const T_RIGHT = shifted(0.6, 1, 1, 2.5, { unit: 14, ox: -3.5, oy: -2.5 }), T_LEFT = shifted(0.6, -1, 1, 2.5, { unit: 14, ox: -2, oy: -2.5 });
 
 const FUNCTION_RULE = `<div class="formula">Function: for every x-value there is only one y-value</div>`;
 const SWAP = `<div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>`;
@@ -182,6 +188,55 @@ const CARDS = {
       <div class="eg">${nw(`f⁻¹(x) = √(${fr("−x", 12)})`)}</div>
       <p>The y-values of f are 0 or negative. So for f⁻¹, ${nw("x ≤ 0")}. A minus and a minus give a plus, so the number under the root is 0 or positive.</p>
       <div class="eg">${nw("x = −48")} gives:<br>${nw(`√(${fr("−(−48)", 12)})`)}<br>${nw("= √4")}<br>${nw("= 2")}</div>`,
+  },
+  invTurningPoint: {
+    title: "The turning point and the inverse",
+    body: `
+      <p>The inverse of a whole parabola is not a function. So we restrict the domain: we keep only one half.</p>
+      <p><b>Where do we cut?</b> At the turning point. That is where the two halves meet.</p>
+      <p>Let's, for example, take ${nw("f(x) = (x − 8)² + 3")}.</p>
+      <p>1. Which x makes the bracket 0?</p>
+      <div class="formula">${nw("x − 8 = 0")}<br>${nw("x = 8")}</div>
+      <p>2. Then only the 3 is left, so ${nw("y = 3")}. The turning point of f is:</p>
+      <div class="formula">${nw("(8 ; 3)")}</div>
+      <p>3. So there are two ways to restrict the domain:</p>
+      <div class="formula">${nw("x ≥ 8")} (the right half)<br>${nw("x ≤ 8")} (the left half)</div>
+      <p><b>Watch out:</b> ${nw("x ≥ 0")} does not work here. There are still x-values on both sides of 8.</p>
+      <p><b>The end point of f⁻¹:</b> swap the two numbers of the turning point.</p>
+      <div class="formula">${nw("(3 ; 8)")}</div>
+      <p>"Turning point" is a word for f. The graph of f⁻¹ is only a half, so it does not turn. It starts at its end point.</p>
+      ${row(piece(T_RIGHT, "the right half of f"), piece(T_LEFT, "the left half of f"))}
+      <p>f and f⁻¹ are mirror images of each other in the line ${nw("y = x")}.</p>
+      <p><b>The domain and the range swap too.</b> Let's, for example, take the left half:</p>
+      <div class="eg">domain of f: ${nw("x ≤ 8")}<br>range of f: ${nw("y ≥ 3")}</div>
+      <div class="eg">domain of f⁻¹: ${nw("x ≥ 3")}<br>range of f⁻¹: ${nw("y ≤ 8")}</div>
+      <p><b>If there is a minus in front of the bracket,</b> then the turning point is the highest point of f. So the range of f gets ≤ and not ≥.</p>`,
+  },
+  invTurningForm: {
+    title: "The inverse of y = (x − p)² + q",
+    body: `
+      <p>Let's, for example, get the inverse of ${nw("f(x) = (x − 8)² + 3, x ≤ 8")}.</p>
+      <p>1. Write y in the place of f(x):</p>
+      <div class="formula">${nw("y = (x − 8)² + 3, x ≤ 8")}</div>
+      <p>2. Swap x and y, in the restriction too. The numbers stay where they are:</p>
+      <div class="formula">${nw("x = (y − 8)² + 3, y ≤ 8")}</div>
+      <p>3. Take the + 3 over. Its sign changes:</p>
+      <div class="formula">${nw("(y − 8)² = x − 3")}</div>
+      <p>4. Take the square root on both sides. That gives two signs:</p>
+      <div class="formula">${nw("y − 8 = ±√(x − 3)")}</div>
+      <p>5. Keep only one sign. Here ${nw("y ≤ 8")}. So ${nw("y − 8")} is 0 or negative, and we keep the minus:</p>
+      <div class="formula">${nw("y − 8 = −√(x − 3)")}</div>
+      <p>6. Take the − 8 over last. This y is the inverse:</p>
+      <div class="formula">${nw("f⁻¹(x) = −√(x − 3) + 8")}</div>
+      <p>If the restriction on f is ${nw("x ≥ 8")}, then ${nw("y − 8")} is 0 or positive, and we keep the plus.</p>
+      <p><b>Watch out:</b> look at ${nw("y − 8")}, and not only at y. The y-values of f⁻¹ can be positive and we still keep the minus.</p>
+      <p><b>A minus in front of the bracket.</b> Let's, for example, take ${nw("f(x) = −(x + 8)² + 12, x ≥ −8")}. Swap x and y:</p>
+      <div class="formula">${nw("x = −(y + 8)² + 12, y ≥ −8")}</div>
+      <p>Take the whole ${nw("−(y + 8)²")} over to the left, and take the x over to the right. Both signs change:</p>
+      <div class="formula">${nw("(y + 8)² = 12 − x")}</div>
+      <p>Then go on in the same way:</p>
+      <div class="formula">${nw("y + 8 = ±√(12 − x)")}<br>${nw("y + 8 = √(12 − x)")}<br>${nw("f⁻¹(x) = √(12 − x) − 8")}</div>
+      <p>The y-values of f are 12 or smaller. So for f⁻¹, ${nw("x ≤ 12")}. Then ${nw("12 − x")} is 0 or positive, and we can take its root.</p>`,
   },
 };
 

@@ -269,6 +269,7 @@ export const CHAPTERS = [
       { id: "inv1", n: 1, title: "Function or not", blurb: "The vertical and the horizontal line test, the four kinds of relations, and a function given as ordered pairs.", built: true },
       { id: "inv2", n: 2, title: "Inverse of a straight line", blurb: "Swap x and y, make y the subject, and see how the intercepts, the domain and the range swap too.", built: true },
       { id: "inv3", n: 3, title: "Inverse of y = ax²", blurb: "Restrict the domain in two ways, find the inverse with the right sign of the root, and pick its graph.", built: true },
+      { id: "inv4", n: 4, title: "Inverse of a turning point parabola", blurb: "Restrict (x − p)² + q at its turning point, find the inverse, and see how the turning point, the domain and the range swap.", built: true },
     ],
   },
   {

@@ -84,6 +84,7 @@ import { questSq12 } from "./questsq12-ieb-mix.js";
 import { questInv1 } from "./questinv1-function-or-not.js";
 import { questInv2 } from "./questinv2-straight-line.js";
 import { questInv3 } from "./questinv3-parabola.js";
+import { questInv4 } from "./questinv4-turning-point.js";
 import { questEs1 } from "./queses1-laws.js";
 import { questEs2 } from "./queses2-traps.js";
 import { questEs3 } from "./queses3-method.js";
@@ -158,5 +159,6 @@ export const QUEST_DEFS = {
   inv1: questInv1,
   inv2: questInv2,
   inv3: questInv3,
+  inv4: questInv4,
 };
 export function questDef(id) { return QUEST_DEFS[id] || null; }

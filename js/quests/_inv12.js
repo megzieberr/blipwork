@@ -372,3 +372,102 @@ export function curveSpec(curves, { inverse = null, ...more }) {
   const spec = { type: "relation", kind: "curves", ox: 0, oy: 0, curves, ...more };
   return verifyCurves(spec, inverse).ok ? spec : null;
 }
+
+/* ============================================================
+   PARABOLAS IN TURNING POINT FORM (added with round inv4, 28 Dec 2026)
+   ------------------------------------------------------------
+   f(x) = (x − p)² + q or −(x − p)² + q on one half. g = { a: 1 or −1, p, q, s }, s = 1 for "x ≥ p", −1 for "x ≤ p".
+   Megan's method (booklet p.129, 131 and 132): limit the domain at the x of the turning point; swap x and y,
+   in the restriction too; take q over; square root; the restriction picks the sign; take p over last.
+   The turning point (p ; q) belongs to f. On f⁻¹ it becomes the END POINT (q ; p), where the graph starts.
+   With a = −1 the bracket and the x both change sides, so under the root stands q − x.
+   The y-values of f⁻¹ are p or more (or p or less), NOT "0 or positive": it is y − p that is 0 or positive.
+   ============================================================ */
+/* "y ≥ −3" */
+export const atT = (v, s, n) => nw(`${v} ${s > 0 ? "≥" : "≤"} ${C(n)}`);
+/* "x − 3", "x + 3" */
+export const lessP = (v, p) => `${v}${tailNum(-p)}`;
+/* "(x + 3)²" */
+export const brT = (v, p) => `(${lessP(v, p)})²`;
+/* "−(x + 3)² − 4" */
+export const tpT = ({ a, p, q }, v = "x") => `${a < 0 ? MINUS : ""}${brT(v, p)}${tailNum(q)}`;
+/* a line with its restriction: "x = (y − 3)² + 5, y ≥ 3" */
+export const restrAt = (line, v, s, n) => nw(`${line}, ${v} ${s > 0 ? "≥" : "≤"} ${C(n)}`);
+/* what stands under the root: "x − 5", or "5 − x" when a = −1. x may be a number */
+export const underTp = ({ a, q }, x = "x") => (a > 0 ? `${x}${tailNum(-q)}` : `${C(q)} ${MINUS} ${x}`);
+export const rootTp = (sign, g, x) => `${sign}√(${underTp(g, x)})`;
+export const fInvTp = (sign, g, p = g.p) => nw(`${FINV} = ${rootTp(sign, g)}${tailNum(p)}`);
+/* a number that is added or taken away, with its sign: "+ 3", "− 3" */
+export const signed = (n) => nw(`${n < 0 ? MINUS : "+"} ${C(Math.abs(n))}`);
+/* "0 or positive" */
+export const zeroOr = (s) => `0 or ${s > 0 ? "positive" : "negative"}`;
+
+export const swapHintsTp = (g) => [
+  hintLines("First write y in the place of f(x):", restrAt(`y = ${tpT(g)}`, "x", g.s, g.p)),
+  "Now swap x and y. Write x where you see y, and write y where you see x. The numbers stay where they are.",
+  "The restriction stands behind the comma. Swap there too: its x becomes a y.",
+];
+export const aloneHintTp = ({ a, p, q }) => (a > 0
+  ? `Behind the bracket stands ${signed(q)}. Take it over to the other side of the =. Its sign changes.`
+  : `Take the whole ${nw(MINUS + brT("y", p))} over to the left side of the =, and take the x over to the right side. Every sign you take over changes.`);
+/* swap, and get the bracket squared alone, in one tap: "(y − 3)² = x − 5, y ≤ 3" */
+export const swapAlonePartTp = (g) => {
+  const line = (under, v, s) => restrAt(`${brT("y", g.p)} = ${under}`, v, s, g.p), right = underTp(g);
+  return tapPart(`Swap x and y, and get ${nw(brT("y", g.p))} alone. Which line is right?`, line(right, "y", g.s),
+    [line(g.a > 0 ? underTp({ a: 1, q: -g.q }) : underTp({ a: 1, q: g.q }), "y", g.s), line(right, "y", -g.s), line(right, "x", g.s)], [
+      swapHintsTp(g)[0],
+      hintLines("Now swap x and y. Swap in the restriction too, because its x becomes a y:", restrAt(`x = ${tpT(g, "y")}`, "y", g.s, g.p)),
+      `We want ${nw(brT("y", g.p))} alone. ${aloneHintTp(g)}`,
+    ]);
+};
+export const rootLineTp = (g) => hintLines("Take the square root on both sides. A square root gives two signs:", nw(`${lessP("y", g.p)} = ${rootTp(PM, g)}`));
+
+/* which sign, and why. Janko's inv3 note (27 Dec 2026): first the restriction that we work with now, and what it does to
+   the y-values of f⁻¹. Here that is one step longer: y ≥ −3 means that y + 3 is 0 or positive.
+   short = the restriction and what it means in one hint */
+export const signHintsTp = ({ s, p }, line, short = false) => {
+  const y = nw(lessP("y", p)), now = `Remember, the restriction on f is now ${atT("x", s, p)}. For ${INV}, we swap x and y. So for ${INV}:`;
+  const means = `y is ${C(p)} or ${s > 0 ? "bigger" : "smaller"}. So ${y} is ${zeroOr(s)}.`;
+  return [...(short ? [hintLines(now, atT("y", s, p), means)] : [hintLines(now, atT("y", s, p)), means]),
+    `Look at ${line}. The left side is ${y}, so the right side must also be ${zeroOr(s)}. A root on its own is 0 or positive. Which sign in front of it makes the right side ${zeroOr(s)}?`];
+};
+/* a wrong sign never has a reason that is good for the right one */
+export const signPartTp = (g, hints) => {
+  const { s, p } = g, say = (k) => `the ${k > 0 ? "plus" : "minus"}, because ${atT("y", k, p)} for ${INV}`;
+  const slip = s > 0 ? (p < 0 ? `the minus, because ${C(p)} is negative` : "the minus, because there is a minus in the bracket")
+    : (p > 0 ? `the plus, because ${C(p)} is positive` : "the plus, because there is a plus in the bracket");
+  return tapPart(`Which sign of the root do we keep for ${INV}, and why?`, say(s), [say(-s), slip, "both signs, because a square root always gives two answers"], hints);
+};
+/* the equation of f⁻¹ */
+export const takeP = (p) => `We want y alone. Next to y stands ${signed(-p)}. Take it over to the other side of the =. Its sign changes.`;
+export const inversePartTp = (g, back) => tapPart(`What is ${FINV}?`, fInvTp(signT(g.s), g),
+  [fInvTp(signT(-g.s), g), fInvTp(signT(g.s), g, -g.p), g.a > 0 ? fInvTp(PM, g) : fInvTp(signT(g.s), { ...g, a: 1 })], back);
+
+/* the domain and the range */
+export const domRanAt = (x, y) => `domain: ${atT("x", ...x)}<br>range: ${atT("y", ...y)}`;
+export const squareHint = (p) => `A square is never negative. So ${nw(brT("x", p))} is 0 or positive.`;
+export const rangePartTp = ({ a, p, q }) => tapPart("What is the range of f?", atT("y", a, q), [atT("y", -a, q), atT("y", a, 0), atT("y", a, p)], [
+  "The range is all the y-values of f.",
+  a > 0 ? squareHint(p) : `${squareHint(p)} But there is a minus in front of it. So ${nw(MINUS + brT("x", p))} is 0 or negative.`,
+  `At the turning point, the bracket is 0, and y is ${C(q)}. Are the other y-values of f bigger or smaller than that?`]);
+export const bothPartTp = ({ a, p, q, s }, stepOfRange) => tapPart(`What are the domain and the range of ${INV}?`, domRanAt([a, q], [s, p]),
+  [domRanAt([s, p], [a, q]), domRanAt([a, q], [-s, p]), domRanAt([-a, q], [s, p])], [
+    `To get ${INV}, we swap x and y. So the domain and the range swap too.`,
+    `The domain of ${INV} is the same as the range of f. That is your answer in Step ${stepOfRange}. Write x in the place of y.`,
+    `The range of ${INV} is the same as the domain of f. It stands in the question. Write y in the place of x.`]);
+
+/* the worked solution */
+export const tpSteps = (g) => {
+  const { a, p, q, s } = g, y = lessP("y", p);
+  return [
+    { s: restrAt(`y = ${tpT(g)}`, "x", s, p), r: "write y in the place of f(x)" },
+    { s: restrAt(`x = ${tpT(g, "y")}`, "y", s, p), r: "swap x and y, in the restriction too" },
+    { s: nw(`${brT("y", p)} = ${underTp(g)}`), r: a > 0 ? `take the ${signed(q)} over: its sign changes` : "take the bracket to the left and the x to the right: their signs change" },
+    { s: nw(`${y} = ${rootTp(PM, g)}`), r: "take the square root on both sides: two signs" },
+    { s: nw(`${y} = ${rootTp(signT(s), g)}`), r: `${atT("y", s, p)}, so ${nw(y)} is ${zeroOr(s)}: keep the ${s > 0 ? "plus" : "minus"}` },
+    { s: fInvTp(signT(s), g), r: `take the ${signed(-p)} over: its sign changes` },
+  ];
+};
+/* the sketches: half of f, and a half on its side that starts at (x ; y) */
+export const halfTp = ({ a, p, q, s }, more = {}) => halfF(a, s, { p, q, ...more });
+export const sideAt = (a, side, [x, y], more = {}) => halfInv(a, side, { p: x, q: y, ...more });
