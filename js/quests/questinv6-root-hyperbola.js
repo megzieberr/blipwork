@@ -104,7 +104,7 @@ const rootBlock = {
     hintLines("Try a positive x, and try a negative x:", eqn(`${C(-k)} · 2 = ${C(-2 * k)}`), eqn(`${C(-k)} · (${C(-2)}) = ${C(2 * k)}`), "Which one can stand under a root?"),
     `Check it with the mirror. f lies on the right side of ${MIRRORS.y.name}. So on which side does its reflection lie?`]) }],
   s: ({ k }) => [tapPart(`What is the range of f, and what does that mean for ${INV}?`, RANGE_OK, [`y ≤ 0. So ${INV} may use only x ≤ 0`, `y ≥ 0. So ${INV} may use only x ≤ 0`, `all real numbers. So ${INV} has no restriction`], [
-    "The range is all the y-values of f. In f, there is no minus in front of the root. Can a root like that ever give a negative number?",
+    "The range is all the y-values of f. In f, there is no minus in front of the root. Can a root with no negative sign before it ever give a negative number?",
     `The reflection in ${MIRRORS.s.name} is the inverse. In this mirror, x and y swap. So the y-values of f become the x-values of ${INV}.`,
     `That is why we need a restriction. Without it, ${INV} would be a whole parabola. But f is only half of a parabola that lies on its side.`]),
   invRootPart(k, `Now write the restriction behind a comma. You found it in your last step: ${INV} may use only the x-values that come from the range of f.`)],
