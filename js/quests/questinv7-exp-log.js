@@ -104,7 +104,7 @@ const asymptoteParts = (g) => { const { b, s } = g, n = C(b); return [
   tapPart("What are the domain and the range of f?", domRan(X_REAL, Y_POS), [domRan(X_POS, Y_REAL), domRan(X_REAL, eqn("y ≥ 0")), domRan(X_REAL, Y_REAL)], [
     hintLines("The domain is all the x-values that we may use. The range is all the y-values that we get. These signs help us to write them:", "∈ ℝ means: can be any real number", "&gt; means: is bigger than", "≥ means: is bigger than, or equal to"),
     "First the domain. x stands in the exponent. Try a positive number, a negative number and 0 there. Do we get an answer every time?",
-    "Now the range. Look at the asymptote of f. The whole graph lies above that line, and never touches it."]),
+    "Now the range. Look at the asymptote of f. The base is positive, and a positive number with any exponent gives a positive answer, so the whole graph lies above that line."]),
   tapPart(`What are the domain and the range of ${INV}?`, domRan(X_POS, Y_REAL), [domRan(X_REAL, Y_POS), domRan(eqn("x ≥ 0"), Y_REAL), domRan(X_POS, Y_POS)], [
     `To get ${INV}, we swap x and y. So the domain and the range swap too.`,
     `The domain of ${INV} is the same as the range of f. Look at your last answer. Write x in the place of y.`,
@@ -133,7 +133,7 @@ const underParts = (g) => { const b = C(g.b), up = { b: g.b, s: 1 }, minus = (v)
   linePart(`The second way: start with ${minus("x")}. Swap x and y, and write it as a log. Which line is right?`, [eqn(`${MINUS}y = ${logT(up)}`), inv], [[eqn(`y = ${logT(up)}`), slip], [eqn(`${MINUS}y = ${logT("x", b)}`), (x) => -logV(x, n)], [eqn(`y = ${logT(up, `${MINUS}x`)}`), (x) => slip(-x)]], [
     hintLines("Write y in the place of g(x), and then swap x and y:", eqn(`x = ${minus("y")}`)),
     hintLines("Label the parts with BAP. The power is the whole exponent, with its minus:", `B = ${b}`, "A = x", `P = ${MINUS}y`),
-    "Now write the log form again, in the same way as before. Put each part in the place of its letter."]),
+    hintLines("Now write the log form again. Put each part in the place of its letter:", LOG_RULE)]),
   linePart(`So what is ${GINV} in the second way?`, [eqn(`${GINV} = ${MINUS}${logT(up)}`), inv], [[eqn(`${GINV} = ${logT(up)}`), slip], [eqn(`${GINV} = ${logT(up, `${MINUS}x`)}`), (x) => slip(-x)], [eqn(`${GINV} = ${logT(`${MINUS}${b}`)}`), (x) => logV(-n, x)]], [
     `Look at your last line. On the left side stands ${MINUS}y. But we want y.`,
     `So multiply both sides by ${MINUS}1. Then the sign of the left side changes, and the sign of the right side changes too.`,
