@@ -25,7 +25,9 @@
    kind "lines" (round inv2, 27 Dec 2026) = one or more straight lines, or pieces of them, with
    names and marked points. See the second half of this file.
    kind "curves" (round inv3, 27 Dec 2026) = parabolas y = ax² and x = ay², whole or half, with
-   the same names and points. See the end of this file.
+   the same names and points. See the third part of this file.
+   kind "hyperbolas" (round inv5, 29 Dec 2026) = one or more hyperbolas y = a/(x − p) + q with their
+   dashed asymptotes, and the numbers on them. See the end of this file.
    ============================================================ */
 const N = (v) => Math.round(v * 100) / 100;
 const PAD = 7;                 // the drawing stays this far inside the frame
@@ -165,6 +167,7 @@ export function bestTest(spec, dir) {
 export function renderRelation(spec) {
   if (spec.kind === "lines") return renderLines(spec);
   if (spec.kind === "curves") return renderCurves(spec);
+  if (spec.kind === "hyperbolas") return renderHyperbolas(spec);
   const g = computeRelation(spec), { W, H, x0, y0 } = g, L = 6, R = W - 6, T = 6, B = H - 6;
   const line = (cls, xa, ya, xb, yb, more = "") => `<line class="${cls}" x1="${N(xa)}" y1="${N(ya)}" x2="${N(xb)}" y2="${N(yb)}"${more}/>`;
   const tri = (cls, pts, more = "") => `<path class="${cls}" d="M ${pts.map(([x, y]) => `${N(x)} ${N(y)}`).join(" L ")} Z"${more}/>`;
@@ -292,10 +295,10 @@ function placer(f, lines, dots) {
     for (const r of [7, 10, 14]) for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) P.push([d.px + sx * (w / 2 + (sy ? r * 0.6 : r)), d.py + sy * (h / 2 + (sx ? r * 0.6 : r))]);
     put(d.text, "rg-num", TXT.dot, P, 1.5, null, (x, y) => -0.9 * Math.hypot(Math.max(0, Math.abs(x - d.px) - w / 2), Math.max(0, Math.abs(y - d.py) - h / 2)));
   } };
-  const putLetters = (more = []) => {      // more = extra places for the O
+  const putLetters = (more = [], rateO) => {      // more = extra places for the O, rateO = which of them is best
     put("x", "fg-axlab", 11, [[f.W - 10, y0 + 12], [f.W - 10, y0 - 11], [f.W - 24, y0 + 12], [f.W - 24, y0 - 11]], 1);
     put("y", "fg-axlab", 11, [[x0 - 11, 12], [x0 + 11, 12], [x0 - 11, 26], [x0 + 11, 26]], 1);
-    put("O", "fg-axlab", 11, [6, 9, 13].flatMap((r) => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => [x0 + sx * (r + 3), y0 + sy * (r + 4)])).concat(more), 1);
+    put("O", "fg-axlab", 11, [6, 9, 13].flatMap((r) => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => [x0 + sx * (r + 3), y0 + sy * (r + 4)])).concat(more), 1, null, rateO);
   };
   return { texts, put, putDots, putLetters };
 }
@@ -317,7 +320,7 @@ function sheet(spec, g, body) {
   out += body;
   out += g.dots.map((d) => `<circle class="rg-dot${d.open ? " open" : ""}" cx="${N(d.px)}" cy="${N(d.py)}" r="${DOT + 0.6}" style="fill:${d.open ? "var(--bg)" : "var(--accent)"};stroke:var(--accent);stroke-width:2"/>`).join("");
   const halo = "paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round";
-  out += g.texts.map((t) => `<text class="${t.cls}" x="${N(t.x)}" y="${N(t.y)}" text-anchor="middle" dominant-baseline="middle"${t.cls === "fg-axlab" ? "" : ` style="font-size:${t.size}px;font-weight:700;${halo};fill:${t.cls === "rg-mirror-name" ? NAME_FILL.mirror : /name-pick/.test(t.cls) ? NAME_FILL.pick : NAME_FILL.f}"`}>${t.text}</text>`).join("");
+  out += g.texts.map((t) => `<text class="${t.cls}" x="${N(t.x)}" y="${N(t.y)}" text-anchor="middle" dominant-baseline="middle"${t.cls === "fg-axlab" ? "" : ` style="font-size:${t.size}px;font-weight:700;${halo};fill:${t.cls === "rg-mirror-name" ? NAME_FILL.mirror : /name-pick|asy-num/.test(t.cls) ? NAME_FILL.pick : NAME_FILL.f}"`}>${t.text}</text>`).join("");
   return `<svg class="sg fg rg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.say}" preserveAspectRatio="xMidYMid meet" style="max-width:min(${N(W * 1.04)}px,42vh);margin:0 auto">${out}</svg>`;
 }
 /* the lines to choose from first, so that f lies on top */
@@ -407,5 +410,93 @@ export function verifyCurves(spec, inverse = null) {
     if (seen < 10 || off > 1) bad(`${inverse} is not the mirror image of f (${off.toFixed(1)} px off)`);
   }
   if (!issues.length) computeCurves(spec).texts.forEach((t) => { if (!t.clear) bad(`no clear place for "${t.text}"`); });
+  return { ok: issues.length === 0, issues };
+}
+
+/* ============================================================
+   HYPERBOLAS y = a/(x − p) + q WITH THEIR ASYMPTOTES  (Grade 12, round inv5, 29 Dec 2026)
+   ------------------------------------------------------------
+   spec: { type: "relation", kind: "hyperbolas", ox, oy, w?, h?, unit?, grid?, say,      // as for "curves"
+           mirror?: true,                       // the dashed line y = x, with its name
+           near?: 7,                            // px: an arm stops this far from its asymptote
+           curves: [{ a, p, q, role, name?, numbers? }] }
+             role "f" or "pick" · numbers: true = p on the x-axis and q on the y-axis, at the dashed lines
+             (only where the question GIVES the asymptotes)
+   Each curve is TWO branches, two separate paths, and never one path over the asymptote. An asymptote is a thin
+   grey line with short dashes; y = x has long dashes and its own colour. An asymptote that is an axis
+   (p = 0 or q = 0) gets no line of its own. ONE scale for both directions.
+   ============================================================ */
+const ASY = ' style="stroke-width:1.5;stroke-dasharray:3 3;opacity:.95"';
+export function computeHyperbolas(spec, bare = false) {
+  const f = relationFrame(spec), x0 = f.X(0), y0 = f.Y(0), n = 500, near = spec.near || 7, asym = [];
+  const branches = spec.curves.flatMap((c) => [1, -1].map((s) => {
+    // x − p runs in equal steps of its logarithm, so both arms are smooth. An arm ends, with its arrow, where it is
+    // `near` px from its asymptote: closer than that, the arrow would touch the dashed line
+    const lo = near / f.u, hi = (f.u * Math.abs(c.a)) / near, pts = Array.from({ length: n + 1 }, (_, i) => { const t = lo * (hi / lo) ** (i / n); return [c.p + s * t, c.q + (s * c.a) / t]; });
+    const got = clip({ pts }, f), one = got[0];
+    if (!one) return { ...c, s, lost: true, pts: [[0, 0], [0, 0]], full: [], segs: [[[0, 0], [0, 0]]], tips: [], pieces: 0, long: 0 };
+    const thin = [one.pts[0]]; for (const pt of one.pts) { const l = thin[thin.length - 1]; if (Math.hypot(pt[0] - l[0], pt[1] - l[1]) > 1.5) thin.push(pt); }
+    thin[thin.length - 1] = one.pts[one.pts.length - 1];
+    const end = arrowAt(thin), start = arrowAt([...end.keep].reverse()), segs = thin.slice(1).map((b, i) => [thin[i], b]);
+    return { ...c, s, pts: start.keep.reverse(), full: thin, segs, tips: [end.corners, start.corners], pieces: got.length, long: segs.reduce((d, [a, b]) => d + Math.hypot(b[0] - a[0], b[1] - a[1]), 0) };
+  }));
+  for (const c of spec.curves) {
+    if (c.p) asym.push({ role: "asym", x: f.X(c.p), seg: [[f.X(c.p), 6], [f.X(c.p), f.H - 6]] });
+    if (c.q) asym.push({ role: "asym", y: f.Y(c.q), seg: [[6, f.Y(c.q)], [f.W - 6, f.Y(c.q)]] });
+  }
+  const lines = [...branches];
+  if (spec.mirror) { const m = clip({ pts: Array.from({ length: 401 }, (_, i) => [i / 5 - 40, i / 5 - 40]) }, f)[0].pts, seg = [m[0], m[m.length - 1]]; lines.push({ role: "mirror", name: "y = x", pts: seg, full: seg, segs: [seg], tips: [] }); }
+  if (bare) return { ...f, x0, y0, branches, lines, asym, dots: [], texts: [] };
+  const { texts, put, putLetters } = placer(f, [...lines, ...asym, ...branches.flatMap((b) => b.tips.flatMap(([p, q, r]) => [[p, q], [q, r], [r, p]].map((seg) => ({ role: "tip", seg }))))], []);      // the arrowheads too: they are wider than the line
+  // the numbers first: right at the place where the dashed line cuts the axis
+  for (const c of spec.curves) if (c.numbers) for (const [v, px, py] of [[c.p, f.X(c.p), y0], [c.q, x0, f.Y(c.q)]]) if (v) {
+    const t = String(v).replace("-", "−"), { w, h } = textBox(t, TXT.dot), P = [];
+    for (const rx of [2, 4, 7]) for (const ry of [3, 5, 8, 12]) for (const sx of [1, -1]) for (const sy of [1, -1]) P.push([px + sx * (w / 2 + rx), py + sy * (h / 2 + ry)]);
+    put(t, "rg-asy-num", TXT.dot, P, 1.5, null, (x, y) => -1.2 * Math.hypot(x - px, y - py) + ((x - px) * (px - x0) + (y - py) * (py - y0) > 0 ? 12 : 0) - (texts.some((o) => Math.abs(o.y - y) < 9 && Math.abs(o.x - x) < 34) ? 20 : 0));      // rather on the far side of its dashed line: between the axes and the dashed lines the two numbers would stand side by side
+  }
+  putLetters([18, 22, 26].flatMap((r) => [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [[x0 + 8 * i, y0 + r * j], [x0 + r * i, y0 + 9 * j]]))), (x, y) => -1.2 * Math.hypot(x - x0, y - y0));      // the O close to the origin
+  const nameAt = (l, last) => {
+    const size = l.role === "mirror" ? TXT.mirror : TXT.name, { w, h } = textBox(l.name, size), P = [];
+    for (const [a, b] of l.segs) {
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, half = Math.abs(uy) * (w / 2) + Math.abs(ux) * (h / 2);
+      for (let t = 0; t < d; t += 5) for (const s of [1, -1]) for (const r of [4, 6, 8]) P.push([a[0] + ux * t - s * uy * (half + r), a[1] + uy * t + s * ux * (half + r)]);
+    }
+    put(l.name, l.role === "mirror" ? "rg-mirror-name" : `rg-name rg-name-${l.role}`, size, P, 4, l, (x, y) => Math.hypot(x - x0, y - y0) / 14);
+    if (!last && !texts[texts.length - 1].clear) { texts.pop(); return false; }
+    return true;
+  };
+  // the name stands at the longer branch; if there is no room, at the other one
+  for (const c of spec.curves) if (c.name) { const [one, two] = branches.filter((b) => b.p === c.p && b.q === c.q && b.a === c.a).sort((a, b) => b.long - a.long); nameAt(one, false) || nameAt(two, true); }
+  for (const l of lines) if (l.role === "mirror") nameAt(l, true);
+  return { ...f, x0, y0, branches, lines, asym, dots: [], texts };
+}
+export function renderHyperbolas(spec) {
+  const g = computeHyperbolas(spec);
+  return sheet(spec, g, g.asym.map((a) => svgLine("fg-asym rg-asy", ...a.seg[0], ...a.seg[1], ASY)).join("") + drawn(g.lines, (l) => l.pts));
+}
+/* inverse = the name of the curve that must be the mirror image of f */
+export function verifyHyperbolas(spec, inverse = null) {
+  const g = computeHyperbolas(spec, true), issues = [], bad = (m) => issues.push(m), cut = (px, py, m) => px < m || px > g.W - m || py < m || py > g.H - m;
+  for (const b of g.branches) {
+    if (b.lost || b.pieces !== 1) { bad("a branch is not one whole piece inside the frame"); continue; }
+    // the bend lies well inside the frame, with an arm on both sides of it
+    const r = Math.sqrt(Math.abs(b.a)), bend = [g.X(b.p + b.s * r), g.Y(b.q + b.s * Math.sign(b.a) * r)], arm = (p) => Math.hypot(p[0] - bend[0], p[1] - bend[1]);
+    if (cut(...bend, 12) || arm(b.full[0]) < 18 || arm(b.full[b.full.length - 1]) < 18) bad("a branch is too short to recognise");
+    const ax = g.X(b.p), ay = g.Y(b.q), side = (m) => ([x, y]) => (x - ax) * b.s > m && (ay - y) * b.s * Math.sign(b.a) > m;
+    if (!b.full.every(side(4)) || !b.tips.flat().every(side(1.2))) bad("a branch touches its asymptote, or stands in the wrong corner");
+  }
+  g.asym.forEach((a) => {
+    const d = a.x != null ? Math.abs(a.x - g.x0) : Math.abs(a.y - g.y0), e = a.x != null ? Math.min(a.x, g.W - a.x) : Math.min(a.y, g.H - a.y);
+    if (d < 13) bad("an asymptote lies too close to an axis"); if (e < 16) bad("an asymptote lies too close to the edge");
+  });
+  if (g.x0 < 20 || g.x0 > g.W - 20 || g.y0 < 16 || g.y0 > g.H - 16) bad("an axis lies too close to the edge");
+  const tips = g.lines.flatMap((l) => l.tips.map((c) => c[0])), ends = [[g.W - 6, g.y0], [6, g.y0], [g.x0, 6], [g.x0, g.H - 6]];
+  if (tips.some((a, i) => [...tips.slice(i + 1), ...ends].some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 13))) bad("two arrows overlap");
+  if (inverse && !issues.length) {      // every drawn point of f, swapped, lies on the drawn inverse
+    const v = g.branches.filter((b) => b.name === inverse); let seen = 0, off = 0;
+    for (const b of g.branches) if (b.role === "f") for (const [px, py] of b.full) { const x = g.X(g.yOf(py)), y = g.Y(g.xOf(px)); if (x < PAD || x > g.W - PAD || y < PAD || y > g.H - PAD) continue; seen++; off = Math.max(off, Math.min(...v.flatMap((l) => l.segs).map((s) => boxGap(s, x, y, { w: 0, h: 0 })))); }
+    if (seen < 20 || off > 1) bad(`${inverse} is not the mirror image of f (${off.toFixed(1)} px off)`);
+  }
+  if (!issues.length) computeHyperbolas(spec).texts.forEach((t) => { if (!t.clear) bad(`no clear place for "${t.text}"`); });
   return { ok: issues.length === 0, issues };
 }

@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. inv1 to inv4 are built (27 and 28 Dec 2026); rounds inv5 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
+<p class="muted small">One section per round. inv1 to inv5 are built (27 to 29 Dec 2026); rounds inv6 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -406,7 +406,154 @@ const ROUNDS = {
     },
     more: inv4More,
   },
+  /* inv5: every line of working is tried on points of the inverse of a/(x − p) + q, and on points that are not on it */
+  inv5: {
+    chapter: "inv12", skillCount: 7, runs: 400, same: { ownInverse: .08 },      // 44 values of a
+    steps: {
+      ownInverse(q, issue) {
+        const f = hyOf(q, issue, true); if (!/So this time, we do not have to restrict the domain\./.test(strip(q.prompt))) issue("the word on the restriction is gone");
+        const own = [.5, 1, 2, 3, -4].every((x) => near(f.at(f.at(x)), x));      // f(f(x)) = x: its own inverse
+        return [invHy(f, "x", issue), invHy(f, "xy", issue), invHy(f, "f⁻¹(x)", issue), (l) => {
+          const m = l.match(/^f⁻¹ is (not )?the same as f\. So (the graph of f is its own mirror image in the line y = x|the graph of f is the line y = x|f does not have an inverse|their graphs are two different hyperbolas)$/); if (!m) { issue(`option not readable: ${l}`); return false; }
+          return own && !m[1] && /^the graph of f is its own mirror/.test(m[2]); }];
+      },
+      asymptotesSwap(q, issue) { const f = hyOf(q, issue); return [f.p, f.q, asyIs(f.q, f.p, issue)]; },
+      domainRange(q, issue) { const f = hyOf(q, issue); return [notIs("x", f.p, issue), notIs("y", f.q, issue), (l) => {
+        const m = l.match(/^domain: (.*) range: (.*)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return notIs("x", f.q, issue)(m[1]) && notIs("y", f.p, issue)(m[2]); }]; },
+      inverseSteps(q, issue) { const f = hyOf(q, issue), y = `y${sgn(-f.p)}`, x = `x${sgn(-f.q)}`; if (f.a < 0) issue("a is negative"); return [invHy(f, "x", issue), invHy(f, x, issue), invHy(f, `(${x})(${y})`, issue), invHy(f, y, issue), invHy(f, "f⁻¹(x)", issue)]; },
+      inverseBig(q, issue) {
+        const f = hyOf(q, issue); if (f.a > 0) issue("a is positive"); if (!/^f\(x\) = \(−\d+\)÷/.test(strip(q.prompt))) issue("the minus does not stand on top");
+        return [invHy(f, `x${sgn(-f.q)}`, issue), invHy(f, `y${sgn(-f.p)}`, issue), invHy(f, "f⁻¹(x)", issue)];
+      },
+      whichGraph(q, issue) {
+        const f = hySketch(q.prompt, issue), last = q.steps[q.steps.length - 1]; if (!/^The sketch shows f with its two asymptotes\. Which graph is f⁻¹\?/.test(strip(q.prompt))) issue("prompt not readable");
+        return [asyIs(f.p, f.q, issue), asyIs(f.q, f.p, issue), (l) => {
+          const o = last.options.find((x) => strip(x.label) === l); if (!o || !/^Graph [ABCD]/.test(l)) { issue(`option not readable: ${l}`); return l === strip(q.answerLabel); }
+          return mirrorHy(f, hySketch(o.label, issue)); }];
+      },
+      fromAsymptotes(q, issue) {
+        const t = strip(q.prompt), m = t.match(/^f\(x\) = \(a\)÷\(x − p\) \+ q The asymptotes of f are x = (−?\d+) and y = (−?\d+)\. The point \((−?\d+) ; (−?\d+)\) lies on f\./); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const [p, r, X, Y] = m.slice(1).map(num), a = (Y - r) * (X - p), f = hyFn(a, p, r); hyRules(f, issue); if (!X || !Y || a % 1) issue("the point");
+        const A = [-7, -2, 1, 3, 5], S = [-8.5, -.5, .5, 2.5, 9.5];
+        return [(l) => { const e = hyEq(l, issue, "a"); return !!e && l.startsWith("f(x) = ") && A.every((k) => S.every((x) => near(e(x, k / (x - p) + r, k), 0))); },
+          (l) => { const e = hyEq(l, issue, "a"); return !!e && A.every((k) => near(e(0, 0, k), Y - (k / (X - p) + r))); },
+          a, (l) => { const e = hyEq(l, issue); return !!e && l.startsWith("f(x) = ") && S.every((x) => near(e(x, f.at(x)), 0)); }, invHy(f, "f⁻¹(x)", issue)];
+      },
+    },
+    more: inv5More,
+  },
 };
+
+/* ---------- inv5: hyperbolas ---------- */
+const hyFn = (a, p, q) => ({ a, p, q, at: (x) => a / (x - p) + q });
+/* her own functions, and those on the cards */
+const HERS5 = ["2,1,3", "1,2,1", "1,2,-1", "1,-3,-2", "4,0,0", "6,0,0", "-3,0,0", "-8,0,0", "3,1,0", "4,-1,-2", "3,-2,-1", "1,-1,-3", "2,3,4", "3,2,-1", "9,8,3"];
+function hyRules({ a, p, q }, issue) {
+  if (!p || !q || new Set([a, p, q].map(Math.abs)).size < 3 || Math.abs(a) < 2) issue(`a = ${a}, p = ${p}, q = ${q}`);
+  if (HERS5.includes([a, p, q].join()) || (p === 2 && q === -1)) issue("her own function, or the one on the card");
+}
+function hyOf(q, issue, own = false) {
+  const t = strip(q.prompt), m = t.match(own ? /^f\(x\) = \((−?\d+)\)÷\(x\) / : /^f\(x\) = \((−?\d+)\)÷\(x ([+−]) (\d+)\) ([+−]) (\d+) /); if (!m) { issue(`f not readable: ${t}`); return hyFn(5, 2, 3); }
+  if (own) { if (HERS5.includes(`${num(m[1])},0,0`)) issue("her own function"); return hyFn(num(m[1]), 0, 0); }
+  const f = hyFn(num(m[1]), m[2] === "−" ? +m[3] : -m[3], m[4] === "−" ? -m[5] : +m[5]); hyRules(f, issue);
+  // p and q again, from the values of f alone: no value at p, and far away it comes close to q
+  if (Number.isFinite(f.at(f.p)) || Math.abs(f.at(1e9) - f.q) > 1e-6) issue("p and q are not the asymptotes"); return f;
+}
+/* "(x − 1)(y − 2) = 7" as a function left − right of x, y (and a). null = not readable */
+function hyEq(l, issue, more = "") {
+  const s = l.replace(/^f(⁻¹)?\(x\)/, "y").replace(/−/g, "-").replace(/÷/g, "/").replace(/\s+/g, "").replace(/([\dxya)])(?=[xya(])/g, "$1*"), h = s.split("=");
+  if (h.length !== 2 || !(more ? /^[-+*/()\dxya=]+$/ : /^[-+*/()\dxy=]+$/).test(s)) { issue(`option not readable: ${l}`); return null; }
+  return new Function("x", "y", "a", `return (${h[0]}) - (${h[1]})`);
+}
+/* right = every point (f(t) ; t) lies on this line of working, and it has the form of this step */
+const invHy = (f, left, issue) => (l) => {
+  const e = hyEq(l, issue); if (!e) return false;
+  const T = [-9.5, -4.25, -1.5, -.3, .4, 1.7, 3.6, 6.5, 11.5], on = T.every((t) => Math.abs(e(f.at(t), t)) < 1e-6), off = T.some((t) => Math.abs(e(f.at(t) + .37, t)) < 1e-6);
+  if (on && (off || !l.startsWith(`${left} = `))) issue(`a second option is also right, or the wrong form: ${l}`); return on;
+};
+const asyIs = (p, q, issue) => (l) => { const m = l.match(/^x = (−?\d+) and y = (−?\d+)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return num(m[1]) === p && num(m[2]) === q; };
+const notIs = (v, n, issue) => (l) => { const m = l.match(new RegExp(`^${v} ∈ ℝ(?:, ${v} ≠ (−?\\d+))?$`)); if (!m) { issue(`option not readable: ${l}`); return false; } return m[1] != null && num(m[1]) === n; };
+const mirrorHy = (f, g) => g.p === f.q && g.q === f.p && Math.abs(g.a - f.a) < .06;
+/* a hyperbola read back from the px alone: the numbers at the dashed lines give the scale, and then every point gives a = (x − p)(y − q) */
+function hySketch(html, issue) {
+  const svg = parse(html), none = { p: 0, q: 0, a: 0 }; if (!svg) { issue("no sketch"); return none; } const g = (e, k) => Number(e.getAttribute(k)), ax = [...svg.querySelectorAll(".fg-axis")], y0 = g(ax[0], "y1"), x0 = g(ax[1], "x1");
+  const as = [...svg.querySelectorAll(".rg-asy")], up = as.filter((e) => g(e, "x1") === g(e, "x2")), flat = as.filter((e) => g(e, "y1") === g(e, "y2")), nums = [...svg.querySelectorAll(".rg-asy-num")];
+  if (up.length !== 1 || flat.length !== 1 || nums.length !== 2) { issue(`${up.length} and ${flat.length} dashed lines, ${nums.length} numbers`); return none; }
+  const X = g(up[0], "x1"), Y = g(flat[0], "y1"), gap = (t, x, y) => Math.hypot(g(t, "x") - x, g(t, "y") - y), [np, nq] = gap(nums[0], X, y0) < gap(nums[1], X, y0) ? nums : [nums[1], nums[0]];
+  if (gap(np, X, y0) > 24 || gap(nq, x0, Y) > 24) issue("a number does not stand at its own dashed line");
+  const p = num(np.textContent), q = num(nq.textContent), u = (X - x0) / p; if (!(u > 5) || Math.abs((y0 - Y) / q - u) > .02) issue("the scales of the two axes differ, or a number is wrong");
+  const br = [...svg.querySelectorAll(".rg-line")].filter((e) => !e.classList.contains("rg-mirror")).map((e) => [...e.getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]])), tips = [...svg.querySelectorAll(".rg-tip")].map((e) => [...e.getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]));
+  if (br.length !== 2 || tips.length !== 4) issue(`${br.length} branches, ${tips.length} arrows`);
+  const all = br.flat(), as2 = all.map(([x, y]) => ((x - X) * (Y - y)) / u ** 2), a = as2.reduce((s, v) => s + v, 0) / as2.length;
+  if (as2.some((v) => Math.abs(v - a) > .25)) issue("a branch is not a hyperbola");
+  const sides = br.map((b) => [...new Set(b.map(([x, y]) => `${Math.sign(x - X)},${Math.sign(Y - y)}`))].join("|")).sort().join(" "); if (sides !== (a > 0 ? "-1,-1 1,1" : "-1,1 1,-1")) issue(`the branches are in the corners ${sides}`);
+  if ([...all, ...tips.flat()].some(([x, y]) => Math.abs(x - X) < 1 || Math.abs(y - Y) < 1)) issue("a branch touches a dashed line");
+  const [, , W, H] = svg.getAttribute("viewBox").split(" ").map(Number); if ([...all, ...tips.flat()].some(([x, y]) => x < 3 || y < 3 || x > W - 3 || y > H - 3)) issue("drawn outside the frame");
+  if (br.some((b) => b.slice(1).reduce((s, v, i) => s + Math.hypot(v[0] - b[i][0], v[1] - b[i][1]), 0) < 28)) issue("a branch is too short");
+  if (!/^A (small )?sketch /.test(svg.getAttribute("aria-label")) || /\d|top|bottom|inverse|correct|</.test(svg.getAttribute("aria-label"))) issue("the words for a screen reader are damaged, or give something away");
+  return { svg, p, q, a, u, tips, name: [...svg.querySelectorAll(".rg-name")].map((t) => t.textContent).join() };
+}
+async function inv5More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "328px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), none = () => {}, N = 400;
+  // 0. the readers themselves, on her own worked example: 1/(x + 3) − 2 gives 1/(x + 2) − 3
+  const H = hyFn(1, -3, -2), I = (l, left = "f⁻¹(x)") => invHy(H, left, none)(l);
+  tick(I("f⁻¹(x) = (1)÷(x + 2) − 3") && ["(1)÷(x + 3) − 2", "(1)÷(x − 2) − 3", "(1)÷(x + 2) + 3", "(−1)÷(x + 2) − 3", "(x + 2)÷(1) − 3"].every((r) => !I(`f⁻¹(x) = ${r}`)), "inv5: the reader of f⁻¹ itself");
+  tick(I("(x + 2)(y + 3) = 1", "(x + 2)(y + 3)") && I("x + 2 = (1)÷(y + 3)", "x + 2") && !I("x + 2(y + 3) = 1", "") && !I("(x + 2) + (y + 3) = 1", "") && !I("x − 2 = (1)÷(y + 3)", "") && invHy(hyFn(4, 0, 0), "xy", none)("xy = 4") && !invHy(hyFn(4, 0, 0), "", none)("x = 4y"), "inv5: the reader of the working itself");
+  // 1. the sketches
+  let good = true, seen = 0; const say = (ok, m) => { seen++; if (!tick(ok, `inv5 sketches: ${m}`)) good = false; }, kinds = {}, add = (k) => { kinds[k] = (kinds[k] || 0) + 1; };
+  const clear = (svg, tag) => { const o = overlaps(svg), T = [...svg.querySelectorAll("text")].map((t) => { const b = t.getBBox(); return [t.textContent, b.x, b.x + b.width, b.y + b.height * .2, b.y + b.height * .84]; }); say(!o.length, `${tag}: ${o.join(", ")}`);
+    for (const e of svg.querySelectorAll(".rg-tip")) for (const m of e.getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)) say(T.every(([, a, b, c, d]) => +m[1] < a || +m[1] > b || +m[2] < c || +m[2] > d), `${tag}: an arrow lies on a text`); };
+  for (let i = 1; i <= N; i++) {
+    const q = gen("whichGraph", i), at = (m) => say(false, `whichGraph ${i}: ${m}`), f = hySketch(q.prompt, at), P = q.steps[2].options.map((o) => ({ ...hySketch(o.label, at), ok: o.correct, l: strip(o.label).slice(0, 7) }));
+    say(f.name === "f" && P.every((c) => c.name === ""), `whichGraph ${i}: names`); say(P.map((c) => c.l).join() === "Graph A,Graph B,Graph C,Graph D", `whichGraph ${i}: the four names`);
+    say(P.filter((c) => mirrorHy(f, c)).length === 1 && P.find((c) => c.ok) && mirrorHy(f, P.find((c) => c.ok)), `whichGraph ${i}: not exactly one inverse`);
+    // the asymptotes leave two graphs, and those two have their branches in different corners
+    const two = P.filter((c) => c.p === f.q && c.q === f.p); say(two.length === 2 && near2(two[0].a, -two[1].a), `whichGraph ${i}: asymptotes and corners do not leave one graph`);
+    say(P.some((c) => c.p === f.p && c.q === f.q), `whichGraph ${i}: no graph with the asymptotes not swapped`); const slip = P.find((c) => !two.includes(c) && !(c.p === f.p && c.q === f.q)); say(!!slip && Math.abs(slip.p) === Math.abs(f.q), `whichGraph ${i}: the wrong sign`);
+    if (slip) add(`slip ${slip.p === f.q ? "" : "p"}${slip.q === f.p ? "" : "q"}`); add(P.find((c) => c.ok).l); add(f.a > 0 ? "a > 0" : "a < 0"); add(f.p > 0 ? "p > 0" : "p < 0"); add(f.q > 0 ? "q > 0" : "q < 0");
+    box.innerHTML = q.prompt + q.steps[2].options.map((o) => o.label).join(""); box.querySelectorAll("svg").forEach((v, k) => clear(v, `whichGraph ${i}, sketch ${k}`));
+    // problem 1: the sketch in the last hint is a/x with y = x, and stays the same when it is mirrored
+    const o = gen("ownInverse", i), v = parse(o.steps[3].hints[2]); box.innerHTML = o.steps[3].hints[2]; clear(box.querySelector("svg"), `ownInverse ${i}`);
+    const X0 = +v.querySelectorAll(".fg-axis")[1].getAttribute("x1"), Y0 = +v.querySelector(".fg-axis").getAttribute("y1"), pts = [...v.querySelectorAll(".rg-f")].map((e) => [...e.getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1] - X0, Y0 - m[2]])), k = pts.flat().map(([x, y]) => x * y), a = hyOf(o, none, true).a;
+    say(pts.length === 2 && !v.querySelector(".rg-asy") && k.every((z) => Math.abs(z / k[0] - 1) < .06) && Math.sign(k[0]) === Math.sign(a) && [...v.querySelectorAll(".rg-name, .rg-mirror-name")].map((t) => t.textContent).join() === "f,y = x", `ownInverse ${i}: the sketch in the hint`); add(a > 0 ? "1: a > 0" : "1: a < 0");
+  }
+  say(["Graph A", "Graph B", "Graph C", "Graph D"].every((k) => kinds[k] > .15 * N) && ["slip p", "slip q", "slip pq"].every((k) => kinds[k] > .2 * N) && ["a > 0", "a < 0", "p > 0", "p < 0", "q > 0", "q < 0", "1: a > 0", "1: a < 0"].every((k) => kinds[k] > .3 * N), `not dealt evenly: ${JSON.stringify(kinds)}`);
+  wl.push(`${good ? "✓" : "✗"} inv5 sketches: ${6 * N} drawings read back, ${seen} checks (two branches, asymptotes at p and q, right corners, one f⁻¹, no text on a line) · ${JSON.stringify(kinds)}`);
+  // 2. the deal
+  const bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; };
+  for (let i = 1; i <= N; i++) for (const s of def.skills) {
+    const q = gen(s.id, i); q.steps.forEach((st, k) => { if (st.options) put(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)); }); if (/own|which|from/.test(s.id)) { if (/from/.test(s.id)) put("fromAsymptotes a", q.steps[2].expected > 0 ? "+" : "−"); continue; }
+    const f = hyOf(q, none); put(`${s.id} p`, f.p > 0 ? "+" : "−"); put(`${s.id} q`, f.q > 0 ? "+" : "−"); if (/Swap|Range/.test(s.id)) put(`${s.id} a`, f.a > 0 ? "+" : "−");
+  }
+  const okD = Object.entries(bag).map(([k, v]) => tick(Object.keys(v).length >= (/place/.test(k) ? 4 : 2) && Math.min(...Object.values(v)) >= .15 * N, `inv5 deal, ${k}: ${JSON.stringify(v)}`)).every(Boolean);
+  wl.push(`${okD ? "✓" : "✗"} inv5 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")}`);
+  // 3. at 360 px, every hint open, and the worked solutions
+  good = true; seen = 0; const say3 = (ok, m) => { seen++; if (!tick(ok, `inv5 phone: ${m}`)) good = false; };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, svg, .sol-step, .q-step-ans, .formula, .eg, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right && (e.tagName === "svg" || getComputedStyle(e).display === "inline" || e.scrollWidth <= e.clientWidth + 1), `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); if (e.classList.contains("nowrap")) say3(e.getClientRects().length === 1, `${id}: broken over two lines: "${strip(e.innerHTML)}"`); } };
+  for (const s of def.skills) for (let i = 1; i <= 30; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent));
+    if (/<svg/.test(q.prompt)) say3(p.getBoundingClientRect().height < 260 && p.querySelector("svg").querySelectorAll("*").length === parse(q.prompt).querySelectorAll("*").length && !/aspect|style=/.test(p.textContent), `${s.id}: the question with its picture is ${Math.round(p.getBoundingClientRect().height)} px high, or damaged`);
+    q.steps.forEach((st, k) => {
+      while (!hb.disabled) hb.click(); measure(box, right, s.id); const all = box.querySelectorAll(".q-step"), w = all[all.length - 1]; say3(!/aspect|style=/.test(w.textContent), `${s.id}: code on the screen`);
+      const inOpt = [...w.querySelectorAll(".opt")].filter((b) => b.querySelector("svg")); inOpt.forEach((b, j) => { const r = b.getBoundingClientRect(), v = b.querySelector("svg"), z = v.getBoundingClientRect(); say3(z.left >= r.left && z.right <= r.right && z.bottom <= r.bottom && z.width >= 125 && v.querySelectorAll("*").length === parse(st.options[j].label).querySelectorAll("*").length, `${s.id}: a sketch in a button is ${Math.round(z.width)} px wide, or cut off, or damaged`); });
+      const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click();
+      if (st.options) { if (k === q.steps.length - 1) tap(false); tap(true); } else { typeOnKeypad(w, st.expected + 1); typeOnKeypad(w, st.expected); }
+    });
+    say3(box.querySelectorAll(".sol-step").length >= 3 && ![...box.querySelectorAll(".q-step-ans svg")].some((v) => v.getBoundingClientRect().width), `${s.id}: no worked solution, or a sketch in the folded line`); measure(box, right, s.id);
+  }
+  // 4. the cards: they fit, their sketches are right, and every line of working is the inverse of its own function
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:320px">${getConcept(c).body}</div>`; measure(box, box.getBoundingClientRect().left + 321, `card ${c}`);
+    box.querySelectorAll("svg").forEach((v) => say3(!overlaps(v).length, `card ${c}: ${overlaps(v).join(", ")}`)); say3(!/aspect|style=/.test(box.textContent), `card ${c}: code on the screen`);
+    const L = [...box.querySelectorAll(".formula .nowrap")].map((e) => { const k = e.cloneNode(true); k.querySelectorAll(".sfrac").forEach((x) => { x.outerHTML = `(${x.querySelector(".sf-n").textContent})÷(${x.querySelector(".sf-d").textContent})`; }); return strip(k.innerHTML); }), F = hyFn(9, 8, 3), G = hyFn(4, 0, 0);
+    if (c === "invHyperbolaForm") say3(L.length === 9 && ["x", "x − 3", "(x − 3)(y − 8)", "y − 8", "f⁻¹(x)"].every((left, k) => invHy(F, left, none)(L[k + 1])) && ["x", "xy", "f⁻¹(x)"].every((left, k) => invHy(G, left, none)(L[k + 6])), `card ${c}: a line of working is wrong: ${L.join(" | ")}`);
+    else { const [f, g] = [...box.querySelectorAll("svg")].map((v) => hySketch(v.outerHTML, (m) => say3(false, `card ${c}: ${m}`))); say3(f.p === 8 && f.q === 3 && Math.abs(f.a - 9) < .2 && mirrorHy(f, { ...g, a: f.a }) && Math.abs(g.a - f.a) < .2, `card ${c}: the two sketches`); }
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv5 at 360 px: ${seen} pieces measured, every hint open, the worked solutions and the cards too`);
+}
 
 /* ---------- inv4: parabolas in turning point form ---------- */
 const TT = [0, .25, .5, 1, 1.5, 2, 3, 4.5], sgn = (n) => (n < 0 ? " − " : " + ") + Math.abs(n);
@@ -712,7 +859,7 @@ function sketchOf(html, issue) {
 function overlaps(svg) {
   const out = [], T = [...svg.querySelectorAll("text")].map((t) => { const b = t.getBBox(); return { t: t.textContent, x0: b.x, x1: b.x + b.width, y0: b.y + b.height * .2, y1: b.y + b.height * .84 }; }), vb = svg.viewBox.baseVal;
   const run = (e, n = e.getTotalLength()) => Array.from({ length: Math.ceil(n) + 1 }, (_, i) => e.getPointAtLength(Math.min(i, n)));
-  const inks = [...svg.querySelectorAll(".rg-line, .fg-axis, .rg-dot")].map((e) => [e.getAttribute("class"), run(e)]);
+  const inks = [...svg.querySelectorAll(".rg-line, .fg-axis, .rg-dot, .rg-asy")].map((e) => [e.getAttribute("class"), run(e)]);
   T.forEach((a, i) => {
     if (a.x0 < 0 || a.x1 > vb.width || a.y0 < 0 || a.y1 > vb.height) out.push(`"${a.t}" is cut off`);
     inks.forEach(([c, ps]) => { if (ps.some((p) => p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1)) out.push(`"${a.t}" lies on ${c}`); });

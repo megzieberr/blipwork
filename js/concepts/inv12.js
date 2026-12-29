@@ -7,7 +7,8 @@
    inv2 (p.123, 124): invLine, invIntercepts, invDomainRange. Their examples have a gradient that
    the round never deals (7, −8, ½ and −½ on a restricted domain).
    inv3 (p.127 to 130): invRestrict, invParabola. Their examples have 12 in front of x²: never dealt.
-   inv4 (p.129, 131, 132): invTurningPoint, invTurningForm. Their examples have x − 8 or x + 8: never dealt. */
+   inv4 (p.129, 131, 132): invTurningPoint, invTurningForm. Their examples have x − 8 or x + 8: never dealt.
+   inv5 (p.133 to 135): invHyperbola, invHyperbolaForm. Their examples are 4/x and hyperbolas with p = 8: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -25,6 +26,8 @@ const CIRCLE = { kind: "circle", r: 2.9, p: 1, q: 0.5, ox: -0.6, oy: -0.4 };
 /* inv2: a stacked fraction, and pieces of a line with an open and a closed dot */
 const half = `<span class="sfrac"><span class="sf-n">1</span><span class="sf-d">2</span></span>`;
 const fr = (a, b) => `<span class="sfrac"><span class="sf-n">${a}</span><span class="sf-d">${b}</span></span>`;
+/* the same with a bar as wide as the widest of the two (inv5) */
+const wide = (a, b) => `<span class="sfrac"><span class="sf-n" style="align-self:stretch;text-align:center">${a}</span><span class="sf-d" style="padding:.05em .45em 0">${b}</span></span>`;
 const dot = (x, y, open) => ({ x, y, open });
 const PIECE = { type: "relation", kind: "lines", w: 160, h: 150, unit: 13, say: "A sketch of a piece of a straight line, with an open dot at one end and a closed dot at the other end." };
 const UP = { ...PIECE, ox: -0.6, oy: -2.4, lines: [{ m: 0.5, c: 3, role: "f", from: -2, to: 4 }], dots: [dot(-2, 2, true), dot(4, 5, false)] };
@@ -42,6 +45,13 @@ const RIGHT = both(0.6, 1, { ox: -0.5, oy: -0.5 }), LEFT = both(0.6, -1, {});
 const TWO = "A sketch of half a parabola f, the dashed line y = x, and the inverse of f as its mirror image. The turning point of f does not lie at O.";
 const shifted = (a, s, p, q, more) => ({ ...PAIR, say: TWO, curves: [{ of: "y", a, side: s, p: q, q: p, role: "pick", name: "f⁻¹" }, { of: "x", a, side: s, p, q, role: "f", name: "f" }], ...more });
 const T_RIGHT = shifted(0.6, 1, 1, 2.5, { unit: 14, ox: -3.5, oy: -2.5 }), T_LEFT = shifted(0.6, -1, 1, 2.5, { unit: 14, ox: -2, oy: -2.5 });
+
+/* inv5: f, a hyperbola with its asymptotes, and its inverse, side by side. Then a/x on its own mirror */
+const HYP = { type: "relation", kind: "hyperbolas", w: 150, h: 150 };
+const H_SAY = "A sketch of a hyperbola with its two dashed asymptotes. The numbers of the asymptotes stand on the axes.";
+const H_F = { ...HYP, unit: 6, ox: -4, oy: -1.5, curves: [{ a: 9, p: 8, q: 3, role: "f", name: "f", numbers: true }], say: H_SAY };
+const H_INV = { ...HYP, unit: 6, ox: -1.5, oy: -4, curves: [{ a: 9, p: 3, q: 8, role: "pick", name: "f⁻¹", numbers: true }], say: H_SAY };
+const H_OWN = { ...HYP, w: 260, h: 170, unit: 16, near: 9, mirror: true, curves: [{ a: 4, p: 0, q: 0, role: "f", name: "f" }], say: "A sketch of a hyperbola with two branches, and the dashed line y = x. Each half of the picture is the mirror image of the other half." };
 
 const FUNCTION_RULE = `<div class="formula">Function: for every x-value there is only one y-value</div>`;
 const SWAP = `<div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>`;
@@ -237,6 +247,46 @@ const CARDS = {
       <p>Then go on in the same way:</p>
       <div class="formula">${nw("y + 8 = ±√(12 − x)")}<br>${nw("y + 8 = √(12 − x)")}<br>${nw("f⁻¹(x) = √(12 − x) − 8")}</div>
       <p>The y-values of f are 12 or smaller. So for f⁻¹, ${nw("x ≤ 12")}. Then ${nw("12 − x")} is 0 or positive, and we can take its root.</p>`,
+  },
+  invHyperbola: {
+    title: "Hyperbola: what swaps in the inverse?",
+    body: `
+      <p>A hyperbola has two asymptotes. The graph gets closer and closer to them, but never touches them.</p>
+      <div class="formula">${nw(`f(x) = ${wide("a", "x − p")} + q`)}</div>
+      <p><b>Vertical asymptote:</b> we cannot divide by 0. So look for the x that makes the bottom of the fraction 0.</p>
+      <div class="formula">${nw("x = p")}</div>
+      <p><b>Horizontal asymptote:</b> the fraction has a number on top, so it can never be 0. So y can never be q.</p>
+      <div class="formula">${nw("y = q")}</div>
+      <p>Let's, for example, take ${nw(`f(x) = ${wide("9", "x − 8")} + 3`)}. For the inverse, we swap x and y. So the asymptotes swap too:</p>
+      ${row(piece(H_F, `f<br>${nw("x = 8")} and ${nw("y = 3")}`), piece(H_INV, `f⁻¹<br>${nw("x = 3")} and ${nw("y = 8")}`))}
+      <p><b>The domain and the range swap too:</b></p>
+      <div class="eg">domain of f: ${nw("x ∈ ℝ, x ≠ 8")}<br>range of f: ${nw("y ∈ ℝ, y ≠ 3")}</div>
+      <div class="eg">domain of f⁻¹: ${nw("x ∈ ℝ, x ≠ 3")}<br>range of f⁻¹: ${nw("y ∈ ℝ, y ≠ 8")}</div>
+      <p><b>The branches stay in the same two corners.</b> f and f⁻¹ are mirror images of each other in the line ${nw("y = x")}. If the branches of f are top right and bottom left, then the branches of f⁻¹ are too. If the number on top is negative, then both graphs have their branches top left and bottom right.</p>
+      <p><b>No restriction:</b> on a hyperbola, every y-value has only one x-value. So the inverse is already a function, and we do not have to restrict the domain.</p>`,
+  },
+  invHyperbolaForm: {
+    title: "The inverse of a hyperbola",
+    body: `
+      <p>Let's, for example, get the inverse of ${nw(`f(x) = ${wide("9", "x − 8")} + 3`)}.</p>
+      <p>1. Write y in the place of f(x):</p>
+      <div class="formula">${nw(`y = ${wide("9", "x − 8")} + 3`)}</div>
+      <p>2. Swap x and y. The numbers stay where they are:</p>
+      <div class="formula">${nw(`x = ${wide("9", "y − 8")} + 3`)}</div>
+      <p>3. Take the + 3 over. Its sign changes:</p>
+      <div class="formula">${nw(`x − 3 = ${wide("9", "y − 8")}`)}</div>
+      <p>4. Multiply both sides by ${nw("y − 8")}, to get it out of the bottom:</p>
+      <div class="formula">${nw("(x − 3)(y − 8) = 9")}</div>
+      <p>5. Divide both sides by ${nw("(x − 3)")}:</p>
+      <div class="formula">${nw(`y − 8 = ${wide("9", "x − 3")}`)}</div>
+      <p>6. Take the − 8 over last. This y is the inverse:</p>
+      <div class="formula">${nw(`f⁻¹(x) = ${wide("9", "x − 3")} + 8`)}</div>
+      <p><b>Check your answer:</b> f has the asymptotes ${nw("x = 8")} and ${nw("y = 3")}. So f⁻¹ must have the asymptotes ${nw("x = 3")} and ${nw("y = 8")}.</p>
+      <p><b>If the number on top is negative,</b> then the minus stays on top in every line.</p>
+      <p><b>No p and no q:</b> Let's, for example, get the inverse of ${nw(`f(x) = ${wide("4", "x")}`)}:</p>
+      <div class="formula">${nw(`x = ${wide("4", "y")}`)}<br>${nw("xy = 4")}<br>${nw(`f⁻¹(x) = ${wide("4", "x")}`)}</div>
+      <p>That is f again. So f is its own inverse, and its graph is its own mirror image in the line ${nw("y = x")}:</p>
+      <div style="margin:0 0 14px">${renderRelation(H_OWN)}</div>`,
   },
 };
 

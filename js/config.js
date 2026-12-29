@@ -270,6 +270,7 @@ export const CHAPTERS = [
       { id: "inv2", n: 2, title: "Inverse of a straight line", blurb: "Swap x and y, make y the subject, and see how the intercepts, the domain and the range swap too.", built: true },
       { id: "inv3", n: 3, title: "Inverse of y = ax²", blurb: "Restrict the domain in two ways, find the inverse with the right sign of the root, and pick its graph.", built: true },
       { id: "inv4", n: 4, title: "Inverse of a turning point parabola", blurb: "Restrict (x − p)² + q at its turning point, find the inverse, and see how the turning point, the domain and the range swap.", built: true },
+      { id: "inv5", n: 5, title: "Hyperbola and its inverse", blurb: "Find the inverse of a hyperbola, and see how the asymptotes, the domain and the range swap.", built: true },
     ],
   },
   {

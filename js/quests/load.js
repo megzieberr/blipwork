@@ -157,6 +157,7 @@ export const QUEST_MODULES = {
   inv2: ["./questinv2-straight-line.js", "questInv2"],
   inv3: ["./questinv3-parabola.js", "questInv3"],
   inv4: ["./questinv4-turning-point.js", "questInv4"],
+  inv5: ["./questinv5-hyperbola.js", "questInv5"],
 };
 
 /* ---------------- the sync flags ----------------

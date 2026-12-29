@@ -18,8 +18,8 @@
 import { C } from "../patternlib.js";
 import { randInt, pick, shuffled } from "../ui.js";
 import { mc } from "./_shared.js";
-import { withHints, hintLines, tapPart, calcPart, flatHints, frac, tailNum, ratio, MINUS } from "./_seq12.js";
-import { renderRelation, verifyRelation, verifyLines, verifyCurves, bestTest } from "../engine/relation-graph.js";
+import { withHints, hintLines, tapPart, calcPart, flatHints, frac, wideFrac, tailNum, ratio, MINUS } from "./_seq12.js";
+import { renderRelation, verifyRelation, verifyLines, verifyCurves, verifyHyperbolas, bestTest } from "../engine/relation-graph.js";
 
 export const INV = "f⁻¹";
 export const bold = (t) => `<b>${t}</b>`;
@@ -471,3 +471,62 @@ export const tpSteps = (g) => {
 /* the sketches: half of f, and a half on its side that starts at (x ; y) */
 export const halfTp = ({ a, p, q, s }, more = {}) => halfF(a, s, { p, q, ...more });
 export const sideAt = (a, side, [x, y], more = {}) => halfInv(a, side, { p: x, q: y, ...more });
+
+/* ============================================================
+   HYPERBOLAS (added with round inv5, 29 Dec 2026)
+   ------------------------------------------------------------
+   f(x) = a/(x − p) + q, g = { a, p, q }. The minus of a negative a stays on top of the fraction.
+   Megan's method (booklet p.133 to 135, 2027 lesson 8): switch x and y and show the steps. The asymptotes swap
+   (x = p, y = q becomes x = q, y = p), and so do the domain (x ≠ p) and the range (y ≠ q). f is one-to-one, so
+   there is no restriction. With p = 0 and q = 0, f is its own inverse.
+   The working: x = a/(y − p) + q · x − q = a/(y − p) · (x − q)(y − p) = a · y − p = a/(x − q) · f⁻¹(x) = a/(x − q) + p
+   ============================================================ */
+/* "8/(x − 3)" (stacked) and "8/(x − 3) + 5" */
+export const hypFrac = (a, v, p) => wideFrac(typeof a === "number" ? C(a) : a, lessP(v, p));
+export const hypT = ({ a, p, q }, v = "x") => `${hypFrac(a, v, p)}${tailNum(q)}`;
+export const invHyp = ({ a, p, q }) => ({ a, p: q, q: p });
+export const fHyp = (g) => nw(`f(x) = ${hypT(g)}`);
+export const fInvHyp = (g) => nw(`${FINV} = ${hypT(g)}`);      // g = the inverse itself: invHyp(…)
+/* "x = 3 and y = −5" */
+export const asyT = (p, q) => `${nw(`x = ${C(p)}`)} and ${nw(`y = ${C(q)}`)}`;
+/* "x ∈ ℝ, x ≠ 3" */
+export const notT = (v, n) => nw(`${v} ∈ ℝ, ${v} ≠ ${C(n)}`);
+export const domRanNot = (p, q) => `domain: ${notT("x", p)}<br>range: ${notT("y", q)}`;
+export const NO_ZERO = "We cannot divide by 0. So the bottom of the fraction may never be 0.";
+export const NEVER_ZERO = "The fraction has a number on top, and that number is not 0. So the whole fraction can never be 0.";
+
+export const swapHintsHyp = (g) => [
+  hintLines("First write y in the place of f(x):", nw(`y = ${hypT(g)}`)),
+  "Now swap x and y. Write x where you see y, and write y where you see x. The numbers stay where they are.",
+];
+export const takeQHint = ({ q }) => `Behind the fraction stands ${signed(q)}. Take it over to the other side of the =. Its sign changes.`;
+/* the asymptotes of f⁻¹. from = where the learner found those of f */
+export const asySwapPart = ({ p, q }, from) => tapPart(`What are the asymptotes of ${INV}?`, asyT(q, p), [asyT(p, q), asyT(-q, -p), asyT(q, -p)], [
+  `To get ${INV}, we swap x and y. So the two asymptotes swap too.`,
+  hintLines("The letters change places, and each number stays with its line:", "a line x = … becomes a line y = …", "a line y = … becomes a line x = …"),
+  `Do this with your two asymptotes ${from}. Their signs stay the same.`]);
+
+/* the worked solution */
+export const hypSteps = (g) => {
+  const { a, p, q } = g, y = nw(lessP("y", p)), x = nw(lessP("x", q));
+  return [
+    { s: nw(`y = ${hypT(g)}`), r: "write y in the place of f(x)" },
+    { s: nw(`x = ${hypT(g, "y")}`), r: "swap x and y" },
+    { s: nw(`${lessP("x", q)} = ${hypFrac(a, "y", p)}`), r: `take the ${signed(q)} over: its sign changes` },
+    { s: nw(`(${lessP("x", q)})(${lessP("y", p)}) = ${C(a)}`), r: `multiply both sides by ${y}, to get it out of the bottom` },
+    { s: nw(`${lessP("y", p)} = ${hypFrac(a, "x", q)}`), r: `divide both sides by ${x}` },
+    { s: fInvHyp(invHyp(g)), r: `take the ${signed(-p)} over: its sign changes` },
+  ];
+};
+/* null = no clear picture. inverse = the name of the curve that must be the mirror image of f */
+export function hypSpec(curves, { inverse = null, ...more }) {
+  const spec = { type: "relation", kind: "hyperbolas", ox: 0, oy: 0, curves, ...more };
+  return verifyHyperbolas(spec, inverse).ok ? spec : null;
+}
+/* the same, with the origin moved a little until every number and arrow has a clear place. It starts with the origin and
+   the middle of the graph equally far from the middle of the frame. at = that middle (x ; y) */
+const MOVES = [0, 1, -1, 2, -2].flatMap((i) => [0, 1, -1, 2, -2].map((j) => [i * 0.6, j * 0.6])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+export function hypSpecNear(curves, [x, y], more, from = 0) {
+  for (let k = from; k < MOVES.length; k++) { const [i, j] = MOVES[k], spec = hypSpec(curves, { ...more, ox: i - x / 2, oy: j - y / 2 }); if (spec) return spec; }
+  return null;
+}
