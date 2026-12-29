@@ -86,6 +86,7 @@ import { questInv2 } from "./questinv2-straight-line.js";
 import { questInv3 } from "./questinv3-parabola.js";
 import { questInv4 } from "./questinv4-turning-point.js";
 import { questInv5 } from "./questinv5-hyperbola.js";
+import { questInv6 } from "./questinv6-root-hyperbola.js";
 import { questEs1 } from "./queses1-laws.js";
 import { questEs2 } from "./queses2-traps.js";
 import { questEs3 } from "./queses3-method.js";
@@ -162,5 +163,6 @@ export const QUEST_DEFS = {
   inv3: questInv3,
   inv4: questInv4,
   inv5: questInv5,
+  inv6: questInv6,
 };
 export function questDef(id) { return QUEST_DEFS[id] || null; }

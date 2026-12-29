@@ -25,7 +25,8 @@
    kind "lines" (round inv2, 27 Dec 2026) = one or more straight lines, or pieces of them, with
    names and marked points. See the second half of this file.
    kind "curves" (round inv3, 27 Dec 2026) = parabolas y = ax² and x = ay², whole or half, with
-   the same names and points. See the third part of this file.
+   the same names and points. See the third part of this file. Since round inv6 (29 Dec 2026) also ONE
+   branch of y = a/x, so a root graph and a hyperbola stand in one sketch, with their point A.
    kind "hyperbolas" (round inv5, 29 Dec 2026) = one or more hyperbolas y = a/(x − p) + q with their
    dashed asymptotes, and the numbers on them. See the end of this file.
    ============================================================ */
@@ -353,15 +354,30 @@ export function verifyLines(spec) {
            curves: [{ of, a, side, p?, q?, role, name? }],
              of "x": y = a(x − p)² + q · of "y": x = a(y − q)² + p
              side 1 / −1 = only the half with x ≥ p / x ≤ p (of "y": y ≥ q / y ≤ q) · 0 = the whole curve
+             of "xy" (round inv6): the ONE branch of y = a/x with x > 0 (side 1) or x < 0 (side −1)
              role "f" or "pick"
+           near?: 9,                                 // px: a branch stops this far from the axes
+           dots: [{ …, meet?: true }]                // meet = this point lies on every curve (checked)
            test?: { h: y } }                         // a dashed horizontal test line
+   A root graph y = ±√(kx) is the half curve { of: "y", a: 1/k, side: ±1 }: x = y²/k is the same thing.
    ONE scale for both directions, so f and f⁻¹ are true mirror images. A half curve stops in a dot at
    its turning point, and has an arrow at the other end. verifyCurves(spec, "B") also checks, on the
    drawing, that curve B is f reflected in y = x.
    ============================================================ */
+/* one branch of y = a/x. Both arms end, with an arrow, `near` px from their axis */
+function branchOf(c, f, near) {
+  const n = 500, lo = near / f.u, hi = (f.u * Math.abs(c.a)) / near, pts = Array.from({ length: n + 1 }, (_, i) => { const t = c.side * lo * (hi / lo) ** (i / n); return [t, c.a / t]; });
+  const got = clip({ pts }, f), one = got[0];
+  if (!one || one.pts.length < 3) return { ...c, lost: true, pts: [[0, 0], [0, 0]], full: [], segs: [[[0, 0], [0, 0]]], tips: [], pieces: 0 };
+  const thin = [one.pts[0]]; for (const pt of one.pts) { const l = thin[thin.length - 1]; if (Math.hypot(pt[0] - l[0], pt[1] - l[1]) > 1.5) thin.push(pt); }
+  thin[thin.length - 1] = one.pts[one.pts.length - 1];
+  const end = arrowAt(thin), start = arrowAt([...end.keep].reverse());
+  return { ...c, pts: start.keep.reverse(), full: thin, segs: thin.slice(1).map((b, i) => [thin[i], b]), tips: [end.corners, start.corners], pieces: got.length };
+}
 export function computeCurves(spec, bare = false) {
   const f = relationFrame(spec), x0 = f.X(0), y0 = f.Y(0), ends = [];
   const curves = spec.curves.map((c) => {
+    if (c.of === "xy") return branchOf(c, f, spec.near || 9);
     const { p = 0, q = 0, side = 0 } = c, up = c.of === "x", mid = up ? p : q, far = 40 / Math.sqrt(Math.abs(c.a)), n = 1600;
     const from = side ? 0 : -far, to = side < 0 ? -far : far, pts = Array.from({ length: n + 1 }, (_, i) => { const t = from + ((to - from) * i) / n; return up ? [mid + t, c.a * t * t + q] : [c.a * t * t + p, mid + t]; });
     const got = clip({ pts, ends: [!!side, false] }, f), one = got[0];
@@ -379,7 +395,9 @@ export function computeCurves(spec, bare = false) {
   // all the halves start in one point: one dot is enough
   const dots = [...ends.filter((e, i) => ends.findIndex((d) => d.x === e.x && d.y === e.y) === i), ...(spec.dots || []).map((d) => ({ ...d, px: f.X(d.x), py: f.Y(d.y) }))];
   if (bare) return { ...f, x0, y0, lines, dots, texts: [] };
-  const { texts, put, putDots, putLetters } = placer(f, lines, dots);
+  // with a branch in the sketch, the texts also stay away from the arrowheads: they are wider than the line
+  const heads = curves.some((c) => c.of === "xy") ? curves.flatMap((c) => c.tips.flatMap(([p, q, r]) => [[p, q], [q, r], [r, p]].map((seg) => ({ role: "tip", seg })))) : [];
+  const { texts, put, putDots, putLetters } = placer(f, [...lines, ...heads], dots);
   // four halves and y = x all meet at O: then the letter stands a little further down (or up) the y-axis, or along the x-axis
   putDots(); putLetters([18, 22, 26].flatMap((r) => [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [[x0 + 8 * i, y0 + r * j], [x0 + r * i, y0 + 9 * j]]))));
   for (const l of lines) if (l.name) {
@@ -398,8 +416,14 @@ export function renderCurves(spec) {
 }
 export function verifyCurves(spec, inverse = null) {
   const g = computeCurves(spec, true), issues = [], bad = (m) => issues.push(m);
-  g.lines.forEach((l) => { if (l.lost || l.pieces !== 1) bad("a curve is not one whole piece inside the frame"); else if (l.role !== "mirror" && (l.tips.length !== (l.side ? 1 : 2) || l.segs.length < 20)) bad("a curve is too short, or an end is missing"); });
+  g.lines.forEach((l) => { if (l.lost || l.pieces !== 1) bad("a curve is not one whole piece inside the frame"); else if (l.role !== "mirror" && (l.tips.length !== (l.side && l.of !== "xy" ? 1 : 2) || l.segs.length < 20)) bad("a curve is too short, or an end is missing"); });
   g.dots.forEach((d) => { if (d.px < 8 || d.px > g.W - 8 || d.py < 8 || d.py > g.H - 8) bad("a dot lies outside the frame"); });
+  for (const b of g.lines) if (b.of === "xy" && !b.lost) {      // the bend lies well inside the frame, with an arm on both sides of it, and no part of it touches an axis
+    const r = Math.sqrt(Math.abs(b.a)), bend = [g.X(b.side * r), g.Y(b.side * Math.sign(b.a) * r)], arm = (p) => Math.hypot(p[0] - bend[0], p[1] - bend[1]);
+    if (bend[0] < 12 || bend[0] > g.W - 12 || bend[1] < 12 || bend[1] > g.H - 12 || arm(b.full[0]) < 18 || arm(b.full[b.full.length - 1]) < 18) bad("a branch is too short to recognise");
+    if (![...b.full, ...b.tips.flat()].every(([x, y]) => (x - g.x0) * b.side > 3 && (g.y0 - y) * b.side * Math.sign(b.a) > 3)) bad("a branch touches an axis, or stands in the wrong corner");
+  }
+  for (const d of g.dots) if (d.meet && g.lines.some((l) => l.role !== "mirror" && Math.min(...l.segs.map((s) => boxGap(s, d.px, d.py, { w: 0, h: 0 }))) > 0.8)) bad("the meeting point does not lie on every curve");
   if (g.x0 < 20 || g.x0 > g.W - 20 || g.y0 < 16 || g.y0 > g.H - 16) bad("an axis lies too close to the edge");
   // two arrowheads on top of each other, or on the arrow of an axis
   const tips = g.lines.flatMap((l) => l.tips.map((c) => c[0])), ends = [[g.W - 6, g.y0], [6, g.y0], [g.x0, 6], [g.x0, g.H - 6]];

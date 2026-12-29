@@ -530,3 +530,62 @@ export function hypSpecNear(curves, [x, y], more, from = 0) {
   for (let k = from; k < MOVES.length; k++) { const [i, j] = MOVES[k], spec = hypSpec(curves, { ...more, ox: i - x / 2, oy: j - y / 2 }); if (spec) return spec; }
   return null;
 }
+
+/* ============================================================
+   REFLECTIONS, AND A ROOT GRAPH WITH A HYPERBOLA (added with round inv6, 29 Dec 2026)
+   ------------------------------------------------------------
+   Megan's rules (booklet p.119, 2027 lesson 8): in the x-axis −f(x), in the y-axis f(−x), in the line y = x f⁻¹(x).
+   Her exam question (p.136 to 138, eg.2): f(x) = √(kx) and g(x) = m/x with x > 0 meet at A. Set them equal, square
+   both sides, get rid of the fraction, x³ = …, cube root. f⁻¹(x) = x²/k with x ≥ 0, because the range of f is y ≥ 0.
+   A = (s ; t) is chosen first: k = t²/s and m = s·t, so x³ = m²/k = s³ has one answer.
+   ============================================================ */
+/* "√(12x)". u = what stands behind the number, sign = "" or "−" */
+export const rootK = (k, { sign = "", under = "" } = {}) => `${sign}√(${under}${k}x)`;
+export const sqOver = (k, top = "x²") => wideFrac(top, C(k));
+export const invRootT = (k, s = 1, top = "x²") => nw(`${FINV} = ${sqOver(k, top)}, x ${s > 0 ? "≥" : "≤"} 0`);
+export const yIs = (t) => nw(`y = ${t}`);
+/* why each mirror does what it does. at = the letters of the point */
+export const MIRRORS = {
+  x: { name: "the x-axis", point: (a, b) => [a, -b], line: "(x ; −y)",
+    why: "The x-axis is the mirror, and it lies flat. So a point moves straight up or straight down, to the other side of the mirror. It does not move left or right.",
+    so: "So x stays the same, and y changes its sign." },
+  y: { name: "the y-axis", point: (a, b) => [-a, b], line: "(−x ; y)",
+    why: "The y-axis is the mirror, and it stands straight up. So a point moves straight to the left or straight to the right, to the other side of the mirror. It does not move up or down.",
+    so: "So y stays the same, and x changes its sign." },
+  s: { name: `the line ${nw("y = x")}`, point: (a, b) => [b, a], line: "(y ; x)",
+    why: `The line ${nw("y = x")} is the mirror. In this mirror, the x-axis and the y-axis change places. So right becomes up, left becomes down, and the other way round.`,
+    so: "So x and y swap. Each number keeps its own sign." },
+};
+/* f⁻¹ of √(kx), with its restriction. last = the hint about the restriction */
+export const invRootPart = (k, last) => tapPart(`What is ${FINV}, with its restriction?`, invRootT(k), [invRootT(k, -1), invRootT(k * k), nw(`${FINV} = ${k}x², x ≥ 0`)], [
+  hintLines("Write y in the place of f(x), and then swap x and y:", nw(`x = √(${k}y)`)),
+  hintLines("y stands under a root. The opposite of a root is a square. So square both sides. The root falls away, and what stood under it stays the same:", nw(`x² = ${k}y`)),
+  `Now y is multiplied by ${k}. Do the opposite: divide both sides by ${k}. ${THIS_INV}`,
+  last]);
+export const ROOT_RANGE = `f gives only y-values that are 0 or positive. For ${INV}, we swap x and y. So the x-values of ${INV} may also only be 0 or positive. Write that restriction behind a comma.`;
+export const invRootSteps = (k) => [
+  { s: nw(`x = √(${k}y)`), r: "write y in the place of f(x), and swap x and y" },
+  { s: nw(`x² = ${k}y`), r: "square both sides: the root falls away" },
+  { s: invRootT(k), r: `divide both sides by ${k}. The range of f is ${nw("y ≥ 0")}, so the domain of ${INV} is ${nw("x ≥ 0")}` },
+];
+
+/* ---------- the pairs A = (s ; t) ----------
+   Left out: s = t (a swap slip looks right), k = 1, her own pairs (√x with 1/x, √(2x) with 4/x, √(3x) with 9/x: all
+   of them have s = t), t = 4s and more (A would lie on top of the y-axis), and (6 ; 12) of the concept card */
+export const MEETS = [];
+for (let s = 2; s <= 12; s++) for (let t = 2; t <= 12; t++) { const k = (t * t) / s; if (s !== t && k % 1 === 0 && k > 1 && t < 4 * s && !(s === 6 && t === 12)) MEETS.push({ s, t, k, m: s * t }); }
+const meetSeen = new Map();
+/* f(x) = √(kx) and the branch of g(x) = m/x with x > 0, to scale, with their point A. text = "A" or "A(3 ; 6)".
+   null = no clear picture */
+export function meetSpec({ s, t, k, m }, text, { w = 288, h = 116 } = {}) {
+  const key = [s, t, text, w, h].join(); if (meetSeen.has(key)) return meetSeen.get(key);
+  let found = null;
+  for (const [a, b] of [[0.36, 0.5], [0.42, 0.46], [0.3, 0.55], [0.5, 0.4], [0.25, 0.6], [0.25, 0.68], [0.2, 0.5]]) for (const x0 of [28, 40, 60]) for (const y0 of [22, 30]) {
+    if (found) break;
+    const unit = Math.min((a * (w - x0)) / s, (b * (h - y0)) / t);
+    if (unit * Math.min(s, t) < 18) continue;      // A must stand clear of both axes
+    found = curveSpec([{ of: "y", a: 1 / k, side: 1, role: "f", name: "f" }, { of: "xy", a: m, side: 1, role: "pick", name: "g" }], { w, h, unit, ox: (x0 - w / 2) / unit, oy: (y0 - h / 2) / unit,
+      dots: [{ x: s, y: t, text, meet: true }], say: "A sketch to scale of f, a root graph that starts at O, and g, one branch of a hyperbola. They cut each other in the point A." });
+  }
+  meetSeen.set(key, found); return found;
+}

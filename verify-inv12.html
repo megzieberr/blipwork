@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. inv1 to inv5 are built (27 to 29 Dec 2026); rounds inv6 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
+<p class="muted small">One section per round. inv1 to inv6 are built (27 to 29 Dec 2026); rounds inv7 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -442,7 +442,183 @@ const ROUNDS = {
     },
     more: inv5More,
   },
+  /* inv6: every equation is tried as a function: the reflected graph must have the same points AND the same x-values */
+  inv6: {
+    chapter: "inv12", skillCount: 7, runs: 400, same: { mirrorRoot: .06, whichMirror: .05, meetAt: .16, fromPoint: .2, examQuestion: .1 },      // 13 pairs (k ; m) with a clear picture
+    steps: {
+      mirrorPoint(q, issue) {
+        const t = strip(q.prompt), P = pointsIn(t)[0], order = asked(q); if (!/^P\(.*\) lies on the graph of f\. Where does P land if we reflect f in /.test(t) || Math.abs(P[0]) === Math.abs(P[1]) || !P[0] || !P[1]) issue(`prompt or point: ${t}`);
+        inOrder(q, order, issue); pointSketch(q, P, issue); return order.map((k) => (l) => { const o = pointsIn(l)[0]; if (!o) { issue(`option not readable: ${l}`); return false; } return isImage(k, P, o); });
+      },
+      mirrorHyp(q, issue) {
+        const m = strip(q.prompt).match(/^f\(x\) = \((−?\d+)\)÷\(x ([+−]) (\d+)\) Write down/); if (!m) { issue(`f not readable: ${strip(q.prompt)}`); return []; }
+        const a = num(m[1]), p = m[2] === "−" ? +m[3] : -m[3], f = (x) => a / (x - p); if (a === 2 && p === 1 || a === 9 && p === 8 || Math.abs(a) === Math.abs(p)) issue("her own function, the one on the card, or |a| = |p|");
+        const order = asked(q); inOrder(q, order.filter((k) => k !== "same"), issue); if (order[order.indexOf("same") - 1] !== "y") issue("the last line is not the reflection in the y-axis");
+        return order.map((k) => (k === "s" ? isInverse(f, X6, issue) : (l) => { const ok = isGraph(k === "x" ? (x) => -f(x) : (x) => f(-x), issue)(l); if (k === "same" && /÷\(−x/.test(l)) issue("the minus still stands in front of x"); return ok; }));
+      },
+      mirrorRoot(q, issue) {
+        const m = strip(q.prompt).match(/^f\(x\) = √\((\d+)x\) Write down/); if (!m) { issue(`f not readable: ${strip(q.prompt)}`); return []; }
+        const k = +m[1], f = (x) => Math.sqrt(k * x), order = asked(q); if (k < 4 || k === 5) issue("her own function, or the one on the card"); inOrder(q, order.filter((o) => /^[xys]$/.test(o)), issue);
+        if (!strip(q.prompt).includes(`which x-values we may use in ${"abc"[order.filter((o) => /^[xys]$/.test(o)).indexOf("y")]}).`)) issue("the question points to the wrong letter");
+        return order.map((o) => ({ x: isGraph((x) => -f(x), issue), y: isGraph((x) => f(-x), issue), s: isInverse(f, X6.filter((x) => x >= 0), issue),
+          dom: (l) => { const d = domOf(l, issue); return X6.concat(0, -k, k).every((x) => d(x) === Number.isFinite(f(-x))); },
+          range: (l) => { const r = l.match(/^(y [≥≤] 0|all real numbers)\. So f⁻¹ (?:may use only (x [≥≤] 0)|has no restriction)$/); if (!r) { issue(`option not readable: ${l}`); return false; }
+            const ys = X6.map(f).filter(Number.isFinite), D = domOf(r[1].replace("y", "x"), issue), E = domOf(r[2] || "all real numbers", issue); return [D, E].every((d) => ys.every(d) && ![-3, -.5].some(d)); } })[o]);
+      },
+      whichMirror(q, issue) {
+        const t = strip(q.prompt), n = (t.match(/^The sketch shows ([fg])\. Which graph is the reflection of \1 in (?:the x-axis|the y-axis|the line y = x)\?/) || [])[1], k = mirrorOf(t); if (!n || !k) issue(`prompt not readable: ${t}`);
+        const G = shapeOf(q.prompt, issue), want = imageOf(k, G), last = q.steps[q.steps.length - 1]; if (G.name !== n || (G.t === "hyp") !== (n === "g")) issue("the name of the graph"); if (/rg-mirror/.test(q.prompt) !== (k === "s")) issue("the dashed line y = x");
+        return [(l) => { const m = l.match(/^\((−?[xy]) ; (−?[xy])\)$/); if (!m) { issue(`option not readable: ${l}`); return false; } const v = (s, [x, y]) => (s.startsWith("−") ? -1 : 1) * (s.endsWith("x") ? x : y); return [[2, 5], [-3, 1], [4, -7]].every((P) => isImage(k, P, [v(m[1], P), v(m[2], P)])); },
+          (l) => { const m = l.match(/^(right|left) of the y-axis, and (above|below) the x-axis$/); if (!m) { issue(`option not readable: ${l}`); return false; } return (m[1] === "right" ? 1 : -1) === want.u && (m[2] === "above" ? 1 : -1) === want.v; },
+          (l) => { const o = last.options.find((x) => strip(x.label) === l); if (!o || !/^Graph [ABCD]/.test(l)) { issue(`option not readable: ${l}`); return l === strip(q.answerLabel); } const s = shapeOf(o.label, issue); return s.t === want.t && s.u === want.u && s.v === want.v; }];
+      },
+      meetAt(q, issue) {
+        const g = meetOf(q, issue), line = (left) => (l) => { const e = eq6(l, issue); return !!e && X6.filter((x) => x > 0).every((x) => near(e(x, 0, 0, 0) / left(x), g.k * x - (g.m / x) ** 2)); };
+        return [line(() => 1), line((x) => x * x), g.m ** 2 / g.k, g.s, g.t];
+      },
+      fromPoint(q, issue) {
+        const t = strip(q.prompt).replace(/&gt;/g, ">"), [[s, y]] = pointsIn(t), k = y * y / s, m = s * y; if (!/^f\(x\) = √\(kx\) and g\(x\) = \(m\)÷\(x\), x > 0 The graphs meet at A\(\d+ ; \d+\)\. Find f\(x\) and g\(x\)\. Then find f⁻¹\(x\)\./.test(t)) issue(`prompt not readable: ${t}`);
+        meetRules({ s, t: y, k, m }, issue); meetSketch(q, { s, t: y, k, m }, `A(${s} ; ${y})`, issue);
+        return q.steps.map((st) => { const a = strip(stepAsk(st)); return /What is m/.test(a) ? m : /What is k/.test(a) ? k : /Put the point/.test(a) ? (l) => { const e = eq6(l, issue); return !!e && [1, 2, 7, 30].every((c) => near(e(0, 0, c, 0), y - Math.sqrt(c * s))); }
+          : /equations of f and g/.test(a) ? (l) => { const p = l.split(" and "); return p.length === 2 && isGraph((x) => Math.sqrt(k * x), issue, "f(x)")(p[0]) && isGraph((x) => m / x, issue, "g(x)")(p[1]); } : isInverse((x) => Math.sqrt(k * x), X6.filter((x) => x >= 0), issue); });
+      },
+      examQuestion(q, issue) {
+        const g = meetOf(q, issue, true), f = (x) => Math.sqrt(g.k * x), order = q.steps.slice(4).map((st) => strip(stepAsk(st)).trim().match(/^Reflect ([fg]) in (the [xy]-axis)/)), t = strip(q.prompt);
+        if (order.some((o) => !o) || !order.every((o, i) => t.includes(`${"cd"[i]}) the reflection of ${o[1]} in ${o[2]}`)) || !order.every((o) => o[2] === (o[1] === "g" ? "the y-axis" : "the x-axis"))) issue("c) and d) do not match the steps");
+        return [g.m ** 2 / g.k, g.s, g.t, isInverse(f, X6.filter((x) => x >= 0), issue), ...order.map((o) => (o && o[1] === "f" ? isGraph((x) => -f(x), issue) : isGraph((x) => (-x > 0 ? g.m / -x : NaN), issue)))];
+      },
+    },
+    long: { meetAt: (q, issue) => { const g = meetOf(q, issue); return (l) => { const p = pointsIn(l)[0]; if (!/^A\(/.test(l) || !p) { issue(`option not readable: ${l}`); return false; } return near(p[1], Math.sqrt(g.k * p[0])) && near(p[1], g.m / p[0]); }; } },
+    more: inv6More,
+  },
 };
+
+/* ---------- inv6: reflections, and a root graph with a hyperbola ---------- */
+const X6 = [-23.5, -9.5, -4.25, -1.5, -.3, .4, 1.7, 3.6, 6.5, 11.5, 27.5];
+const same6 = (a, b) => (!Number.isFinite(a) || !Number.isFinite(b) ? !Number.isFinite(a) && !Number.isFinite(b) : Math.abs(a - b) < 1e-6 * (1 + Math.abs(b)));
+/* one side of an equation as a function of x, y, k and m. A root of a negative number = NaN, so the domain counts too */
+function side6(t) {
+  const s = t.replace(/−/g, "-").replace(/÷/g, "/").replace(/·/g, "*").replace(/([xy])²/g, "($1*$1)").replace(/([xy])³/g, "($1*$1*$1)").replace(/√(\d+)/g, "R($1)").replace(/√\(/g, "R(").replace(/\s+/g, "").replace(/([\dxykm)])(?=[xykm(R])/g, "$1*");
+  return s && /^[-+*/()\dxykmR]+$/.test(s) ? new Function("x", "y", "k", "m", `const R = Math.sqrt; return ${s}`) : null;
+}
+function eq6(l, issue) { const h = l.split(" = ").map(side6); if (h.length !== 2 || !h[0] || !h[1]) { issue(`option not readable: ${l}`); return null; } return (...v) => h[0](...v) - h[1](...v); }
+/* "x ≥ 0" as a test on a number */
+function domOf(t, issue) {
+  if (t === "all real numbers") return () => true; const m = t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").match(/^x ([≥≤<>]) (−?\d+)$/); if (!m) { issue(`domain not readable: ${t}`); return () => false; } const n = num(m[2]);
+  return (x) => ({ "≥": x >= n, "≤": x <= n, ">": x > n, "<": x < n })[m[1]];
+}
+/* "y = …" or "y = …, x < 0": the same points and the same x-values as the function f */
+const isGraph = (f, issue, left = "y") => (l) => { const [e, d] = l.split(", "), r = e.startsWith(`${left} = `) && side6(e.slice(left.length + 3)), D = d ? domOf(d, issue) : () => true; if (!r) { issue(`option not readable: ${l}`); return false; } return X6.every((x) => same6(D(x) ? r(x) : NaN, f(x))); };
+/* f⁻¹ = all the points (f(t) ; t), and no other ones */
+const isInverse = (f, T, issue) => (l) => {
+  const [e, d] = l.split(", "), r = e.startsWith("f⁻¹(x) = ") && side6(e.slice(9)), D = d ? domOf(d, issue) : () => true; if (!r) { issue(`option not readable: ${l}`); return false; }
+  return T.every((t) => D(f(t)) && same6(r(f(t)), t)) && X6.every((x) => !D(x) || !Number.isFinite(r(x)) || same6(f(r(x)), x));
+};
+/* a mirror image: P and Q lie equally far from every point on the mirror, and they are not the same point */
+const ON = { x: [[0, 0], [3, 0], [-5, 0]], y: [[0, 0], [0, 3], [0, -5]], s: [[0, 0], [3, 3], [-5, -5]] };
+const isImage = (k, P, Q) => String(P) !== String(Q) && ON[k].every(([a, b]) => near(Math.hypot(P[0] - a, P[1] - b), Math.hypot(Q[0] - a, Q[1] - b)));
+const mirrorOf = (t) => (/in the x-axis/.test(t) ? "x" : /in the y-axis/.test(t) ? "y" : /in the line y = x/.test(t) ? "s" : null);
+const asked = (q) => q.steps.map((st) => { const a = strip(stepAsk(st)); return mirrorOf(a) || (/same as your last line/.test(a) ? "same" : /Which x-values/.test(a) ? "dom" : /range of f/.test(a) ? "range" : /What is f⁻¹/.test(a) ? "s" : "?"); });
+/* a), b) and c) in the question come in the order of the steps */
+function inOrder(q, order, issue) { const t = strip(q.prompt), L = [...t.matchAll(/[abc]\) the (x-axis|y-axis|line y = x)/g)].map((m) => ({ "x-axis": "x", "y-axis": "y" })[m[1]] || "s"); if (L.join() !== order.join() || new Set(L).size !== 3) issue(`the question asks ${L}, the steps ${order}`); }
+const pathPts = (e) => [...e.getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+const attr = (e, k) => Number(e.getAttribute(k)), originOf = (svg) => { const ax = [...svg.querySelectorAll(".fg-axis")]; return [attr(ax[1], "x1"), attr(ax[0], "y1")]; };
+const sayOk = (svg, issue) => { const a = svg.getAttribute("aria-label"); if (!/^A /.test(a) || /\d|top|bottom|left|right|above|below|reflection|correct|</.test(a)) issue(`the words for a screen reader are damaged, or give something away: ${a}`); };
+function pointSketch(q, [x, y], issue) {
+  const svg = parse(q.prompt); if (!svg) { issue("no sketch"); return; } const [x0, y0] = originOf(svg), d = svg.querySelectorAll(".rg-dot"), gx = [...svg.querySelectorAll(".fg-grid")].filter((e) => attr(e, "x1") === attr(e, "x2")).map((e) => attr(e, "x1")).concat(x0).sort((a, b) => a - b), u = (gx[gx.length - 1] - gx[0]) / (gx.length - 1); sayOk(svg, issue);
+  if (d.length !== 1 || !near2((attr(d[0], "cx") - x0) / u, x) || !near2((y0 - attr(d[0], "cy")) / u, y)) issue("P stands in the wrong place"); if ([...svg.querySelectorAll(".rg-num")].map((t) => t.textContent).join() !== `P(${show(x)} ; ${show(y)})`) issue("the name of P");
+  const [, , W, H] = svg.getAttribute("viewBox").split(" ").map(Number), r = Math.max(Math.abs(x), Math.abs(y)) * u; if (x0 - r < 4 || x0 + r > W - 4 || y0 - r < 4 || y0 + r > H - 4) issue("a mirror image falls outside the sketch");
+}
+/* one curve from the px alone: which rule keeps the same number along the whole curve? xy (hyperbola), y²/x (root) or x²/y (half parabola) */
+function shapeOf(html, issue, e = null) {
+  const svg = parse(html), none = { t: "?", u: 0, v: 0 }; if (!svg) { issue("no sketch"); return none; } const [x0, y0] = originOf(svg), L = [...svg.querySelectorAll(".rg-line")].filter((c) => !c.classList.contains("rg-mirror")); if (!e) sayOk(svg, issue); if (L.length !== 1) { issue(`${L.length} curves`); return none; }
+  const P = pathPts(L[0]).map(([x, y]) => [x - x0, y0 - y]).filter(([x, y]) => Math.abs(x) > 6 && Math.abs(y) > 6), R = { hyp: ([x, y]) => x * y, root: ([x, y]) => y * y / x, par: ([x, y]) => x * x / y };
+  const [t, off] = Object.entries(R).map(([k, r]) => { const v = P.map(r), a = v.reduce((s, z) => s + z, 0) / v.length; return [k, Math.max(...v.map((z) => Math.abs(z / a - 1)))]; }).sort((a, b) => a[1] - b[1])[0]; if (off > .08 || P.length < 8) issue(`a curve is not a clean ${t}: ${off.toFixed(2)}`);
+  const Q = new Set(P.map(([x, y]) => `${Math.sign(x)},${Math.sign(y)}`)); if (Q.size !== 1) issue("a curve lies in two corners"); const [u, v] = [...Q][0].split(",").map(Number), dots = svg.querySelectorAll(".rg-dot").length, tips = svg.querySelectorAll(".rg-tip").length;
+  if (dots !== (t === "hyp" ? 0 : 1) || tips !== (t === "hyp" ? 2 : 1)) issue(`${dots} dots and ${tips} arrows on a ${t}`); const nm = [...svg.querySelectorAll(".rg-name")].map((x) => x.textContent).join(); return { t, u, v, c: R[t](P[P.length >> 1]), name: nm };
+}
+const imageOf = (k, { t, u, v }) => (k === "x" ? { t, u, v: -v } : k === "y" ? { t, u: -u, v } : { t: { hyp: "hyp", root: "par", par: "root" }[t], u: v, v: u });
+function meetRules({ s, t, k, m }, issue) {
+  const hits = []; for (let x = .25; x <= 40; x += .25) if (near(Math.sqrt(k * x), m / x)) hits.push(x);
+  if (hits.join() !== String(s) || [s, t, k, m].some((v) => v % 1 || v < 2) || s === t) issue(`A(${s} ; ${t}), k = ${k}, m = ${m}: found ${hits}`);
+  if (["1,1", "2,4", "3,9", "24,72"].includes(`${k},${m}`)) issue("her own pair, or the one on the card");
+}
+/* the two curves and A, from the px: A gives the scale, and then the curves must be √(kx) and m/x */
+function meetSketch(q, { s, t, k, m }, text, issue) {
+  const svg = parse(q.prompt); if (!svg) { issue("no sketch"); return; } const [x0, y0] = originOf(svg), dots = [...svg.querySelectorAll(".rg-dot")].map((d) => [attr(d, "cx") - x0, y0 - attr(d, "cy")]), A = dots.find(([x]) => Math.abs(x) > 2); sayOk(svg, issue);
+  if (dots.length !== 2 || !A) { issue(`${dots.length} dots`); return; } const u = A[0] / s; if (Math.abs(A[1] / t / u - 1) > .01) issue("A does not lie at its own coordinates"); if ([...svg.querySelectorAll(".rg-num")].map((e) => e.textContent).join() !== text) issue("the text at A");
+  const f = pathPts(svg.querySelector(".rg-f")).map(([x, y]) => [(x - x0) / u, (y0 - y) / u]), g = pathPts(svg.querySelector(".rg-pick")).map(([x, y]) => [(x - x0) / u, (y0 - y) / u]), px = .7 / u;
+  if (!f.every(([x, y]) => Math.abs(y * y - k * x) < px * (k + 2 * y) + 1e-6)) issue("f on the sketch is not √(kx)"); if (!g.every(([x, y]) => x > 0 && Math.abs(x * y - m) < px * (x + y) + 1e-6)) issue("g on the sketch is not m/x with x > 0");
+  if ([...svg.querySelectorAll(".rg-name")].map((e) => e.textContent).sort().join() !== "f,g") issue("the names f and g"); const by = nameAt(svg, x0, y0); if (by.f !== "rg-f" || by.g !== "rg-pick") issue("a name stands at the wrong curve");
+}
+const nameAt = (svg) => Object.fromEntries([...svg.querySelectorAll(".rg-name")].map((t) => [t.textContent, ["rg-f", "rg-pick"].map((c) => [c, Math.min(...pathPts(svg.querySelector(`.${c}`)).map(([x, y]) => Math.hypot(x - attr(t, "x"), y - attr(t, "y"))))]).sort((a, b) => a[1] - b[1])[0][0]]));
+function meetOf(q, issue, exam = false) {
+  const t = strip(q.prompt).replace(/&gt;/g, ">"), h = t.match(/^f\(x\) = √\((\d+)x\) and g\(x\) = \((\d+)\)÷\(x\), x > 0 (?:The graphs|They) (meet|intersect) at A\. /); if (!h) { issue(`prompt not readable: ${t}`); return { k: 2, m: 2, s: 1, t: 1 }; }
+  const k = +h[1], m = +h[2]; let s = 0; for (let x = 1; x < 60; x++) if (near(Math.sqrt(k * x), m / x)) s = x; const g = { s, t: m / s, k, m }; if ((h[3] === "intersect") !== exam) issue("the words of the question");
+  meetRules(g, issue); meetSketch(q, g, "A", issue); return g;
+}
+async function inv6More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "328px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), none = () => {}, N = 400;
+  // 0. the readers themselves, on her own question: √(2x) and 4/x
+  const F = (x) => Math.sqrt(2 * x), I = (l) => isInverse(F, X6.filter((x) => x >= 0), none)(l), Y = (f, l) => isGraph(f, none)(l);
+  tick(I("f⁻¹(x) = (x²)÷(2), x ≥ 0") && ["(x²)÷(2), x ≤ 0", "(x²)÷(2)", "(x²)÷(4), x ≥ 0", "2x², x ≥ 0"].every((r) => !I(`f⁻¹(x) = ${r}`)), "inv6: the reader of f⁻¹ and its restriction");
+  tick(Y((x) => -F(x), "y = −√(2x)") && !Y((x) => -F(x), "y = √(−2x)") && Y((x) => F(-x), "y = √(−2x)") && !Y((x) => F(-x), "y = −√(−2x)") && Y((x) => (x < 0 ? -4 / x : NaN), "y = (−4)÷(x), x < 0") && !Y((x) => (x < 0 ? -4 / x : NaN), "y = (−4)÷(x), x > 0") && !Y((x) => (x < 0 ? -4 / x : NaN), "y = (−4)÷(x)") && Y((x) => 2 / (-x - 1), "y = (−2)÷(x + 1)") && Y((x) => 2 / (-x - 1), "y = (2)÷(−x − 1)"), "inv6: the reader of a reflection");
+  tick(isImage("s", [4, 1], [1, 4]) && !isImage("s", [4, 1], [-1, -4]) && isImage("x", [4, 1], [4, -1]) && isImage("y", [4, 1], [-4, 1]) && !isImage("y", [4, 1], [4, 1]), "inv6: the mirror itself");
+  // 1. the sketches in the page: no text on a line, an axis, a dot, an arrow or another text
+  let good = true, seen = 0; const say = (ok, m) => { seen++; if (!tick(ok, `inv6 sketches: ${m}`)) good = false; };
+  const clear = (svg, tag) => { const o = overlaps(svg), T = [...svg.querySelectorAll("text")].map((t) => { const b = t.getBBox(); return [b.x, b.x + b.width, b.y + b.height * .2, b.y + b.height * .84]; }); say(!o.length, `${tag}: ${o.join(", ")}`);
+    for (const e of svg.querySelectorAll(".rg-tip")) for (const [x, y] of pathPts(e)) say(T.every(([a, b, c, d]) => x < a || x > b || y < c || y > d), `${tag}: an arrow lies on a text`); };
+  const bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; };
+  for (let i = 1; i <= N; i++) for (const s of def.skills) {
+    const q = gen(s.id, i), order = asked(q); if (/<svg/.test(q.prompt)) { box.innerHTML = q.prompt; clear(box.querySelector("svg"), `${s.id} ${i}`); }
+    say(!q.steps.some((st) => st.hints.some((h) => /<svg/.test(h))), `${s.id}: a sketch in a hint`);
+    if (s.id === "whichMirror") {
+      box.innerHTML = q.steps[2].options.map((o) => o.label).join(""); box.querySelectorAll("svg").forEach((v, k) => clear(v, `whichMirror ${i}, sketch ${k}`)); const G = shapeOf(q.prompt, none), O = q.steps[2].options.map((o) => shapeOf(o.label, none)), key = (z) => `${z.t} ${z.u} ${z.v}`;
+      say(new Set(O.map(key)).size === 4 && q.steps[2].options.map((o) => strip(o.label).slice(0, 7)).join() === "Graph A,Graph B,Graph C,Graph D", `whichMirror ${i}: two sketches show the same graph, or the four names`);
+      say(["x", "y", "s"].every((k) => O.map(key).includes(key(imageOf(k, G)))), `whichMirror ${i}: not all three mirror images are there`); put("whichMirror mirror", mirrorOf(strip(q.prompt))); put("whichMirror graph", G.name); put("whichMirror corner", `${G.u},${G.v}`);
+    }
+    if (/^mirror/.test(s.id)) put(`${s.id} first mirror`, order[0] === "range" ? "s" : order[0]); if (s.id === "mirrorHyp") put("mirrorHyp a", /^f\(x\) = \(−/.test(strip(q.prompt)) ? "−" : "+");
+    if (s.id === "examQuestion") put("examQuestion c)", strip(stepAsk(q.steps[4])).trim().slice(8, 9)); if (s.id === "fromPoint") put("fromPoint first", /What is m/.test(q.steps[0].prompt) ? "m" : "k");
+    q.steps.forEach((st, k) => { if (st.options && st.options.length === 4) put(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)); });      // a step that stands in two places is counted at both
+  }
+  wl.push(`${good ? "✓" : "✗"} inv6 sketches: ${seen} checks on ${4 * N + 4 * N} drawings (no text on a line, an axis, a dot, an arrow or another text; four different graphs to choose from)`);
+  // 2. the deal
+  const okD = Object.entries(bag).map(([k, v]) => tick(Object.keys(v).length >= (/place|corner/.test(k) ? 4 : /mirror$/.test(k) ? 3 : 2) && Math.min(...Object.values(v)) >= .15 * Object.values(v).reduce((a, b) => a + b, 0), `inv6 deal, ${k}: ${JSON.stringify(v)}`)).every(Boolean);
+  wl.push(`${okD ? "✓" : "✗"} inv6 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")}`);
+  // 3. at 360 px, every hint open, and the worked solutions. The letters are bigger on this page than in the app: there the highest question with a sketch is 259 px
+  good = true; seen = 0; let tall = 0; const say3 = (ok, m) => { seen++; if (!tick(ok, `inv6 phone: ${m}`)) good = false; };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, svg, .sol-step, .q-step-ans, .formula, .eg, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right && (e.tagName === "svg" || getComputedStyle(e).display === "inline" || e.scrollWidth <= e.clientWidth + 1), `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); if (e.classList.contains("nowrap")) say3(e.getClientRects().length === 1, `${id}: broken over two lines: "${strip(e.innerHTML)}"`); } };
+  for (const s of def.skills) for (let i = 1; i <= 30; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)), high = p.getBoundingClientRect().height; tall = Math.max(tall, high);
+    if (/<svg/.test(q.prompt)) say3(high < (s.id === "examQuestion" ? 370 : 280) && p.querySelector("svg").querySelectorAll("*").length === parse(q.prompt).querySelectorAll("*").length && !/aspect|style=/.test(p.textContent), `${s.id}: the question with its picture is ${Math.round(high)} px high, or damaged`);
+    q.steps.forEach((st, k) => {
+      while (!hb.disabled) hb.click(); measure(box, right, s.id); const all = box.querySelectorAll(".q-step"), w = all[all.length - 1]; say3(!/aspect|style=/.test(w.textContent), `${s.id}: code on the screen`);
+      [...w.querySelectorAll(".opt")].filter((b) => b.querySelector("svg")).forEach((b, j) => { const r = b.getBoundingClientRect(), v = b.querySelector("svg"), z = v.getBoundingClientRect(); say3(z.left >= r.left && z.right <= r.right && z.bottom <= r.bottom && z.width >= 125 && v.querySelectorAll("*").length === parse(st.options[j].label).querySelectorAll("*").length, `${s.id}: a sketch in a button is ${Math.round(z.width)} px wide, or cut off, or damaged`); });
+      const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click();
+      if (st.options) { if (k === q.steps.length - 1) tap(false); tap(true); } else { typeOnKeypad(w, st.expected + 1); typeOnKeypad(w, st.expected); }
+    });
+    say3(box.querySelectorAll(".sol-step").length >= 3 && ![...box.querySelectorAll(".q-step-ans svg")].some((v) => v.getBoundingClientRect().width), `${s.id}: no worked solution, or a sketch in the folded line`); measure(box, right, s.id);
+  }
+  // 4. the cards: they fit, their sketches are right, and every line of working is true
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:320px">${getConcept(c).body}</div>`; measure(box, box.getBoundingClientRect().left + 321, `card ${c}`); const bad = (m) => say3(false, `card ${c}: ${m}`), V = [...box.querySelectorAll("svg")];
+    V.forEach((v) => say3(!overlaps(v).length, `card ${c}: ${overlaps(v).join(", ")}`)); say3(!/aspect|style=/.test(box.textContent), `card ${c}: code on the screen`);
+    const L = [...box.querySelectorAll(".formula .nowrap, .eg .nowrap")].map((e) => { const k = e.cloneNode(true); k.querySelectorAll(".sfrac").forEach((x) => { x.outerHTML = `(${x.querySelector(".sf-n").textContent})÷(${x.querySelector(".sf-d").textContent})`; }); return strip(k.innerHTML); }), P = X6.filter((x) => x >= 0);
+    if (c === "invReflections") {
+      const f = (x) => Math.sqrt(5 * x), h = (x) => 9 / (x - 8), one = (l) => { const e = eq6(l, bad); return !!e && P.every((t) => near(e(f(t), t, 0, 0), 0)); };
+      say3(L.length === 14 && isGraph((x) => -f(x), bad)(L[6]) && isGraph((x) => f(-x), bad)(L[7]) && one(L[8]) && one(L[9]) && isInverse(f, P, bad)(L[10]) && isGraph((x) => -h(x), bad)(L[11]) && isGraph((x) => h(-x), bad)(L[12]) && isGraph((x) => h(-x), bad)(L[13]), `card ${c}: a line is wrong: ${L.join(" | ")}`);
+      const all = V.map((v) => { const [x0, y0] = originOf(v), pts = (k) => pathPts(v.querySelector(k)).map(([x, y]) => [x - x0, y0 - y]); return { f: pts(".rg-f"), g: pts(".rg-pick") }; }), on = (A, B) => A.slice(2, -14).every(([x, y]) => B.some(([a, b]) => Math.hypot(a - x, b - y) < 3));
+      say3(V.length === 3 && [["x", ([x, y]) => [x, -y]], ["y", ([x, y]) => [-x, y]], ["s", ([x, y]) => [y, x]]].every(([, r], i) => on(all[i].f.map(r).slice(0, Math.floor(all[i].f.length * .7)), all[i].g)), `card ${c}: a sketch does not show the mirror image`);
+    } else {
+      const g = { s: 6, t: 12, k: 24, m: 72 }, f = (x) => Math.sqrt(24 * x), at = (l) => { const e = eq6(l, bad); return !!e && near(e(6, 12, 24, 72), 0); };
+      say3(L.length === 14 && L.slice(0, 5).every(at) && /^A\(6 ; 12\)$/.test(L[6]) && L[5] === "y = (72)÷(6) = 12" && L.slice(7, 12).every(at) && isInverse(f, P, bad)(L[12]) && isGraph((x) => (x < 0 ? 72 / -x : NaN), bad)(L[13]), `card ${c}: a line is wrong: ${L.join(" | ")}`); meetSketch({ prompt: V[0].outerHTML }, g, "A", bad);
+    }
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv6 at 360 px: ${seen} pieces measured, the highest question ${Math.round(tall)} px, every hint open, the worked solutions and the cards too`);
+}
 
 /* ---------- inv5: hyperbolas ---------- */
 const hyFn = (a, p, q) => ({ a, p, q, at: (x) => a / (x - p) + q });

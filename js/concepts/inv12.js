@@ -8,7 +8,8 @@
    the round never deals (7, −8, ½ and −½ on a restricted domain).
    inv3 (p.127 to 130): invRestrict, invParabola. Their examples have 12 in front of x²: never dealt.
    inv4 (p.129, 131, 132): invTurningPoint, invTurningForm. Their examples have x − 8 or x + 8: never dealt.
-   inv5 (p.133 to 135): invHyperbola, invHyperbolaForm. Their examples are 4/x and hyperbolas with p = 8: never dealt. */
+   inv5 (p.133 to 135): invHyperbola, invHyperbolaForm. Their examples are 4/x and hyperbolas with p = 8: never dealt.
+   inv6 (p.119, 136 to 138): invReflections, invMeet. Their examples are √(5x), 9/(x − 8) and A(6 ; 12): never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -52,6 +53,13 @@ const H_SAY = "A sketch of a hyperbola with its two dashed asymptotes. The numbe
 const H_F = { ...HYP, unit: 6, ox: -4, oy: -1.5, curves: [{ a: 9, p: 8, q: 3, role: "f", name: "f", numbers: true }], say: H_SAY };
 const H_INV = { ...HYP, unit: 6, ox: -1.5, oy: -4, curves: [{ a: 9, p: 3, q: 8, role: "pick", name: "f⁻¹", numbers: true }], say: H_SAY };
 const H_OWN = { ...HYP, w: 260, h: 170, unit: 16, near: 9, mirror: true, curves: [{ a: 4, p: 0, q: 0, role: "f", name: "f" }], say: "A sketch of a hyperbola with two branches, and the dashed line y = x. Each half of the picture is the mirror image of the other half." };
+
+/* inv6: a root graph and its three mirror images, and the root graph with one branch of a hyperbola */
+const R_ONE = { ...CURVES, h: 130, unit: 12 }, ROOT_F = { of: "y", a: 0.4, side: 1, role: "f", name: "f" };
+const R_X = { ...R_ONE, ox: -4, curves: [{ of: "y", a: 0.4, side: -1, role: "pick" }, ROOT_F], say: "A sketch of f, a root graph, and its mirror image under it." };
+const R_Y = { ...R_ONE, oy: -2, curves: [{ of: "y", a: -0.4, side: 1, role: "pick" }, ROOT_F], say: "A sketch of f, a root graph, and its mirror image on the other side of the upright axis." };
+const R_S = { ...CURVES, w: 200, h: 160, unit: 15, ox: -4.5, oy: -3.5, mirror: true, curves: [{ of: "x", a: 0.4, side: 1, role: "pick", name: "f⁻¹" }, ROOT_F], say: "A sketch of f, a root graph, the dashed line y = x, and the inverse of f as its mirror image." };
+const MEET = { ...CURVES, w: 260, h: 160, unit: 8, ox: -13, oy: -7.5, curves: [{ of: "y", a: 1 / 24, side: 1, role: "f", name: "f" }, { of: "xy", a: 72, side: 1, role: "pick", name: "g" }], dots: [{ x: 6, y: 12, text: "A", meet: true }], say: "A sketch of f, a root graph, and g, one branch of a hyperbola. They cut each other in the point A." };
 
 const FUNCTION_RULE = `<div class="formula">Function: for every x-value there is only one y-value</div>`;
 const SWAP = `<div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>`;
@@ -287,6 +295,55 @@ const CARDS = {
       <div class="formula">${nw(`x = ${wide("4", "y")}`)}<br>${nw("xy = 4")}<br>${nw(`f⁻¹(x) = ${wide("4", "x")}`)}</div>
       <p>That is f again. So f is its own inverse, and its graph is its own mirror image in the line ${nw("y = x")}:</p>
       <div style="margin:0 0 14px">${renderRelation(H_OWN)}</div>`,
+  },
+  invReflections: {
+    title: "Reflections: the three mirrors",
+    body: `
+      <p>Think of a mirror. Every point jumps to the other side of the mirror, and lands just as far from it.</p>
+      <p><b>1. In the x-axis.</b> A point moves straight up or down. So x stays the same, and y changes its sign:</p>
+      <div class="formula">${nw("(x ; y) becomes (x ; −y)")}<br>${nw("y = −f(x)")}</div>
+      <p><b>2. In the y-axis.</b> A point moves straight to the left or to the right. So y stays the same, and x changes its sign:</p>
+      <div class="formula">${nw("(x ; y) becomes (−x ; y)")}<br>${nw("y = f(−x)")}</div>
+      ${row(piece(R_X, "in the x-axis"), piece(R_Y, "in the y-axis"))}
+      <p><b>3. In the line ${nw("y = x")}.</b> In this mirror, the two axes change places. So x and y swap. That is the inverse:</p>
+      <div class="formula">${nw("(x ; y) becomes (y ; x)")}<br>${nw("f⁻¹(x)")}</div>
+      <div style="margin:0 0 14px">${renderRelation(R_S)}</div>
+      <p>Let's, for example, reflect ${nw("f(x) = √(5x)")}.</p>
+      <p>In the x-axis, the minus goes in front of the whole root. In the y-axis, the minus goes next to the x, under the root:</p>
+      <div class="formula">${nw("y = −√(5x)")}<br>${nw("y = √(−5x)")}</div>
+      <p>In the line ${nw("y = x")}, swap x and y, square both sides, and divide by 5:</p>
+      <div class="formula">${nw("x = √(5y)")}<br>${nw("x² = 5y")}<br>${nw(`f⁻¹(x) = ${wide("x²", "5")}, x ≥ 0`)}</div>
+      <p><b>Why is there a restriction?</b> The range of f is ${nw("y ≥ 0")}. The range of f becomes the domain of f⁻¹. So the domain of f⁻¹ is ${nw("x ≥ 0")}. Without it, f⁻¹ would be a whole parabola.</p>
+      <p><b>A hyperbola</b> works in the same way. Let's, for example, reflect ${nw(`f(x) = ${wide("9", "x − 8")}`)}. First in the x-axis, and then in the y-axis:</p>
+      <div class="formula">${nw(`y = ${wide("−9", "x − 8")}`)}<br>${nw(`y = ${wide("9", "−x − 8")}`)}</div>
+      <p>In the second one, take the minus out of the bottom, and move it to the top:</p>
+      <div class="formula">${nw(`y = ${wide("−9", "x + 8")}`)}</div>`,
+  },
+  invMeet: {
+    title: "Where a root graph and a hyperbola meet",
+    body: `
+      <p>"Meet" and "intersect" mean the same: the two graphs cut each other. At that point, they have the same x and the same y.</p>
+      <p>Let's, for example, take ${nw("f(x) = √(24x)")} and ${nw(`g(x) = ${wide("72", "x")}`)}, with ${nw("x &gt; 0")}. They meet at A.</p>
+      <div style="margin:0 0 14px">${renderRelation(MEET)}</div>
+      <p>1. Set them equal:</p>
+      <div class="formula">${nw(`√(24x) = ${wide("72", "x")}`)}</div>
+      <p>2. Square both sides. The root falls away, and the 24 stays 24. On the right, square the top and the bottom:</p>
+      <div class="formula">${nw(`24x = ${wide("5184", "x²")}`)}</div>
+      <p>3. Multiply both sides by x², to get rid of the fraction:</p>
+      <div class="formula">${nw("24x³ = 5184")}</div>
+      <p>4. Divide both sides by 24:</p>
+      <div class="formula">${nw("x³ = 216")}</div>
+      <p>5. Take the cube root on both sides:</p>
+      <div class="formula">${nw("x = 6")}</div>
+      <p>6. Put x into g, to find y:</p>
+      <div class="formula">${nw(`y = ${wide("72", "6")} = 12`)}<br>${nw("A(6 ; 12)")}</div>
+      <p><b>If A is given,</b> then work backwards. A lies on both graphs, so put its x and its y into each equation. Then find the letter that you do not know:</p>
+      <div class="eg">${nw("12 = √(k · 6)")}<br>${nw("144 = k · 6")}<br>${nw("k = 24")}</div>
+      <div class="eg">${nw(`12 = ${wide("m", "6")}`)}<br>${nw("m = 72")}</div>
+      <p><b>The inverse of f:</b> swap x and y, square both sides, and divide by 24. The range of f is ${nw("y ≥ 0")}, so the domain of f⁻¹ is ${nw("x ≥ 0")}:</p>
+      <div class="formula">${nw(`f⁻¹(x) = ${wide("x²", "24")}, x ≥ 0`)}</div>
+      <p><b>The reflection of g in the y-axis:</b> x changes its sign. g has ${nw("x &gt; 0")}, so its reflection has ${nw("x &lt; 0")}:</p>
+      <div class="formula">${nw(`y = ${wide("−72", "x")}, x &lt; 0`)}</div>`,
   },
 };
 
