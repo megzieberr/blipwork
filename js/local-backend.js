@@ -146,7 +146,7 @@ const QUEST_IDS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8",
   "gt1", "gt2", "gt3", "gt4", "gt5", "gt6", "gt7", "gt8", "gt9", "gt10", "gt11", "gt12", "gt13",
   // GRADE 12 rounds (spec R11 step 5): seed() opens them for Grade 12 only
   "sq1", "sq2", "sq3", "sq4", "sq5", "sq6", "sq7", "sq8", "sq9", "sq10", "sq11", "sq12",
-  "inv1", "inv2", "inv3", "inv4", "inv5", "inv6"];
+  "inv1", "inv2", "inv3", "inv4", "inv5", "inv6", "inv7"];
 /* offline sandbox opens stats q1–q3 and every later chapter's quests, so each
    whole chapter is playable locally; on the live backend the teacher opens each.
    gt1–gt13 are all in DEFAULT_OPEN too (house rule), but only gt1–gt3 have a

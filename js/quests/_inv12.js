@@ -18,8 +18,8 @@
 import { C } from "../patternlib.js";
 import { randInt, pick, shuffled } from "../ui.js";
 import { mc } from "./_shared.js";
-import { withHints, hintLines, tapPart, calcPart, flatHints, frac, wideFrac, tailNum, ratio, MINUS } from "./_seq12.js";
-import { renderRelation, verifyRelation, verifyLines, verifyCurves, verifyHyperbolas, bestTest } from "../engine/relation-graph.js";
+import { withHints, hintLines, tapPart, calcPart, flatHints, frac, wideFrac, tailNum, ratio, MINUS, pow, logOf, BAP_RULE } from "./_seq12.js";
+import { renderRelation, verifyRelation, verifyLines, verifyCurves, verifyHyperbolas, verifyExponentials, bestTest } from "../engine/relation-graph.js";
 
 export const INV = "f⁻¹";
 export const bold = (t) => `<b>${t}</b>`;
@@ -588,4 +588,55 @@ export function meetSpec({ s, t, k, m }, text, { w = 288, h = 116 } = {}) {
       dots: [{ x: s, y: t, text, meet: true }], say: "A sketch to scale of f, a root graph that starts at O, and g, one branch of a hyperbola. They cut each other in the point A." });
   }
   meetSeen.set(key, found); return found;
+}
+
+/* ============================================================
+   EXPONENTIALS AND LOGS (added with round inv7, 29 Dec 2026)
+   ------------------------------------------------------------
+   Megan's method (booklet p.139 to 143, 2027 lesson 9): write y, swap x and y, label B, A and P, write the log.
+     y = bˣ · x = bʸ · B = b, A = x, P = y · log_b(x) = y · f⁻¹(x) = log_b(x)
+   A fraction base has two ways, and NO log law: (1/b)ˣ gives log_(1/b)(x), and b⁻ˣ gives −y = log_b(x), so −log_b(x).
+   Learners have not done the log laws: a log only asks "which power of B gives A?".
+   The asymptote y = 0 becomes x = 0, and the domain (all real x) and the range (y > 0) swap.
+   log_(1/b)(x) = −log_b(x) is TRUE: never offer both in one tap step when one of them is right.
+   A base here is { b, s }: s = 1 for b itself, s = −1 for 1/b (the same as in relation-graph.js, "exponentials").
+   ============================================================ */
+/* her fraction base: a stacked fraction in tall brackets, with the power at the top of the bracket */
+const tallBr = (t) => `<span style="display:inline-block;transform:scaleY(1.9);vertical-align:middle">${t}</span>`;
+export const fracPow = (b, ex) => nw(`${tallBr("(")}${frac("1", C(b))}${tallBr(")")}<sup style="position:relative;top:-.85em">${ex}</sup>`);
+/* "8ˣ" or "(1/8)ˣ" */
+export const powT = ({ b, s = 1 }, ex = "x") => (s > 0 ? pow(C(b), ex) : fracPow(b, ex));
+/* the base as it stands in a log, and in a BAP list: "8", "1/8" */
+export const baseT = ({ b, s = 1 }) => (s > 0 ? C(b) : `1/${C(b)}`);
+export const logT = (base, x = "x") => logOf(typeof base === "string" ? base : baseT(base), x);
+export const X_REAL = nw("x ∈ ℝ"), Y_REAL = nw("y ∈ ℝ"), X_POS = nw("x &gt; 0"), Y_POS = nw("y &gt; 0");
+export const domRan = (dom, ran) => `domain: ${dom}<br>range: ${ran}`;
+export const bapList = (B, A, P) => [`B = ${B}`, `A = ${A}`, `P = ${P}`].join("<br>");
+export const BAP_WORDS = hintLines("Think of BAP. B = Base, A = Answer, P = Power:", BAP_RULE);
+export const PUT_IN = "Put each part in the place of its letter. The base is written small, at the bottom of the log.";
+export const logAsks = (b, x = "x") => `A log only asks a question: which power of ${b} gives ${x}?`;
+/* a tap step on lines of working. right and wrongs = [label, y as a function of x]. A wrong line with the same values as the right
+   one is thrown out, however different it looks: log_(1/b)(x) and −log_b(x) are the same function */
+const TRY_X = [-1.5, 0.3, 0.7, 1.7, 3.6, 9.2];
+const sameFn = (f, g) => TRY_X.every((x) => { const a = f(x), b = g(x); return Number.isFinite(a) && Number.isFinite(b) ? Math.abs(a - b) < 1e-9 * (1 + Math.abs(a)) : !Number.isFinite(a) && !Number.isFinite(b); });
+export const linePart = (ask, [right, f], wrongs, hints) => tapPart(ask, right, wrongs.filter(([, g]) => !sameFn(f, g)).map(([label]) => label), hints);
+export const logV = (b, x) => Math.log(x) / Math.log(b);      // NaN where the log does not exist
+/* "write y, then swap". line(x) = the right side with that letter in it */
+export const swapHintsExp = (fn, line, what) => [
+  hintLines(`First write y in the place of ${fn}(x):`, nw(`y = ${line("x")}`)),
+  `Now swap x and y. Write x where you see y, and write y where you see x. ${what} stays where it is.`,
+];
+
+/* ---------- the sketches ---------- */
+export const expF = ({ b, s = 1 }, more = {}) => ({ of: "x", b, s, role: "f", name: "f", ...more });
+export const expInv = ({ b, s = 1 }, more = {}) => ({ of: "y", b, s, role: "pick", ...more });
+/* null = no clear picture. inverse and of = the names of two curves that must be mirror images of each other */
+export function expSpec(curves, { inverse = null, of = "f", ...more }) {
+  const spec = { type: "relation", kind: "exponentials", ox: 0, oy: 0, curves, ...more };
+  return verifyExponentials(spec, inverse, of).ok ? spec : null;
+}
+/* the same, with the origin moved a little (in px) until everything has a clear place. ox and oy = where it starts */
+export function expSpecNear(curves, { ox = 0, oy = 0, ...more }) {
+  for (const [i, j] of MOVES) { const spec = expSpec(curves, { ...more, ox: ox + i / 1.5, oy: oy + j / 1.5 }); if (spec) return spec; }
+  return null;
 }

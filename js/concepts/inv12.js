@@ -9,7 +9,8 @@
    inv3 (p.127 to 130): invRestrict, invParabola. Their examples have 12 in front of x²: never dealt.
    inv4 (p.129, 131, 132): invTurningPoint, invTurningForm. Their examples have x − 8 or x + 8: never dealt.
    inv5 (p.133 to 135): invHyperbola, invHyperbolaForm. Their examples are 4/x and hyperbolas with p = 8: never dealt.
-   inv6 (p.119, 136 to 138): invReflections, invMeet. Their examples are √(5x), 9/(x − 8) and A(6 ; 12): never dealt. */
+   inv6 (p.119, 136 to 138): invReflections, invMeet. Their examples are √(5x), 9/(x − 8) and A(6 ; 12): never dealt.
+   inv7 (p.139 to 143): invExpLog, invExpLogGraph. Their examples have the base 7 or 1/7: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -63,6 +64,15 @@ const MEET = { ...CURVES, w: 260, h: 160, unit: 8, ox: -13, oy: -7.5, curves: [{
 
 const FUNCTION_RULE = `<div class="formula">Function: for every x-value there is only one y-value</div>`;
 const SWAP = `<div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>`;
+
+/* inv7: a power, a log, a fraction base in tall brackets, and f with f⁻¹ in one sketch */
+const pw = (b, e) => `<span class="nowrap">${b}<sup>${e}</sup></span>`;
+const lg = (b, x) => `<span class="nowrap">log<sub>${b}</sub>(${x})</span>`;
+const tall = (t) => `<span style="display:inline-block;transform:scaleY(1.9);vertical-align:middle">${t}</span>`;
+const fpw = (b, e) => `<span class="nowrap">${tall("(")}${wide("1", b)}${tall(")")}<sup style="position:relative;top:-.85em">${e}</sup></span>`;
+const letter = (l, t) => `<span class="bap"><i class="bl">${l}</i>${t}</span>`;
+const EXP_LOG = { type: "relation", kind: "exponentials", w: 288, h: 190, unit: 30, ox: -0.3, oy: -0.3, mirror: true, curves: [{ of: "x", b: 7, s: 1, role: "f", name: "f" }, { of: "y", b: 7, s: 1, role: "pick", name: "f⁻¹" }],
+  say: "A sketch to scale of f, an exponential graph, and its inverse, a log graph, with the dashed line y = x." };
 
 const CARDS = {
   invLineTests: {
@@ -344,6 +354,50 @@ const CARDS = {
       <div class="formula">${nw(`f⁻¹(x) = ${wide("x²", "24")}, x ≥ 0`)}</div>
       <p><b>The reflection of g in the y-axis:</b> x changes its sign. g has ${nw("x &gt; 0")}, so its reflection has ${nw("x &lt; 0")}:</p>
       <div class="formula">${nw(`y = ${wide("−72", "x")}, x &lt; 0`)}</div>`,
+  },
+  invExpLog: {
+    title: "Exponential to log: use BAP",
+    body: `
+      <p><b>What is a log?</b> A log only asks a question. For example, ${lg("7", "49")} asks: which power of 7 gives 49?</p>
+      <div class="eg">${nw(`${pw("7", "2")} = 49`)}<br>${nw(`${lg("7", "49")} = 2`)}</div>
+      <p>So these two lines say the same thing. <b>BAP</b> helps you to go from the one to the other. B = Base, A = Answer, P = Power:</p>
+      <div class="formula">${nw(`${pw("Base", "Power")} = Answer`)}<br>${nw(`${lg("B", "A")} = P`)}</div>
+      <p>Let's, for example, get the inverse of ${nw(`f(x) = ${pw("7", "x")}`)}.</p>
+      <p>1. Write y in the place of f(x):</p>
+      <div class="formula">${nw(`y = ${pw("7", "x")}`)}</div>
+      <p>2. Swap x and y:</p>
+      <div class="formula">${nw(`x = ${pw("7", "y")}`)}</div>
+      <p>3. Now y is stuck in the exponent. A log gets it out. Label the parts:</p>
+      <div class="formula">${nw(`${letter("A", "x")} = ${letter("B", "7")}<sup style="margin-left:.3em">${letter("P", "y")}</sup>`)}</div>
+      <p>4. Write the log. This y is the inverse:</p>
+      <div class="formula">${nw(`y = ${lg("7", "x")}`)}<br>${nw(`f⁻¹(x) = ${lg("7", "x")}`)}</div>
+      <p><b>From a log back to a power.</b> Let's, for example, get the inverse of ${nw(`k(x) = ${lg("7", "x")}`)}. Swap x and y, and use BAP the other way round:</p>
+      <div class="formula">${nw(`x = ${lg("7", "y")}`)}<br>${nw(`${pw("7", "x")} = y`)}<br>${nw(`k⁻¹(x) = ${pw("7", "x")}`)}</div>
+      <p><b>A fraction as the base.</b> Let's, for example, take ${nw(`g(x) = ${fpw("7", "x")}`)}. We can also write it with a negative exponent:</p>
+      <div class="formula">${nw(`g(x) = ${pw("7", "−x")}`)}</div>
+      <p>So there are two ways to write the inverse. The first way starts with the fraction:</p>
+      <div class="formula">${nw(`x = ${fpw("7", "y")}`)}<br>${nw(`g⁻¹(x) = ${lg("1/7", "x")}`)}</div>
+      <p>The second way starts with the negative exponent. The power is the whole exponent, −y. At the end, change the sign of both sides:</p>
+      <div class="formula">${nw(`x = ${pw("7", "−y")}`)}<br>${nw(`−y = ${lg("7", "x")}`)}<br>${nw(`g⁻¹(x) = −${lg("7", "x")}`)}</div>
+      <p>Both answers are right. They are the same graph.</p>`,
+  },
+  invExpLogGraph: {
+    title: "f and f⁻¹ on one sketch: what swaps?",
+    body: `
+      <p>Let's, for example, take ${nw(`f(x) = ${pw("7", "x")}`)}. Its inverse is ${nw(`f⁻¹(x) = ${lg("7", "x")}`)}.</p>
+      <div style="margin:0 0 14px">${renderRelation(EXP_LOG)}</div>
+      <p>f and f⁻¹ are mirror images of each other in the line ${nw("y = x")}. So x and y swap everywhere.</p>
+      <p><b>1. The points swap:</b></p>
+      <div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>
+      <p>If the exponent is 0, then the answer is always 1. So f cuts the y-axis at ${nw("(0 ; 1)")}, and f⁻¹ cuts the x-axis at ${nw("(1 ; 0)")}:</p>
+      <div class="eg">on f: ${nw("(0 ; 1)")}<br>on f⁻¹: ${nw("(1 ; 0)")}</div>
+      <div class="eg">on f: ${nw("(2 ; 49)")}<br>on f⁻¹: ${nw("(49 ; 2)")}</div>
+      <p><b>2. The asymptote swaps.</b> f gets closer and closer to the x-axis, but never touches it. So f⁻¹ gets closer and closer to the y-axis:</p>
+      <div class="eg">asymptote of f: ${nw("y = 0")}<br>asymptote of f⁻¹: ${nw("x = 0")}</div>
+      <p><b>3. The domain and the range swap.</b> We may put any number into the exponent, but the answer is always positive:</p>
+      <div class="eg">domain of f: ${nw("x ∈ ℝ")}<br>range of f: ${nw("y &gt; 0")}</div>
+      <div class="eg">domain of f⁻¹: ${nw("x &gt; 0")}<br>range of f⁻¹: ${nw("y ∈ ℝ")}</div>
+      <p><b>Up or down?</b> If the base is bigger than 1, then f goes up from left to right, and f⁻¹ goes up too. If the base is between 0 and 1, then both of them go down.</p>`,
   },
 };
 

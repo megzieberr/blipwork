@@ -272,6 +272,7 @@ export const CHAPTERS = [
       { id: "inv4", n: 4, title: "Inverse of a turning point parabola", blurb: "Restrict (x − p)² + q at its turning point, find the inverse, and see how the turning point, the domain and the range swap.", built: true },
       { id: "inv5", n: 5, title: "Hyperbola and its inverse", blurb: "Find the inverse of a hyperbola, and see how the asymptotes, the domain and the range swap.", built: true },
       { id: "inv6", n: 6, title: "The root-x and 1/x question", blurb: "Reflect a graph in the x-axis, the y-axis and the line y = x, and find the point where a root graph and a hyperbola meet.", built: true },
+      { id: "inv7", n: 7, title: "Exponential to log", blurb: "Use BAP to get the inverse of an exponential function, and see how the points, the asymptote, the domain and the range swap.", built: true },
     ],
   },
   {

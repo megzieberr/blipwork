@@ -28,7 +28,9 @@
    the same names and points. See the third part of this file. Since round inv6 (29 Dec 2026) also ONE
    branch of y = a/x, so a root graph and a hyperbola stand in one sketch, with their point A.
    kind "hyperbolas" (round inv5, 29 Dec 2026) = one or more hyperbolas y = a/(x − p) + q with their
-   dashed asymptotes, and the numbers on them. See the end of this file.
+   dashed asymptotes, and the numbers on them. See the fourth part of this file.
+   kind "exponentials" (round inv7, 29 Dec 2026) = exponential graphs and log graphs in one sketch, with
+   y = x, names and points. See the end of this file. (kind "exponential" above draws one graph, without names.)
    ============================================================ */
 const N = (v) => Math.round(v * 100) / 100;
 const PAD = 7;                 // the drawing stays this far inside the frame
@@ -99,12 +101,12 @@ function clip(track, f) {
 }
 
 /* an arrowhead whose tip is the last point, and the curve cut back to its middle */
-function arrowAt(pts) {
+function arrowAt(pts, HALF_W = HALF) {
   const tip = pts[pts.length - 1]; let i = pts.length - 2;
   while (i > 0 && Math.hypot(tip[0] - pts[i][0], tip[1] - pts[i][1]) < TIP) i--;
   const d = Math.hypot(tip[0] - pts[i][0], tip[1] - pts[i][1]) || 1, ux = (tip[0] - pts[i][0]) / d, uy = (tip[1] - pts[i][1]) / d;
   const bx = tip[0] - ux * TIP, by = tip[1] - uy * TIP;
-  return { tip, corners: [tip, [bx - uy * HALF, by + ux * HALF], [bx + uy * HALF, by - ux * HALF]], keep: [...pts.slice(0, i + 1), [tip[0] - ux * TIP * 0.6, tip[1] - uy * TIP * 0.6]] };
+  return { tip, corners: [tip, [bx - uy * HALF_W, by + ux * HALF_W], [bx + uy * HALF_W, by - ux * HALF_W]], keep: [...pts.slice(0, i + 1), [tip[0] - ux * TIP * 0.6, tip[1] - uy * TIP * 0.6]] };
 }
 
 export function computeRelation(spec) {
@@ -169,6 +171,7 @@ export function renderRelation(spec) {
   if (spec.kind === "lines") return renderLines(spec);
   if (spec.kind === "curves") return renderCurves(spec);
   if (spec.kind === "hyperbolas") return renderHyperbolas(spec);
+  if (spec.kind === "exponentials") return renderExponentials(spec);
   const g = computeRelation(spec), { W, H, x0, y0 } = g, L = 6, R = W - 6, T = 6, B = H - 6;
   const line = (cls, xa, ya, xb, yb, more = "") => `<line class="${cls}" x1="${N(xa)}" y1="${N(ya)}" x2="${N(xb)}" y2="${N(yb)}"${more}/>`;
   const tri = (cls, pts, more = "") => `<path class="${cls}" d="M ${pts.map(([x, y]) => `${N(x)} ${N(y)}`).join(" L ")} Z"${more}/>`;
@@ -319,7 +322,8 @@ function sheet(spec, g, body) {
   out += svgLine("fg-axis", L, y0, R, y0) + svgLine("fg-axis", x0, T, x0, B);
   out += [[[R, y0], [R - 7, y0 - 3.5], [R - 7, y0 + 3.5]], [[L, y0], [L + 7, y0 - 3.5], [L + 7, y0 + 3.5]], [[x0, T], [x0 - 3.5, T + 7], [x0 + 3.5, T + 7]], [[x0, B], [x0 - 3.5, B - 7], [x0 + 3.5, B - 7]]].map((p) => svgTri("fg-arrow", p)).join("");
   out += body;
-  out += g.dots.map((d) => `<circle class="rg-dot${d.open ? " open" : ""}" cx="${N(d.px)}" cy="${N(d.py)}" r="${DOT + 0.6}" style="fill:${d.open ? "var(--bg)" : "var(--accent)"};stroke:var(--accent);stroke-width:2"/>`).join("");
+  const ink = (d) => (d.role ? NAME_FILL[d.role] : "var(--accent)");      // role (inv7): the dot has the colour of its own curve
+  out += g.dots.map((d) => `<circle class="rg-dot${d.open ? " open" : ""}" cx="${N(d.px)}" cy="${N(d.py)}" r="${DOT + 0.6}" style="fill:${d.open ? "var(--bg)" : ink(d)};stroke:${ink(d)};stroke-width:2"/>`).join("");
   const halo = "paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round";
   out += g.texts.map((t) => `<text class="${t.cls}" x="${N(t.x)}" y="${N(t.y)}" text-anchor="middle" dominant-baseline="middle"${t.cls === "fg-axlab" ? "" : ` style="font-size:${t.size}px;font-weight:700;${halo};fill:${t.cls === "rg-mirror-name" ? NAME_FILL.mirror : /name-pick|asy-num/.test(t.cls) ? NAME_FILL.pick : NAME_FILL.f}"`}>${t.text}</text>`).join("");
   return `<svg class="sg fg rg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.say}" preserveAspectRatio="xMidYMid meet" style="max-width:min(${N(W * 1.04)}px,42vh);margin:0 auto">${out}</svg>`;
@@ -522,5 +526,89 @@ export function verifyHyperbolas(spec, inverse = null) {
     if (seen < 20 || off > 1) bad(`${inverse} is not the mirror image of f (${off.toFixed(1)} px off)`);
   }
   if (!issues.length) computeHyperbolas(spec).texts.forEach((t) => { if (!t.clear) bad(`no clear place for "${t.text}"`); });
+  return { ok: issues.length === 0, issues };
+}
+
+/* ============================================================
+   EXPONENTIAL GRAPHS AND LOG GRAPHS TOGETHER  (Grade 12, round inv7, 29 Dec 2026)
+   ------------------------------------------------------------
+   spec: { type: "relation", kind: "exponentials", ox, oy, w?, h?, unit?, grid?, say,      // as for "curves"
+           mirror?: true,                       // the dashed line y = x, with its name
+           near?: 4.5,                          // px: the flat end stops, with its arrow, this far from the asymptote
+           curves: [{ of, b, s, k?, role, name? }],
+             of "x": y = k·b^(s·x), an exponential graph · of "y": x = k·b^(s·y), a log graph
+             b > 1 always. s = 1, or −1 for a base between 0 and 1: (1/b)^x = b^(−x)
+             k = 1, or −1 for the mirror image on the other side of the asymptote
+             so { of: "x", b, s } and { of: "y", b, s } are f and f⁻¹
+             role "f" or "pick"
+           dots: [{ x, y, text?, role?, on? }] }      // on = the name of the curve that it must lie on (checked)
+   The asymptote is always an axis here, so it has no dashed line of its own. ONE scale for both directions.
+   A LATER ROUND WITH SHIFTS (inv8, y = b^(x − p) + q): add p and q to at() below, and draw the asymptote dashed as
+   computeHyperbolas() does. verifyExponentials() measures from the axes, so it needs the same p and q.
+   ============================================================ */
+const FLAT_HALF = 2.8;         // a slimmer arrowhead at the flat end, so that it does not touch the asymptote
+export function computeExponentials(spec, bare = false) {
+  const f = relationFrame(spec), x0 = f.X(0), y0 = f.Y(0), near = spec.near || 4.5, n = 900;
+  const curves = spec.curves.map((c) => {
+    const { b, s = 1, k = 1 } = c, up = c.of === "x", at = (t) => (up ? [t, k * b ** (s * t)] : [k * b ** (s * t), t]);
+    // t runs from the flat end (near px from the asymptote) to a place far outside the frame
+    const lo = Math.log(near / f.u) / Math.log(b), hi = Math.log((2 * (f.W + f.H)) / f.u) / Math.log(b), pts = Array.from({ length: n + 1 }, (_, i) => at(s * (lo + ((hi - lo) * i) / n)));
+    const got = clip({ pts }, f), one = got[0];
+    if (!one || one.pts.length < 3) return { ...c, k, s, lost: true, pts: [[0, 0], [0, 0]], full: [], segs: [[[0, 0], [0, 0]]], tips: [], pieces: 0 };
+    const thin = [one.pts[0]]; for (const pt of one.pts) { const l = thin[thin.length - 1]; if (Math.hypot(pt[0] - l[0], pt[1] - l[1]) > 1.5) thin.push(pt); }
+    thin[thin.length - 1] = one.pts[one.pts.length - 1];
+    const end = arrowAt(thin), start = arrowAt([...end.keep].reverse(), FLAT_HALF);
+    return { ...c, k, s, pts: start.keep.reverse(), full: thin, segs: thin.slice(1).map((q, i) => [thin[i], q]), tips: [end.corners, start.corners], pieces: got.length };
+  });
+  const lines = [...curves], dots = (spec.dots || []).map((d) => ({ ...d, px: f.X(d.x), py: f.Y(d.y) }));
+  if (spec.mirror) { const m = clip({ pts: Array.from({ length: 401 }, (_, i) => [i / 5 - 40, i / 5 - 40]) }, f)[0].pts, seg = [m[0], m[m.length - 1]]; lines.push({ role: "mirror", name: "y = x", pts: seg, full: seg, segs: [seg], tips: [] }); }
+  if (bare) return { ...f, x0, y0, curves, lines, dots, texts: [] };
+  const heads = curves.flatMap((c) => c.tips.flatMap(([p, q, r]) => [[p, q], [q, r], [r, p]].map((seg) => ({ role: "tip", seg }))));
+  const { texts, put, putDots, putLetters } = placer(f, [...lines, ...heads], dots);
+  putDots(); for (const t of texts) if (dots.some((d) => d.text === t.text && d.role === "pick")) t.cls += " rg-name-pick";      // the letter of a point has the colour of its dot
+  putLetters([18, 22, 26].flatMap((r) => [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [[x0 + 8 * i, y0 + r * j], [x0 + r * i, y0 + 9 * j]]))), (x, y) => -1.2 * Math.hypot(x - x0, y - y0));
+  for (const l of lines) if (l.name) {
+    const size = l.role === "mirror" ? TXT.mirror : TXT.name, { w, h } = textBox(l.name, size), P = [];
+    for (const [a, b] of l.segs) {
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, half = Math.abs(uy) * (w / 2) + Math.abs(ux) * (h / 2);
+      for (let t = 0; t < d; t += 5) for (const s of [1, -1]) for (const r of [4, 6, 8]) P.push([a[0] + ux * t - s * uy * (half + r), a[1] + uy * t + s * ux * (half + r)]);
+    }
+    put(l.name, l.role === "mirror" ? "rg-mirror-name" : `rg-name rg-name-${l.role}`, size, P, 4, l, (x, y) => Math.hypot(x - x0, y - y0) / 14);
+  }
+  return { ...f, x0, y0, curves, lines, dots, texts };
+}
+export function renderExponentials(spec) {
+  const g = computeExponentials(spec);
+  return sheet(spec, g, drawn(g.lines, (l) => l.pts));
+}
+/* inverse = the name of the curve that must be the mirror image of the curve named `of` */
+export function verifyExponentials(spec, inverse = null, of = "f") {
+  const g = computeExponentials(spec, true), issues = [], bad = (m) => issues.push(m), zero = { w: 0, h: 0 };
+  for (const c of g.curves) {
+    if (c.lost || c.pieces !== 1) { bad("a curve is not one whole piece inside the frame"); continue; }
+    // the point where it cuts an axis lies well inside the frame, with an arm on both sides of it
+    const up = c.of === "x", cut = up ? [g.x0, g.Y(c.k)] : [g.X(c.k), g.y0], arm = (p) => Math.hypot(p[0] - cut[0], p[1] - cut[1]), flat = c.full[0], steep = c.full[c.full.length - 1];
+    if (cut[0] < 14 || cut[0] > g.W - 14 || cut[1] < 14 || cut[1] > g.H - 14 || arm(flat) < 24 || arm(steep) < 30) bad("a curve is too short to recognise");
+    // how far a point lies from the asymptote, on the side where the curve is
+    const off = ([x, y]) => c.k * (up ? g.y0 - y : x - g.x0);
+    if (off(flat) > 8) bad("a curve does not come close to its asymptote");
+    if (![...c.full, ...c.tips.flat()].every((p) => off(p) > 1.2)) bad("a curve touches its asymptote, or lies on the wrong side of it");
+  }
+  g.dots.forEach((d) => {
+    if (d.px < 8 || d.px > g.W - 8 || d.py < 8 || d.py > g.H - 8) bad("a dot lies outside the frame");
+    if (d.on) { const l = g.curves.find((c) => c.name === d.on); if (!l || Math.min(...l.segs.map((s) => boxGap(s, d.px, d.py, zero))) > 0.8) bad(`a dot does not lie on ${d.on}`); }
+  });
+  if (g.x0 < 20 || g.x0 > g.W - 20 || g.y0 < 16 || g.y0 > g.H - 16) bad("an axis lies too close to the edge");
+  const tips = g.lines.flatMap((l) => l.tips.map((c) => c[0])), ends = [[g.W - 6, g.y0], [6, g.y0], [g.x0, 6], [g.x0, g.H - 6]];
+  if (tips.some((a, i) => [...tips.slice(i + 1), ...ends].some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 13))) bad("two arrows overlap");
+  if (inverse && !issues.length) {      // every drawn point of one curve, swapped, lies on the drawn inverse
+    const a = g.curves.find((l) => l.name === of), v = g.curves.find((l) => l.name === inverse); let seen = 0, off = 0;
+    if (!a || !v) bad("no curve with that name");
+    else {
+      for (const [px, py] of a.full) { const x = g.X(g.yOf(py)), y = g.Y(g.xOf(px)); if (x < PAD || x > g.W - PAD || y < PAD || y > g.H - PAD) continue; seen++; off = Math.max(off, Math.min(...v.segs.map((s) => boxGap(s, x, y, zero)))); }
+      if (seen < 10 || off > 1) bad(`${inverse} is not the mirror image of ${of} (${off.toFixed(1)} px off)`);
+    }
+  }
+  if (!issues.length) computeExponentials(spec).texts.forEach((t) => { if (!t.clear) bad(`no clear place for "${t.text}"`); });
   return { ok: issues.length === 0, issues };
 }
