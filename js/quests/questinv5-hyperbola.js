@@ -24,7 +24,7 @@ import { guarded, inSteps, hintLines, tapPart, calcPart, tailNum, wideFrac, MINU
 import {
   INV, bold, eqn, FINV, pointT, longTap, wholeQuestion, THIS_INV, lessP, takeP,
   hypFrac, hypT, invHyp, fHyp, fInvHyp, asyT, notT, domRanNot, NO_ZERO, NEVER_ZERO, swapHintsHyp, takeQHint, asySwapPart, hypSteps, hypSpec, hypSpecNear,
-} from "./_inv12.js";
+  signed } from "./_inv12.js";
 import { renderRelation } from "../engine/relation-graph.js";
 
 /* concept ids (js/concepts/inv12.js) */
@@ -218,7 +218,7 @@ const pointParts = (g) => {
   return [
     tapPart("Put the asymptotes into the equation. Which line is right?", fWithA(p, q), [fWithA(q, p), fWithA(-p, q), fWithA(p, -q)], [
       hintLines("In the equation, p comes from the vertical asymptote, and q comes from the horizontal asymptote:", eqn("x = p"), eqn("y = q")),
-      `p stands in the bottom of the fraction. In front of it there is already a minus. ${p < 0 ? "Your p is negative, and a minus and a minus give a plus." : "Your p is positive, so the minus stays."}`,
+      `p stands in the bottom of the fraction, with a minus in front of it. So the sign of the value that you put into p flips. Our ${C(p)} becomes ${signed(-p)} when we substitute it.`,
       `q stands behind the fraction. Your q is ${q < 0 ? "negative, so write a minus" : "positive, so write a plus"} there.`]),
     tapPart("Now put in the point. Which line is right?", putIn(Y, "a", X, g), [putIn(X, "a", Y, g), putIn(Y, "a", X, { p: -p, q }), putIn(Y, C(X), "a", g)], [
       "We want to find the value of a. The point lies on f. So its x-value and its y-value must fit into the equation of f.",
