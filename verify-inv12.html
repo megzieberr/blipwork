@@ -449,7 +449,9 @@ function signHints(q, i, f, issue) {
   if (q.type !== "steps") return;
   const hs = q.steps[i].hints.map(strip), all = hs.join(" "), last = hs[hs.length - 1], w = f.s > 0 ? "≥" : "≤", y = `y${sgn(-f.p)}`, z = `0 or ${f.s > 0 ? "positive" : "negative"}`;
   const need = [`the restriction on f is now x ${w} ${show(f.p)}`, `So for f⁻¹: y ${w} ${show(f.p)}`, `y is ${show(f.p)} or ${f.s > 0 ? "bigger" : "smaller"}. So ${y} is ${z}`], at = need.map((t) => all.indexOf(t));
-  if (at.some((k) => k < 0) || at[0] > at[1] || at[1] > at[2] || at[2] > all.indexOf("Which sign") || !/Which sign .*\?$/.test(last)) issue(`the sign hints: ${hs.join(" | ")}`);
+  // Janko's inv4 note (29 Dec): the last hint says it in full, from the range of the inverse to the sign
+  const end = `The left hand side is ${y}, and the range of f⁻¹ is y ${w} ${show(f.p)}. That means: for all the y-values we may use, ${y} is ${z}. If the left hand side is always ${z}, then the right hand side must also always be ${z}. That means we must use the ${f.s > 0 ? "positive" : "negative"} sign for the square root.`;
+  if (at.some((k) => k < 0) || at[0] > at[1] || at[1] > at[2] || at[2] > all.indexOf(last) || !last.endsWith(end)) issue(`the sign hints: ${hs.join(" | ")}`);
   if (/y-values that are 0 or|y is 0 or/.test(all)) issue("a sign hint says that y itself is 0 or positive");
 }
 function oneToOneTp(l, f, issue) {

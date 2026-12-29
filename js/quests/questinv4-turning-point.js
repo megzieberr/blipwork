@@ -195,7 +195,7 @@ const valueLine = (g) => eqn(`${INV}(${C(g.k)}) = ${signT(g.s)}√(${under(g)})$
 const valueInverse = (g) => inversePartTp(g, [
   hintLines("Write y in the place of f(x), and then swap x and y:", eqn(`x = ${tpT(g, "y")}`)),
   `Get the bracket with its square alone. ${aloneHintTp(g)} Then take the square root on both sides. That gives two signs, plus and minus.`,
-  `Look at the range of ${INV} in Step 2. y is ${C(g.p)} or ${g.s > 0 ? "bigger" : "smaller"}, so ${eqn(lessP("y", g.p))} is ${zeroOr(g.s)}. Keep the sign that gives this.`,
+  `Look at the range of ${INV} in Step 2. y is ${C(g.p)} or ${g.s > 0 ? "bigger" : "smaller"}, so ${eqn(lessP("y", g.p))} is ${zeroOr(g.s)}. Keep the sign in front of the square root which makes the square root ${zeroOr(g.s)}.`,
   takeP(g.p)]);
 const valuePart = (g) => { const twice = g.a < 0 && g.k < 0; return calcPart(`What is ${INV}(${C(g.k)})?`, `${INV}(${C(g.k)})`, g.ans, [
   hintLines(`Put ${C(g.k)} in the place of x in your answer of Step 3${twice ? ". Use brackets" : ""}:`, valueLine(g)),

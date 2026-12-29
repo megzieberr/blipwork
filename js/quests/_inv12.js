@@ -429,7 +429,7 @@ export const signHintsTp = ({ s, p }, line, short = false) => {
   const y = nw(lessP("y", p)), now = `Remember, the restriction on f is now ${atT("x", s, p)}. For ${INV}, we swap x and y. So for ${INV}:`;
   const means = `y is ${C(p)} or ${s > 0 ? "bigger" : "smaller"}. So ${y} is ${zeroOr(s)}.`;
   return [...(short ? [hintLines(now, atT("y", s, p), means)] : [hintLines(now, atT("y", s, p)), means]),
-    `Look at ${line}. The left side is ${y}, so the right side must also be ${zeroOr(s)}. A root on its own is 0 or positive. Which sign in front of it makes the right side ${zeroOr(s)}?`];
+    `Look at ${line}. The left hand side is ${y}, and the range of ${INV} is ${atT("y", s, p)}. That means: for all the y-values we may use, ${y} is ${zeroOr(s)}. If the left hand side is always ${zeroOr(s)}, then the right hand side must also always be ${zeroOr(s)}. That means we must use the ${s > 0 ? "positive" : "negative"} sign for the square root.`];
 };
 /* a wrong sign never has a reason that is good for the right one */
 export const signPartTp = (g, hints) => {
