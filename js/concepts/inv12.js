@@ -11,7 +11,8 @@
    inv5 (p.133 to 135): invHyperbola, invHyperbolaForm. Their examples are 4/x and hyperbolas with p = 8: never dealt.
    inv6 (p.119, 136 to 138): invReflections, invMeet. Their examples are √(5x), 9/(x − 8) and A(6 ; 12): never dealt.
    inv7 (p.139 to 143): invExpLog, invExpLogGraph. Their examples have the base 7 or 1/7: never dealt.
-   inv8 (p.141 to 143): invExpShift, invExpShiftGraph, invExpFront. Their examples have the base 7, or are 2^(x + 1) − 4: never dealt. */
+   inv8 (p.141 to 143): invExpShift, invExpShiftGraph, invExpFront. Their examples have the base 7, or are 2^(x + 1) − 4: never dealt.
+   inv9 (2027 lesson 10): invFindBase, invLogDomain. Their examples have the base 7 or 1/7: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -78,6 +79,13 @@ const EXP_LOG = { type: "relation", kind: "exponentials", w: 288, h: 190, unit: 
 /* inv8: f with two shifts and its inverse, each with its dashed asymptote */
 const EXP_SHIFT = { type: "relation", kind: "exponentials", w: 288, h: 190, unit: 20, ox: -2.4, oy: 0.1, mirror: true, curves: [{ of: "x", b: 2, s: 1, p: -1, q: -4, role: "f", name: "f" }, { of: "y", b: 2, s: 1, p: -4, q: -1, role: "pick", name: "f⁻¹" }],
   say: "A sketch of f, an exponential graph, the dashed line y = x, and the inverse of f as its mirror image. Each graph has its own dashed asymptote." };
+
+/* inv9: y = log₇(2x − 6) = log₇(x − 3) + log₇(2), so x = 3 + 7^(y − 0,356). The side where the graph lives is tinted */
+const LOG_SIDE = { type: "relation", kind: "exponentials", w: 288, h: 160, unit: 24, ox: -2.6, oy: 0.4, curves: [{ of: "y", b: 7, s: 1, p: 3, q: Math.log(2) / Math.log(7), role: "f", name: "f" }], say: "A sketch to scale of f, a log graph, with its dashed asymptote. The side of the asymptote where the graph lies has a colour." };
+const SIDE_AT = (100 * (LOG_SIDE.w / 2 + (3 + LOG_SIDE.ox) * LOG_SIDE.unit)) / LOG_SIDE.w;      // where the asymptote stands, in % of the width
+const tint = "color-mix(in srgb,var(--good) 14%,transparent)";
+const logSide = () => `<div style="margin:0 0 4px;border-radius:12px;background:linear-gradient(to right,transparent ${SIDE_AT}%,${tint} ${SIDE_AT}%)">${renderRelation(LOG_SIDE)}</div>
+      <div style="display:flex;margin:0 0 14px;font-size:13px;line-height:1.45;text-align:center"><div style="width:${SIDE_AT}%;padding:0 4px;box-sizing:border-box">${bad("the bracket is negative: no graph")}</div><div style="flex:1;padding:0 4px;box-sizing:border-box">${good("the bracket is positive: here the graph lives")}</div></div>`;
 
 const CARDS = {
   invLineTests: {
@@ -467,6 +475,56 @@ const CARDS = {
       <div class="formula">${nw(`x = ${pw("7", "5 − y")}`)}<br>${nw(`${lg("7", "x")} = 5 − y`)}</div>
       <p>y has a minus in front of it. So take − y over to the left side, and take the whole log over to the right side. Their signs change:</p>
       <div class="formula">${nw(`y = 5 − ${lg("7", "x")}`)}<br>${nw(`f⁻¹(x) = 5 − ${lg("7", "x")}`)}</div>`,
+  },
+  invFindBase: {
+    title: "Find the base from a point",
+    body: `
+      <p>If a point lies on a graph, then its x-value and its y-value fit into the equation. So put them in. Then only the base is still unknown.</p>
+      <p><b>1. A log graph.</b> Let's, for example, find a if ${nw(`f(x) = ${lg("a", "x")}`)} goes through the point ${nw("(49 ; 2)")}.</p>
+      <p>Write 49 in the place of x, and 2 in the place of f(x):</p>
+      <div class="formula">${nw(`${lg("a", "49")} = 2`)}</div>
+      <p>a is the base of the log. Turn it round with BAP. Then a comes out of the log:</p>
+      <div class="formula">${nw(`${pw("a", "2")} = 49`)}</div>
+      <p>Take the square root of both sides:</p>
+      <div class="formula">${nw("a = 7")}</div>
+      <p><b>Why not −7?</b> The square of −7 is also 49. But a base is always positive. So only 7 counts.</p>
+      <p><b>2. An exponential graph.</b> Let's, for example, find b if ${nw(`g(x) = ${pw("b", "x")}`)} goes through the point ${nw("(2 ; 49)")}. Here x is the exponent:</p>
+      <div class="formula">${nw(`49 = ${pw("b", "2")}`)}<br>${nw("b = 7")}</div>
+      <p><b>3. A negative y-value.</b> Let's, for example, find a if ${nw(`h(x) = ${lg("a", "x")}`)} goes through the point ${nw("(49 ; −2)")}. Put the point in, and turn it round with BAP:</p>
+      <div class="formula">${nw(`${lg("a", "49")} = −2`)}<br>${nw(`${pw("a", "−2")} = 49`)}</div>
+      <p>A negative exponent means: one over the power.</p>
+      <div class="formula">${nw(`${wide("1", pw("a", "2"))} = 49`)}</div>
+      <p>We want the power on top. So turn both sides upside down:</p>
+      <div class="formula">${nw(`${pw("a", "2")} = ${wide("1", "49")}`)}</div>
+      <p>Take the square root of the top and of the bottom. The base is positive:</p>
+      <div class="formula">${nw(`a = ${wide("1", "7")}`)}</div>
+      <p><b>Up or down?</b> If the base is bigger than 1, then the graph is increasing. If the base is between 0 and 1, then the graph is decreasing.</p>
+      <p><b>Check your answer:</b> put the base back, and work out the power:</p>
+      <div class="formula">${nw(`${pw("7", "2")} = 49`)}</div>`,
+  },
+  invLogDomain: {
+    title: "The domain of a log",
+    body: `
+      <p>The domain is all the x-values that we may use.</p>
+      <p><b>The rule:</b> what is inside the bracket of a log must be more than 0.</p>
+      <p><b>Why?</b> A log asks: which power of the base gives this number?</p>
+      <p>Which power of 7 gives −49? A power of 7 is always positive. So no power works.</p>
+      <p>Which power of 7 gives 0? The powers can get very close to 0, but they never reach 0. So no power works here either.</p>
+      <p><b>1. Let's, for example,</b> get the domain of ${nw(`f(x) = ${lg("7", "2x − 6")}`)}. The whole bracket must be more than 0:</p>
+      <div class="formula">${nw("2x − 6 &gt; 0")}</div>
+      <p>Take the − 6 over to the other side. Its sign changes:</p>
+      <div class="formula">${nw("2x &gt; 6")}</div>
+      <p>Divide both sides by 2. That is a positive number, so the sign &gt; stays the same:</p>
+      <div class="formula">${nw("x &gt; 3")}</div>
+      ${logSide()}
+      <p><b>The asymptote</b> stands where the bracket is 0:</p>
+      <div class="formula">${nw("2x − 6 = 0")}<br>${nw("x = 3")}</div>
+      <p><b>2. With a minus in front of x.</b> Let's, for example, get the domain of ${nw(`g(x) = ${lg("7", "8 − 2x")}`)}:</p>
+      <div class="formula">${nw("8 − 2x &gt; 0")}<br>${nw("−2x &gt; −8")}</div>
+      <p>Divide both sides by −2. That is a negative number, so the sign turns:</p>
+      <div class="formula">${nw("x &lt; 4")}</div>
+      <p><b>Check your answer:</b> put a number from your domain into the bracket. The answer must be positive. For example, x = 1:</p>
+      <div class="formula">${nw("8 − 2·1 = 6")}</div>`,
   },
 };
 

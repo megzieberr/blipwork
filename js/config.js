@@ -274,6 +274,7 @@ export const CHAPTERS = [
       { id: "inv6", n: 6, title: "The root-x and 1/x question", blurb: "Reflect a graph in the x-axis, the y-axis and the line y = x, and find the point where a root graph and a hyperbola meet.", built: true },
       { id: "inv7", n: 7, title: "Exponential to log", blurb: "Use BAP to get the inverse of an exponential function, and see how the points, the asymptote, the domain and the range swap.", built: true },
       { id: "inv8", n: 8, title: "Harder exponential inverses", blurb: "Find the inverse of an exponential function with shifts or a number in front, and swap its asymptote, domain, range and intercepts.", built: true },
+      { id: "inv9", n: 9, title: "Log graph questions", blurb: "Find the base of a log or an exponential graph from one point, and write down the domain of a log function.", built: true },
     ],
   },
   {

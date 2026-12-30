@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. inv1 to inv8 are built (27 to 29 Dec 2026); rounds inv9 to inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
+<p class="muted small">One section per round. inv1 to inv9 are built (27 to 30 Dec 2026); rounds inv10 and inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -575,7 +575,123 @@ const ROUNDS = {
     },
     more: inv8More,
   },
+  /* inv9: the base is found again by raising numbers to the power, and a domain by trying x-values in the log itself */
+  inv9: {
+    chapter: "inv12", skillCount: 7, runs: 400, same: { baseWhole: .2, baseExp: .18, baseFraction: .16, sketchFull: .35, mix: .48 },      // 11, 12, 14, 4 and (after a sketch with the base 2) 3 different ones
+    steps: {
+      baseWhole(q, issue) { const { v } = base9(q, /^f\(x\) = log_\(a\)\(x\) f goes through the point (\(.*?\))\. Find a\.$/, true, issue); if (!(v > 1)) issue(`base ${v}`); return [line9("a", v, /^log_\(a\)\(\d+\) = \d$/, issue), line9("a", v, /^a\^\(\d\) = \d+$/, issue), v]; },
+      baseExp(q, issue) { const { v, n } = base9(q, /^g\(x\) = b\^\(x\), b (?:&gt;|>) 0 g goes through the point (\(.*?\))\. Find b\. Then find g⁻¹\(x\)\.$/, false, issue); if (!(v > 1) || n % 2) issue(`base ${v}, power ${n}: want an even power`); return [line9("b", v, /^\d+ = b\^\(\d\)$/, issue), v, inv9("g", (x) => v ** x, X7, issue)]; },
+      baseFraction(q, issue) {
+        const { v, n } = base9(q, /^h\(x\) = log_\(a\)\(x\) h goes through the point (\(.*?\))\. Find a\. Then find h⁻¹\(x\)\.$/, true, issue); if (!(v < 1) || n > -2) issue(`base ${v}, power ${n}`);
+        return [line9("a", v, /^a\^\(−\d\) = \d+$/, issue), line9("a", v, /^a\^\(\d\) = \(1\)÷\(\d+\)$/, issue), line9("a", v, /^a = \(1\)÷\(\d+\)$/, issue), inv9("h", (x) => Math.log(x) / Math.log(v), P9, issue)];
+      },
+      domainPlus(q, issue) { const D = dom9(q, "f", /^Write down the domain of f\. Then write down the equation of its asymptote\.$/, issue); if (!(D.k >= 2)) issue(`number in front of x: ${D.k}`); return [D.is(/^\d+x [+−] \d+ > 0$/), D.is(/^\d+x > −?\d+$/), D.is(/^x > −?\d+$/), asy8("x", D.e, issue)]; },
+      domainMinus(q, issue) {
+        const D = dom9(q, "g", /^Write down the domain of g\. Then choose an x-value that we can put into g\.$/, issue); if (!(D.k <= -2)) issue(`number in front of x: ${D.k}`);
+        const last = q.steps[3].options.map((o) => num(strip(o.label).replace("x = ", ""))); if (!last.includes(D.e)) issue("the end of the domain is not one of the x-values"); if (D.e < 0 && !last.includes(-D.e)) issue("the lost minus is not one of the x-values");
+        return [D.is(/^−?\d+ − \d+x > 0$/), D.is(/^−\d+x > −?\d+$/), D.is(/^x < −?\d+$/), (l) => { const m = l.match(/^x = (−?\d+)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return Number.isFinite(D.F(num(m[1]))); }];
+      },
+      sketchFull(q, issue) {
+        const { v, x, y } = base9(q, /^The sketch shows f\(x\) = log_\(a\)\(x\)\. The point P(\(.*?\)) lies on f\. Find a and f⁻¹\(x\)\. Then write down the domain and the range of f, and say if f is increasing or decreasing\./, true, issue), f = (t) => Math.log(t) / Math.log(v);
+        const S = exSketch(q.prompt, issue), c = S[0], D = S.dot; if (S.length !== 1 || !c || c.of !== "y" || c.k !== 1 || c.name !== "f" || Math.abs(c.b - v) > .05) { issue(`the sketch does not show this f: ${c && [c.of, c.k, c.b, c.name]}`); return []; } if (!D || !near2(D[0], x) || !near2(D[1], y)) issue(`P stands in the wrong place: ${D}`); if (room9(parse(q.prompt)) < 8) issue("the curve does not go on past P");
+        const T = [.001, .2, 1, 3, 90], both = (l) => { const m = l.match(/^domain: (.*) range: (.*)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return setIs(m[1], "x", T, issue) && setIs(m[2], "y", T.map(f), issue); };
+        return [line9("a", v, /^a\^\(−?\d\) = \d+$/, issue), line9("a", v, /^a = (\d|\(1\)÷\(\d\))$/, issue), inv9("f", f, P9, issue), both, way9(f, v, issue)];
+      },
+      mix(q, issue) {
+        const t = strip(q.prompt).replace(/&gt;/g, ">"), m = t.match(/^The sketch shows g\(x\) = a\^\(x\) \+ q, with a > 0\. Its asymptote is y = (−?\d+), and P\((−?\d+) ; (−?\d+)\) lies on g\. Find q and a\. Then find g⁻¹\(x\) and its domain\./); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const r = num(m[1]), x = num(m[2]), y = num(m[3]), v = find9(y - r, x, issue); if (r === -4 && x === 2 && y === 5) issue("her own question"); if (!r || [0, 1, -1].includes(y) || x === 1) issue(`P(${x} ; ${y}) gives something away`);
+        const c = asySketch9(q.prompt, [x, y], issue); if (!c || c.off > .8 || Math.abs(c.q - r) > .06 || Math.abs(c.b - v) > .05 || Math.abs(c.p) > .06) issue(`the sketch does not show this g: ${JSON.stringify(c)}`);
+        const g = (z) => v ** z + r, D = pred9((z) => Math.log(z - r) / Math.log(v), issue), l4 = strip(rightLabel(q.steps[3])), G = read7(l4.replace(/^g⁻¹\(x\) = /, "")); if (G && !XS9.every((z) => Number.isFinite(G(z, 0)) === z > r)) issue("the bracket of the answer in step 4 gives another domain");
+        return [r, line9("a", v, /^a\^\(\d\) = \d+$/, issue), v, inv9("g", g, [-1.5, -.6, .4, 1, 1.7, 2.3], issue), D(/^x > −?\d+$/)];
+      },
+    },
+    more: inv9More,
+  },
 };
+
+/* ---------- inv9: the base from a point, and the domain of a log ---------- */
+const HERS9 = ["8,3", "2,16", "25,2", "4,-2", "27,-3", "9,-2"], HERLOGS9 = ["3|x − 4", "2|2x + 6", "5|6 − 3x", "2|x + 5", "3|4x − 8", "2|1 − 2x"], P9 = [.02, .3, 1, 2.5, 9, 40], XS9 = Array.from({ length: 481 }, (_, i) => i / 4 - 60);
+/* the base v with vⁿ = A: every whole number up to 60, and one over it, is tried. Exactly one may fit */
+function find9(A, n, issue) { const c = []; for (let b = 2; b <= 60; b++) for (const v of [b, 1 / b]) if (near7(v ** n, A)) c.push(v); if (c.length !== 1) issue(`${c.length} bases fit`); if ([7, 10, 1 / 7, 1 / 10].some((h) => near(h, c[0]))) issue("the base of a card, or 10"); return c[0]; }
+function base9(q, re, log, issue) {
+  const t = strip(q.prompt), m = t.match(re), p = m && pointsIn(m[1])[0]; if (!p) { issue(`prompt not readable: ${t}`); return { v: 2, n: 2, x: 4, y: 2 }; } const [x, y] = p, n = log ? y : x, A = log ? x : y;
+  if (HERS9.includes(String(p))) issue(`her own point: ${p}`); if ([0, 1, -1].includes(y) || x === 1 || A <= 0) issue(`a point that gives something away: ${p}`); return { v: find9(A, n, issue), n, x, y };
+}
+/* a line with the unknown base in it: is it true for the right base? */
+const line9 = (letter, v, form, issue) => (l) => { const e = eq7(l.replace(new RegExp(letter, "g"), "x"), issue); if (!e) return false; const on = near7(e(v, 0), 0); if (on && !form.test(l)) issue(`true, but the wrong form: ${l}`); return on; };
+const inv9 = (n, f, T, issue) => (l) => { if (!l.startsWith(`${n}⁻¹(x) = `)) issue(`option not readable: ${l}`); return inv7Line(f, issue, T)("f⁻¹(x) = ")(l.replace(`${n}⁻¹`, "f⁻¹")); };
+/* an inequality fits when it takes exactly the x-values (steps of 1/4, from −60 to 60) for which the log F really has an answer */
+const pred9 = (F, issue) => (form) => (l) => { const s = l.replace(/&gt;/g, ">").replace(/&lt;/g, "<"), m = s.match(/^(.+) ([><≥≤]) (.+)$/), a = m && read7(m[1]), b = m && read7(m[3]); if (!a || !b) { issue(`option not readable: ${s}`); return false; }
+  const has = (x) => { const d = a(x, 0) - b(x, 0); return { ">": d > 0, "<": d < 0, "≥": d >= 0, "≤": d <= 0 }[m[2]]; }, on = XS9.every((x) => has(x) === Number.isFinite(F(x))); if (on && !form.test(s)) issue(`right, but the wrong form: ${s}`); return on; };
+function dom9(q, n, rest, issue) {
+  const t = strip(q.prompt), m = t.match(new RegExp(`^${n}\\(x\\) = log_\\((\\d+)\\)\\(([^()]*)\\) (.*)$`)), h = m && read7(m[2]); if (!h || !rest.test(m[3])) { issue(`prompt not readable: ${t}`); return { is: () => () => false, F: () => NaN, k: 0, e: 0 }; }
+  if (HERLOGS9.includes(`${m[1]}|${m[2]}`)) issue(`her own function: ${t}`); if (["7", "10"].includes(m[1])) issue("the base of the card, or 10");
+  const F = (x) => Math.log(h(x, 0)) / Math.log(+m[1]), k = h(1, 0) - h(0, 0), c = h(0, 0), e = -c / k, s = Math.sign(k); if (e % 1 || !e || [k, c, +m[1]].some((z) => Math.abs(z) === Math.abs(e))) issue(`the end of the domain is no good: ${e}`);
+  if (Number.isFinite(F(e)) || Number.isFinite(F(e - s * .01)) || !(F(e + s * 1e-12) < -4)) issue("the log does not go down next to the end of its domain"); return { is: pred9(F, issue), F, k, c, e };
+}
+const way9 = (f, v, issue) => (l) => { const m = l.match(/^(increasing|decreasing), because (.*)$/), why = m && { "the base is bigger than 1": v > 1, "the base lies between 0 and 1": v > 0 && v < 1, "the graph lies to the right of the y-axis": false, "x gets bigger from left to right": false }[m[2]]; if (why == null) { issue(`option not readable: ${l}`); return false; } return (m[1] === "increasing") === f(5) > f(2) && why; };
+/* px from the middle of P to the nearest end of the curve */
+const room9 = (svg) => { const d = svg.querySelector(".rg-dot"), Q = pathPts(svg.querySelector(".rg-line")); return Math.min(...[Q[0], Q[Q.length - 1]].map(([x, y]) => Math.hypot(x - attr(d, "cx"), y - attr(d, "cy")))); };
+/* the exponential graph of problem 7 from the px alone: the scale comes from P */
+function asySketch9(html, P, issue) {
+  const svg = parse(html); if (!svg) { issue("no sketch"); return null; } sayOk(svg, issue); const [x0, y0] = originOf(svg), A = [...svg.querySelectorAll(".rg-asy")], D = [...svg.querySelectorAll(".rg-dot")], L = [...svg.querySelectorAll(".rg-line")]; if (A.length !== 1 || D.length !== 1 || L.length !== 1 || attr(A[0], "y1") !== attr(A[0], "y2")) { issue("not one curve, one point and one horizontal asymptote"); return null; }
+  const d = [attr(D[0], "cx") - x0, y0 - attr(D[0], "cy")], u = d[0] / P[0], h = y0 - attr(A[0], "y1"), Q = pathPts(L[0]).map(([x, y]) => [x - x0, y0 - y - h]); if (Math.abs(d[1] / P[1] - u) > .1 || u < 12) issue(`P stands in the wrong place: ${d}`); if (Q.some((z) => z[1] <= 0)) { issue("the curve crosses its asymptote"); return null; } if ([...svg.querySelectorAll("text")].some((t) => /\d/.test(t.textContent))) issue("a number on the sketch");
+  const X = Q.map((z) => z[0]), Y = Q.map((z) => Math.log(z[1] / u)), n = Q.length, mx = X.reduce((i, j) => i + j) / n, my = Y.reduce((i, j) => i + j) / n, k = X.reduce((i, z, j) => i + (z - mx) * (Y[j] - my), 0) / X.reduce((i, z) => i + (z - mx) ** 2, 0), c = my - k * mx;
+  const gap = (a, b, w = [d[0], d[1] - h], t = Math.max(0, Math.min(1, ((w[0] - a[0]) * (b[0] - a[0]) + (w[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)))) => Math.hypot(w[0] - a[0] - t * (b[0] - a[0]), w[1] - a[1] - t * (b[1] - a[1])); if (Math.min(...Q.slice(1).map((z, i) => gap(Q[i], z))) > 1) issue("P does not lie on the curve"); if (room9(svg) < 8) issue("the curve does not go on past P"); return { b: Math.exp(k * u), p: -c / k / u, q: h / u, off: Math.max(...Q.map((z) => Math.abs(z[1] - u * Math.exp(k * z[0] + c)) / (1 + z[1] * Math.abs(k)))) };
+}
+async function inv9More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "328px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), none = () => {}, N = 300;
+  // 0. the readers themselves, on her own questions (lesson 10): right lines pass, wrong lines are refused
+  const L = (v, l, a = "a") => line9(a, v, /./, none)(l), T = [tick(find9(8, 3, none) === 2 && find9(16, 2, none) === 4 && find9(4, -2, none) === .5 && near(find9(27, -3, none), 1 / 3), "inv9: the base finder on her points"),
+    tick(L(2, "log_(a)(8) = 3") && L(2, "a^(3) = 8") && !L(2, "log_(a)(3) = 8") && !L(2, "log_(8)(a) = 3") && !L(2, "3a = 8") && !L(2, "8^(a) = 3") && !L(2, "a^(8) = 3"), "inv9: the reader of (8 ; 3)"),
+    tick(L(4, "16 = b^(2)", "b") && !L(4, "2 = b^(16)", "b") && !L(4, "16 = 2b", "b"), "inv9: the reader of (2 ; 16)"),
+    tick(L(.5, "a^(−2) = 4") && L(.5, "a^(2) = (1)÷(4)") && L(.5, "a = (1)÷(2)") && !L(.5, "a^(2) = 4") && !L(.5, "a = −(1)÷(2)") && !L(.5, "a = 2") && !L(.5, "a^(2) = −4"), "inv9: the reader of (4 ; −2)"),
+    tick(inv9("h", (x) => Math.log(x) / Math.log(.5), P9, none)("h⁻¹(x) = ((1)÷(2))^(x)") && ["h⁻¹(x) = 2^(x)", "h⁻¹(x) = x^((1)÷(2))", "h⁻¹(x) = −((1)÷(2))^(x)"].every((l) => !inv9("h", (x) => Math.log(x) / Math.log(.5), P9, none)(l)), "inv9: the reader of an inverse with a fraction base")];
+  const P = pred9((x) => Math.log(6 - 3 * x), none)(/./), R = pred9((x) => Math.log(2 * x + 6), none)(/./);
+  T.push(tick(["6 − 3x &gt; 0", "−3x &gt; −6", "x &lt; 2"].every(P) && ["6 − 3x ≥ 0", "6 − 3x &lt; 0", "x &gt; 0", "x &gt; 2", "x ≤ 2", "x &lt; −2", "3x &gt; −6", "−3x &gt; 6"].every((l) => !P(l)), "inv9: the reader of the domain of log₅(6 − 3x)"),
+    tick(["2x + 6 &gt; 0", "2x &gt; −6", "x &gt; −3"].every(R) && ["2x &gt; 6", "x ≥ −3", "x &lt; −3", "x &gt; 3", "x &gt; −6 − 2"].every((l) => !R(l)), "inv9: the reader of the domain of log₂(2x + 6)"));
+  { const f = (x) => Math.log(x) / Math.log(.5), w = way9(f, .5, none); T.push(tick(w("decreasing, because the base lies between 0 and 1") && !w("increasing, because the base is bigger than 1") && !w("decreasing, because the graph lies to the right of the y-axis") && !w("increasing, because the base lies between 0 and 1"), "inv9: the reader of increasing and decreasing")); }
+  // a drawing that is a little wrong must be seen
+  { const good = gen("mix", 5).prompt, at = pointsIn(strip(good).match(/P\([^)]*\)/)[0])[0], r = num(strip(good).match(/y = (−?\d+)/)[1]), bad = good.replace(/(<line class="fg-asym rg-asy"[^>]*y1=")([\d.]+)("[^>]*y2=")\2"/, (a, i, v, j) => `${i}${+v - 3}${j}${+v - 3}"`), G = asySketch9(good, at, none), B = asySketch9(bad, at, none); T.push(tick(Math.abs(G.q - r) < .06 && bad !== good && (!B || Math.abs(B.q - r) > .06), "inv9: an asymptote that is drawn 3 px off must be seen"));
+    const s = gen("sketchFull", 5).prompt, turned = s.replace(/\((\d+) ; (−?)(\d)\)/, (a, x, m, y) => `(${x} ; ${m ? "" : "−"}${y})`), say = []; ROUNDS.inv9.steps.sketchFull({ ...gen("sketchFull", 5), prompt: turned }, (m) => say.push(m)); T.push(tick(turned !== s && say.some((m) => /sketch does not show/.test(m)), "inv9: a sketch that goes the wrong way must be seen")); }
+  wl.push(`${T.every(Boolean) ? "✓" : "✗"} inv9 readers: her own questions read right, and every wrong option on them is refused (${T.length} tests)`);
+  // 1. the words and the sketches
+  let good = true, seen = 0; const say = (c, m) => { seen++; if (!tick(c, `inv9 sketches: ${m}`)) good = false; }, bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; };
+  for (let i = 1; i <= N; i++) { const found = {}; for (const s of def.skills) {
+    const q = gen(s.id, i); say(!q.steps.some((st) => st.hints.some((h) => /<svg/.test(h))), `${s.id}: a sketch in a hint`); say(q.steps.every((st) => !st.options || st.options.length === 4), `${s.id}: not four options`);
+    const all = [q.prompt, ...q.steps.flatMap((st) => [st.prompt, ...st.hints, ...(st.options || []).map((o) => o.label)]), ...q.solution.flatMap((l) => [l.s, l.r])].map(strip).join(" "); say(!/\blog\(|\blog \(/.test(all) && !/\blaws?\b/.test(all) && !/flat end/.test(all) && !/log_\([xy]\)\([^)]*x/.test(all), `${s.id}: a log without a base, a letter in the base, a law, or "the flat end"`);
+    if (/<svg/.test(q.prompt)) { box.innerHTML = q.prompt; const svg = box.querySelector("svg"), o = overlaps(svg); say(!o.length, `${s.id} ${i}: ${o.join(", ")}`); const B = [...svg.querySelectorAll("text")].map((t) => { const b = t.getBBox(); return [b.x, b.x + b.width, b.y + b.height * .2, b.y + b.height * .84]; }); for (const e of svg.querySelectorAll(".rg-tip")) for (const [x, y] of pathPts(e)) say(B.every(([a, b, c, d]) => x < a || x > b || y < c || y > d), `${s.id} ${i}: an arrow lies on a text`); }
+    // the base of each problem, as a learner finds it: no whole base comes back later in the round
+    const k = { baseWhole: 2, baseExp: 1, sketchFull: 1, mix: 2 }[s.id]; if (k != null) { const st = q.steps[k], b = st.kind === "calc" ? st.expected : strip(rightLabel(st)).replace("a = ", ""); if (Object.values(found).includes(String(b))) say(false, `${s.id} ${i}: the base ${b} was already an answer in this round`); found[s.id] = String(b); }
+    if (s.id === "sketchFull") put("sketch base", /÷/.test(found.sketchFull) ? "between 0 and 1" : "bigger than 1"); if (/^domain/.test(s.id)) put(`${s.id} end`, /[><] −/.test(strip(rightLabel(q.steps[2])).replace(/&gt;/, ">").replace(/&lt;/, "<")) ? "negative" : "positive"); if (s.id === "mix") put("mix base", found.mix);
+    q.steps.forEach((st, k) => { if (st.options) put(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)); });
+  } }
+  wl.push(`${good ? "✓" : "✗"} inv9 sketches and words: ${seen} checks over ${N} rounds (four options; no text on a line, an asymptote, an axis, a dot, an arrow or another text; no log without a base; no law; no base twice in a round)`);
+  const okD = Object.entries(bag).map(([k, v]) => tick(Object.keys(v).length >= (/place/.test(k) ? 4 : 2) && Math.min(...Object.values(v)) >= (/sketch base/.test(k) ? .4 : .15) * N, `inv9 deal, ${k}: ${JSON.stringify(v)}`)).every(Boolean); wl.push(`${okD ? "✓" : "✗"} inv9 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")}`);
+  // 2. at 360 px, every hint open, and the worked solutions
+  good = true; seen = 0; let tall = 0; const say3 = (c, m) => { seen++; if (!tick(c, `inv9 phone: ${m}`)) good = false; };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, svg, .sol-step, .q-step-ans, .formula, .eg, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right && (e.tagName === "svg" || getComputedStyle(e).display === "inline" || e.scrollWidth <= e.clientWidth + 1), `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); if (e.classList.contains("nowrap")) say3([...e.getClientRects()].every((z, k, R) => !k || z.left >= R[k - 1].left - 1), `${id}: broken over two lines: "${strip(e.innerHTML)}"`); } };
+  for (const s of def.skills) for (let i = 1; i <= 30; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)), high = p.getBoundingClientRect().height; tall = Math.max(tall, high); if (/<svg/.test(q.prompt)) say3(high < 350 && !/aspect|style=/.test(p.textContent), `${s.id}: the question with its picture is ${Math.round(high)} px high, or damaged`);
+    q.steps.forEach((st, k) => { while (!hb.disabled) hb.click(); measure(box, right, s.id); const w = [...box.querySelectorAll(".q-step")].pop(); say3(!/aspect|style=/.test(w.textContent), `${s.id}: code on the screen`); const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click(); if (st.options) { if (k === q.steps.length - 1) tap(false); tap(true); } else { typeOnKeypad(w, st.expected + 1); typeOnKeypad(w, st.expected); } });
+    say3(box.querySelectorAll(".sol-step").length >= 3, `${s.id}: no worked solution`); measure(box, right, s.id);
+  }
+  // 3. the cards: they fit, the sketch is right, and every line of working is true
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:320px">${getConcept(c).body}</div>`; measure(box, box.getBoundingClientRect().left + 321, `card ${c}`); const bad = (m) => say3(false, `card ${c}: ${m}`), V = [...box.querySelectorAll("svg")]; V.forEach((v) => say3(!overlaps(v).length, `card ${c}: ${overlaps(v).join(", ")}`)); say3(!/aspect|style=/.test(box.textContent), `card ${c}: code on the screen`);
+    const L = [...box.querySelectorAll(".formula > .nowrap")].map((e) => { const k = e.cloneNode(true); k.querySelectorAll(".sfrac").forEach((x) => { x.outerHTML = `(${x.querySelector(".sf-n").innerHTML})÷(${x.querySelector(".sf-d").innerHTML})`; }); return strip(k.innerHTML); });
+    const at = (v, a = "a") => (l) => line9(a, v, /./, bad)(l), D1 = pred9((x) => Math.log(2 * x - 6), bad)(/./), D2 = pred9((x) => Math.log(8 - 2 * x), bad)(/./), is = (t) => (l) => l === t;
+    const want = { invFindBase: [at(7), at(7), at(7), at(7, "b"), at(7, "b"), ...Array(5).fill(at(1 / 7)), at(7)], invLogDomain: [D1, D1, D1, is("2x − 6 = 0"), is("x = 3"), D2, D2, D2, is("8 − 2·1 = 6")] }[c];
+    say3(L.length === want.length, `card ${c}: ${L.length} lines: ${L.join(" | ")}`); want.forEach((w, i) => say3(L[i] != null && w(L[i]), `card ${c}: a line is wrong: ${L[i]}`));
+    if (c === "invLogDomain") {      // x = 3 is the end of the domain; the point (3,5 ; 0) lies on log₇(2x − 6), and so does (6,5 ; 1): the scale comes from the asymptote
+      const v = V[0], [x0, y0] = originOf(v), a = attr(v.querySelector(".rg-asy"), "x1"), u = (a - x0) / 3, off = pathPts(v.querySelector(".rg-f")).map(([x, y]) => Math.abs((x - x0) / u - (3 + 7 ** ((y0 - y) / u) / 2)) / (1 + 7 ** ((y0 - y) / u))); say3(V.length === 1 && Math.max(...off) < .06, `card ${c}: the sketch is not log₇(2x − 6): ${Math.max(...off)}`);
+      const w = v.parentNode.style.background.match(/([\d.]+)%/), row = v.parentNode.nextElementSibling.children; say3(w && Math.abs(+w[1] / 100 * v.viewBox.baseVal.width - a) < .5 && /negative/.test(row[0].textContent) && /positive/.test(row[1].textContent), `card ${c}: the colour does not start at the asymptote`); }
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv9 at 360 px: ${seen} pieces measured, the highest question ${Math.round(tall)} px, every hint open, the worked solutions and the cards too`);
+}
 
 /* ---------- inv8: exponentials and logs with shifts ---------- */
 const HERS8 = ["3^(x + 1) − 2", "2^(x) + 1", "3^(x) − 3", "2·3^(x)", "3·2^(x)", "4·((1)÷(2))^(x + 1)", "2·((1)÷(2))^(x + 2)", "2^(x − 1) + 3", "log_(2)(x + 4)", "log_(2)(x − 3)", "log_(2)(x − 1)", "2^(x + 1) − 4"];      // the last one stands on the card
