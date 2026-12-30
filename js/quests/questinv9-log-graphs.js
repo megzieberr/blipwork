@@ -52,8 +52,8 @@ const rootKeys = (n, A) => hintLines("Work out the root on your calculator. Go o
   : ["Press SHIFT", "Press the x^□ key (it now gives □√□)", `In the small box, type ${n}`, "Press ▶ to go to the big box"]), `Type ${C(A)}`, "Press the = key");
 const undoRoot = (v, n) => `We want ${v} alone. The ${ROOTS[n][0]} undoes the power ${n}. So take the ${ROOTS[n][0]} of both sides:`;
 /* an even power: a positive and a negative number both fit. of = "the base of a log" */
-const evenHint = (v, n, of) => (n % 2 ? [] : [`${n} is an even number. So a positive number and a negative number both fit here. But ${v} is ${of}, and a base is always positive. So only the positive number counts.`]);
-const evenWhy = (v, n) => (n % 2 ? "" : `. A base is always positive, so ${v} is not negative`);
+const evenHint = (v, n, of) => (n % 2 ? [] : [`${n} is an even number. So a positive number and a negative number both fit here. But ${v} is ${of}, and that base is always positive. So only the positive number counts.`]);
+const evenWhy = (v, n) => (n % 2 ? "" : `. This base is always positive, so ${v} is not negative`);
 const LOG_BASE = "the base of a log";
 
 /* ---------- from a point to a power ----------  A = the x of the point, n = its y (on a log graph) */
@@ -118,7 +118,7 @@ const expParts = (g) => { const { b, n, A } = g, x = C(n), y = C(A); return [
   calcPart("What is b?", "b", b, [
     hintLines(undoRoot("b", n), eqn(`b = ${rootT(n, A)}`)),
     rootKeys(n, A),
-    ...evenHint("b", n, "the base of a power").map((h) => `${h} The question says so too: ${eqn(`b ${GT} 0`)}.`)]),
+    ...evenHint("b", n, "the base of an exponential function").map((h) => `${h} The question says so too: ${eqn(`b ${GT} 0`)}.`)]),
   linePart(`What is ${GINV}?`, [eqn(`${GINV} = ${logT(g)}`), (z) => logV(b, z)], [[eqn(`${GINV} = ${logT("x", C(b))}`), (z) => logV(z, b)], [eqn(`${GINV} = ${logT(x)}`), (z) => logV(n, z)], [eqn(`${GINV} = ${frac("1", pow(C(b), "x"))}`), (z) => b ** -z]], [
     hintLines("Put your value in the place of b:", eqn(`g(x) = ${powT(g)}`)),
     hintLines("Write y in the place of g(x), and then swap x and y:", eqn(`x = ${powT(g, "y")}`)),
@@ -168,7 +168,7 @@ const mustHints = (g) => { const { b } = g, t = inT(g); return [
   logAsks(b, eqn(t)),
   `Can the bracket be negative? Try it: which power of ${b} gives ${C(-b * b)}? A power of ${b} is always positive, so no power works.`,
   hintLines(`Can the bracket be 0? Look at these powers of ${b}. They get closer and closer to 0, but no power gives 0:`, ...[1, 2, 3].map((n) => eqn(`${pow(C(b), C(-n))} = ${frac("1", C(b ** n))}`))),
-  "So the bracket cannot be negative, and it cannot be 0. What must be true? Write it for the whole bracket, and not only for x."]; };
+  "So the bracket cannot be negative, and it cannot be 0. What must be true? Write an inequality for the whole bracket, and not only for x."]; };
 const mustPart = (g) => { const t = inT(g); return tapPart("What must be true before we can work out this log?", eqn(`${t} ${GT} 0`), [eqn(`${t} ≥ 0`), eqn(`${t} ${LT} 0`), X_POS], mustHints(g)); };
 const OVER = "Take it over to the other side of the &gt;. Its sign changes.";
 const STAYS = "Only a number moves here. We do not multiply or divide. So the sign &gt; does not turn.";
@@ -209,7 +209,7 @@ const minusParts = (g) => { const { k, c, e, yes, no } = g, m = -k, n = C(-c), x
     `The ${kxT(k)} does not move. So it keeps its minus.`, STAYS]) },
   { layout: "grid2", ...tapPart("What is the domain of g?", x(LT, e), [x(GT, e), x(LT, -e), x("≤", e)], [
     `x is multiplied by ${C(k)}. Do the opposite: divide both sides by ${C(k)}.`,
-    hintLines("If we divide by a negative number, then the sign turns. You can see why with two easy numbers. Divide both of them by −1:", eqn(`3 ${GT} 2`), eqn(`${MINUS}3 ${LT} ${MINUS}2`)),
+    hintLines("If we divide by a negative number, then the sign turns. To understand why, take any two numbers in an inequality and divide them by −1. For example:", eqn(`3 ${GT} 2`), eqn(`${MINUS}3 ${LT} ${MINUS}2`)),
     `Here we divide by ${C(k)}, and that is a negative number. So the ${GT} turns, and it becomes a ${LT}.`,
     hintLines(`Now work out the right side. ${c > 0 ? "A negative number divided by a negative number is positive:" : "A positive number divided by a negative number is negative:"}`, eqn(frac(n, C(k))))]) },
   { layout: "grid2", ...tapPart("Which of these x-values can we put into g?", at(yes), no.map(at), [
@@ -281,8 +281,8 @@ function dealMix() { for (;;) { const row = pick(MIX), [a, n, q] = row, spec = a
 const mixParts = (g) => { const { a, q, n, y, V } = g, X = lessP("x", q), N = GINV, inv = (x) => logV(a, x - q), at = [-1.5, -0.4, 0.3, 0.9, 1.7, 3.6, 9.2, 21.5].map((d) => Math.abs(q) + d), sq = pow("a", C(n)); return [
   calcPart("What is q?", "q", q, [
     "An asymptote is a line that the graph gets closer and closer to, but never touches.",
-    `Follow the graph to the left. There x gets smaller and smaller, and the power ${pow("a", "x")} gets closer and closer to 0, but it never reaches 0. So the y-values get closer and closer to the number behind the power. That number is q.`,
-    hintLines("So the asymptote of g is always this line. Compare it with the asymptote in the question:", eqn("y = q"))]),
+    `Follow the graph to the left. There x gets smaller and smaller, and the power ${pow("a", "x")} gets closer and closer to 0, but it never reaches 0. So the y-values get closer and closer to what is left if ${pow("a", "x")} is 0. That is the letter q in our equation.`,
+    "So the number in the equation of the asymptote is the letter q in our equation."]),
   { layout: "grid2", ...truePart("Put q and the point P into g, and get the power alone. Which line is right?", eqn(`${sq} = ${C(V)}`), [[eqn(`${sq} = ${C(y + q)}`), false], [eqn(`${n}a = ${C(V)}`), same(n * a, V)], [eqn(`${pow("a", C(y))} = ${C(n - q)}`), same(a ** y, n - q)], [eqn(`${sq} = ${C(y)}`), false]], [
     hintLines("Put your value in the place of q:", eqn(`g(x) = ${pow("a", "x")}${tailNum(q)}`)),
     hintLines("P lies on g. So put its x-value in the place of x, and its y-value in the place of g(x):", eqn(`${C(y)} = ${sq}${tailNum(q)}`)),
@@ -291,7 +291,7 @@ const mixParts = (g) => { const { a, q, n, y, V } = g, X = lessP("x", q), N = GI
   calcPart("What is a?", "a", a, [
     hintLines(undoRoot("a", n), eqn(`a = ${rootT(n, V)}`)),
     rootKeys(n, V),
-    ...evenHint("a", n, "the base of a power")]),
+    ...evenHint("a", n, "the base of an exponential function")]),
   linePart(`What is ${N}?`, [eqn(`${N} = ${logT(g, X)}`), inv], [[eqn(`${N} = ${logT(g, lessP("x", -q))}`), (x) => logV(a, x + q)], [eqn(`${N} = ${logT(g)}${tailNum(-q)}`), (x) => logV(a, x) - q], [eqn(`${N} = ${logT(g)}${tailNum(q)}`), (x) => logV(a, x) + q]], [
     hintLines("Put your values into g. Then write y in the place of g(x), and swap x and y:", eqn(`x = ${powT(g, "y")}${tailNum(q)}`)),
     takeOver(q, "Behind the power"),

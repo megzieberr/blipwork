@@ -479,6 +479,10 @@ const CARDS = {
   invFindBase: {
     title: "Find the base from a point",
     body: `
+      <p><b>What is a base?</b> The base is the number under the exponent in a power (the 7 in ${nw(pw("7", "2"))}), and the small number at the bottom of a log (the 7 in ${nw(lg("7", "49"))}).</p>
+      <p><b>When is a base positive?</b> The base of a log is always positive. The base of an exponential function, like ${nw(`y = ${pw("b", "x")}`)}, is also always positive.</p>
+      <p>Why? With a negative base, some powers have no answer. For example, ${nw(`${pw("(−4)", wide("1", "2"))} = √(−4)`)}, and we cannot take the square root of a negative number.</p>
+      <p>Only in an ordinary power, that is not a function, can the base be negative. For example, ${nw(`${pw("(−2)", "3")} = −8`)}.</p>
       <p>If a point lies on a graph, then its x-value and its y-value fit into the equation. So put them in. Then only the base is still unknown.</p>
       <p><b>1. A log graph.</b> Let's, for example, find a if ${nw(`f(x) = ${lg("a", "x")}`)} goes through the point ${nw("(49 ; 2)")}.</p>
       <p>Write 49 in the place of x, and 2 in the place of f(x):</p>
@@ -487,7 +491,7 @@ const CARDS = {
       <div class="formula">${nw(`${pw("a", "2")} = 49`)}</div>
       <p>Take the square root of both sides:</p>
       <div class="formula">${nw("a = 7")}</div>
-      <p><b>Why not −7?</b> The square of −7 is also 49. But a base is always positive. So only 7 counts.</p>
+      <p><b>Why not −7?</b> The square of −7 is also 49. But the base of a log is always positive. So only 7 counts.</p>
       <p><b>2. An exponential graph.</b> Let's, for example, find b if ${nw(`g(x) = ${pw("b", "x")}`)} goes through the point ${nw("(2 ; 49)")}. Here x is the exponent:</p>
       <div class="formula">${nw(`49 = ${pw("b", "2")}`)}<br>${nw("b = 7")}</div>
       <p><b>3. A negative y-value.</b> Let's, for example, find a if ${nw(`h(x) = ${lg("a", "x")}`)} goes through the point ${nw("(49 ; −2)")}. Put the point in, and turn it round with BAP:</p>
