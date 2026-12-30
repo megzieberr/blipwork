@@ -82,6 +82,10 @@ const longShift = (g) => { const { b: n, p, q } = g, b = C(n), X = lessP("x", q)
   { s: eqn(`${FINV} = ${logShiftT(g)}`), r: `take the ${eqn(tailNum(-p).trim())} over: its sign changes. This y is ${FINV}` },
 ] }); };
 
+/* Janko, 30 Dec: a hint on how to find an asymptote also says where to read it in the equation */
+const READ_Q = `Or read it from the equation: in ${eqn(`y = ${pow("b", `x ${MINUS} p`)} + q`)}, the asymptote is ${eqn("y = q")}.`;
+const READ_P = `Or read it from the equation of k: in ${eqn(`y = ${logOf("b", `x ${MINUS} p`)}`)}, the asymptote is ${eqn("x = p")}.`;
+
 /* ---------- 2. the asymptote, the domain and the range ---------- */
 const dealAny = () => ({ ...dealShift(), s: sign() });
 const ABOVE = (g) => `The base is positive, and a positive number with any exponent gives a positive answer. So we always add something positive to ${C(g.q)}, and that is why the whole graph lies above its asymptote.`;
@@ -89,7 +93,7 @@ const asymptoteParts = (g) => { const { b, s, p, q } = g, n = C(q); return [
   { layout: "grid2", ...tapPart("What is the asymptote of f?", eqn(`y = ${n}`), [eqn("y = 0"), eqn(`x = ${C(p)}`), eqn(`y = ${C(-q)}`)], [
     "An asymptote is a line that the graph gets closer and closer to, but never touches.",
     hintLines(`Look only at the power. If the exponent gets ${s > 0 ? "smaller and smaller" : "bigger and bigger"}, then the power gets closer and closer to 0, but it never reaches 0:`, ...[1, 2, 3].map((k) => eqn(`${powT(g, C(-s * k))} = ${frac("1", C(b ** k))}`))),
-    "So the power nearly disappears. Which number is then left on the right side of f? The y-values get closer and closer to that number."]) },
+    `So the power nearly disappears. Which number is then left on the right side of f? The y-values get closer and closer to that number. ${READ_Q}`]) },
   tapPart("What are the domain and the range of f?", domRan(X_REAL, moreT("y", q)), [domRan(moreT("x", q), Y_REAL), domRan(X_REAL, moreT("y", q, "≥")), domRan(X_REAL, Y_POS)], [
     hintLines("The domain is all the x-values that we may use. The range is all the y-values that we get. These signs help us to write them:", "∈ ℝ means: can be any real number", "&gt; means: is bigger than", "≥ means: is bigger than, or equal to"),
     "First the domain. x stands in the exponent. Try a positive number, a negative number and 0 there. Do we get an answer every time?",
@@ -119,7 +123,7 @@ const cutParts = (g) => {
   const { b: k, p, q, n, m, x, y } = g, b = C(k), M = C(-q), E = lessP("x", p);
   return [
     calcPart("At which y-value does f cut the y-axis?", "y", y, [
-      hintLines("Every point on the y-axis has the same x-value. That x-value is 0. So write 0 in the place of x:", eqn(`y = ${powT(g, lessP("0", p))}${tailNum(q)}`)),
+      hintLines("To get the y-intercept, we get the y-value where x = 0. So write 0 in the place of x:", eqn(`y = ${powT(g, lessP("0", p))}${tailNum(q)}`)),
       hintLines("First work out the exponent, and then the power:", eqn(`${pow(b, C(n))} = ${C(k ** n)}`)),
       hintLines("Put that in the place of the power, and work it out:", eqn(`y = ${C(k ** n)}${tailNum(q)}`))]),
     tapPart("On the x-axis, y is 0. Put that into f, and get the power alone. Which line is right?", eqn(`${M} = ${pow(b, E)}`), [eqn(`${C(q)} = ${pow(b, E)}`), eqn(`${M} = ${pow(b, lessP("x", -p))}`), eqn(`${M} ${MINUS} ${n} = ${pow(b, "x")}`)], [
@@ -223,8 +227,8 @@ const backParts = (g) => {
       giveName("k")], at),
     { layout: "grid2", ...tapPart(`What is the asymptote of ${KI}?`, eqn(`y = ${k}`), [eqn("y = 0"), eqn(`x = ${k}`), eqn(`y = ${C(-p)}`)], [
       `${KI} is an exponential function. Look only at its power. If x gets smaller and smaller, then the power gets closer and closer to 0, but it never reaches 0.`,
-      "So which number is then left on the right side? The y-values get closer and closer to that number. So the asymptote is a line y = …"]) },
-    { layout: "grid2", ...tapPart("What is the asymptote of k?", eqn(`x = ${k}`), [eqn("x = 0"), eqn(`y = ${k}`), eqn(`x = ${C(-p)}`)], swapLineHints("k", KI)) },
+      `So which number is then left on the right side? The y-values get closer and closer to that number. So the asymptote is a line y = … ${READ_Q}`]) },
+    { layout: "grid2", ...tapPart("What is the asymptote of k?", eqn(`x = ${k}`), [eqn("x = 0"), eqn(`y = ${k}`), eqn(`x = ${C(-p)}`)], [...swapLineHints("k", KI), READ_P]) },
   ];
 };
 const longBack = (g) => { const { b: n, p } = g, b = C(n); return longTap(CON_SHIFT, `${bold(eqn(`k(x) = ${logT(g, lessP("x", p))}`))}<br>Find ${KINV}. Then write down the asymptotes of ${KI} and of k.`, backParts(g), { layout: "grid2", solution: [
@@ -268,7 +272,7 @@ const mixParts = (g) => {
       `For ${INV}, we swap x and y. So the asymptote of ${INV} is a line x = … Does such a line lie flat, or does it stand straight up?`,
       "Now look at the sketch. The dashed lines that stand straight up or lie flat are the two asymptotes. Which graph gets closer and closer to the asymptote that stands straight up?"]),
     { layout: "grid2", ...tapPart(`What is the asymptote of ${INV}?`, eqn(`x = ${n}`), [eqn(`y = ${n}`), eqn(`x = ${C(p)}`), eqn(`x = ${C(-q)}`)], [
-      "First find the asymptote of f. If the exponent gets smaller and smaller, then the power gets closer and closer to 0. Which number is then left on the right side of f?",
+      `First find the asymptote of f. If the exponent gets smaller and smaller, then the power gets closer and closer to 0. Which number is then left on the right side of f? ${READ_Q}`,
       ...swapLineHints(INV, "f")]) },
     { layout: "grid2", ...tapPart(`P lies on Graph ${on}. Which point must lie on Graph ${off}?`, pointT(y, x), [pointT(-x, y), pointT(x, -y), pointT(-y, -x)], [
       `The two graphs are mirror images of each other in the line ${eqn("y = x")}, because the one is the inverse of the other.`,

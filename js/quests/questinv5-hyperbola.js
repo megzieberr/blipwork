@@ -83,11 +83,11 @@ const swapParts = (g) => [
   calcPart("For which x-value does f have a vertical asymptote?", "x", g.p, [
     "An asymptote is a line that the graph gets closer and closer to, but never touches. A vertical asymptote goes straight up and down.",
     NO_ZERO,
-    "Look at the bottom of the fraction. Which x-value makes it 0? The graph has no point there. So that is where the vertical asymptote stands."]),
+    `Look at the bottom of the fraction. Which x-value makes it 0? The graph has no point there. So that is where the vertical asymptote stands. Or read it from the equation: in ${eqn(`y = ${wideFrac("a", `x ${MINUS} p`)} + q`)}, the vertical asymptote is ${eqn("x = p")}.`]),
   calcPart("For which y-value does f have a horizontal asymptote?", "y", g.q, [
     "A horizontal asymptote lies flat, from left to right. It stands at the y-value that f can never have.",
     NEVER_ZERO,
-    "Put your finger over the fraction. Look at what is left, with its sign. Can y ever be equal to that number?"]),
+    `Put your finger over the fraction. Look at what is left, with its sign. Can y ever be equal to that number? Or read it from the equation: in ${eqn(`y = ${wideFrac("a", `x ${MINUS} p`)} + q`)}, the horizontal asymptote is ${eqn("y = q")}.`]),
   asySwapPart(g, "in Step 1 and Step 2")];
 const longSwap = (g) => { const { p, q } = g; return longTap(CON_SWAP, `${bold(fHyp(g))}<br>Find the two asymptotes of f. Then find the two asymptotes of ${INV}.`, swapParts(g), { solution: [
   { s: `vertical asymptote of f: ${eqn(`x = ${C(p)}`)}`, r: `if ${eqn(`x = ${C(p)}`)}, then the bottom of the fraction is 0, and we cannot divide by 0` },

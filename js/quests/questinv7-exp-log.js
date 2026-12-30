@@ -73,7 +73,7 @@ const pointParts = (g) => { const { k, A } = g, b = C(g.b); return [
     `f(${k}) means: the y-value of f when x is ${k}. So write ${k} in the place of x.`,
     hintLines("Now work out the power:", eqn(`${pow(b, k)} = ${Array(k).fill(b).join(" · ")}`))]),
   calcPart("At which y-value does f cut the y-axis?", "y", 1, [
-    "Every point on the y-axis has the same x-value. That x-value is 0. So write 0 in the place of x.",
+    "To get the y-intercept, we get the y-value where x = 0. So write 0 in the place of x.",
     hintLines("Now work out this power. You may use your calculator:", eqn(`y = ${pow(b, 0)}`)),
     `The answer is not 0. If the exponent is 0, then the answer is the same for ${b} as for any other base.`]),
   tapPart(`At which point does ${INV} cut the x-axis?`, pointT(1, 0), [pointT(0, 1), pointT(-1, 0), pointT(g.b, 0)], [
