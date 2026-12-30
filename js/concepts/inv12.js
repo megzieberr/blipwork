@@ -10,7 +10,8 @@
    inv4 (p.129, 131, 132): invTurningPoint, invTurningForm. Their examples have x − 8 or x + 8: never dealt.
    inv5 (p.133 to 135): invHyperbola, invHyperbolaForm. Their examples are 4/x and hyperbolas with p = 8: never dealt.
    inv6 (p.119, 136 to 138): invReflections, invMeet. Their examples are √(5x), 9/(x − 8) and A(6 ; 12): never dealt.
-   inv7 (p.139 to 143): invExpLog, invExpLogGraph. Their examples have the base 7 or 1/7: never dealt. */
+   inv7 (p.139 to 143): invExpLog, invExpLogGraph. Their examples have the base 7 or 1/7: never dealt.
+   inv8 (p.141 to 143): invExpShift, invExpShiftGraph, invExpFront. Their examples have the base 7, or are 2^(x + 1) − 4: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -73,6 +74,10 @@ const fpw = (b, e) => `<span class="nowrap">${tall("(")}${wide("1", b)}${tall(")
 const letter = (l, t) => `<span class="bap"><i class="bl">${l}</i>${t}</span>`;
 const EXP_LOG = { type: "relation", kind: "exponentials", w: 288, h: 190, unit: 30, ox: -0.3, oy: -0.3, mirror: true, curves: [{ of: "x", b: 7, s: 1, role: "f", name: "f" }, { of: "y", b: 7, s: 1, role: "pick", name: "f⁻¹" }],
   say: "A sketch to scale of f, an exponential graph, and its inverse, a log graph, with the dashed line y = x." };
+
+/* inv8: f with two shifts and its inverse, each with its dashed asymptote */
+const EXP_SHIFT = { type: "relation", kind: "exponentials", w: 288, h: 190, unit: 20, ox: -2.4, oy: 0.1, mirror: true, curves: [{ of: "x", b: 2, s: 1, p: -1, q: -4, role: "f", name: "f" }, { of: "y", b: 2, s: 1, p: -4, q: -1, role: "pick", name: "f⁻¹" }],
+  say: "A sketch of f, an exponential graph, the dashed line y = x, and the inverse of f as its mirror image. Each graph has its own dashed asymptote." };
 
 const CARDS = {
   invLineTests: {
@@ -398,6 +403,70 @@ const CARDS = {
       <div class="eg">domain of f: ${nw("x ∈ ℝ")}<br>range of f: ${nw("y &gt; 0")}</div>
       <div class="eg">domain of f⁻¹: ${nw("x &gt; 0")}<br>range of f⁻¹: ${nw("y ∈ ℝ")}</div>
       <p><b>Up or down?</b> If the base is bigger than 1, then f goes up from left to right, and f⁻¹ goes up too. If the base is between 0 and 1, then both of them go down.</p>`,
+  },
+  invExpShift: {
+    title: "Shifts: get the power alone first",
+    body: `
+      <p>We can only write a log if the power stands <b>alone</b> on its side of the =. So first take away the number behind the power.</p>
+      <p>Let's, for example, get the inverse of ${nw(`f(x) = ${pw("7", "x + 2")} − 5`)}.</p>
+      <p>1. Write y in the place of f(x), and swap x and y:</p>
+      <div class="formula">${nw(`x = ${pw("7", "y + 2")} − 5`)}</div>
+      <p>2. Take the − 5 over to the other side of the =. Its sign changes. Now the power stands alone:</p>
+      <div class="formula">${nw(`x + 5 = ${pw("7", "y + 2")}`)}</div>
+      <p>3. Label the parts with BAP. A is the whole side with the x, and P is the whole exponent:</p>
+      <div class="formula">${nw(`${letter("A", "x + 5")} = ${letter("B", "7")}<sup style="margin-left:.3em">${letter("P", "y + 2")}</sup>`)}</div>
+      <p>4. Write the log. The whole answer goes inside the bracket:</p>
+      <div class="formula">${nw(`${lg("7", "x + 5")} = y + 2`)}</div>
+      <p>5. Take the + 2 over. Its sign changes. It stands behind the log, and not inside the bracket. This y is the inverse:</p>
+      <div class="formula">${nw(`f⁻¹(x) = ${lg("7", "x + 5")} − 2`)}</div>
+      <p><b>From a log back to a power.</b> Let's, for example, get the inverse of ${nw(`k(x) = ${lg("7", "x − 4")}`)}. Swap x and y:</p>
+      <div class="formula">${nw(`x = ${lg("7", "y − 4")}`)}</div>
+      <p>Use BAP the other way round. A is everything inside the bracket:</p>
+      <div class="formula">${nw(`${pw("7", "x")} = y − 4`)}</div>
+      <p>Take the − 4 over. Its sign changes:</p>
+      <div class="formula">${nw(`k⁻¹(x) = ${pw("7", "x")} + 4`)}</div>`,
+  },
+  invExpShiftGraph: {
+    title: "Shifts on the sketch: what swaps?",
+    body: `
+      <p>Let's, for example, take ${nw(`f(x) = ${pw("2", "x + 1")} − 4`)}.</p>
+      <div style="margin:0 0 14px">${renderRelation(EXP_SHIFT)}</div>
+      <p><b>1. The asymptote of f.</b> Look only at the power. If the exponent gets smaller and smaller, then the power gets closer and closer to 0, but it never reaches 0. So y gets closer and closer to −4:</p>
+      <div class="eg">asymptote of f: ${nw("y = −4")}</div>
+      <p><b>2. The domain and the range of f.</b> Any number may stand in the exponent. The power is always positive, so y is always bigger than −4, and that is why the whole graph lies above its asymptote:</p>
+      <div class="eg">domain of f: ${nw("x ∈ ℝ")}<br>range of f: ${nw("y &gt; −4")}</div>
+      <p><b>3. For f⁻¹, x and y swap.</b> The letters change, and the numbers keep their signs:</p>
+      <div class="eg">asymptote of f⁻¹: ${nw("x = −4")}</div>
+      <div class="eg">domain of f⁻¹: ${nw("x &gt; −4")}<br>range of f⁻¹: ${nw("y ∈ ℝ")}</div>
+      <p><b>4. The intercepts swap too.</b> On the y-axis, x is 0:</p>
+      <div class="formula">${nw(`y = ${pw("2", "0 + 1")} − 4 = −2`)}</div>
+      <p>On the x-axis, y is 0. Take the − 4 over, and write both sides as powers of 2. If the bases are the same, then the exponents are the same too:</p>
+      <div class="formula">${nw(`4 = ${pw("2", "x + 1")}`)}<br>${nw(`${pw("2", "2")} = ${pw("2", "x + 1")}`)}<br>${nw("2 = x + 1")}<br>${nw("x = 1")}</div>
+      <div class="eg">on f: ${nw("(0 ; −2)")} and ${nw("(1 ; 0)")}<br>on f⁻¹: ${nw("(−2 ; 0)")} and ${nw("(0 ; 1)")}</div>
+      <p><b>5. Solve f⁻¹(x) = 3 without finding f⁻¹.</b> The point ${nw("(x ; 3)")} lies on f⁻¹. So the point ${nw("(3 ; x)")} lies on f. That means: put 3 into f.</p>
+      <div class="formula">${nw("x = f(3)")}<br>${nw(`x = ${pw("2", "3 + 1")} − 4`)}<br>${nw("x = 12")}</div>`,
+  },
+  invExpFront: {
+    title: "A number in front of the power",
+    body: `
+      <p><b>1. Divide the number away.</b> Let's, for example, get the inverse of ${nw(`p(x) = 5·${pw("7", "x")}`)}. Swap x and y:</p>
+      <div class="formula">${nw(`x = 5·${pw("7", "y")}`)}</div>
+      <p>The exponent belongs only to the 7. So do not multiply 5 and 7 with each other. The power is multiplied by 5, so divide both sides by 5:</p>
+      <div class="formula">${nw(`${wide("x", "5")} = ${pw("7", "y")}`)}</div>
+      <p>Now the power stands alone. Write the log. ${nw("B = 7")}, ${nw("P = y")}, and A is the whole fraction:</p>
+      <div class="formula">${nw(`p⁻¹(x) = log<sub>7</sub>${tall("(")}${wide("x", "5")}${tall(")")}`)}</div>
+      <p><b>2. Or write it as one single power.</b> We can do that if the number in front is a power of the same base. Let's, for example, take this one:</p>
+      <div class="formula">${nw(`f(x) = 49·${fpw("7", "x − 3")}`)}</div>
+      <p>Write 49 and the fraction as powers of 7:</p>
+      <div class="formula">${nw(`f(x) = ${pw("7", "2")}·${pw(`(${pw("7", "−1")})`, "x − 3")}`)}</div>
+      <p>For a power of a power, multiply the exponents. Both signs in x − 3 change:</p>
+      <div class="formula">${nw(`f(x) = ${pw("7", "2")}·${pw("7", "−x + 3")}`)}</div>
+      <p>The bases are the same. So add the exponents:</p>
+      <div class="formula">${nw(`f(x) = ${pw("7", "2 − x + 3")}`)}<br>${nw(`f(x) = ${pw("7", "5 − x")}`)}</div>
+      <p>Now swap x and y, and use BAP:</p>
+      <div class="formula">${nw(`x = ${pw("7", "5 − y")}`)}<br>${nw(`${lg("7", "x")} = 5 − y`)}</div>
+      <p>y has a minus in front of it. So take − y over to the left side, and take the whole log over to the right side. Their signs change:</p>
+      <div class="formula">${nw(`y = 5 − ${lg("7", "x")}`)}<br>${nw(`f⁻¹(x) = 5 − ${lg("7", "x")}`)}</div>`,
   },
 };
 

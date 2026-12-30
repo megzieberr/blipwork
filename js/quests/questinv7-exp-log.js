@@ -235,7 +235,7 @@ const mixParts = (g) => {
     tapPart(`Which graph is ${INV}, and why?`, `Graph ${other}, ${BY_Y}`, [`Graph ${fName}, ${BY_Y}`, `Graph ${other}, because the x-axis is its asymptote`, `Graph ${fName}, because it cuts the y-axis`], [
       hintLines(`Look at the equation of f. ${b} to any power is always positive. So y can never be 0 on f:`, eqn(`y = ${pow(b, "x")}`)),
       `That tells us which axis f never touches. For ${INV}, we swap x and y. So which axis does ${INV} never touch?`,
-      "Now look at the flat end of each graph on the sketch. Which axis does it get closer and closer to?"]),
+      "Now look at the sketch. One graph gets closer and closer to the x-axis. The other graph gets closer and closer to the y-axis. Which one is which?"]),
     { layout: "grid2", ...tapPart(`P lies on Graph ${on}. Which point must lie on Graph ${off}?`, pointT(y, x), [pointT(-x, y), pointT(x, -y), pointT(-y, -x)], [
       `The two graphs are mirror images of each other in the line ${eqn("y = x")}, because the one is the inverse of the other.`,
       hintLines("So x and y swap in every point:", SWAP_LINE)]) },

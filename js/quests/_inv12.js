@@ -618,8 +618,9 @@ export const logAsks = (b, x = "x") => `A log only asks a question: which power 
 /* a tap step on lines of working. right and wrongs = [label, y as a function of x]. A wrong line with the same values as the right
    one is thrown out, however different it looks: log_(1/b)(x) and −log_b(x) are the same function */
 const TRY_X = [-1.5, 0.3, 0.7, 1.7, 3.6, 9.2];
-const sameFn = (f, g) => TRY_X.every((x) => { const a = f(x), b = g(x); return Number.isFinite(a) && Number.isFinite(b) ? Math.abs(a - b) < 1e-9 * (1 + Math.abs(a)) : !Number.isFinite(a) && !Number.isFinite(b); });
-export const linePart = (ask, [right, f], wrongs, hints) => tapPart(ask, right, wrongs.filter(([, g]) => !sameFn(f, g)).map(([label]) => label), hints);
+const sameFn = (f, g, at) => at.every((x) => { const a = f(x), b = g(x); return Number.isFinite(a) && Number.isFinite(b) ? Math.abs(a - b) < 1e-9 * (1 + Math.abs(a)) : !Number.isFinite(a) && !Number.isFinite(b); });
+// at = the x-values that are tried. With a shift (inv8) they must lie where both functions exist: tryAt(q)
+export const linePart = (ask, [right, f], wrongs, hints, at = TRY_X) => tapPart(ask, right, wrongs.filter(([, g]) => !sameFn(f, g, at)).map(([label]) => label), hints);
 export const logV = (b, x) => Math.log(x) / Math.log(b);      // NaN where the log does not exist
 /* "write y, then swap". line(x) = the right side with that letter in it */
 export const swapHintsExp = (fn, line, what) => [
@@ -640,3 +641,33 @@ export function expSpecNear(curves, { ox = 0, oy = 0, ...more }) {
   for (const [i, j] of MOVES) { const spec = expSpec(curves, { ...more, ox: ox + i / 1.5, oy: oy + j / 1.5 }); if (spec) return spec; }
   return null;
 }
+
+/* ============================================================
+   EXPONENTIALS AND LOGS WITH SHIFTS (added with round inv8, 29 Dec 2026)
+   ------------------------------------------------------------
+   f(x) = b^(x − p) + q, g = { b, s, p, q }. Megan's worked page (booklet p.141, "more challenging problem",
+   f(x) = 3^(x+1) − 2) goes in this order:
+     x = 3^(y+1) − 2 · x + 2 = 3^(y+1) · B = 3, A = x + 2, P = y + 1 · log₃(x + 2) = y + 1 · y = log₃(x + 2) − 1
+   So the power must stand alone BEFORE the log is written. A is the whole side with the x, P is the whole exponent.
+   A number in front (2·3ˣ) is divided away first. Still NO log law.
+   The asymptote y = q becomes x = q, and the range y > q becomes the domain x > q: a domain comes only from that swap.
+   Never deal |p| = |q|: a slip then looks right.
+   ============================================================ */
+/* "3^(x + 1) − 2" */
+export const expT = (g, v = "x") => `${powT(g, lessP(v, g.p))}${tailNum(g.q)}`;
+export const expV = ({ b, s = 1, p, q }, x) => b ** (s * (x - p)) + q;
+/* "log₃(x + 2) − 1" = the inverse of expT(g) */
+export const logShiftT = (g, x = lessP("x", g.q)) => `${logT(g, x)}${tailNum(g.p)}`;
+/* "y > −2". n = the number, w = the sign */
+export const moreT = (v, n, w = "&gt;") => nw(`${v} ${w} ${C(n)}`);
+/* x-values on both sides of where the logs of q and −q start */
+export const tryAt = (q) => [-1.5, -0.4, 0.15, 0.6, 0.9, ...[0.3, 0.7, 1.7, 3.6, 9.2, 21.5].map((d) => Math.abs(q) + d)];
+/* a log of a fraction, with brackets as tall as the fraction: log₃(x/2) */
+export const logFracT = (b, top, bottom) => nw(`log<sub>${b}</sub>${tallBr("(")}${frac(top, C(bottom))}${tallBr(")")}`);
+export const takeOver = (n, where) => `${where} stands ${signed(n)}. Take it over to the other side of the =. Its sign changes.`;
+export const WHOLE_BR = "The whole answer goes inside the bracket.";
+/* the asymptote of an inverse, by swapping. of = the function whose asymptote y = … is known */
+export const swapLineHints = (fn, of) => [
+  `${fn} is the inverse of ${of}. So we swap x and y, and the asymptote swaps too.`,
+  hintLines("The letter changes, and the number stays the same. Its sign stays the same too:", "a line y = … becomes a line x = …"),
+];

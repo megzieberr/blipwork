@@ -30,7 +30,7 @@
    kind "hyperbolas" (round inv5, 29 Dec 2026) = one or more hyperbolas y = a/(x − p) + q with their
    dashed asymptotes, and the numbers on them. See the fourth part of this file.
    kind "exponentials" (round inv7, 29 Dec 2026) = exponential graphs and log graphs in one sketch, with
-   y = x, names and points. See the end of this file. (kind "exponential" above draws one graph, without names.)
+   y = x, names and points, and since round inv8 with shifts and dashed asymptotes. See the end of this file. (kind "exponential" above draws one graph, without names.)
    ============================================================ */
 const N = (v) => Math.round(v * 100) / 100;
 const PAD = 7;                 // the drawing stays this far inside the frame
@@ -535,36 +535,40 @@ export function verifyHyperbolas(spec, inverse = null) {
    spec: { type: "relation", kind: "exponentials", ox, oy, w?, h?, unit?, grid?, say,      // as for "curves"
            mirror?: true,                       // the dashed line y = x, with its name
            near?: 4.5,                          // px: the flat end stops, with its arrow, this far from the asymptote
-           curves: [{ of, b, s, k?, role, name? }],
-             of "x": y = k·b^(s·x), an exponential graph · of "y": x = k·b^(s·y), a log graph
+           curves: [{ of, b, s, k?, p?, q?, role, name? }],
+             of "x": y = k·b^(s(x − p)) + q, an exponential graph · of "y": x = k·b^(s(y − q)) + p, a log graph
+             p moves a curve to the right and q moves it up, for both kinds (as in "curves"). So f with p and q has
+             the inverse { of: "y", …, p: q, q: p }. A number in front needs nothing new: a·b^x = b^(x + n), with bⁿ = a
              b > 1 always. s = 1, or −1 for a base between 0 and 1: (1/b)^x = b^(−x)
              k = 1, or −1 for the mirror image on the other side of the asymptote
              so { of: "x", b, s } and { of: "y", b, s } are f and f⁻¹
              role "f" or "pick"
            dots: [{ x, y, text?, role?, on? }] }      // on = the name of the curve that it must lie on (checked)
-   The asymptote is always an axis here, so it has no dashed line of its own. ONE scale for both directions.
-   A LATER ROUND WITH SHIFTS (inv8, y = b^(x − p) + q): add p and q to at() below, and draw the asymptote dashed as
-   computeHyperbolas() does. verifyExponentials() measures from the axes, so it needs the same p and q.
+   The asymptote (y = q of an "x" curve, x = p of a "y" curve) is a thin dashed line, as in "hyperbolas" (round inv8).
+   When it is an axis, it has no line of its own. ONE scale for both directions.
    ============================================================ */
 const FLAT_HALF = 2.8;         // a slimmer arrowhead at the flat end, so that it does not touch the asymptote
 export function computeExponentials(spec, bare = false) {
   const f = relationFrame(spec), x0 = f.X(0), y0 = f.Y(0), near = spec.near || 4.5, n = 900;
   const curves = spec.curves.map((c) => {
-    const { b, s = 1, k = 1 } = c, up = c.of === "x", at = (t) => (up ? [t, k * b ** (s * t)] : [k * b ** (s * t), t]);
+    const { b, s = 1, k = 1, p = 0, q = 0 } = c, up = c.of === "x", at = (t) => (up ? [p + t, q + k * b ** (s * t)] : [p + k * b ** (s * t), q + t]);
     // t runs from the flat end (near px from the asymptote) to a place far outside the frame
     const lo = Math.log(near / f.u) / Math.log(b), hi = Math.log((2 * (f.W + f.H)) / f.u) / Math.log(b), pts = Array.from({ length: n + 1 }, (_, i) => at(s * (lo + ((hi - lo) * i) / n)));
     const got = clip({ pts }, f), one = got[0];
-    if (!one || one.pts.length < 3) return { ...c, k, s, lost: true, pts: [[0, 0], [0, 0]], full: [], segs: [[[0, 0], [0, 0]]], tips: [], pieces: 0 };
+    const lost = () => ({ ...c, k, s, p, q, lost: true, pts: [[0, 0], [0, 0]], full: [], segs: [[[0, 0], [0, 0]]], tips: [], pieces: 0 });
+    if (!one || one.pts.length < 3) return lost();
     const thin = [one.pts[0]]; for (const pt of one.pts) { const l = thin[thin.length - 1]; if (Math.hypot(pt[0] - l[0], pt[1] - l[1]) > 1.5) thin.push(pt); }
+    if (thin.length < 2) return lost();      // with a shift, only a crumb of the curve may lie inside the frame
     thin[thin.length - 1] = one.pts[one.pts.length - 1];
     const end = arrowAt(thin), start = arrowAt([...end.keep].reverse(), FLAT_HALF);
-    return { ...c, k, s, pts: start.keep.reverse(), full: thin, segs: thin.slice(1).map((q, i) => [thin[i], q]), tips: [end.corners, start.corners], pieces: got.length };
+    return { ...c, k, s, p, q, pts: start.keep.reverse(), full: thin, segs: thin.slice(1).map((q, i) => [thin[i], q]), tips: [end.corners, start.corners], pieces: got.length };
   });
+  const asym = curves.flatMap((c) => (c.of === "x" ? (c.q ? [{ role: "asym", y: f.Y(c.q), seg: [[6, f.Y(c.q)], [f.W - 6, f.Y(c.q)]] }] : []) : c.p ? [{ role: "asym", x: f.X(c.p), seg: [[f.X(c.p), 6], [f.X(c.p), f.H - 6]] }] : []));
   const lines = [...curves], dots = (spec.dots || []).map((d) => ({ ...d, px: f.X(d.x), py: f.Y(d.y) }));
   if (spec.mirror) { const m = clip({ pts: Array.from({ length: 401 }, (_, i) => [i / 5 - 40, i / 5 - 40]) }, f)[0].pts, seg = [m[0], m[m.length - 1]]; lines.push({ role: "mirror", name: "y = x", pts: seg, full: seg, segs: [seg], tips: [] }); }
-  if (bare) return { ...f, x0, y0, curves, lines, dots, texts: [] };
+  if (bare) return { ...f, x0, y0, curves, lines, asym, dots, texts: [] };
   const heads = curves.flatMap((c) => c.tips.flatMap(([p, q, r]) => [[p, q], [q, r], [r, p]].map((seg) => ({ role: "tip", seg }))));
-  const { texts, put, putDots, putLetters } = placer(f, [...lines, ...heads], dots);
+  const { texts, put, putDots, putLetters } = placer(f, [...lines, ...asym, ...heads], dots);
   putDots(); for (const t of texts) if (dots.some((d) => d.text === t.text && d.role === "pick")) t.cls += " rg-name-pick";      // the letter of a point has the colour of its dot
   putLetters([18, 22, 26].flatMap((r) => [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [[x0 + 8 * i, y0 + r * j], [x0 + r * i, y0 + 9 * j]]))), (x, y) => -1.2 * Math.hypot(x - x0, y - y0));
   for (const l of lines) if (l.name) {
@@ -575,25 +579,29 @@ export function computeExponentials(spec, bare = false) {
     }
     put(l.name, l.role === "mirror" ? "rg-mirror-name" : `rg-name rg-name-${l.role}`, size, P, 4, l, (x, y) => Math.hypot(x - x0, y - y0) / 14);
   }
-  return { ...f, x0, y0, curves, lines, dots, texts };
+  return { ...f, x0, y0, curves, lines, asym, dots, texts };
 }
 export function renderExponentials(spec) {
   const g = computeExponentials(spec);
-  return sheet(spec, g, drawn(g.lines, (l) => l.pts));
+  return sheet(spec, g, g.asym.map((a) => svgLine("fg-asym rg-asy", ...a.seg[0], ...a.seg[1], ASY)).join("") + drawn(g.lines, (l) => l.pts));
 }
 /* inverse = the name of the curve that must be the mirror image of the curve named `of` */
 export function verifyExponentials(spec, inverse = null, of = "f") {
   const g = computeExponentials(spec, true), issues = [], bad = (m) => issues.push(m), zero = { w: 0, h: 0 };
   for (const c of g.curves) {
     if (c.lost || c.pieces !== 1) { bad("a curve is not one whole piece inside the frame"); continue; }
-    // the point where it cuts an axis lies well inside the frame, with an arm on both sides of it
-    const up = c.of === "x", cut = up ? [g.x0, g.Y(c.k)] : [g.X(c.k), g.y0], arm = (p) => Math.hypot(p[0] - cut[0], p[1] - cut[1]), flat = c.full[0], steep = c.full[c.full.length - 1];
+    // the point where the exponent is 0 (without a shift it lies on an axis) stands well inside the frame, with an arm on both sides of it
+    const up = c.of === "x", cut = up ? [g.X(c.p), g.Y(c.q + c.k)] : [g.X(c.p + c.k), g.Y(c.q)], arm = (p) => Math.hypot(p[0] - cut[0], p[1] - cut[1]), flat = c.full[0], steep = c.full[c.full.length - 1];
     if (cut[0] < 14 || cut[0] > g.W - 14 || cut[1] < 14 || cut[1] > g.H - 14 || arm(flat) < 24 || arm(steep) < 30) bad("a curve is too short to recognise");
     // how far a point lies from the asymptote, on the side where the curve is
-    const off = ([x, y]) => c.k * (up ? g.y0 - y : x - g.x0);
+    const off = ([x, y]) => c.k * (up ? g.Y(c.q) - y : x - g.X(c.p));
     if (off(flat) > 8) bad("a curve does not come close to its asymptote");
     if (![...c.full, ...c.tips.flat()].every((p) => off(p) > 1.2)) bad("a curve touches its asymptote, or lies on the wrong side of it");
   }
+  g.asym.forEach((a) => {
+    const d = a.x != null ? Math.abs(a.x - g.x0) : Math.abs(a.y - g.y0), e = a.x != null ? Math.min(a.x, g.W - a.x) : Math.min(a.y, g.H - a.y);
+    if (d < 13) bad("an asymptote lies too close to an axis"); if (e < 16) bad("an asymptote lies too close to the edge");
+  });
   g.dots.forEach((d) => {
     if (d.px < 8 || d.px > g.W - 8 || d.py < 8 || d.py > g.H - 8) bad("a dot lies outside the frame");
     if (d.on) { const l = g.curves.find((c) => c.name === d.on); if (!l || Math.min(...l.segs.map((s) => boxGap(s, d.px, d.py, zero))) > 0.8) bad(`a dot does not lie on ${d.on}`); }
