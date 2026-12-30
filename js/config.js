@@ -275,6 +275,7 @@ export const CHAPTERS = [
       { id: "inv7", n: 7, title: "Exponential to log", blurb: "Use BAP to get the inverse of an exponential function, and see how the points, the asymptote, the domain and the range swap.", built: true },
       { id: "inv8", n: 8, title: "Harder exponential inverses", blurb: "Find the inverse of an exponential function with shifts or a number in front, and swap its asymptote, domain, range and intercepts.", built: true },
       { id: "inv9", n: 9, title: "Log graph questions", blurb: "Find the base of a log or an exponential graph from one point, and write down the domain of a log function.", built: true },
+      { id: "inv10", n: 10, title: "Inequalities from the graphs", blurb: "Read f(x) > 0, a log inequality and f⁻¹(x) ≤ g(x) from a sketch, and know when an answer needs the 0 < in front.", built: true },
     ],
   },
   {

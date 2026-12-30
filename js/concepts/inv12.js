@@ -12,7 +12,8 @@
    inv6 (p.119, 136 to 138): invReflections, invMeet. Their examples are √(5x), 9/(x − 8) and A(6 ; 12): never dealt.
    inv7 (p.139 to 143): invExpLog, invExpLogGraph. Their examples have the base 7 or 1/7: never dealt.
    inv8 (p.141 to 143): invExpShift, invExpShiftGraph, invExpFront. Their examples have the base 7, or are 2^(x + 1) − 4: never dealt.
-   inv9 (2027 lesson 10): invFindBase, invLogDomain. Their examples have the base 7 or 1/7: never dealt. */
+   inv9 (2027 lesson 10): invFindBase, invLogDomain. Their examples have the base 7 or 1/7: never dealt.
+   inv10 (2027 lesson 10, "Inequalities"): invReadIneq, invLogIneq. Their examples are 2ˣ > 2, log₂(x) < 1 and log_½(x) > −1: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -86,6 +87,12 @@ const SIDE_AT = (100 * (LOG_SIDE.w / 2 + (3 + LOG_SIDE.ox) * LOG_SIDE.unit)) / L
 const tint = "color-mix(in srgb,var(--good) 14%,transparent)";
 const logSide = () => `<div style="margin:0 0 4px;border-radius:12px;background:linear-gradient(to right,transparent ${SIDE_AT}%,${tint} ${SIDE_AT}%)">${renderRelation(LOG_SIDE)}</div>
       <div style="display:flex;margin:0 0 14px;font-size:13px;line-height:1.45;text-align:center"><div style="width:${SIDE_AT}%;padding:0 4px;box-sizing:border-box">${bad("the bracket is negative: no graph")}</div><div style="flex:1;padding:0 4px;box-sizing:border-box">${good("the bracket is positive: here the graph lives")}</div></div>`;
+
+/* inv10: the part of a graph that an inequality asks for, in green, with the same x-values on the x-axis */
+const INEQ_UP = { type: "relation", kind: "exponentials", w: 288, h: 150, unit: 26, ox: -0.6, oy: -1.4, curves: [{ of: "x", b: 2, s: 1, role: "f", name: "f" }], test: [{ h: 2, text: "y = 2" }], dots: [{ x: 1, y: 2, text: "A", on: "f", role: "f" }], show: { from: 1, openFrom: true },
+  say: "A sketch of an exponential graph and a dashed horizontal line that cut each other in the point A. The part of the graph that we want is green, and so is the same stretch of the horizontal axis." };
+const logIneq = (s) => ({ type: "relation", kind: "exponentials", w: 150, h: 130, unit: 22, ox: -2.1, oy: 0.4 * s, curves: [{ of: "y", b: 2, s, role: "f", name: "" }], test: [{ h: s, text: s > 0 ? "y = 1" : "y = −1" }], dots: [{ x: 2, y: s, text: "C", role: "f" }], show: { from: 0, to: 2, openFrom: true, openTo: true },
+  say: `A sketch of a log graph that ${s > 0 ? "rises" : "falls"}, and a dashed horizontal line. The part of the graph that we want is green, and so is the same stretch of the horizontal axis.` });
 
 const CARDS = {
   invLineTests: {
@@ -529,6 +536,44 @@ const CARDS = {
       <div class="formula">${nw("x &lt; 4")}</div>
       <p><b>Check your answer:</b> put a number from your domain into the bracket. The answer must be positive. For example, x = 1:</p>
       <div class="formula">${nw("8 − 2·1 = 6")}</div>`,
+  },
+  invReadIneq: {
+    title: "What does an inequality ask of a graph?",
+    body: `
+      <p>An inequality is a question about <b>height</b>.</p>
+      <p>f(x) is the y-value of a point on the graph of f. The y-value tells you how high the point lies.</p>
+      <p>The answer is always given in <b>x-values</b>.</p>
+      <p>Let's, for example, take ${nw(`f(x) = ${pw("2", "x")}`)}. For which x-values is ${nw("f(x) &gt; 2")}?</p>
+      <div style="margin:0 0 14px">${renderRelation(INEQ_UP)}</div>
+      <p><b>1. What does the inequality ask?</b> Where does the graph of f lie above the line ${nw("y = 2")}?</p>
+      <p><b>2. Where are the two sides equal?</b> The graph of f and the line meet at A:</p>
+      <div class="formula">${nw(`${pw("2", "x")} = 2`)}<br>${nw("x = 1")}</div>
+      <p><b>3. On which side of A is it true?</b> Follow the graph of f from A. To the right of A, the graph lies above the line. There the x-values are bigger than 1:</p>
+      <div class="formula">${nw("x &gt; 1")}</div>
+      <p><b>Does A itself count?</b> With ≤ and ≥, equal also counts, so A counts. With &lt; and &gt;, A does not count. An open dot shows that.</p>
+      <p><b>Compared with 0:</b> the line ${nw("y = 0")} is the x-axis. So ${nw("f(x) &gt; 0")} asks: where does the graph of f lie above the x-axis?</p>
+      <p><b>Two graphs:</b> ${nw("f(x) ≤ g(x)")} asks: where does the graph of f lie on or below the graph of g? Then the point where the two graphs meet takes the place of A.</p>`,
+  },
+  invLogIneq: {
+    title: "Inequalities with a log graph",
+    body: `
+      <p>Use the same three moves: what does the inequality ask, where are the two sides equal, and on which side is it true?</p>
+      <p>A log graph needs one more move: <b>the graph lives only where x is bigger than 0.</b></p>
+      <p><b>Why?</b> Which power of 2 gives −4? A power of 2 is always positive, so no power works. No power of 2 gives 0 either.</p>
+      <p>So an answer that goes to the left stops at 0.</p>
+      ${row(piece(logIneq(1), `${nw(`${lg("2", "x")} &lt; 1`)}<br>the graph rises`), piece(logIneq(-1), `${nw(`${lg("1/2", "x")} &gt; −1`)}<br>the graph falls`))}
+      <p><b>1. The graph rises</b> (the base is bigger than 1). Let's, for example, take ${nw(`${lg("2", "x")} &lt; 1`)}. Where are the two sides equal?</p>
+      <div class="formula">${nw(`${lg("2", "x")} = 1`)}<br>${nw(`x = ${pw("2", "1")} = 2`)}</div>
+      <p>The part below the line ${nw("y = 1")} lies to the left of C. But the graph stops at the y-axis:</p>
+      <div class="formula">${nw("0 &lt; x &lt; 2")}</div>
+      <p><b>Without the 0 &lt;</b> the answer would be wrong: then −4 would also be an answer, and there is no graph at −4.</p>
+      <p><b>2. The graph falls</b> (the base is between 0 and 1). Let's, for example, take ${nw(`${lg("1/2", "x")} &gt; −1`)}. Where are the two sides equal?</p>
+      <div class="formula">${nw(`${lg("1/2", "x")} = −1`)}<br>${nw(`x = ${fpw("2", "−1")} = 2`)}</div>
+      <p>Look at the sketch. The graph falls, so the higher part comes first. The part above the line ${nw("y = −1")} lies to the left of C:</p>
+      <div class="formula">${nw("0 &lt; x &lt; 2")}</div>
+      <p>The question has a &gt;, and next to the 2 stands a &lt;. That is not a mistake. The &gt; in the question is about y-values. The answer is about x-values.</p>
+      <p><b>When is there no 0 &lt;?</b> If the part that you want goes to the right, like ${nw("x &gt; 2")}, then all its x-values are positive already.</p>
+      <p>An exponential function like ${nw(`f(x) = ${pw("2", "x")}`)} takes every x-value. So its graph does not stop at 0.</p>`,
   },
 };
 

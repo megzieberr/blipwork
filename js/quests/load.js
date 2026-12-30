@@ -162,6 +162,7 @@ export const QUEST_MODULES = {
   inv7: ["./questinv7-exp-log.js", "questInv7"],
   inv8: ["./questinv8-exp-shifts.js", "questInv8"],
   inv9: ["./questinv9-log-graphs.js", "questInv9"],
+  inv10: ["./questinv10-graph-inequalities.js", "questInv10"],
 };
 
 /* ---------------- the sync flags ----------------

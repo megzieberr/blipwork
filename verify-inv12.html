@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. inv1 to inv9 are built (27 to 30 Dec 2026); rounds inv10 and inv11 add a ROUNDS entry below, with their own independent recomputation.</p>
+<p class="muted small">One section per round. inv1 to inv10 are built (27 to 30 Dec 2026); round inv11 adds a ROUNDS entry below, with its own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -607,7 +607,160 @@ const ROUNDS = {
     },
     more: inv9More,
   },
+  /* inv10: an answer is right when it takes exactly the x-values for which the inequality of the QUESTION is true, tried one by one. An x that a graph does not have is "not true" */
+  inv10: {
+    chapter: "inv12", skillCount: 7, runs: 400, same: { aboveAxis: .14, logUp: .25, logDown: .48, logFalls: .28, between: .26, both: .25, twoGraphs: .13 },      // 16, 7, 3 to 6, 16, 7 or 8 at a time (15), 4 to 8 and 18 different ones
+    steps: {
+      aboveAxis(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^The sketch shows f\(x\) = (.+?) and its dashed asymptote\. f cuts the x-axis at A(\(.*?\))\. For which x-values is (f\(x\) [>≥] 0)\? And for which x-values is (f\(x\) [<≤] 0)\?$/), F = m && read7(m[1]); if (!F) { issue(`prompt not readable: ${t}`); return []; }
+        const f = (x) => F(x, 0), A = pointsIn(m[2])[0], c = -f(f(40) > 1e3 ? -60 : 60), T1 = holds10(m[3], { f }), T2 = holds10(m[4], { f }); if (!near(f(A[0]), 0) || A[1] || !A[0]) issue("A is not the x-intercept"); if (XS10.some((x) => T1(x) === T2(x))) issue("the two questions do not share out all the x-values");
+        const S = asySketch9(q.prompt, A, issue); if (!S || S.off > .8 || Math.abs(S.q + c) > .06 || Math.abs(S.b - (f(1) + c)) > .05) issue(`the sketch does not show this f: ${JSON.stringify(S)}`); names10(q.prompt, "A", "", "f", issue);
+        return [place10(f, T1, -c, issue), part10(f, A[0], issue), set10(q, 2, T1, issue), set10(q, 3, T2, issue)];
+      },
+      logUp(q, issue) { const g = log10q(q, issue); if (!g) return []; if (!(g.v > 1) || !/[>≥]/.test(g.w)) issue("want a base over 1 and more than"); return [place10(g.f, g.T, null, issue), g.edge(0, 1), set10(q, 2, g.T, issue)]; },
+      logDown(q, issue) {
+        const g = log10q(q, issue); if (!g) return []; if (!(g.v > 1) || !/[<≤]/.test(g.w)) issue("want a base over 1 and less than"); if (!q.steps[3].options.some((o) => plain10(o.label) === `x ${g.w} ${g.e[0]}`)) issue("the answer without 0 < is not one of the options");
+        q.steps.slice(0, 2).forEach((st) => { if (/x > 0/.test(plain10(st.prompt))) issue("x > 0 stands in a question before step 3"); }); return [g.edge(0, 0), side10(g, issue), set10(q, 2, (x) => Number.isFinite(g.f(x)), issue), set10(q, 3, g.T, issue)];
+      },
+      logFalls(q, issue) {
+        const g = log10q(q, issue); if (!g) return []; if (!(g.v < 1) || g.n[0] >= 0) issue("want a base under 1 and a negative number"); const L = q.steps[3].options.map((o) => plain10(o.label)); if (!L.includes(`x ${g.w} ${g.e[0]}`)) issue("the answer with the sign of the question is not one of the options"); if (/[>≥]/.test(g.w) && !L.some((l) => /^x [<≤]/.test(l))) issue("the answer without 0 < is not one of the options");
+        const why = { "falls, because the base lies between 0 and 1": g.v < 1 && g.f(5) < g.f(2), "rises, because the base is bigger than 1": g.v > 1, "falls, because all of the graph lies to the right of the y-axis": false, "rises, because x gets bigger from left to right": false };
+        return [(l) => { const k = l.replace(/^The graph /, ""); if (!(k in why)) issue(`option not readable: ${l}`); return why[k]; }, g.edge(0, 1), side10(g, issue), set10(q, 3, g.T, issue)];
+      },
+      between(q, issue) {
+        const g = log10q(q, issue); if (!g) return []; if (g.n.length !== 2 || !(g.e[0] < g.e[1])) issue("want two lines, with C first"); const L = q.steps[3].options.map((o) => plain10(o.label)), [a, b] = g.w.split(" "); if (a !== b && !(L.includes(`${g.e[0]} < x ≤ ${g.e[1]}`) && L.includes(`${g.e[0]} ≤ x < ${g.e[1]}`))) issue("mixed signs: the other mix is not one of the options");
+        const [lo, hi] = [...g.n].sort((i, j) => i - j), Y = { "between the two dashed lines": (x, y) => y > lo && y < hi, "above both dashed lines": (x, y) => y > hi, "below both dashed lines": (x, y) => y < lo, "between the y-axis and C": (x) => x > 0 && x < g.e[0] };
+        return [(l) => { if (!Y[l]) { issue(`option not readable: ${l}`); return false; } return XS10.every((x) => { const y = g.f(x); return !Number.isFinite(y) || g.n.some((n) => near(y, n)) || g.T(x) === Y[l](x, y); }); }, g.edge(0, 1), g.edge(1, 2), set10(q, 3, g.T, issue)];
+      },
+      both(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^The sketch shows f\(x\) = (\d\^\(x\)) and f⁻¹\(x\) = (log_\(\d\)\(x\))\. For which x-values is (f\(x\) [<≤] \d+), (f⁻¹\(x\) [<≤] \d+) and (f⁻¹\(x\) [<≤] 0)\?$/); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const F = read7(m[1]), G = read7(m[2]), f = (x) => F(x, 0), i = (x) => G(x, 0), T = m.slice(3).map((l) => holds10(l, { f, i })); if (![.3, 1, 2.5].every((x) => near(f(i(x)), x))) issue("the second function is not the inverse of the first"); hers10([m[3], m[4], m[5]].map((l) => `${m[1]} ${l}`), issue);
+        const S = exSketch(q.prompt, ok10(issue)), a = S.find((c) => c.name === "f"), b = S.find((c) => c.name === "f⁻¹"); if (!inverse7(a, b) || a.of !== "x" || Math.abs(a.b - f(1)) > .05) issue("the sketch does not show f and its inverse"); names10(q.prompt, "", "", "f,f⁻¹", issue);
+        const n = +m[4].match(/(\d+)$/)[1], e = whole10(i, n); if (!q.steps[0].options.some((o) => /^0 </.test(plain10(o.label)))) issue("f(x): no option that starts with 0 <"); return [set10(q, 0, T[0], issue), edge10(q.steps[1], i, n, e, issue), set10(q, 2, T[1], issue), set10(q, 3, T[2], issue)];
+      },
+      twoGraphs(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^f\(x\) = √\((\d+)x\) and g\(x\) = \((\d+)\)÷\(x\), x > 0\. The sketch shows g and f⁻¹\(x\) = \(x²\)÷\((\d+)\), x ≥ 0\. They meet at A(\(.*?\))\. For which x-values is (f⁻¹\(x\) [<≤] g\(x\))\? And (f⁻¹\(x\) [>≥] g\(x\))\?$/); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const k = +m[1], M = +m[2], [s, y] = pointsIn(m[4])[0], i = (x) => (x >= 0 ? x * x / +m[3] : NaN), g = (x) => (x > 0 ? M / x : NaN), T1 = holds10(m[5], { i, g }), T2 = holds10(m[6], { i, g }); if (+m[3] !== k || !near(i(s), y) || !near(g(s), y) || s === y || ![1, 4].every((x) => near(i(Math.sqrt(k * x)), x))) issue(`A or the inverse is wrong: ${t}`); if (k === 2 && M === 4) issue("her own pair");
+        two10(q.prompt, { s, y, k, M }, issue); if (!XS10.every((x) => (x > 0) === (T1(x) || T2(x)) && !(T1(x) && T2(x)))) issue("the two answers do not share out the positive x-values");
+        const H = { "the graph of g": (x) => g(x), "the x-axis": () => 0 }, D = XS10.filter((x) => x > 0);
+        return [(l) => { const p = l.match(/^(on or )?(above|below) (the graph of g|the x-axis)$/); if (!p) { if (l !== "to the left of the y-axis") issue(`option not readable: ${l}`); return false; } return D.every((x) => { const d = i(x) - H[p[3]](x); return T1(x) === (near(d, 0) ? !!p[1] : p[2] === "above" ? d > 0 : d < 0); }); },
+          side10({ e: [s], f: (x) => (x > 0 ? i(x) - g(x) : NaN), n: [0], ask: "below the graph of g" }, issue),
+          (l) => { const p = l.match(/^No, because g\(0\) means (\d+) divided by 0$/); if (!p && !["Yes, because f⁻¹(0) = 0", "Yes, because the graph of f⁻¹ starts at x = 0", "No, because f⁻¹(0) does not exist"].includes(l)) issue(`option not readable: ${l}`); return !!p && +p[1] === M && !T1(0) && i(0) === 0; },
+          set10(q, 3, T1, issue), set10(q, 4, T2, issue)];
+      },
+    },
+    more: inv10More,
+  },
 };
+
+/* ---------- inv10: inequalities from the graphs ---------- */
+const plain10 = (h) => strip(String(h).replace(/<svg.*?<\/svg>/gs, "")).replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/\s+/g, " ").trim();
+/* many x-values: steps of 1/4, the tenths between −3 and 3, and just next to every whole number */
+const XS10 = [...Array.from({ length: 321 }, (_, i) => i / 4 - 40), ...Array.from({ length: 61 }, (_, i) => i / 10 - 3), ...Array.from({ length: 41 }, (_, i) => i - 10).flatMap((k) => [k - 1e-4, k + 1e-4])];
+const HERS10 = ["log_(2)(x) ≥ 3", "log_(3)(x) < 2", "log_(1/2)(x) > 2", "1 < log_(2)(x) < 4", "log_(3)(x) ≤ 1", "log_(1/3)(x) ≥ −1", "0 < log_(2)(x) < 3", "−3 < log_(1/2)(x) < −1", "log_(2)(x) ≤ 1", "log_(1/2)(x) < 1", "0 < log_(3)(x) < 1", "−2 < log_(1/3)(x) < −1",
+  "2^(x) f(x) > 4", "2^(x) f⁻¹(x) ≤ 2", "2^(x) f⁻¹(x) < 0", "3^(x) f(x) > 3", "3^(x) f⁻¹(x) ≤ 1", "4^(x) f(x) ≥ 4", "4^(x) f⁻¹(x) > 1", "4^(x) f⁻¹(x) ≤ 0", "log_(2)(x) < 1", "log_(1/2)(x) > −1", "2^(x) f(x) > 2"];      // the last three stand on the cards
+const hers10 = (L, issue) => L.forEach((l) => { if (HERS10.includes(l)) issue(`her own question, or the one on a card: ${l}`); });
+const cmp10 = (a, w, b) => { if (!Number.isFinite(a) || !Number.isFinite(b)) return false; const eq = Math.abs(a - b) < 1e-9; return { ">": !eq && a > b, "<": !eq && a < b, "≥": eq || a > b, "≤": eq || a < b }[w]; };
+/* "2 ≤ log_(2)(x) < 3" or "f(x) > 0" as a test on one x. F = { f, i, g }: the functions behind the names */
+function holds10(text, F = {}) {
+  const p = text.split(/ ([><≥≤]) /), S = p.filter((_, i) => i % 2 === 0).map((s) => (s === "f(x)" ? F.f : s === "f⁻¹(x)" ? F.i : s === "g(x)" ? F.g : ((e) => e && ((x) => e(x, 0)))(read7(s)))), W = p.filter((_, i) => i % 2); if (S.length < 2 || S.some((e) => !e)) return null;
+  return (x) => W.every((w, i) => cmp10(S[i](x), w, S[i + 1](x)));
+}
+/* an answer: "x ≥ 8", "0 < x < 9", "x ∈ ℝ". Nothing else may stand there */
+const ans10 = (l) => (l === "x ∈ ℝ" ? () => true : /^(x [><≥≤] −?\d+|−?\d+ [<≤] x [<≤] −?\d+)$/.test(l) ? holds10(l) : null);
+const set10 = (q, k, T, issue) => { const st = q.steps[k]; if (st && st.options) { const keys = st.options.map((o) => { const a = ans10(plain10(o.label)); return a && XS10.map((x) => +a(x)).join(""); }); if (new Set(keys).size !== keys.length) issue(`step ${k + 1}: two options are the same set of x-values`); }
+  return (l0) => { const l = plain10(l0), a = ans10(l); if (!a) { issue(`option not readable: ${l}`); return false; } return XS10.every((x) => a(x) === T(x)); }; };
+/* "on or above the line y = 3": exactly the points of the graph for which the inequality is true? asy = the y-value of the asymptote */
+const place10 = (f, T, asy, issue) => (l) => {
+  const m = l.match(/^(on or )?(above|below) (?:the x-axis|the asymptote|the line y = (−?\d+))$/), h = m && (/asymptote/.test(l) ? asy : m[3] ? num(m[3]) : 0); if (!m && l !== "to the right of the y-axis") { issue(`option not readable: ${l}`); return false; }
+  return XS10.every((x) => { const y = f(x); return !Number.isFinite(y) || T(x) === (m ? cmp10(y, m[1] ? (m[2] === "above" ? "≥" : "≤") : m[2] === "above" ? ">" : "<", h) : x > 0); }); };
+const part10 = (f, a, issue) => (l) => { const P = { "the part to the right of A": (x) => x > a, "the part to the left of A": (x) => x < a, "the part to the right of the y-axis": (x) => x > 0, "the whole graph, up to the asymptote": () => true }[l]; if (!P) { issue(`option not readable: ${l}`); return false; } return XS10.every((x) => near(x, a) || (f(x) > 0) === P(x)); };
+/* on which side of the point is it true? g.ask = the words in the step, else the line of the question */
+const side10 = (g, issue) => (l) => { const P = { "to the left of": (x) => x < g.e[0], "to the right of": (x) => x > g.e[0], "on both sides of": () => true, "on neither side of": () => false }[l.replace(/ [AC]$/, "")]; if (!P) { issue(`option not readable: ${l}`); return false; }
+  const up = g.ask ? false : /[>≥]/.test(g.w); return XS10.every((x) => { const y = g.f(x); return !Number.isFinite(y) || near(x, g.e[0]) || (up ? y > g.n[0] : y < g.n[0]) === P(x); }); };
+/* the whole number x with f(x) = n: every one up to 60 is tried */
+const whole10 = (f, n) => { const c = []; for (let x = 1; x <= 60; x++) if (near(f(x), n)) c.push(x); return c.length === 1 ? c[0] : NaN; };
+const edge10 = (st, f, n, e, issue) => { if (!(e > 1) || [16, 27].includes(e)) issue(`no good edge: ${e}`); return st.kind === "calc" ? e : (l) => { const m = l.match(/^x = (−?\d+|\(1\)÷\(\d+\))$/); if (!m) { issue(`option not readable: ${l}`); return false; } return near(f(read7(m[1])(0, 0)), n); }; };
+const ok10 = (issue) => (m) => { if (m !== "a number on the sketch") issue(m); };
+/* the texts on a sketch: the points, the dashed lines and the curves, and no other number. An answer is never drawn on a question */
+function names10(html, dots, lines, curves, issue) {
+  const svg = parse(html), T = (c) => [...svg.querySelectorAll(c)].map((e) => e.textContent).sort().join(); if (T(".rg-num") !== dots || T(".rg-test-name") !== lines || T(".rg-name") !== curves) issue(`the names on the sketch: ${[T(".rg-num"), T(".rg-test-name"), T(".rg-name")]}`);
+  if ([...svg.querySelectorAll("text:not(.rg-test-name)")].some((t) => /\d/.test(t.textContent))) issue("a number on the sketch"); if (/rg-show/.test(html)) issue("the answer is drawn on the question"); if (/say|undefined/.test(svg.getAttribute("aria-label"))) issue("the words for a screen reader");
+}
+function log10q(q, issue) {
+  const t = plain10(q.prompt), m = t.match(/^For which x-values is (.+?)\? The sketch shows the graph of y = (log_\((?:1\/)?\d\)\(x\)) and (?:the line (y = −?\d+)\. They meet at C|the lines (y = −?\d+) and (y = −?\d+)\. The graph meets the lines at C and D)\.$/), F = m && read7(m[2]), T = m && holds10(m[1]); if (!F || !T || !m[1].includes(m[2])) { issue(`prompt not readable: ${t}`); return null; }
+  hers10([m[1]], issue); const f = (x) => F(x, 0), n = [m[3] || m[4], m[5]].filter(Boolean).map((l) => num(l.slice(4))), e = n.map((k) => whole10(f, k)), v = Math.exp(Math.log(2) / f(2)), asked = [...m[1].matchAll(/(?:^|[><≥≤] )(−?\d+)(?= [><≥≤]|$)/g)].map((z) => num(z[1])).sort((a, b) => a - b); if (asked.join() !== [...n].sort((a, b) => a - b).join()) issue("the lines on the sketch are not the numbers of the question");
+  const S = exSketch(q.prompt, ok10(issue)), c = S[0]; if (S.length !== 1 || !c || c.of !== "y" || c.k !== 1 || Math.abs(c.b - v) > .05) { issue(`the sketch does not show this graph: ${c && [c.of, c.b]}`); return null; } names10(q.prompt, n.length > 1 ? "C,D" : "C", n.map((k) => `y = ${show(k)}`).sort().join(), "", issue);
+  const svg = parse(q.prompt), [x0, y0] = originOf(svg), [, , W, H] = svg.getAttribute("viewBox").split(" ").map(Number), L = [...svg.querySelectorAll(".rg-test")].map((l) => [attr(l, "y1"), attr(l, "y2")]), D = [...svg.querySelectorAll(".rg-dot")], N = [...svg.querySelectorAll(".rg-num")], Q = pathPts(svg.querySelector(".rg-line")), end = Q[Q.length - 1], tips = [...svg.querySelectorAll(".rg-tip")].flatMap((p) => pathPts(p));
+  n.forEach((k, i) => {
+    const y = y0 - k * c.u; if (!L[i] || Math.abs(L[i][0] - y) > .7 || L[i][0] !== L[i][1]) issue(`the line y = ${k} stands in the wrong place`); if (y < 12 || y > H - 12) issue("a dashed line stands too close to the edge");
+    if (!D[i] || Math.abs(attr(D[i], "cx") - x0 - e[i] * c.u) > .7 || Math.abs(attr(D[i], "cy") - y) > .7) issue(`the point ${"CD"[i]} stands in the wrong place`); const near1 = (p) => Math.hypot(attr(p, "x") - attr(D[i], "cx"), attr(p, "y") - attr(D[i], "cy")); if (N.map((p) => [near1(p), p.textContent]).sort((a, b) => a[0] - b[0])[0][1] !== "CD"[i]) issue("C and D: the letters stand at the wrong points");
+    const name = [...svg.querySelectorAll(".rg-test-name")].find((p) => p.textContent === `y = ${show(k)}`), far = (h) => Math.abs(attr(name, "y") - h); if (L.some((o) => o[0] !== L[i][0] && far(o[0]) <= far(L[i][0])) || far(L[i][0]) > 14) issue("the name of a dashed line stands at another line");
+    if (Math.max(...tips.map((p) => (p[0] > W / 2 ? p[0] : 0))) - attr(D[i], "cx") < 40) issue("the graph does not go on past the point"); });
+  if (Math.min(...L.map((l) => Math.abs(tips.filter((p) => p[0] > W / 2).sort((a, b) => b[0] - a[0])[0][1] - l[0]))) < 5) issue("the graph ends on a dashed line"); void end;
+  const w = [...m[1].matchAll(/[><≥≤]/g)].map((z) => z[0]).join(" "); return { f, T, n, e, v, w, edge: (i, k) => edge10(q.steps[k], f, n[i], e[i], issue) };
+}
+/* x²/k and m/x with x > 0, from the px: A gives the scale */
+function two10(html, { s, y, k, M }, issue) {
+  const svg = parse(html), [x0, y0] = originOf(svg), D = [...svg.querySelectorAll(".rg-dot")].map((d) => [attr(d, "cx") - x0, y0 - attr(d, "cy")]), A = D.find(([x]) => x > 2); sayOk(svg, issue); if (D.length !== 2 || !A) { issue(`${D.length} dots`); return; } const u = A[0] / s, px = .8 / u; if (Math.abs(A[1] / y / u - 1) > .01 || A[1] < 20 || A[0] < 20) issue("A does not stand at its place, or too close to an axis");
+  const U = (c) => pathPts(svg.querySelector(c)).map(([a, b]) => [(a - x0) / u, (y0 - b) / u]); if (!U(".rg-f").every(([a, b]) => Math.abs(a * a / k - b) < px * (1 + 2 * a / k) + 1e-6)) issue("the inverse on the sketch is not x²/k"); if (!U(".rg-pick").every(([a, b]) => a > 0 && Math.abs(a * b - M) < px * (a + b) + 1e-6)) issue("g on the sketch is not m/x with x > 0");
+  names10(html, "A", "", "f⁻¹,g", issue); const by = nameAt(svg); if (by["f⁻¹"] !== "rg-f" || by.g !== "rg-pick") issue("a name stands at the wrong curve");
+}
+/* the green answer under the worked solution: the coloured piece of the x-axis must be the answer. u = px per unit */
+function green10(html, label, u, bad) {
+  const svg = parse(html); if (!svg) return false; const [x0, y0] = originOf(svg), W = svg.viewBox.baseVal.width, a = svg.querySelector(".rg-show-axis"), D = [...svg.querySelectorAll(".rg-show-dot")], T = ans10(label), X = [attr(a, "x1"), attr(a, "x2")].map((v) => (v - x0) / u), Q = pathPts(svg.querySelector(".rg-show"));
+  const inside = (x) => x > X[0] && x < X[1], lo = (12 - x0) / u, hi = (W - 12 - x0) / u; if (!XS10.filter((x) => x > lo + .05 && x < hi - .05 && X.every((e) => Math.abs(x - e) > .05)).every((x) => inside(x) === T(x))) bad(`the green piece is not ${label}: ${X}`);
+  for (const d of D) { const e = Math.round((attr(d, "cx") - x0) / u); if (Math.abs(attr(d, "cy") - y0) > .1 || T(e) === d.classList.contains("open")) bad(`the dot at ${e} is ${d.classList.contains("open") ? "open" : "closed"} for ${label}`); } if (!Q.every(([x]) => (x - x0) / u >= X[0] - .02 && (x - x0) / u <= X[1] + .02)) bad("the green part of the graph is not above the green x-values"); return true;
+}
+async function inv10More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "328px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), none = () => {}, N = 300;
+  // 0. the readers themselves, on her own questions: her answers pass, and the two named mistakes are refused
+  const fits = (question, l, F) => set10({ steps: [] }, 0, holds10(question, F), none)(l), one = (question, good, wrong, F) => tick(fits(question, good, F) && wrong.every((l) => !fits(question, l, F)), `inv10: the reader of ${question}`), F2 = { f: (x) => 2 ** x, i: (x) => Math.log(x) / Math.log(2) }, R = { i: (x) => (x >= 0 ? x * x / 2 : NaN), g: (x) => (x > 0 ? 4 / x : NaN) };
+  const T = [one("log_(2)(x) ≥ 3", "x ≥ 8", ["x > 8", "x ≤ 8", "x ≥ 3", "0 < x ≤ 8"]), one("log_(3)(x) < 2", "0 < x < 9", ["x < 9", "0 ≤ x < 9", "0 < x ≤ 9", "x > 9", "x ∈ ℝ"]), one("log_(1/2)(x) ≥ −3", "0 < x ≤ 8", ["x ≥ 8", "x ≤ 8", "0 < x < 8"]), one("log_(1/2)(x) < −3", "x > 8", ["0 < x < 8", "x < 8", "x ≥ 8"]),
+    one("1 < log_(2)(x) < 4", "2 < x < 16", ["1 < x < 4", "2 ≤ x < 16", "0 < x < 16"]), one("−2 ≤ log_(1/3)(x) < −1", "3 < x ≤ 9", ["3 ≤ x < 9", "3 < x < 9", "−2 ≤ x < −1"]), one("f(x) > 4", "x > 2", ["0 < x < 2", "x ≥ 2", "x > 4"], F2), one("f(x) ≤ 4", "x ≤ 2", ["0 < x ≤ 2", "x < 2"], F2), one("f⁻¹(x) ≤ 2", "0 < x ≤ 4", ["x ≤ 4", "0 ≤ x ≤ 4"], F2), one("f⁻¹(x) < 0", "0 < x < 1", ["x < 1", "x < 0"], F2),
+    one("f⁻¹(x) ≤ g(x)", "0 < x ≤ 2", ["0 ≤ x ≤ 2", "x ≤ 2", "0 < x < 2", "x ≥ 2"], R)];
+  // a drawing that is a little wrong must be seen
+  for (const [id, re, d, want] of [["logDown", /(<line class="fg-vline rg-test"[^>]*y1=")([\d.]+)("[^>]*y2=")\2"/, 3, /line y = .* wrong place/], ["logFalls", /(<circle class="rg-dot"[^>]*cx=")([\d.]+)(")/, 4, /point C stands in the wrong place/]]) { const q = gen(id, 5), bad = q.prompt.replace(re, (a, i, v, j) => (/line/.test(i) ? `${i}${+v + d}${j}${+v + d}"` : `${i}${+v + d}${j}`)), say = []; ROUNDS.inv10.steps[id]({ ...q, prompt: bad }, (m) => say.push(m)); T.push(tick(bad !== q.prompt && say.some((m) => want.test(m)), `inv10: a ${id} sketch that is ${d} px off must be seen: ${say}`)); }
+  // the engine: the new dashed line is checked, and a spec without it draws no new thing
+  const base = { type: "relation", kind: "exponentials", w: 288, h: 116, unit: 18, ox: -6.67, oy: -.11, say: "A sketch.", curves: [{ of: "y", b: 2, s: 1, role: "f", name: "" }] }, says = (more, re) => { const v = verifyExponentials({ ...base, ...more }); return !v.ok && re.test(v.issues.join()); };
+  T.push(tick(verifyExponentials({ ...base, test: [{ h: 2, text: "y = 2" }] }).ok, "inv10 engine: a clear dashed line passes"), tick(says({ test: [{ h: .5, text: "y" }] }, /too close to an axis/), "inv10 engine: a line on top of the x-axis"), tick(says({ test: [{ h: 2 }, { h: 2.5 }] }, /another line/), "inv10 engine: two lines on top of each other"), tick(says({ test: [{ h: 2.95 }] }, /edge/), "inv10 engine: a line at the edge"),
+    tick(says({ curves: [{ of: "y", b: 4, s: 1, role: "f", name: "" }], test: [{ h: 2 }] }, /room to spare/), "inv10 engine: a graph that ends on the line"), tick(says({ test: [{ h: -2.2 }] }, /room to spare|edge/), "inv10 engine: a line that the graph hardly cuts"), tick(!/rg-test|rg-show/.test(renderRelation(base)), "inv10 engine: nothing new without test or show"));
+  wl.push(`${T.every(Boolean) ? "✓" : "✗"} inv10 readers and engine: her own answers pass, every named mistake is refused, a wrong drawing is seen (${T.length} tests)`);
+  // 1. whole rounds, in the order in which a learner gets them
+  let good = true, seen = 0, greens = 0, close = 0; const say = (c, m) => { seen++; if (!tick(c, `inv10 rounds: ${m}`)) good = false; }, bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; }, faces = {};
+  for (let i = 1; i <= N; i++) { const G = {}; for (const s of def.skills) {
+    const q = gen(s.id, i), at = `${s.id} ${i}`, issues = []; const truths = ROUNDS.inv10.steps[s.id](q, (m) => issues.push(m)); stepRules(q, truths, (m) => issues.push(m)); say(!issues.length, `${at}: ${issues.slice(0, 2)}`); say(q.steps.every((st) => !st.options || st.options.length === 4), `${at}: not four options`); (faces[s.id] = faces[s.id] || new Set()).add(plain10(q.prompt));
+    const text = [q.prompt, ...q.steps.flatMap((st) => [st.prompt, ...st.hints, ...(st.options || []).map((o) => o.label)]), ...q.solution.flatMap((l) => [l.s, l.r])].map(plain10).join(" "); say(!/\blaws?\b|flat end|calculator|sign (flips|turns)|∈ \(|\[\d/.test(text), `${at}: a law, "the flat end", a calculator, a sign that flips, or an interval`); say(!q.steps.some((st) => st.hints.some((h) => /<svg/.test(h))), `${at}: a sketch in a hint`);
+    const H = q.steps.filter((st) => st.options && ans10(plain10(rightLabel(st)))), last = H[H.length - 1]; if (s.id !== "logDown") H.forEach((st) => say(/sign (is|next to)/.test(st.hints.join()), `${at}: an answer step says nothing about equal`));
+    box.innerHTML = q.prompt; const svg = box.querySelector("svg"), o = overlaps(svg); say(!o.length, `${at}: ${o.join(", ")}`); const u = s.id === "aboveAxis" ? (attr(svg.querySelector(".rg-dot"), "cx") - originOf(svg)[0]) / pointsIn(plain10(q.prompt))[0][0] : s.id === "twoGraphs" ? 0 : exSketch(q.prompt, none)[0].u, r = q.solution[q.solution.length - 1].r;
+    if (/<svg/.test(r)) { box.innerHTML = r; const g = overlaps(box.querySelector("svg")); say(!g.length, `${at}, green: ${g.join(", ")}`); green10(r, plain10(rightLabel(last)), u, (m) => say(false, `${at}: ${m}`)); greens++; } else say(s.id === "twoGraphs", `${at}: no picture under the worked solution`);
+    if (/^log|between/.test(s.id)) { const g = log10q(q, none); G[s.id] = g; put(`${s.id} edges`, g.e); } if (s.id === "both") { const m = plain10(q.prompt).match(/= (\d)\^/); put("both base", m[1]); const k = +plain10(q.prompt).match(/f⁻¹\(x\) [<≤] (\d)/)[1]; G.both = { e: [(+m[1]) ** k], v: +m[1], n: [k] }; }
+    if (s.id === "aboveAxis") put("above way", /÷/.test(plain10(q.prompt).split("asymptote")[0]) ? "falls" : "rises"); if (s.id === "between") put("between way", G.between.v < 1 ? "falls" : "rises"); if (s.id === "logFalls") put("logFalls way", /[>≥]/.test(G.logFalls.w) ? "0 < x" : "to the right"); q.steps.forEach((st, k) => { if (st.options) put(`${s.id} ${k + 1} place`, st.options.findIndex((p) => p.correct)); });
+  } const O = ["logUp", "logDown", "logFalls", "between", "both"], keys = (g) => g.n.map((n) => `${g.v.toFixed(3)},${n}`); O.slice(1).forEach((id, k) => { const a = G[O[k]], b = G[id]; say(!a.e.some((e) => b.e.includes(e)), `${i}: ${O[k]} and ${id} have the same edge ${a.e} ${b.e}`); say(!keys(a).some((p) => keys(b).includes(p)), `${i}: ${O[k]} and ${id} have the same base and number`); }); const all = O.flatMap((id) => keys(G[id])); if (new Set(all).size !== all.length) close++; }
+  wl.push(`${good ? "✓" : "✗"} inv10 whole rounds: ${seen} checks over ${N} rounds, ${greens} green answers checked. Neighbours never share an edge or a pair (base, n); in ${close} rounds a pair comes back later, further away`);
+  const okD = Object.entries(bag).map(([k, v]) => { const V = Object.values(v), n = V.reduce((a, b) => a + b, 0); return tick((/place/.test(k) && n < 60) || (V.length >= (/place/.test(k) ? 4 : 2) && (/edges|base/.test(k) || Math.min(...V) >= (/way/.test(k) ? .4 : .13) * n)), `inv10 deal, ${k}: ${JSON.stringify(v)}`); }).every(Boolean); wl.push(`${okD ? "✓" : "✗"} inv10 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")} · different questions: ${Object.entries(faces).map(([k, v]) => `${k} ${v.size}`).join(", ")}`);
+  // 2. at 360 px, every hint open, and the worked solutions
+  good = true; seen = 0; let tall = 0; const say3 = (c, m) => { seen++; if (!tick(c, `inv10 phone: ${m}`)) good = false; };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, svg, .sol-step, .q-step-ans, .formula, .eg, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right && (e.tagName === "svg" || getComputedStyle(e).display === "inline" || e.scrollWidth <= e.clientWidth + 1), `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); if (e.classList.contains("nowrap")) say3([...e.getClientRects()].every((z, k, R) => !k || z.left >= R[k - 1].left - 1), `${id}: broken over two lines: "${strip(e.innerHTML)}"`); } };
+  for (const s of def.skills) for (let i = 1; i <= 30; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)), high = p.getBoundingClientRect().height; tall = Math.max(tall, high); say3(high < (q.steps.some((st) => st.kind === "calc") ? 320 : 360) && !/aspect|style=/.test(p.textContent) && getComputedStyle(p).position === "sticky", `${s.id}: the question with its picture is ${Math.round(high)} px high, or damaged`);
+    q.steps.forEach((st, k) => { while (!hb.disabled) hb.click(); measure(box, right, s.id); const w = [...box.querySelectorAll(".q-step")].pop(); say3(!/aspect|style=/.test(w.textContent), `${s.id}: code on the screen`); const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click(); if (st.options) { if (k === q.steps.length - 1) tap(false); tap(true); } else { typeOnKeypad(w, st.expected + 1); typeOnKeypad(w, st.expected); } });
+    say3(box.querySelectorAll(".sol-step").length >= 3 && (s.id === "twoGraphs" || !!box.querySelector(".sol-step svg .rg-show")), `${s.id}: no worked solution, or no picture in it`); measure(box, right, s.id);
+  }
+  // 3. the cards: they fit, every line of working is true, and the green piece is the answer
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:320px">${getConcept(c).body}</div>`; measure(box, box.getBoundingClientRect().left + 321, `card ${c}`); const bad = (m) => say3(false, `card ${c}: ${m}`), V = [...box.querySelectorAll("svg")]; V.forEach((v) => say3(!overlaps(v).length, `card ${c}: ${overlaps(v).join(", ")}`)); say3(!/aspect|style=/.test(box.textContent), `card ${c}: code on the screen`);
+    const L = [...box.querySelectorAll(".formula > .nowrap")].map((e) => { const k = e.cloneNode(true); k.querySelectorAll(".sfrac").forEach((x) => { x.outerHTML = `(${x.querySelector(".sf-n").innerHTML})÷(${x.querySelector(".sf-d").innerHTML})`; }); return plain10(k.innerHTML); });
+    const eq = (v) => (l) => { const p = l.split(" = ").map(read7); return p.length > 1 && p.every(Boolean) && p.every((e) => near7(e(v, 0), p[0](v, 0))); }, is = (question, F) => (l) => fits(question, l, F);
+    const want = { invReadIneq: [eq(1), eq(1), is("f(x) > 2", F2)], invLogIneq: [eq(2), eq(2), is("log_(2)(x) < 1"), eq(2), eq(2), is("log_(1/2)(x) > −1")] }[c];
+    say3(L.length === want.length, `card ${c}: ${L.length} lines: ${L.join(" | ")}`); want.forEach((w, i) => say3(L[i] != null && w(L[i]), `card ${c}: a line is wrong: ${L[i]}`));
+    V.forEach((v, i) => { const S = exSketch(v.outerHTML, ok10(bad)); say3(S.length === 1 && Math.abs(S[0].b - (c === "invReadIneq" || !i ? 2 : .5)) < .05, `card ${c}: the sketch shows another graph`); say3(green10(v.outerHTML, L[L.length - 1], S[0].u, bad), `card ${c}: no green answer`); const n = v.querySelector(".rg-test"), y = (originOf(v)[1] - attr(n, "y1")) / S[0].u; say3(near2(y, num(v.querySelector(".rg-test-name").textContent.slice(4))), `card ${c}: the dashed line stands at ${y}`); });
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv10 at 360 px: ${seen} pieces measured, the highest question ${Math.round(tall)} px, every hint open, the worked solutions and the cards too`);
+}
 
 /* ---------- inv9: the base from a point, and the domain of a log ---------- */
 const HERS9 = ["8,3", "2,16", "25,2", "4,-2", "27,-3", "9,-2"], HERLOGS9 = ["3|x − 4", "2|2x + 6", "5|6 − 3x", "2|x + 5", "3|4x − 8", "2|1 − 2x"], P9 = [.02, .3, 1, 2.5, 9, 40], XS9 = Array.from({ length: 481 }, (_, i) => i / 4 - 60);
@@ -1442,7 +1595,7 @@ function sketchOf(html, issue) {
 function overlaps(svg) {
   const out = [], T = [...svg.querySelectorAll("text")].map((t) => { const b = t.getBBox(); return { t: t.textContent, x0: b.x, x1: b.x + b.width, y0: b.y + b.height * .2, y1: b.y + b.height * .84 }; }), vb = svg.viewBox.baseVal;
   const run = (e, n = e.getTotalLength()) => Array.from({ length: Math.ceil(n) + 1 }, (_, i) => e.getPointAtLength(Math.min(i, n)));
-  const inks = [...svg.querySelectorAll(".rg-line, .fg-axis, .rg-dot, .rg-asy")].map((e) => [e.getAttribute("class"), run(e)]);
+  const inks = [...svg.querySelectorAll(".rg-line, .fg-axis, .rg-dot, .rg-asy, .rg-test, .rg-show-dot")].map((e) => [e.getAttribute("class"), run(e)]);
   T.forEach((a, i) => {
     if (a.x0 < 0 || a.x1 > vb.width || a.y0 < 0 || a.y1 > vb.height) out.push(`"${a.t}" is cut off`);
     inks.forEach(([c, ps]) => { if (ps.some((p) => p.x > a.x0 && p.x < a.x1 && p.y > a.y0 && p.y < a.y1)) out.push(`"${a.t}" lies on ${c}`); });

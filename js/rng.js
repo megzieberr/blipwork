@@ -21,3 +21,4 @@ let _rng = Math.random;
 export function rng() { return _rng(); }
 export function setRng(fn) { _rng = fn; }
 export function resetRng() { _rng = Math.random; }
+export const isSeeded = () => _rng !== Math.random;      // true inside withSeed(): the same seed must give the same question (inv10)

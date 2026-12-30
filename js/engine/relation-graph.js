@@ -30,7 +30,7 @@
    kind "hyperbolas" (round inv5, 29 Dec 2026) = one or more hyperbolas y = a/(x − p) + q with their
    dashed asymptotes, and the numbers on them. See the fourth part of this file.
    kind "exponentials" (round inv7, 29 Dec 2026) = exponential graphs and log graphs in one sketch, with
-   y = x, names and points, and since round inv8 with shifts and dashed asymptotes. See the end of this file. (kind "exponential" above draws one graph, without names.)
+   y = x, names and points, since round inv8 with shifts and dashed asymptotes, and since round inv10 with dashed lines y = h. See the end of this file. (kind "exponential" above draws one graph, without names.)
    ============================================================ */
 const N = (v) => Math.round(v * 100) / 100;
 const PAD = 7;                 // the drawing stays this far inside the frame
@@ -325,7 +325,7 @@ function sheet(spec, g, body) {
   const ink = (d) => (d.role ? NAME_FILL[d.role] : "var(--accent)");      // role (inv7): the dot has the colour of its own curve
   out += g.dots.map((d) => `<circle class="rg-dot${d.open ? " open" : ""}" cx="${N(d.px)}" cy="${N(d.py)}" r="${DOT + 0.6}" style="fill:${d.open ? "var(--bg)" : ink(d)};stroke:${ink(d)};stroke-width:2"/>`).join("");
   const halo = "paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round";
-  out += g.texts.map((t) => `<text class="${t.cls}" x="${N(t.x)}" y="${N(t.y)}" text-anchor="middle" dominant-baseline="middle"${t.cls === "fg-axlab" ? "" : ` style="font-size:${t.size}px;font-weight:700;${halo};fill:${t.cls === "rg-mirror-name" ? NAME_FILL.mirror : /name-pick|asy-num/.test(t.cls) ? NAME_FILL.pick : NAME_FILL.f}"`}>${t.text}</text>`).join("");
+  out += g.texts.map((t) => `<text class="${t.cls}" x="${N(t.x)}" y="${N(t.y)}" text-anchor="middle" dominant-baseline="middle"${t.cls === "fg-axlab" ? "" : ` style="font-size:${t.size}px;font-weight:700;${halo};fill:${/^rg-(mirror|test)-name$/.test(t.cls) ? NAME_FILL.mirror : /name-pick|asy-num/.test(t.cls) ? NAME_FILL.pick : NAME_FILL.f}"`}>${t.text}</text>`).join("");
   return `<svg class="sg fg rg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.say}" preserveAspectRatio="xMidYMid meet" style="max-width:min(${N(W * 1.04)}px,42vh);margin:0 auto">${out}</svg>`;
 }
 /* the lines to choose from first, so that f lies on top */
@@ -543,10 +543,17 @@ export function verifyHyperbolas(spec, inverse = null) {
              k = 1, or −1 for the mirror image on the other side of the asymptote
              so { of: "x", b, s } and { of: "y", b, s } are f and f⁻¹
              role "f" or "pick"
-           dots: [{ x, y, text?, role?, on? }] }      // on = the name of the curve that it must lie on (checked)
+           dots: [{ x, y, text?, role?, on? }],       // on = the name of the curve that it must lie on (checked)
+           test?: [{ h, text? }],                     // round inv10: one or two dashed horizontal lines y = h with their names. Long
+                                                      // dashes in their own colour, so nobody takes them for an asymptote
+           show?: { curve, from?, to?, openFrom?, openTo? } }   // round inv10: that part of the curve (name `curve`, or the first one) drawn
+                                                      // thick, and the same x-values on the x-axis, with a dot at each end (open = not
+                                                      // included). No from / to = it goes on. Only for a card or a worked solution: on a
+                                                      // question it gives the answer away
    The asymptote (y = q of an "x" curve, x = p of a "y" curve) is a thin dashed line, as in "hyperbolas" (round inv8).
    When it is an axis, it has no line of its own. ONE scale for both directions.
    ============================================================ */
+const SHOW = "var(--good)";     // the colour of an answer (show)
 const FLAT_HALF = 2.8;         // a slimmer arrowhead at the flat end, so that it does not touch the asymptote
 export function computeExponentials(spec, bare = false) {
   const f = relationFrame(spec), x0 = f.X(0), y0 = f.Y(0), near = spec.near || 4.5, n = 900;
@@ -566,11 +573,18 @@ export function computeExponentials(spec, bare = false) {
   const asym = curves.flatMap((c) => (c.of === "x" ? (c.q ? [{ role: "asym", y: f.Y(c.q), seg: [[6, f.Y(c.q)], [f.W - 6, f.Y(c.q)]] }] : []) : c.p ? [{ role: "asym", x: f.X(c.p), seg: [[f.X(c.p), 6], [f.X(c.p), f.H - 6]] }] : []));
   const lines = [...curves], dots = (spec.dots || []).map((d) => ({ ...d, px: f.X(d.x), py: f.Y(d.y) }));
   if (spec.mirror) { const m = clip({ pts: Array.from({ length: 401 }, (_, i) => [i / 5 - 40, i / 5 - 40]) }, f)[0].pts, seg = [m[0], m[m.length - 1]]; lines.push({ role: "mirror", name: "y = x", pts: seg, full: seg, segs: [seg], tips: [] }); }
-  if (bare) return { ...f, x0, y0, curves, lines, asym, dots, texts: [] };
+  const tests = (spec.test || []).map((t) => ({ ...t, role: "test", y: f.Y(t.h), seg: [[6, f.Y(t.h)], [f.W - 6, f.Y(t.h)]] })), show = spec.show ? shown(spec.show, f, curves) : null;
+  if (bare) return { ...f, x0, y0, curves, lines, asym, tests, show, dots, texts: [] };
   const heads = curves.flatMap((c) => c.tips.flatMap(([p, q, r]) => [[p, q], [q, r], [r, p]].map((seg) => ({ role: "tip", seg }))));
-  const { texts, put, putDots, putLetters } = placer(f, [...lines, ...asym, ...heads], dots);
+  const { texts, put, putDots, putLetters } = placer(f, [...lines, ...asym, ...tests, ...heads], show ? [...dots, ...show.ends] : dots);
   putDots(); for (const t of texts) if (dots.some((d) => d.text === t.text && d.role === "pick")) t.cls += " rg-name-pick";      // the letter of a point has the colour of its dot
   putLetters([18, 22, 26].flatMap((r) => [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [[x0 + 8 * i, y0 + r * j], [x0 + r * i, y0 + 9 * j]]))), (x, y) => -1.2 * Math.hypot(x - x0, y - y0));
+  // the name of a dashed line stands just above or just below its own line
+  for (const t of tests) if (t.text) {
+    const { w, h } = textBox(t.text, TXT.mirror), P = [];
+    for (let x = 8 + w / 2; x < f.W - 8 - w / 2; x += 4) for (const s of [-1, 1]) for (const r of [3, 4.5]) P.push([x, t.y + s * (h / 2 + r)]);
+    put(t.text, "rg-test-name", TXT.mirror, P, 2.5, t, (x) => Math.abs(x - x0) / 40);
+  }
   for (const l of lines) if (l.name) {
     const size = l.role === "mirror" ? TXT.mirror : TXT.name, { w, h } = textBox(l.name, size), P = [];
     for (const [a, b] of l.segs) {
@@ -579,11 +593,19 @@ export function computeExponentials(spec, bare = false) {
     }
     put(l.name, l.role === "mirror" ? "rg-mirror-name" : `rg-name rg-name-${l.role}`, size, P, 4, l, (x, y) => Math.hypot(x - x0, y - y0) / 14);
   }
-  return { ...f, x0, y0, curves, lines, asym, dots, texts };
+  return { ...f, x0, y0, curves, lines, asym, tests, show, dots, texts };
 }
+/* the part of a curve with x from `from` to `to`, and the same piece of the x-axis (round inv10) */
+function shown({ curve, from, to, openFrom, openTo }, f, curves) {
+  const c = curves.find((l) => l.name === curve) || curves[0], a = from == null ? 12 : f.X(from), b = to == null ? f.W - 12 : f.X(to), y0 = f.Y(0), end = (x, px, open) => (x == null ? [] : [{ x, y: 0, px, py: y0, open: !!open }]);
+  return { pts: c.pts.filter(([x]) => x >= a && x <= b), axis: [a, b], ends: [...end(from, a, openFrom), ...end(to, b, openTo)] };
+}
+const testLines = (g) => g.tests.map((t) => svgLine("fg-vline rg-test", ...t.seg[0], ...t.seg[1], ` style="stroke:${NAME_FILL.mirror};stroke-width:1.8;stroke-dasharray:8 5;opacity:1"`)).join("");
+const showLines = ({ show: s, y0 }) => (s ? `<path class="rg-show" d="M ${s.pts.map(([x, y]) => `${N(x)} ${N(y)}`).join(" L ")}" style="fill:none;stroke:${SHOW};stroke-width:6;stroke-linecap:round"/>${svgLine("rg-show-axis", s.axis[0], y0, s.axis[1], y0, ` style="stroke:${SHOW};stroke-width:5"`)}` : "");
+const showDots = ({ show: s }) => (s ? s.ends.map((d) => `<circle class="rg-show-dot${d.open ? " open" : ""}" cx="${N(d.px)}" cy="${N(d.py)}" r="${DOT + 0.9}" style="fill:${d.open ? "var(--bg)" : SHOW};stroke:${SHOW};stroke-width:2"/>`).join("") : "");
 export function renderExponentials(spec) {
   const g = computeExponentials(spec);
-  return sheet(spec, g, g.asym.map((a) => svgLine("fg-asym rg-asy", ...a.seg[0], ...a.seg[1], ASY)).join("") + drawn(g.lines, (l) => l.pts));
+  return sheet(spec, g, g.asym.map((a) => svgLine("fg-asym rg-asy", ...a.seg[0], ...a.seg[1], ASY)).join("") + testLines(g) + drawn(g.lines, (l) => l.pts) + showLines(g) + showDots(g));
 }
 /* inverse = the name of the curve that must be the mirror image of the curve named `of` */
 export function verifyExponentials(spec, inverse = null, of = "f") {
@@ -602,6 +624,14 @@ export function verifyExponentials(spec, inverse = null, of = "f") {
     const d = a.x != null ? Math.abs(a.x - g.x0) : Math.abs(a.y - g.y0), e = a.x != null ? Math.min(a.x, g.W - a.x) : Math.min(a.y, g.H - a.y);
     if (d < 13) bad("an asymptote lies too close to an axis"); if (e < 16) bad("an asymptote lies too close to the edge");
   });
+  // a dashed test line: clear of the edge, the x-axis, an asymptote and the other line, and a curve cuts it well inside the frame and ends clearly above and below it
+  g.tests.forEach((t, i) => {
+    if (t.y < 12 || t.y > g.H - 12) bad("a dashed line lies too close to the edge");
+    if ([g.y0, ...g.asym.filter((a) => a.y != null).map((a) => a.y), ...g.tests.slice(i + 1).map((o) => o.y)].some((y) => Math.abs(y - t.y) < 13)) bad("a dashed line lies too close to an axis or to another line");
+    const meets = g.curves.some((c) => { const P = c.full, a = P[0], b = P[P.length - 1], at = P.find((p, k) => k && (P[k - 1][1] < t.y) !== (p[1] < t.y)); return at && at[0] > 20 && at[0] < g.W - 30 && Math.min(Math.abs(a[1] - t.y), Math.abs(b[1] - t.y)) > 6 && (a[1] < t.y) !== (b[1] < t.y); });
+    if (!meets) bad("a dashed line does not cut the curve with room to spare");
+  });
+  if (g.show && (g.show.pts.length < 6 || g.show.axis[1] - g.show.axis[0] < 12)) bad("the part to show is too short");
   g.dots.forEach((d) => {
     if (d.px < 8 || d.px > g.W - 8 || d.py < 8 || d.py > g.H - 8) bad("a dot lies outside the frame");
     if (d.on) { const l = g.curves.find((c) => c.name === d.on); if (!l || Math.min(...l.segs.map((s) => boxGap(s, d.px, d.py, zero))) > 0.8) bad(`a dot does not lie on ${d.on}`); }
