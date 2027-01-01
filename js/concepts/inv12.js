@@ -588,7 +588,7 @@ const CARDS = {
       ${SWAP}
       <p>So if ${nw("(b ; a)")} lies on f, then ${nw("(a ; b)")} lies on f⁻¹.</p>
       <p><b>The rule:</b> ${nw("f⁻¹(a) = b")} says the same as ${nw("f(b) = a")}.</p>
-      <p>That is why we do not need the equation of f⁻¹. We go back to f.</p>
+      <p>So if a question gives us ${nw("f⁻¹(a) = b")}, we write ${nw("f(b) = a")} instead. Then we can work with f, because f is the function that the question gives us.</p>
       <p><b>1. Let's, for example,</b> take ${nw("f(x) = 8x + k")} and ${nw("f⁻¹(19) = 2")}, and find k.</p>
       <p>f⁻¹ takes 19 to 2. So f takes 2 back to 19:</p>
       <div class="formula">${nw("f(2) = 19")}</div>
