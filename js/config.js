@@ -289,7 +289,9 @@ export const CHAPTERS = [
     id: "trig12", name: "Trigonometry", paper: "Paper 2", icon: "θ", term: "term1", grade: 12,
     signature: PALETTE.violet, open: true,
     blurb: "Compound and double angles, identities and general solutions.",
-    quests: [],
+    quests: [
+      { id: "ct1", n: 1, title: "Compound angles: expand and compress", blurb: "Open sin(A + B) and its three sisters with the formulas, and write two terms as one trig ratio again.", built: true },
+    ],
   },
 ];
 

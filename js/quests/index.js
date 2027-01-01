@@ -92,6 +92,7 @@ import { questInv8 } from "./questinv8-exp-shifts.js";
 import { questInv9 } from "./questinv9-log-graphs.js";
 import { questInv10 } from "./questinv10-graph-inequalities.js";
 import { questInv11 } from "./questinv11-ieb-mix.js";
+import { questCt1 } from "./questct1-compound-expand.js";
 import { questEs1 } from "./queses1-laws.js";
 import { questEs2 } from "./queses2-traps.js";
 import { questEs3 } from "./queses3-method.js";
@@ -174,5 +175,6 @@ export const QUEST_DEFS = {
   inv9: questInv9,
   inv10: questInv10,
   inv11: questInv11,
+  ct1: questCt1,
 };
 export function questDef(id) { return QUEST_DEFS[id] || null; }

@@ -183,7 +183,7 @@ let grade11Order = BASE.p1.concat(BASE.p2);
   tick((h.text.xpapers || "").includes("Exam Papers") && (h.text.xpapers || "").includes(XP_TEXT), `the Exam Papers card reads "${XP_TEXT}"`);
   tick(h.eyebrow === "Grade 12 Maths", `Grade 12 eyebrow, got "${h.eyebrow}"`);
   tick(h.chip === null, "NO EN/AF chip for Grade 12");
-  tick(/Opening soon/.test(h.text.p1) && /Opening soon/.test(h.text.p2), "the empty shells show the existing Opening soon card");
+  tick(/Opening soon/.test(h.text.p1) && !/Opening soon/.test(h.text.p2) && /Enter chapter/.test(h.text.p2), "an empty Paper 1 shell shows the existing Opening soon card, and the trig12 card on Paper 2 has its Enter button (ct1, 1 Jan 2027)");
   tick(h.tabsWide, "every Grade 12 tab fits inside the 375 px screen");
   tick(localStorage.getItem("mhq.enOnly") === "1", "a Grade 12 state switches the device to English only");
   // her ruling 12 Dec 14:02: a chapter card with nothing open for this

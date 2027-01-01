@@ -25,6 +25,7 @@ import { CONCEPTS_EQN } from "./concepts/eqn.js";
 import { CONCEPTS_GTRIG } from "./concepts/gtrig.js";
 import { CONCEPTS_SEQ12 } from "./concepts/seq12.js";
 import { CONCEPTS_INV12 } from "./concepts/inv12.js";
+import { CONCEPTS_TRIG12 } from "./concepts/trig12.js";
 
 export { jugDiscover, BUILD_TIMELINE_EXAMPLE } from "./concepts/_finance-pictures.js";
 
@@ -43,6 +44,7 @@ export const CONCEPTS = {
   ...CONCEPTS_GTRIG,
   ...CONCEPTS_SEQ12,
   ...CONCEPTS_INV12,
+  ...CONCEPTS_TRIG12,
 };
 
 export function getConcept(id) { return CONCEPTS[id] || null; }
