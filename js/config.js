@@ -292,6 +292,7 @@ export const CHAPTERS = [
     quests: [
       { id: "ct1", n: 1, title: "Compound angles: expand and compress", blurb: "Open sin(A + B) and its three sisters with the formulas, and write two terms as one trig ratio again.", built: true },
       { id: "ct2", n: 2, title: "Compound angles: values", blurb: "Write two terms as one trig ratio, and give its exact value with a special angle, without a calculator.", built: true },
+      { id: "ct3", n: 3, title: "Split an angle", blurb: "Split an angle such as 75° into two special angles, and give the exact value of its sin or cos, without a calculator.", built: true },
     ],
   },
 ];

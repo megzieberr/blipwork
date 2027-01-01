@@ -8,6 +8,8 @@
    and 66° with 24°: never dealt (NEVER in js/quests/_trig12.js).
    ct2: trigValue, trigMatch, trigBigAngle. Their examples are 58° with 13°, 52° with 22°, 37° with 23°, 83° with 52°,
    and 68° with 52°: never dealt (NEVER_VALUE there).
+   ct3: trigSplit, trigSplitReduce, trigFoldSplit, trigTwoExact. Their examples are cos 75° and cos 165° (her eg.4), 47° with 28°, and cos 15° + cos 75°:
+   never dealt (NEVER_SPLIT there, and the lists of questions in questct3-split-angle.js).
    A box here is class="formula tf" on purpose: ui.js breaks every " · " in a plain class="formula" box into a new line. */
 import { PINK, GREEN, hi, OATS_TABLE } from "../quests/_trig12.js";
 import { frac } from "../quests/_seq12.js";
@@ -50,8 +52,32 @@ const TABLE = `<p>We write the sides of the triangles with these angles in a sma
       <p>SOH CAH TOA tells us which two sides we need. SOH means that sin is O over H. CAH means that cos is A over H:</p>
       ${box(nw(`sin = ${frac("O", "H")}`), nw(`cos = ${frac("A", "H")}`))}`;
 const SPECIAL = `<p>30°, 45° and 60° are called special angles. We know all the sides of a triangle with one of these angles, so we can get the exact value of sin and cos from the sides. We do not need a calculator.</p>`;
+/* where the special angles come from: the two triangles, and then the table */
+const WHERE = `      <p>The angles come from two triangles. Take an equilateral triangle with sides of 2, and cut it in half. Each half has angles of 30°, 60° and 90°, and its sides are 1, √3 and 2. Then take a square with sides of 1, and cut it in half from corner to corner. Each half has angles of 45°, 45° and 90°, and its sides are 1, 1 and √2.</p>
+      ${TRIANGLES}
+      ${TABLE}`;
 /* the four quadrants, each one in its own place */
 const QUADRANTS = `<table class="q-table" style="font-family:var(--font-body)">${[[["2", "90° to 180°", "only sin is positive"], ["1", "0° to 90°", "sin, cos and tan are positive"]], [["3", "180° to 270°", "only tan is positive"], ["4", "270° to 360°", "only cos is positive"]]].map((row) => `<tr>${row.map(([q, d, s]) => `<td style="width:50%;color:var(--ink);font-weight:400"><b>Quadrant ${q}</b><br>${nw(d)}<br>${s}</td>`).join("")}</tr>`).join("")}</table>`;
+
+/* ---------- ct3 ---------- */
+const F = (x, y) => nw(frac(x, y));
+const v2 = frac("1", "√2"), h3 = frac("√3", "2"), h1 = frac("1", "2"), over22 = (x) => frac(x, "2√2"), one2 = frac("√2", "√2");
+const NOT75 = `<p>We know the exact values of sin and cos for only three angles between 0° and 90° without a calculator: 30°, 45° and 60°. They are called special angles. We know all the sides of a triangle with one of these angles, so we can get the exact values from the sides.</p>`;
+const THREE = `      ${box(nw("75° = 45° + 30°"), nw("15° = 45° − 30°"), nw("15° = 60° − 45°"))}`;
+const FOUR = `      ${box(SIN("+"), SIN("−"))}
+      ${box(COS(hi("+"), hi("−")), COS(hi("−"), hi("+")))}`;
+/* from the line with the values to the fraction over 4, in words that fit every card. m = the sign in front, s = the sign between the two tops */
+const LAST = (m, s, head) => `      <p><b>${head} Write it as one fraction.</b> In each term, multiply top with top, and bottom with bottom. In both terms, the bottoms are √2 and 2. We write ${nw("√2 · 2")} as ${nw("2√2")}, and that means 2 times √2. Both terms have the same bottom, so we write the two tops over that one bottom${m ? ". The − goes in front of the whole fraction, and then the sign between the two tops changes" : ""}:</p>
+      ${box(nw(`${m}${over22(`√3 ${s} 1`)}`))}`;
+const ROOT = (m, s, head) => `      <p><b>${head} Take away the root at the bottom.</b> We do not want a root at the bottom of our final answer. So we multiply the fraction by ${nw(one2)}. That is equal to 1, and a number that is multiplied by 1 stays the same:</p>
+      ${box(nw(`${m}${over22(`√3 ${s} 1`)} · ${one2}`))}
+      <p>At the bottom, √2 times √2 gives 2. So the root is gone, and we get 4:</p>
+      ${box(nw("2√2 · √2 = 2 · 2"), nw("= 4"))}
+      <p>On top there are two terms, so we multiply √2 with both of them:</p>
+      ${box(nw("√2 · √3 = √6"), nw("√2 · 1 = √2"))}
+      <p>So the exact value is:</p>
+      ${box(nw(`${m}${frac(`√6 ${s} √2`, "4")}`))}
+      <p>√6 and √2 are different roots, so they are not like terms. ${s === "+" ? `${nw("√6 + √2")} is not √8` : `${nw("√6 − √2")} is not √4`}. They stay two terms.</p>`;
 
 export const CONCEPTS_TRIG12 = {
   trigSinAB: {
@@ -140,9 +166,7 @@ ${FOLDS}
 ${FOLDS}
       <p><b>Why does this help us?</b> The two angles in the question are not special, so we do not know the exact values of their sin and cos. But when we add or subtract them, we get a special angle.</p>
       <p><b>What is a special angle?</b> ${SPECIAL.slice(3)}
-      <p>The angles come from two triangles. Take an equilateral triangle with sides of 2, and cut it in half. Each half has angles of 30°, 60° and 90°, and its sides are 1, √3 and 2. Then take a square with sides of 1, and cut it in half from corner to corner. Each half has angles of 45°, 45° and 90°, and its sides are 1, 1 and √2.</p>
-      ${TRIANGLES}
-      ${TABLE}
+${WHERE}
       <p><b>Let's, for example,</b> work this out without a calculator:</p>
       ${box(ln("sin 58° · cos 13°", "− cos 58° · sin 13°"))}
       <p><b>1. Is it sin or cos?</b> If sin and cos alternate (${nw("sin · cos")}, then ${nw("cos · sin")}), then we use a sin formula. If they are separate (${nw("cos · cos")}, then ${nw("sin · sin")}), then we use a cos formula. Here they alternate, so we use a sin formula.</p>
@@ -214,5 +238,125 @@ ${FOLDS}
       ${box(nw("sin 120° = sin 60°"))}
       <p>sin is O over H. In the column of 60°, the number next to O is √3, and the number next to H is 2:</p>
       ${box(nw(`sin 60° = ${frac("√3", "2")}`))}`,
+  },
+  trigSplit: {
+    title: "Split an angle into two special angles",
+    body: `
+      <p><b>What is a compound angle?</b> It is two angles that are added or subtracted inside one sin or one cos, like ${nw(`sin(${A} + ${B})`)} or ${nw(`cos(${A} + ${B})`)}.</p>
+      ${SPLIT}
+      <p><b>What does this kind of question ask?</b> It asks for the exact value of the sin or cos of an angle such as 75° or 15°. An exact value is a fraction with roots, and not a rounded decimal from a calculator.</p>
+      <p><b>What is a special angle?</b> ${SPECIAL.slice(3)}
+${WHERE}
+      <p><b>75° and 15° are not in this table.</b> But each of them is the sum or the difference of two angles that are in the table. We call this splitting the angle. We write the bigger angle first:</p>
+${THREE}
+      <p>For 15° you may choose either of the two ways. Both give the same value.</p>
+      <p><b>Then we use a compound angle formula.</b> We have one trig ratio, and we want to write it in two terms. So we read the formulas from left to right. For sin, the signs are the same, and sin and cos alternate. For cos, the signs are opposite, and sin and cos are separate:</p>
+${FOUR}
+      <p><b>Let's, for example,</b> find the exact value of ${nw("cos 75°")}.</p>
+      <p><b>1. Split the angle.</b> Write ${nw("45° + 30°")} in the place of 75°:</p>
+      ${box(nw(`cos 75° = cos(${a("45°")} + ${b("30°")})`))}
+      <p><b>2. Open the bracket with the formula.</b> This is a cos with a + inside the bracket, so there is a − between the two terms. ${A} is 45° and ${B} is 30°:</p>
+      ${box(ln(`cos(${a("45°")} + ${b("30°")})`, `= cos ${a("45°")} · cos ${b("30°")}`, `− sin ${a("45°")} · sin ${b("30°")}`))}
+      <p><b>3. Write the exact value of every ratio.</b> Read them in the columns of 45° and 30°. sin is O over H, and cos is A over H:</p>
+      ${box(nw(`cos 45° = ${v2}`), nw(`cos 30° = ${h3}`), nw(`sin 45° = ${v2}`), nw(`sin 30° = ${h1}`))}
+      <p>So the line becomes:</p>
+      ${box(ln(`${v2} · ${h3}`, `− ${v2} · ${h1}`))}
+${LAST("", "−", "4.")}
+${ROOT("", "−", "5.")}`,
+  },
+  trigSplitReduce: {
+    title: "Reduce first, then split the angle",
+    body: `
+      <p><b>What does "reduce" mean?</b> To reduce means that we write a trig ratio with an angle that is smaller than 90°. Its value stays the same.</p>
+      <p><b>Why do we reduce first?</b> We want to write the angle as the sum or the difference of two special angles, because we know their exact values. The special angles are 30°, 45° and 60°. Even if we add the two biggest ones, 45° and 60°, we only get 105°. So we cannot get a big angle such as 165° in this way. But after we reduce the angle, we get 15° or 75°, and we can split both of them:</p>
+${THREE}
+      <p><b>How do we reduce?</b> First we find the quadrant of the angle, and then the sign. The quadrant tells us which trig ratios are positive. The ratios that are not positive there are negative, and then we write a − in front of our answer:</p>
+      ${QUADRANTS}
+      <p>Then we get the smaller angle. In quadrant 2 and in quadrant 3, we work out how far the angle is from 180°. In quadrant 4, we work out how far the angle is from 360°. The name of the ratio stays the same: sin stays sin, and cos stays cos.</p>
+      <p><b>Let's, for example,</b> find the exact value of ${nw("cos 165°")} without a calculator.</p>
+      <p><b>1. Reduce.</b> 165° is in quadrant 2, and cos is negative there. 180° − 165° gives 15°:</p>
+      ${box(nw(`cos 165° = ${hi("−")}cos 15°`))}
+      <p><b>2. Split the angle.</b> Write ${nw("45° − 30°")} in the place of 15°. The − stays in front:</p>
+      ${box(nw(`−cos 15° = −cos(${a("45°")} − ${b("30°")})`))}
+      <p><b>3. Open the bracket with the formula.</b> A compound angle formula writes one trig ratio in two terms. These are the four formulas:</p>
+${FOUR}
+      <p>Our ratio is cos, and there is a − inside the bracket. So we use the last one:</p>
+      ${box(COS(hi("−"), hi("+")))}
+      <p>${A} is 45° and ${B} is 30°. The − in front belongs to both terms. So we write square brackets around the two terms:</p>
+      ${box(ln(`−cos(${a("45°")} − ${b("30°")})`, `= −[cos ${a("45°")} · cos ${b("30°")}`, `+ sin ${a("45°")} · sin ${b("30°")}]`))}
+      <p><b>4. Take away the square brackets.</b> The − multiplies every term inside the brackets, so every sign inside changes. The first term was positive, and it becomes negative. The + in front of the second term becomes a −:</p>
+      ${box(ln(`${hi("−")}cos 45° · cos 30°`, `${hi("−")} sin 45° · sin 30°`))}
+      <p><b>5. Write the exact value of every ratio.</b> We know all the sides of a triangle with a special angle, so we do not need a calculator.</p>
+      ${TABLE}
+      <p>Read the values in the columns of 45° and 30°:</p>
+      ${box(ln(`−${v2} · ${h3}`, `− ${v2} · ${h1}`))}
+${LAST("−", "+", "6.")}
+${ROOT("−", "+", "7.")}
+      <p><b>What if the ratio is positive in its quadrant?</b> Then there is no − in front after we reduce. So we do not need square brackets, and no sign changes. We split the angle and open the bracket with the formula.</p>`,
+  },
+  trigFoldSplit: {
+    title: "First one trig ratio, then split the angle",
+    body: `
+      <p>In this kind of question we use the compound angle formulas two times. The first time we read a formula from right to left, and the second time we read a formula from left to right.</p>
+      <p><b>What is a compound angle?</b> It is two angles that are added or subtracted inside one sin or one cos. These are the four compound angle formulas:</p>
+${FOUR}
+      <p><b>Why do we need a formula two times?</b> ${NOT75.slice(3)}
+      <p>The two angles in the question are not special. So we first write the two terms as one trig ratio, and that leaves only one angle. That one angle is also not special. But we can split it into two angles that are special.</p>
+      <p><b>Let's, for example,</b> find the exact value of this expression without a calculator:</p>
+      ${box(ln("sin 47° · cos 28°", "+ cos 47° · sin 28°"))}
+      <p><b>1. From right to left: write one trig ratio.</b> sin and cos alternate, so we use a sin formula. In a sin formula the signs are the same, so there is a + inside the bracket. ${A} is 47° and ${B} is 28°:</p>
+      ${box(ln("sin 47° · cos 28°", "+ cos 47° · sin 28°", `= sin(${a("47°")} + ${b("28°")})`), nw("= sin 75°"))}
+      <p><b>2. Split the angle.</b> 75° is not special. But 45° and 30° are special, and together they give 75°:</p>
+      ${box(nw(`sin 75° = sin(${a("45°")} + ${b("30°")})`))}
+      <p>An answer of 15° is split in one of these two ways:</p>
+      ${box(nw("15° = 45° − 30°"), nw("15° = 60° − 45°"))}
+      <p><b>3. From left to right: write it in two terms again.</b> Now ${A} is 45° and ${B} is 30°. Every ratio in these two terms has a special angle:</p>
+      ${box(ln(`sin(${a("45°")} + ${b("30°")})`, `= sin ${a("45°")} · cos ${b("30°")}`, `+ cos ${a("45°")} · sin ${b("30°")}`))}
+      <p><b>4. Write the exact value of every ratio.</b></p>
+      ${TABLE}
+      <p>Read the values in the columns of 45° and 30°:</p>
+      ${box(ln(`${v2} · ${h3}`, `+ ${v2} · ${h1}`))}
+${LAST("", "+", "5.")}
+${ROOT("", "+", "6.")}
+      <p><b>What if the one angle is bigger than 90°?</b> Then we first write the trig ratio with an angle that is smaller than 90°, before we split. We call that reducing. First find the quadrant. The quadrant gives us the sign:</p>
+      ${QUADRANTS}
+      <p>An angle between 90° and 180° is in quadrant 2. sin is positive there, so a sin gets no sign in front. cos is negative there, so a cos gets a − in front. Then work out how far the angle is from 180°. That gives us the smaller angle, and we split that one.</p>
+      <p>If there is a − in front, write square brackets around the two terms when you open the bracket with the formula. The − multiplies both terms.</p>`,
+  },
+  trigTwoExact: {
+    title: "Add or subtract two exact values",
+    body: `
+      <p>In this kind of question there are two trig ratios, with a + or a − between them. Their angles are 75° and 15°, or the same angle two times.</p>
+      <p>We cannot write these two ratios as one ratio with a compound angle formula. Those formulas need two terms with two ratios in each term, and here each term has only one ratio. So we work out the exact value of each ratio on its own. Then we add or subtract the two values.</p>
+      <p><b>How do we get the exact value of one ratio?</b> ${NOT75.slice(3)}
+      <p>75° and 15° are not special. But each of them is the sum or the difference of two special angles. So we split the angle, and then we open the bracket with a compound angle formula:</p>
+${FOUR}
+      ${TABLE}
+      <p><b>Let's, for example,</b> find the exact value of this expression without a calculator:</p>
+      ${box(ln("cos 15°", "+ cos 75°"))}
+      <p><b>1. Work out the first value.</b> Write ${nw("45° − 30°")} in the place of 15°, and open the bracket with the formula:</p>
+      ${box(nw(`cos 15° = cos(${a("45°")} − ${b("30°")})`), ln("= cos 45° · cos 30°", "+ sin 45° · sin 30°"))}
+      <p>Read the exact values in the table. Then multiply top with top, and bottom with bottom. In both terms, √2 times 2 gives the bottom ${nw("2√2")}. So we write the two tops over that one bottom:</p>
+      ${box(ln(`${v2} · ${h3}`, `+ ${v2} · ${h1}`, `= ${over22("√3 + 1")}`))}
+      <p>We do not want a root at the bottom of our answer. So we multiply by ${nw(one2)}, which is equal to 1, so the value stays the same. On top, √2 multiplies both terms: ${nw("√2 · √3 = √6")} and ${nw("√2 · 1 = √2")}. At the bottom, √2 times √2 gives 2, and 2 times 2 gives 4:</p>
+      ${box(ln(`${over22("√3 + 1")} · ${one2}`, `= ${frac("√6 + √2", "4")}`))}
+      <p>So this is the first value:</p>
+      ${box(nw(`cos 15° = ${frac("√6 + √2", "4")}`))}
+      <p><b>2. Work out the second value in the same way.</b> Write ${nw("45° + 30°")} in the place of 75°, and open the bracket with the formula:</p>
+      ${box(nw(`cos 75° = cos(${a("45°")} + ${b("30°")})`), ln("= cos 45° · cos 30°", "− sin 45° · sin 30°"))}
+      <p>Write the exact values, multiply the fractions, and write the two tops over the one bottom:</p>
+      ${box(ln(`${v2} · ${h3}`, `− ${v2} · ${h1}`, `= ${over22("√3 − 1")}`))}
+      <p>Multiply by ${nw(one2)} again, so that there is no root at the bottom:</p>
+      ${box(ln(`${over22("√3 − 1")} · ${one2}`, `= ${frac("√6 − √2", "4")}`))}
+      <p>So this is the second value:</p>
+      ${box(nw(`cos 75° = ${frac("√6 − √2", "4")}`))}
+      <p><b>3. Write one fraction.</b> Both values have a 4 at the bottom. So we write the two tops over one 4:</p>
+      ${box(ln(`${frac("√6 + √2", "4")} + ${frac("√6 − √2", "4")}`, `= ${frac("√6 + √2 + √6 − √2", "4")}`))}
+      <p>If there is a − between the two values, then the whole second top goes in a bracket. The − changes every sign in that bracket.</p>
+      <p><b>4. Put equal roots together.</b> Equal roots are like terms. Here we have √6 two times, and that gives 2√6. There is one + √2 and one − √2. Together they give 0, so √2 cancels:</p>
+      ${box(nw(frac("2√6", "4")))}
+      <p>√6 and √2 are different roots. If both of them are left on top, they stay two terms.</p>
+      <p><b>5. Simplify.</b> Divide the 2 in front of the root and the 4 at the bottom by 2:</p>
+      ${box(nw(`${frac("2√6", "4")} = ${frac("√6", "2")}`))}`,
   },
 };

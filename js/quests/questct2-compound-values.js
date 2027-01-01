@@ -22,7 +22,8 @@ import { guarded, inSteps, hintLines, tapPart } from "./_seq12.js";
 import { bold, eqn, longTap, freshDeal } from "./_inv12.js";
 import { deg, degLetter, pinkA, LA, LB, sg, trig, times, both, inOne, ratioT, other, betweenSign, termOne, termTwo, expanded, formula, trigPart,
   ALTERNATE, SEPARATE, isAB, whereAB, putA, signWhy, apart, showSinMixed, SWAPPED, bigBracketPart, openPart,
-  hi, specialT, valuePart, valueWhy, anglePart2, reduced, quadLies, quadSign, SIGN_WHY, howFar, staySame, mismatch, dealSpecial } from "./_trig12.js";
+  hi, specialT, valuePart, valueWhy, anglePart2, reduced, quadLies, quadSign, SIGN_WHY, howFar, staySame, mismatch, dealSpecial,
+  sumWord, small, r1, KIND, kindHint, signHint, abHint, SIGNS, equalPart, ratioK, quadWhy } from "./_trig12.js";
 
 /* concept ids (js/concepts/trig12.js) */
 const CON = { value: "trigValue", match: "trigMatch", big: "trigBigAngle" };
@@ -30,16 +31,8 @@ const CON = { value: "trigValue", match: "trigMatch", big: "trigBigAngle" };
 const line = (s, r) => ({ s, r });
 const coin = () => pick([1, -1]);
 const WORK = (x) => `Work out without a calculator:<br>${bold(x.t)}`;
-const sumWord = (s) => (s > 0 ? "sum" : "difference");
-const small = ({ fn, a, b, s }) => expanded(fn, a, s, b);
-const r1 = (fn, n) => eqn(`${fn} ${n}°`);
 
 /* ---------- the words that come back ---------- */
-/* is it a sin formula or a cos formula, and what that means for us */
-const KIND = { sin: "sin and cos alternate", cos: "cos stands with cos, and sin stands with sin" };
-const kindHint = (fn, where = "In the given expression") => hintLines(`We use a compound angle formula to write these two terms as one trig ratio. ${where}, ${KIND[fn]}:`, fn === "sin" ? ALTERNATE : SEPARATE, `So this is a ${fn} formula, and our one trig ratio is a ${fn}.`);
-const signHint = (fn, s, has) => hintLines(`${signWhy(fn, betweenSign(fn, s), has)} This is the formula:`, formula(fn, s));
-const abHint = (fn, a, b, where = "So in our question:") => hintLines(`${whereAB(fn)} ${where}`, ...isAB(a, b));
 const BRACKET = "Write the expression as one trig ratio, with the two angles inside one bracket. Which line is right?";
 /* the line with one bracket. The last wrong one is a spare: for 45° the other ratio has the same value, and trigPart throws it out */
 const bracketPart = (ask, { fn, a, b, s }, hints) => trigPart(ask, inOne(fn, a, s, b), [inOne(fn, a, -s, b), inOne(other(fn), a, s, b), fn === "sin" && s < 0 ? inOne(fn, b, s, a) : apart(fn, a, s, b), inOne(other(fn), a, -s, b)], hints);
@@ -49,7 +42,6 @@ const valueAsk = ({ fn, end }) => `What is the exact value of ${r1(fn, end)}?`;
 const valueLast = (g) => valuePart("Work out the angle inside the bracket. What is the exact value of the expression?", g.fn, g.end, { before: [endHint(g)] });
 
 /* ---------- the worked solution, from the two small angles to the value ---------- */
-const SIGNS = { sin: "in a sin formula the signs are the same", cos: "in a cos formula the signs are opposite" };
 const toValue = (g) => [
   line(eqn(`= ${inOne(g.fn, g.a, g.s, g.b).t}`), SIGNS[g.fn]),
   line(eqn(`= ${r1(g.fn, g.end)}`), `work out the ${sumWord(g.s)} inside the bracket`),
@@ -96,9 +88,6 @@ const withBig = (g, slots) => ({ ...g, shown: betweenSign(g.fn, g.s), e: [g.m, g
 /* "sin 160° = sin 20°" */
 const same = (r) => eqn(`${r.fn} ${r.n}° = ${r.t}`);
 const allSame = (rs) => rs.map(same).join(" and ");
-/* what the first ratio is equal to: the sign slip, the other ratio, and the slip with the wrong border (270° or 90°) */
-const equalPart = (ask, r, hints) => ({ layout: "grid2", ...trigPart(ask, r, [ratioK(r.fn, r.end, -r.k), ratioK(other(r.fn), r.end, r.k), ratioK(r.fn, 90 - r.end, r.k), ratioK(other(r.fn), r.end, -r.k)], hints) });
-function ratioK(fn, n, k) { const x = ratioT(fn, deg(n)); return { t: eqn(`${k < 0 ? "−" : ""}${fn} ${n}°`), f: (e) => k * x.f(e) }; }
 
 /* ---------- 3. one ---------- */
 const dealOne = () => { const fn = pick(["sin", "cos"]), want = pick(["sin", "cos"]); return withBig({ fn, ...dealSpecial("oneReduce") }, [pick([0, 1, 2, 3].filter((i) => FNS[fn][i] === want))]); };
@@ -119,7 +108,6 @@ const oneParts = (g) => { const { fn, a, b, s, e } = g, [r] = bigOnes(g), says =
   valueLast(g),
 ]; };
 const reduceLines = (why) => (g) => [line(showBig(g).t, mismatch(g.e).replace(/^.*(?=At the moment)/, "").replace(/\.$/, "")), line(allSame(bigOnes(g)), why(g)), line(`= ${small(g).t}`, "now both terms have the same two angles"), ...toValue(g)];
-const quadWhy = (r) => `${r.n}° is in quadrant ${r.q}, where ${r.fn} is ${r.k > 0 ? "positive" : "negative"}, and ${r.sum} = ${r.end}°`;
 const longOne = long(CON.match, showBig, oneParts, reduceLines((g) => bigOnes(g).map(quadWhy).join(". ")));
 
 /* ---------- 4. two: one A and one B ---------- */

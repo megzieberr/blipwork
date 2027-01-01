@@ -91,6 +91,8 @@ export const NEVER = {
    A list of its own: verify-trig12.html checks the lists above word for word */
 export const NEVER_VALUE = [[79, 49], [70, 10], [47, 17], [70, 50], [41, 11], [65, 5],
   [58, 13], [52, 22], [37, 23], [83, 52], [68, 52]];
+/* ct3: the pair on our own card trigFoldSplit */
+export const NEVER_SPLIT = [[47, 28]];
 export const isNever = (list, a, b) => NEVER[list].some((n) => (Array.isArray(n) ? (n[0] === a && n[1] === b) || (n[0] === b && n[1] === a) : n === a));
 /* two angles in degrees, a > b, for sin or cos of (a + b) or (a − b). ok = one more rule of the round itself */
 export function dealAngles(s, ok = () => true) {
@@ -209,10 +211,28 @@ const ENDS = [0, ...SPECIAL, 105, 120, 135, 150, 165, 180];
 const PAIRS = {};
 export const pairsFor = (end, s) => PAIRS[`${end},${s}`] || (PAIRS[`${end},${s}`] = Array.from({ length: 85 }, (_, i) => i + 5).map((b) => [end - s * b, b])
   .filter(([a, b]) => a > b + 1 && plainDeg(a) && plainDeg(b) && !ENDS.includes(a - s * b) && !isNeverPair(a, b)));
-/* Two problems of one round never share a pair: `taken` holds what every problem dealt last (never under a seed: the same seed must give the same question) */
+/* Two problems of one round never share a pair: `taken` holds what every problem dealt last (never under a seed: the same seed must give the same question).
+   ok(a, b) = one more rule of the round itself */
 const taken = {};
-export function dealSpecial(id, ends = [30, 45, 60], signs = [1, -1]) {
-  const s = pick(signs), end = pick(ends), free = pairsFor(end, s).filter((p) => isSeeded() || !Object.entries(taken).some(([k, v]) => k !== id && v === p.join()));
+export function dealSpecial(id, ends = [30, 45, 60], signs = [1, -1], ok = () => true) {
+  const s = pick(signs), end = pick(ends), free = pairsFor(end, s).filter((p) => ok(...p)).filter((p) => isSeeded() || !Object.entries(taken).some(([k, v]) => k !== id && v === p.join()));
   const [a, b] = pick(free); taken[id] = [a, b].join();
   return { m: a, n: b, a: deg(a), b: deg(b), s, end };
 }
+
+/* ============================================================
+   MOVED HERE FROM ct2 WITH ROUND ct3 (1 Jan 2027, word for word): what both rounds say
+   ============================================================ */
+export const sumWord = (s) => (s > 0 ? "sum" : "difference");
+export const small = ({ fn, a, b, s }) => expanded(fn, a, s, b);
+export const r1 = (fn, n) => eqn(`${fn} ${n}°`);
+/* is it a sin formula or a cos formula, and what that means for us */
+export const KIND = { sin: "sin and cos alternate", cos: "cos stands with cos, and sin stands with sin" };
+export const kindHint = (fn, where = "In the given expression") => hintLines(`We use a compound angle formula to write these two terms as one trig ratio. ${where}, ${KIND[fn]}:`, fn === "sin" ? ALTERNATE : SEPARATE, `So this is a ${fn} formula, and our one trig ratio is a ${fn}.`);
+export const signHint = (fn, s, has) => hintLines(`${signWhy(fn, betweenSign(fn, s), has)} This is the formula:`, formula(fn, s));
+export const abHint = (fn, a, b, where = "So in our question:") => hintLines(`${whereAB(fn)} ${where}`, ...isAB(a, b));
+export const SIGNS = { sin: "in a sin formula the signs are the same", cos: "in a cos formula the signs are opposite" };
+/* what the first ratio is equal to: the sign slip, the other ratio, and the slip with the wrong border (270° or 90°) */
+export const equalPart = (ask, r, hints) => ({ layout: "grid2", ...trigPart(ask, r, [ratioK(r.fn, r.end, -r.k), ratioK(other(r.fn), r.end, r.k), ratioK(r.fn, 90 - r.end, r.k), ratioK(other(r.fn), r.end, -r.k)], hints) });
+export function ratioK(fn, n, k) { const x = ratioT(fn, deg(n)); return { t: eqn(`${k < 0 ? "−" : ""}${fn} ${n}°`), f: (e) => k * x.f(e) }; }
+export const quadWhy = (r) => `${r.n}° is in quadrant ${r.q}, where ${r.fn} is ${r.k > 0 ? "positive" : "negative"}, and ${r.sum} = ${r.end}°`;
