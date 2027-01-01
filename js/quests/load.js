@@ -163,6 +163,7 @@ export const QUEST_MODULES = {
   inv8: ["./questinv8-exp-shifts.js", "questInv8"],
   inv9: ["./questinv9-log-graphs.js", "questInv9"],
   inv10: ["./questinv10-graph-inequalities.js", "questInv10"],
+  inv11: ["./questinv11-ieb-mix.js", "questInv11"],
 };
 
 /* ---------------- the sync flags ----------------

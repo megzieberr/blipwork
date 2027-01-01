@@ -24,10 +24,9 @@
    Left out on purpose: products (f(x)·f⁻¹(x) ≤ 0) and an edge that is a fraction (log_½(x) > 2).
    ============================================================ */
 import { pick } from "../ui.js";
-import { isSeeded } from "../rng.js";
 import { C } from "../patternlib.js";
 import { guarded, inSteps, hintLines, tapPart, calcPart, frac, pow, wideFrac, MINUS, BAP_RULE } from "./_seq12.js";
-import { bold, eqn, FINV, INV, pointT, longTap, wholeQuestion, powT, logT, curveSpec, expSpecNear, moreT, sqOver, rootK } from "./_inv12.js";
+import { bold, eqn, FINV, INV, pointT, longTap, wholeQuestion, powT, logT, curveSpec, expSpecNear, moreT, sqOver, rootK, freshDeal } from "./_inv12.js";
 import { renderRelation } from "../engine/relation-graph.js";
 
 /* concept ids (js/concepts/inv12.js) */
@@ -317,12 +316,6 @@ const PROBLEMS = [
   ["both", CON_LOG, dealBoth, longBoth, bothParts],
   ["twoGraphs", CON_ASK, dealTwo, longTwo, twoParts],
 ];
-
-/* A retry gets other numbers than the try before it (foreman review, 31 Dec). Where a neighbour leaves only one graph, it gets at least
-   other signs. Never under a seed: the same seed must always give the same question. */
-const numbersOf = (g) => JSON.stringify(Object.entries(g).filter(([, v]) => typeof v === "number" || Array.isArray(v)));
-const allOf = (g) => JSON.stringify({ ...g, spec: 0 });
-const freshDeal = (deal) => { let last = null; return () => { let g = deal(); if (isSeeded()) return g; for (let i = 0; last && i < 24 && (i < 12 ? numbersOf(g) === numbersOf(last) : allOf(g) === allOf(last)); i++) g = deal(); last = g; return g; }; };
 
 export const questInv10 = {
   id: "inv10",

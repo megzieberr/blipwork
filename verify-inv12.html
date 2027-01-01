@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Inverse Functions · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. inv1 to inv10 are built (27 to 30 Dec 2026); round inv11 adds a ROUNDS entry below, with its own independent recomputation.</p>
+<p class="muted small">One section per round. inv1 to inv11 are built (27 Dec 2026 to 1 Jan 2027). Every round has its own ROUNDS entry below, with its own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -48,7 +48,7 @@ import { getConcept } from "./js/concepts.js";
 import { withSeed } from "./js/dice.js";
 import { answerCorrect } from "./js/check.js";
 import { mountQuestion } from "./js/questions.js";
-import { renderRelation, verifyExponentials } from "./js/engine/relation-graph.js";
+import { renderRelation, verifyExponentials, verifySideCubic } from "./js/engine/relation-graph.js";
 import { SHAPES, dealShape } from "./js/quests/_inv12.js";
 
 let total = 0, passed = 0; const fails = [];
@@ -651,7 +651,129 @@ const ROUNDS = {
     },
     more: inv10More,
   },
+  /* inv11: f is built as a real function, or as a list of pairs. f⁻¹(a) is found by trying x-values until f gives a, never by the rule of the round */
+  inv11: {
+    chapter: "inv12", skillCount: 7, runs: 400, same: .03,
+    steps: {
+      pairsInside(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^The function f, as ordered pairs: f = \{.*\} What is f\[f⁻¹\((−?\d+)\)\]\? And what is f⁻¹\[f\((−?\d+)\)\]\?$/), s = setOf({ prompt: q.prompt.split("What is")[0] }, issue, 5); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        if (s.v !== 1 || s.h !== 1) issue("an x-value or a y-value repeats"); const go = (x) => one11(s.ps.filter((p) => p[0] === x).map((p) => p[1])), back = (y) => one11(s.ps.filter((p) => p[1] === y).map((p) => p[0])), w = num(m[1]), v = num(m[2]);
+        if (!Number.isFinite(go(w)) || go(w) === w || go(w) === back(w)) issue("f(w) is not a real, wrong number"); if (w === 2) issue("the number of the exam"); const a = plain10(stepAsk(q.steps[0])).match(/What is f\((−?\d+)\)\?$/);
+        return [go(a ? num(a[1]) : NaN), back(w), go(back(w)), (l) => { const o = l.match(/^(−?\d+), because (.+)$/), why = { "f⁻¹ undoes what f did": true, "f⁻¹ is 1 divided by f": false, "f and f⁻¹ cancel each other": false }; if (!o || !(o[2] in why) && !/^\(−?\d+ ; −?\d+\) is a pair of f$/.test(o[2])) { issue(`option not readable: ${l}`); return false; } if (num(o[1]) === back(go(v)) && !why[o[2]]) issue("the right number with a wrong reason"); return num(o[1]) === back(go(v)) && !!why[o[2]]; }];
+      },
+      pairsK(q, issue) {
+        const t = plain10(q.prompt), P = [...t.matchAll(/\((−?\d+) ; (k|−?\d+|\(\d+\)÷\(\d+\))\)/g)].map((m) => [num(m[1]), m[2] === "k" ? "k" : read7(m[2])(0, 0)]), xs = [...new Set(P.map((p) => p[0]))].sort((a, b) => a - b), K = [...Array.from({ length: 41 }, (_, i) => i / 2 - 10), ...P.map((p) => p[1]).filter((y) => y !== "k"), .6, .76];
+        if (!/^The relation f, as ordered pairs: f = \{.*\} What is the range of f⁻¹\? And for which values of k is f not a function\?$/.test(t) || P.length !== 4 || xs.length !== 3 || P.filter((p) => p[1] === "k").length !== 1) { issue(`prompt not readable: ${t}`); return []; }
+        const isF = (k) => xs.every((x) => new Set(P.filter((p) => p[0] === x).map((p) => (p[1] === "k" ? k : p[1]))).size === 1), c = xs.find((x) => P.filter((p) => p[0] === x).length > 1), bad = K.filter((k) => !isF(k)); if (c === 3 && P.some((p) => near(p[1], 1.25))) issue("the exam's own pairs"); if (!bad.length || bad.length === K.length) issue("k makes no difference"); const d = P.find((p) => p[0] === c && p[1] !== "k")[1]; if (!q.steps[2].options.some((o) => new RegExp("^k = ").test(plain10(o.label)))) issue("the option k = d is not there");
+        return [(l) => { const m = l.match(/^\{(.*)\}$/); if (!m) { if (!/^−?\d+ ≤ y ≤ −?\d+$|^We cannot say, because we do not know k$/.test(l)) issue(`option not readable: ${l}`); return false; } return m[1].split(" ; ").join() === xs.map(show).join(); },
+          (l) => { const m = l.match(/^x = (−?\d+) repeats$/); if (!m && l !== "No x-value repeats") issue(`option not readable: ${l}`); return !!m && P.filter((p) => p[0] === num(m[1])).length > 1; },
+          (l) => { const m = l.match(/^k (≠|=) (.+), because then x = (−?\d+) has (two different y-values|the same y-value two times)$/); if (!m) { const a = { [`every value of k, because x = ${show(c)} stands in two pairs`]: true, "no value of k, because k may be any number": false }; if (!(l in a)) issue(`option not readable: ${l}`); return K.every((k) => isF(k) !== a[l]); }
+            const v = read7(m[2])(0, 0), says = (k) => near(k, v) === (m[1] === "="); if (num(m[3]) !== c || !near(v, d)) issue("the reason names another pair"); return K.every((k) => isF(k) !== says(k)) && (m[1] === "≠") === (m[4] === "two different y-values"); }];
+      },
+      lineK(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^f\(x\) = (.+?) and f⁻¹\((−?\d+)\) = (−?\d+)\. Find k without finding the equation of f⁻¹\.$/); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const a = num(m[2]), b = num(m[3]), f = (k) => fn11(m[1], { k }), K = R11(-60, 60).filter((k) => back11(f(k), a, -60, 60) === b), k = one11(K); if (near(f(k)(a), b)) issue("f(a) = b is also true"); if (m[1] === "2x + k") { if (a === 4 && b === 1) issue("her own question"); }
+        return [says11("f", f(k), {}, issue), true11({ k }, "k", issue), k];
+      },
+      hypThree(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^g\(x\) = (.+?) g\((−?\d+)\) = a, g\((\d)b\) = (−?\d+) and g⁻¹\(c\) = (−?\d+)\. Find a, b and c without finding the equation of g⁻¹\.$/); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const g = fn11(m[1]), r = +m[3], s = num(m[4]), T = num(m[5]), a = g(num(m[2])), b = one11(R11(-600, 600).map((v) => v / 10).filter((v) => v && near(g(r * v), s))), G = R11(-60, 60).filter(Boolean).map((x) => [x, g(x)]), c = one11(R11(-4500, 4500).map((v) => v / 100).filter((v) => G.filter((p) => near(p[1], v)).map((p) => p[0]).join() === String(T))); if (/^\(2\)÷\(x\) \+ 1$/.test(m[1])) issue("the exam's own g");
+        if (near(g(c), T)) issue("g(c) = t is also true"); const wrong = one11(R11(-4500, 4500).map((v) => v / 100).filter((v) => v && near(g(v), T))); if (near(wrong, c)) issue("the wrong reading gives the right c"); if (new Set([a, b, c].map(show)).size !== 3) issue("two of the answers are the same");
+        return [a, true11({ b }, "b", issue), g(r * b) - g(1e12), b, says11("g", g, { c }, issue), c];
+      },
+      expBoth(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^f\(x\) = (.+?) Solve f⁻¹\(x\) = (\d+)\. Then find f⁻¹\((\d+)\)\. Do both without finding the equation of f⁻¹\.$/); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const f = fn11(m[1]), n = num(m[2]), N = num(m[3]), x = one11(R11(-5, 12).map(f).filter((y) => back11(f, y, -5, 12) === n)), e = back11(f, N, -5, 12); if (m[1] === "2^(x) + 1") issue("her own f"); if (e === n) issue("the two questions have the same exponent"); if (near(f(x), n) || near(f(N), e)) issue("a wrong reading is also true");
+        const ask = (l) => { const o = l.match(/^(?:For which x-value is f\(x\) = (.+)|What is the value of f\((\d+)\)|What is 1 divided by f\((\d+)\))\?$/); if (!o) { issue(`option not readable: ${l}`); return false; } const v = o[1] ? back11(f, val11(o[1], {}), -5, 12) : o[2] ? f(+o[2]) : 1 / f(+o[3]); return near(v, e); }, kind = q.type === "steps" ? q.steps[4].kind : q.type;
+        if (q.type === "steps" && (e >= 4) !== (kind === "calc")) issue("typed from 4, tapped under 4"); return [says11("f", f, { x }, issue), x, ask, N - f(-400), kind === "calc" ? e : (l) => { const o = l.match(/^f⁻¹\((\d+)\) = (\d+)$/); if (!o || +o[1] !== N) issue(`option not readable: ${l}`); return !!o && near(f(+o[2]), N); }];
+      },
+      logTwo(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^h\(x\) = (log_\(k\)\(x \+ m\)) h\((−?\d+)\) = 0 and h⁻¹\((−1|2)\) = (.+?)\. Find m and k without finding the equation of h⁻¹\.$/); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const A = num(m[2]), e = num(m[3]), B = val11(m[4], {}), h = (k, c) => fn11(m[1], { k, m: c }), fit = R11(2, 20).flatMap((k) => R11(-15, 15).map((c) => [k, c])).filter(([k, c]) => near(h(k, c)(A), 0) && near(h(k, c)(B), e)); if (fit.length !== 1) issue(`${fit.length} pairs (k, m) fit`); const [k, c] = fit[0] || [NaN, NaN]; if (A === 4 && e === -1 && near(B, 3.1)) issue("the exam's own h");
+        if (near(h(k, c)(e), B)) issue("h(e) = B is also true"); if (e < 0 !== /÷/.test(m[4])) issue("the fraction"); const isK = (l) => { const o = l.match(/^k = (.+)$/); if (!o) { issue(`option not readable: ${l}`); return false; } const v = val11(o[1], {}); return v > 0 && near(h(v, c)(B), e); }, kind = q.type === "steps" ? q.steps[4].kind : q.type;
+        return [true11({ k, m: c }, "m", issue), c, says11("h", h(k, c), {}, issue), true11({ k, m: c }, "k", issue), kind === "calc" ? k : isK];
+      },
+      relationXY(q, issue) {
+        const t = plain10(q.prompt), m = t.match(/^x = (.+?) This relation cuts the y-axis at A, B and C\. Find the length of AC, and the inverse in the form y = …$/); if (!m) { issue(`prompt not readable: ${t}`); return []; }
+        const X = fn11(m[1]), R = R11(-30, 30).filter((y) => near(X(y), 0)).reverse(), Y = R11(-40, 40).map((y) => y / 4 + .1); if (R.length !== 3 || R.includes(0) || R[0] < 0 || R[2] > 0 || R[0] - R[1] === R[1] - R[2] || R[0] - R[2] < 4 || R[0] - R[2] > 12) issue(`the three cuts: ${R}`); if (R.join() === "7,4,-1") issue("the exam's own relation"); side11(q.prompt, R, X, issue);
+        return [(l) => { const o = l.match(/^On the y-axis, ([xy]) = 0\. So: (.+) = (.+)$/); if (!o) { issue(`option not readable: ${l}`); return false; } const on = (y) => near(val11(o[2], { x: 0, y }), val11(o[3], { x: 0, y })); return o[1] === "x" && R.every(on) && !R.some((y) => on(y + .5)); },
+          (l) => { const o = l.match(/^A: (−?\d+), +B: (−?\d+), +C: (−?\d+)$/); if (!o) issue(`option not readable: ${l}`); return !!o && o.slice(1).map(num).join() === R.join(); }, R[0] - R[2],
+          (l) => { const o = l.match(/^y = (.+)$/); if (!o) { issue(`option not readable: ${l}`); return false; } return Y.every((y) => near7(val11(o[1], { x: y, y: X(y) }), X(y))); }];
+      },
+    },
+    more: inv11More,
+  },
 };
+
+/* ---------- inv11: the IEB mix ---------- */
+const one11 = (L) => { const u = [...new Set(L)]; return u.length === 1 ? u[0] : NaN; }, R11 = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/* f⁻¹(y): every whole x from lo to hi is tried */
+const back11 = (f, y, lo, hi) => one11(R11(lo, hi).filter((x) => near(f(x), y)));
+/* a piece of maths as a number. env = the value of each letter */
+const val11 = (text, env) => fn11(text, env)(0, 0);
+/* the same with x (or y) still open */
+function fn11(text, env = {}) {
+  let s = text.replace(/\)\(/g, (m, i, all) => (/log_\([^()]*$/.test(all.slice(0, i)) ? m : ")·(")); for (const [l, v] of Object.entries(env)) if (!Number.isFinite(v)) return () => NaN; else s = s.replace(new RegExp(`(\\d)?${l}`, "g"), (_, d) => `${d ? `${d}·` : ""}(${v < 0 ? "0−" : ""}${Math.abs(v)})`);
+  const e = read7(s); if (!e) throw new Error(`not readable: ${text}`); return (x, y = x) => e(x, y);
+}
+/* "f(4) = 10" is right when f really gives that */
+const says11 = (fn, F, env, issue) => (l) => { const m = l.match(new RegExp(`^${fn}\\((.+)\\) = (.+)$`)); if (!m) { issue(`option not readable: ${l}`); return false; } return near(F(val11(m[1], env)), val11(m[2], env)); };
+/* a line of working is right when it is true for the real values, and no longer true when the letter v gets another value */
+const true11 = (env, v, issue) => (l) => { const h = l.split(" = "); if (h.length !== 2) { issue(`option not readable: ${l}`); return false; } const on = (e) => near(val11(h[0], e), val11(h[1], e)), ok = on(env); if (ok && on({ ...env, [v]: env[v] + 1 })) issue(`this line does not fix ${v}: ${l}`); return ok; };
+/* the sketch, from the px: the three dots give the scale of y. The x-direction has its own scale, and it must be the same everywhere */
+function side11(html, R, X, issue) {
+  const svg = parse(html), [x0, y0] = originOf(svg), D = [...svg.querySelectorAll(".rg-dot")].map((d) => [attr(d, "cx"), attr(d, "cy")]).sort((a, b) => a[1] - b[1]), N = [...svg.querySelectorAll(".rg-num")], Q = pathPts(svg.querySelector(".rg-line")); sayOk(svg, issue);
+  if (D.length !== 3 || svg.querySelectorAll(".rg-line").length !== 1 || svg.querySelectorAll(".rg-tip").length !== 2) { issue("want one curve, three dots and two arrows"); return; } if ([...svg.querySelectorAll("text")].some((t) => /\d/.test(t.textContent))) issue("a number on the sketch");
+  const u = (D[2][1] - D[0][1]) / (R[0] - R[2]); D.forEach(([x, y], i) => { if (Math.abs(x - x0) > .1 || Math.abs(y - y0 + R[i] * u) > .3) issue(`the point ${"ABC"[i]} stands in the wrong place`); const n = [...N].sort((a, b) => Math.hypot(attr(a, "x") - x, attr(a, "y") - y) - Math.hypot(attr(b, "x") - x, attr(b, "y") - y))[0]; if (!n || n.textContent !== "ABC"[i]) issue(`the letter at dot ${i + 1}`); if (i && y - D[i - 1][1] < 22) issue("two dots lie too close together"); });
+  const pts = Q.map(([x, y]) => [x - x0, X((y0 - y) / u)]), big = pts.reduce((a, b) => (Math.abs(b[0]) > Math.abs(a[0]) ? b : a)), k = big[0] / big[1]; if (!(k > 0)) issue("the curve goes to the wrong side"); const slack = ([, v], i) => 1 + .6 * Math.abs(k) * Math.abs(X((y0 - Q[i][1] + .5) / u) - v); if (!pts.every((p, i) => Math.abs(p[0] - k * p[1]) < slack(p, i))) issue("the curve on the sketch is not this relation");
+  for (const [a, b] of [[1, 0], [2, 1]]) { const P = Q.filter(([, y]) => y > D[b][1] + 2 && y < D[a][1] - 2).map(([x]) => x - x0), want = Math.sign(X((R[a] + R[b]) / 2)); if (!P.length || P.some((x) => Math.sign(x) !== want) || Math.max(...P.map(Math.abs)) < 13) issue("a bulge lies on the wrong side, or too close to the y-axis"); }
+}
+async function inv11More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; box.style.width = "328px"; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), none = () => {}, N = 300, S = ROUNDS.inv11.steps, fake = (prompt, n, kind = "mc") => ({ type: "steps", prompt, steps: Array.from({ length: n }, () => ({ kind, prompt: "", options: [] })) });
+  // 0. the readers, on the questions of the exam and of her Ekstra: the right answer passes, and every named slip is refused
+  const T = [], is = (t, good, bad, m) => T.push(tick(t(good) === true, `inv11 reader, ${m}: refuses ${good}`), ...bad.map((l) => tick(!t(l), `inv11 reader, ${m}: accepts ${l}`))), val = (a, b, m) => T.push(tick(near(a, b), `inv11 reader, ${m}: ${a}, want ${b}`));
+  { const t = S.lineK(fake("f(x) = 2x + k and f⁻¹(4) = 1.<br>Find k without finding the equation of f⁻¹.", 3), none); is(t[0], "f(1) = 4", ["f(4) = 1", "f(1) = (1)÷(4)", "f(−1) = −4"], "her Ekstra, lesson 7"); is(t[1], "2·1 + k = 4", ["2·4 + k = 1", "2·1 − k = 4", "2·1 + 4 = k"], "her Ekstra, lesson 7"); val(t[2], 2, "her Ekstra, lesson 7"); }
+  { const t = S.hypThree(fake("g(x) = (2)÷(x) + 1<br>g(2) = a, g(5b) = −3 and g⁻¹(c) = 5.<br>Find a, b and c without finding the equation of g⁻¹.", 6), none); val(t[0], 2, "May 2026, a"); val(t[5], 1.4, "May 2026, the last part"); is(t[4], "g(5) = c", ["g(c) = 5", "g(5) = (1)÷(c)", "g(−5) = −c"], "May 2026"); }
+  { const t = S.expBoth(fake("f(x) = 2<sup>x</sup> + 1<br>Solve f⁻¹(x) = 3. Then find f⁻¹(33). Do both without finding the equation of f⁻¹.", 5), none); val(t[1], 9, "her Ekstra, lesson 11"); val(t[3], 32, "f⁻¹(33), the power"); is(t[0], "f(3) = x", ["f(x) = 3", "f(3) = (1)÷(x)", "f(−3) = −x"], "her Ekstra, lesson 11"); is(t[2], "For which x-value is f(x) = 33?", ["What is the value of f(33)?", "What is 1 divided by f(33)?", "For which x-value is f(x) = (1)÷(33)?"], "f⁻¹(33)"); is(t[4], "f⁻¹(33) = 5", ["f⁻¹(33) = 4", "f⁻¹(33) = 16"], "f⁻¹(33)"); }
+  { const t = S.logTwo(fake("h(x) = log<sub>k</sub>(x + m)<br>h(4) = 0 and h⁻¹(−1) = (31)÷(10).<br>Find m and k without finding the equation of h⁻¹.", 5), none); val(t[1], -3, "Nov 2024, m"); is(t[4], "k = 10", ["k = −10", "k = (1)÷(10)", "k = 31"], "Nov 2024, k"); is(t[0], "k^(0) = 4 + m", ["(4 + m)^(0) = k", "k^(4 + m) = 0", "0^(k) = 4 + m"], "Nov 2024"); is(t[2], "h((31)÷(10)) = −1", ["h(−1) = (31)÷(10)", "h((−31)÷(10)) = 1", "h((10)÷(31)) = −1"], "Nov 2024"); is(t[3], "k^(−1) = (31)÷(10) − 3", ["k^(−1) = (31)÷(10) + 3", "k^((31)÷(10) − 3) = −1", "k^((31)÷(10)) = −1 − 3"], "Nov 2024"); }
+  { const q = gen("relationXY", 5), t = S.relationXY({ ...q, prompt: q.prompt.replace(/x = −?\(y.*?<\/span>/, "x = −(y + 1)(y − 4)(y − 7)</span>") }, none); val(t[2], 8, "May 2025, AC"); is(t[1], "A: 7, B: 4, C: −1", ["A: 1, B: −4, C: −7", "A: −1, B: 4, C: 7"], "May 2025"); is(t[3], "y = −(x + 1)(x − 4)(x − 7)", ["y = (x + 1)(x − 4)(x − 7)", "y = −(x − 1)(x + 4)(x + 7)", "y = −(y + 1)(y − 4)(y − 7)"], "May 2025"); is(t[0], "On the y-axis, x = 0. So: 0 = −(y + 1)(y − 4)(y − 7)", ["On the y-axis, y = 0. So: 0 = −(y + 1)(y − 4)(y − 7)", "On the y-axis, x = 0. So: y = −(0 + 1)(0 − 4)(0 − 7)"], "May 2025"); }
+  { const t = S.pairsK(fake("The relation f, as ordered pairs:<br>f = {(1 ; 4), (3 ; (5)÷(4)), (3 ; k), (6 ; 2)}<br>What is the range of f⁻¹? And for which values of k is f not a function?", 3), none); is(t[0], "{1 ; 3 ; 6}", ["{2 ; 4 ; k}", "{1 ; 3 ; 3 ; 6}", "1 ≤ y ≤ 6"], "Nov 2026"); is(t[2], "k ≠ (5)÷(4), because then x = 3 has two different y-values", ["k = (5)÷(4), because then x = 3 has the same y-value two times", "every value of k, because x = 3 stands in two pairs", "no value of k, because k may be any number"], "Nov 2026"); }
+  // the engine: a wrong drawing is refused, and a wrong place in a drawing is seen
+  const base = { type: "relation", kind: "sidecubics", w: 288, h: 146, unit: 11, ox: 0, oy: -3, roots: [7, 3, -1], sign: 1, reach: 66, say: "A sketch." }, says = (more, re, m) => { const v = verifySideCubic({ ...base, ...more }); T.push(tick(!v.ok && re.test(v.issues.join()), `inv11 engine, ${m}: ${v.issues}`)); };
+  T.push(tick(verifySideCubic({ ...base, roots: [7, 3, -2], oy: -2.5, unit: 10 }).ok, `inv11 engine: a clear sketch passes: ${verifySideCubic({ ...base, roots: [7, 3, -2], oy: -2.5, unit: 10 }).issues}`)); says({ roots: [7, 6, -3] }, /too close to each other/, "two dots together"); says({ reach: 160 }, /whole piece|outside the frame/, "a bulge outside the frame"); says({ reach: 10 }, /too close to the y-axis/, "a flat bulge"); says({ roots: [7, 3, 0] }, /none of them 0/, "a cut at O"); says({ roots: [9, 4, -1], unit: 16 }, /outside the frame|three dots/, "a dot outside the frame");
+  for (const [m, re, by, want] of [["a dot that is 4 px off", /(<circle class="rg-dot"[^>]*cy=")([\d.]+)/, (v) => v + 4, /wrong place/], ["a mirror image", /(<path class="rg-line[^>]*d=")([^"]+)/, (d, x0) => d.replace(/([ML]) ([\d.]+) /g, (_, c, x) => `${c} ${2 * x0 - x} `), /wrong side/]]) { const q = gen("relationXY", 7), x0 = originOf(parse(q.prompt))[0], say = []; S.relationXY({ ...q, prompt: q.prompt.replace(re, (_, a, v) => a + by(/^[\d.]+$/.test(v) ? +v : v, x0)) }, (x) => say.push(x)); T.push(tick(say.some((x) => want.test(x)), `inv11 sketch: ${m} must be seen: ${say}`)); }
+  wl.push(`${T.every(Boolean) ? "✓" : "✗"} inv11 readers and engine: the answers of the exam and of her Ekstra pass, every named slip is refused, a wrong drawing is seen (${T.length} tests)`);
+  // 1. whole rounds
+  let good = true, seen = 0; const say = (c, m) => { seen++; if (!tick(c, `inv11 rounds: ${m}`)) good = false; }, bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; }, faces = {};
+  for (let i = 1; i <= N; i++) for (const s of def.skills) {
+    const q = gen(s.id, i), at = `${s.id} ${i}`, p = plain10(q.prompt), text = [q.prompt, ...q.steps.flatMap((st) => [st.prompt, ...st.hints, ...(st.options || []).map((o) => o.label)]), ...q.solution.flatMap((l) => [l.s, l.r])].map(plain10).join(" "), hints = q.steps.flatMap((st) => st.hints).map(plain10); (faces[s.id] = faces[s.id] || new Set()).add(p);
+    say(!/\blaws?\b|calculator|cross|make one side|sign flips|g′|derivative/i.test(text), `${at}: a word that is not allowed`); say(q.steps.every((st) => !st.options || st.options.length === 4), `${at}: not four options`); const signs = hints.filter((h) => /not an exponent/.test(h)).length; say(signs === (s.id === "relationXY" ? 0 : 1), `${at}: the sign ⁻¹ is explained ${signs} times`); const asks = hints.filter((h) => /\?/.test(h.replace("Why 0?", ""))); say(!asks.length, `${at}: a hint asks a question: ${asks[0]}`);
+    q.steps.forEach((st, k) => { if (st.options) put(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)); }); if (s.id === "relationXY") { put("relation way", /x = −/.test(p) ? "−" : "+"); box.innerHTML = q.prompt; const o = overlaps(box.querySelector("svg")); say(!o.length, `${at}: ${o.join(", ")}`); } if (s.id === "logTwo") put("log way", /h⁻¹\(2\)/.test(p) ? "2" : "−1"); if (s.id === "pairsK") put("k", /÷/.test(p) ? "fraction" : "whole number");
+  }
+  wl.push(`${good ? "✓" : "✗"} inv11 whole rounds: ${seen} checks over ${N} rounds. The ⁻¹ is explained once per problem, and no hint asks a question`);
+  const okD = Object.entries(bag).map(([k, v]) => { const V = Object.values(v), n = V.reduce((a, b) => a + b, 0); return tick(k === "k" ? v.fraction > v["whole number"] && v["whole number"] > 0 : (/place/.test(k) && n < 60) || (V.length >= (/place/.test(k) ? 4 : 2) && Math.min(...V) >= (/way/.test(k) ? .4 : .13) * n), `inv11 deal, ${k}: ${JSON.stringify(v)}`); }).every(Boolean); wl.push(`${okD ? "✓" : "✗"} inv11 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")} · different questions: ${Object.entries(faces).map(([k, v]) => `${k} ${v.size}`).join(", ")}`);
+  // a retry is never the same question again
+  { let twice = 0; for (const s of def.skills) for (let i = 0; i < 60; i++) if (s.gen().prompt === s.gen().prompt) twice++; wl.push(`${tick(twice === 0, `inv11: ${twice} retries were the same question again`) ? "✓" : "✗"} inv11: 420 retries, ${twice} the same`); }
+  // 2. at 360 px, every hint open, and the worked solutions
+  good = true; seen = 0; let tall = 0; const say3 = (c, m) => { seen++; if (!tick(c, `inv11 phone: ${m}`)) good = false; };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, svg, .sol-step, .q-step-ans, .formula, .eg, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right && (e.tagName === "svg" || getComputedStyle(e).display === "inline" || e.scrollWidth <= e.clientWidth + 1), `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); if (e.classList.contains("nowrap")) say3([...e.getClientRects()].every((z, k, L) => !k || z.left >= L[k - 1].left - 1), `${id}: broken over two lines: "${strip(e.innerHTML)}"`); } };
+  for (const s of def.skills) for (let i = 1; i <= 30; i++) {
+    const q = gen(s.id, i); box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)), high = p.getBoundingClientRect().height; tall = Math.max(tall, high); say3(high < 340 && !/aspect|style=/.test(p.textContent) && getComputedStyle(p).position === "sticky", `${s.id}: the question is ${Math.round(high)} px high, or damaged`);
+    q.steps.forEach((st, k) => { while (!hb.disabled) hb.click(); measure(box, right, s.id); const w = [...box.querySelectorAll(".q-step")].pop(); say3(!/aspect|style=/.test(w.textContent), `${s.id}: code on the screen`); const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click(); if (st.options) { if (k === q.steps.length - 1) tap(false); tap(true); } else { if (k === q.steps.length - 1) typeOnKeypad(w, st.expected + 1); typeOnKeypad(w, st.expected); } });
+    say3(box.querySelectorAll(".sol-step").length >= 3, `${s.id}: no worked solution`); measure(box, right, s.id);
+  }
+  // 3. the cards: they fit, and every line of working is true
+  for (const c of new Set(def.skills.map((s) => s.concept))) {
+    box.innerHTML = `<div class="concept" style="width:320px">${getConcept(c).body}</div>`; measure(box, box.getBoundingClientRect().left + 321, `card ${c}`); say3(!/aspect|style=/.test(box.textContent), `card ${c}: code on the screen`); if (c === "invPairs") continue;
+    const L = [...box.querySelectorAll(".formula > .nowrap")].map((e) => plain10(e.innerHTML)), f = (x) => 8 * x + 3, X = (y) => (y + 3) * (y - 2) * (y - 10), eq = (env) => (l) => { const h = l.split(" = "); return h.length === 2 && near(val11(h[0], env), val11(h[1], env)); }, say1 = says11("f", f, {}, none), ff = (l) => l.replace(/f⁻¹\(19\)/g, `(${back11(f, 19, -50, 50)})`).replace(/f\[\((\d+)\)\]/g, (_, x) => f(+x)).replace(/f\((\d+)\)/g, (_, x) => f(+x)), rel = (l) => R11(-9, 12).every((y) => eq({ x: X(y), y })(l)), cut = (l) => R11(-9, 12).every((y) => eq({ y })(l) === near(X(y), 0)), inv = (l) => R11(-9, 12).every((y) => eq({ x: y, y: X(y) })(l)), ac = (l) => eq({})(l.replace("AC", "13"));
+    const want = { invGoBack: [(l) => l === "(x ; y) becomes (y ; x)", say1, eq({ k: 3 }), eq({ k: 3 }), eq({ k: 3 }), eq({ k: 3 }), (l) => eq({})(ff(l)), (l) => eq({})(ff(l))], invRelationX: [rel, cut, eq({ y: -3 }), eq({ y: -3 }), eq({ y: 2 }), eq({ y: 2 }), eq({ y: 10 }), eq({ y: 10 }), ac, ac, ac, inv] }[c];
+    say3(L.length === want.length, `card ${c}: ${L.length} lines: ${L.join(" | ")}`); want.forEach((w, i) => say3(L[i] != null && w(L[i]), `card ${c}: a line is wrong: ${L[i]}`)); box.querySelectorAll("svg").forEach((v) => { say3(!overlaps(v).length, `card ${c}: ${overlaps(v).join(", ")}`); side11(v.outerHTML, [10, 2, -3], X, (m) => say3(false, `card ${c}: ${m}`)); }); say3(box.querySelectorAll("svg").length === (c === "invRelationX" ? 1 : 0), `card ${c}: the sketch`);
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} inv11 at 360 px: ${seen} pieces measured, the highest question ${Math.round(tall)} px, every hint open, the worked solutions and the cards too`);
+}
 
 /* ---------- inv10: inequalities from the graphs ---------- */
 const plain10 = (h) => strip(String(h).replace(/<svg.*?<\/svg>/gs, "")).replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/\s+/g, " ").trim();

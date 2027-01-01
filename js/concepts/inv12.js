@@ -13,7 +13,8 @@
    inv7 (p.139 to 143): invExpLog, invExpLogGraph. Their examples have the base 7 or 1/7: never dealt.
    inv8 (p.141 to 143): invExpShift, invExpShiftGraph, invExpFront. Their examples have the base 7, or are 2^(x + 1) − 4: never dealt.
    inv9 (2027 lesson 10): invFindBase, invLogDomain. Their examples have the base 7 or 1/7: never dealt.
-   inv10 (2027 lesson 10, "Inequalities"): invReadIneq, invLogIneq. Their examples are 2ˣ > 2, log₂(x) < 1 and log_½(x) > −1: never dealt. */
+   inv10 (2027 lesson 10, "Inequalities"): invReadIneq, invLogIneq. Their examples are 2ˣ > 2, log₂(x) < 1 and log_½(x) > −1: never dealt.
+   inv11 (2027 lessons 7 and 11, "IEB closer"): invGoBack, invRelationX. Their examples are f(x) = 8x + k and x = (y + 3)(y − 2)(y − 10), with AC = 13: never dealt. */
 import { renderRelation } from "../engine/relation-graph.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -64,6 +65,9 @@ const R_X = { ...R_ONE, ox: -4, curves: [{ of: "y", a: 0.4, side: -1, role: "pic
 const R_Y = { ...R_ONE, oy: -2, curves: [{ of: "y", a: -0.4, side: 1, role: "pick" }, ROOT_F], say: "A sketch of f, a root graph, and its mirror image on the other side of the upright axis." };
 const R_S = { ...CURVES, w: 200, h: 160, unit: 15, ox: -4.5, oy: -3.5, mirror: true, curves: [{ of: "x", a: 0.4, side: 1, role: "pick", name: "f⁻¹" }, ROOT_F], say: "A sketch of f, a root graph, the dashed line y = x, and the inverse of f as its mirror image." };
 const MEET = { ...CURVES, w: 260, h: 160, unit: 8, ox: -13, oy: -7.5, curves: [{ of: "y", a: 1 / 24, side: 1, role: "f", name: "f" }, { of: "xy", a: 72, side: 1, role: "pick", name: "g" }], dots: [{ x: 6, y: 12, text: "A", meet: true }], say: "A sketch of f, a root graph, and g, one branch of a hyperbola. They cut each other in the point A." };
+
+/* inv11: a cubic on its side with its three cuts on the y-axis */
+const SIDE_CUBIC = { type: "relation", kind: "sidecubics", w: 288, h: 170, unit: 9, ox: 0, oy: -3.5, roots: [10, 2, -3], sign: 1, reach: 80, say: "A sketch of a cubic graph on its side. It cuts the vertical axis at three points: A is the highest, then comes B, and C is the lowest." };
 
 const FUNCTION_RULE = `<div class="formula">Function: for every x-value there is only one y-value</div>`;
 const SWAP = `<div class="formula">${nw("(x ; y) becomes (y ; x)")}</div>`;
@@ -574,6 +578,55 @@ const CARDS = {
       <p>The question has a &gt;, and next to the 2 stands a &lt;. That is not a mistake. The &gt; in the question is about y-values. The answer is about x-values.</p>
       <p><b>When is there no 0 &lt;?</b> If the part that you want goes to the right, like ${nw("x &gt; 2")}, then all its x-values are positive already.</p>
       <p>An exponential function like ${nw(`f(x) = ${pw("2", "x")}`)} takes every x-value. So its graph does not stop at 0.</p>`,
+  },
+  invGoBack: {
+    title: "f⁻¹(a) = b: go back to f",
+    body: `
+      <p><b>What is f⁻¹?</b> f⁻¹ is the inverse of f. It takes every y-value of f back to its x-value.</p>
+      <p>The ⁻¹ is not an exponent here. It is only the sign for "inverse". So f⁻¹(a) does not mean 1 divided by f(a).</p>
+      <p>For the inverse, we swap x and y in every pair:</p>
+      ${SWAP}
+      <p>So if ${nw("(b ; a)")} lies on f, then ${nw("(a ; b)")} lies on f⁻¹.</p>
+      <p><b>The rule:</b> ${nw("f⁻¹(a) = b")} says the same as ${nw("f(b) = a")}.</p>
+      <p>That is why we do not need the equation of f⁻¹. We go back to f.</p>
+      <p><b>1. Let's, for example,</b> take ${nw("f(x) = 8x + k")} and ${nw("f⁻¹(19) = 2")}, and find k.</p>
+      <p>f⁻¹ takes 19 to 2. So f takes 2 back to 19:</p>
+      <div class="formula">${nw("f(2) = 19")}</div>
+      <p>Write 2 in the place of x, and 19 in the place of f(x):</p>
+      <div class="formula">${nw("8·2 + k = 19")}</div>
+      <p>Multiply:</p>
+      <div class="formula">${nw("16 + k = 19")}</div>
+      <p>Take the 16 over to the other side of the =. Its sign changes:</p>
+      <div class="formula">${nw("k = 19 − 16")}<br>${nw("k = 3")}</div>
+      <p><b>Watch out:</b> ${nw("f(19) = 2")} is wrong. There the two numbers did not change places.</p>
+      <p><b>2. f⁻¹ inside f.</b> Let's, for example, get ${nw("f[f⁻¹(19)]")} for the same f.</p>
+      <p>The square brackets mean: put the whole answer of the inside into f. So work from the inside out.</p>
+      <p>The inside is ${nw("f⁻¹(19)")}, and that is 2. So:</p>
+      <div class="formula">${nw("f[f⁻¹(19)] = f(2)")}<br>${nw("f[f⁻¹(19)] = 19")}</div>
+      <p><b>Why do we get 19 again?</b> f⁻¹ takes 19 back to its x-value, and then f takes that x-value to 19 again. f and f⁻¹ undo each other.</p>
+      <p>So ${nw("f[f⁻¹(a)] = a")}, and also ${nw("f⁻¹[f(b)] = b")}.</p>`,
+  },
+  invRelationX: {
+    title: "A relation that starts with x = …",
+    body: `
+      <p><b>What is a relation?</b> A relation is a set of points ${nw("(x ; y)")}. Its equation tells us which x-value and which y-value belong together.</p>
+      <p>In most equations, y stands alone on the left hand side. Here x stands alone. So we put a y-value in, and we get an x-value out.</p>
+      <p><b>Let's, for example,</b> take this relation:</p>
+      <div class="formula">${nw("x = (y + 3)(y − 2)(y − 10)")}</div>
+      <div style="margin:0 0 14px">${renderRelation(SIDE_CUBIC)}</div>
+      <p><b>1. Where does it cut the y-axis?</b> To get the y-intercepts, we get the y-values where ${nw("x = 0")}:</p>
+      <div class="formula">${nw("0 = (y + 3)(y − 2)(y − 10)")}</div>
+      <p>If numbers multiplied together give 0, then one of them must be 0. So one of the brackets is 0. Each bracket gives one y-value:</p>
+      <div class="formula">${nw("y + 3 = 0")}<br>${nw("y = −3")}</div>
+      <div class="formula">${nw("y − 2 = 0")}<br>${nw("y = 2")}</div>
+      <div class="formula">${nw("y − 10 = 0")}<br>${nw("y = 10")}</div>
+      <p>A is the highest point, so A has the biggest y-value. C is the lowest point, so C has the smallest y-value.</p>
+      <p><b>2. How long is AC?</b> Take the y-value of the top point minus the y-value of the bottom point:</p>
+      <div class="formula">${nw("AC = 10 − (−3)")}<br>${nw("AC = 10 + 3")}<br>${nw("AC = 13")}</div>
+      <p><b>3. What is the inverse?</b> Swap x and y. Write y where you see x, and write x where you see y:</p>
+      <div class="formula">${nw("y = (x + 3)(x − 2)(x − 10)")}</div>
+      <p>y already stands alone. So this line is the whole answer, and we do not have to solve anything.</p>
+      <p><b>Watch out:</b> only the letters change places. The numbers and all the signs stay where they are.</p>`,
   },
 };
 

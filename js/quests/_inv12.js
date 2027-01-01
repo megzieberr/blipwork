@@ -16,6 +16,7 @@
    English only: plain strings, no L() twins.
    ============================================================ */
 import { C } from "../patternlib.js";
+import { isSeeded } from "../rng.js";
 import { randInt, pick, shuffled } from "../ui.js";
 import { mc } from "./_shared.js";
 import { withHints, hintLines, tapPart, calcPart, flatHints, frac, wideFrac, tailNum, ratio, MINUS, pow, logOf, BAP_RULE } from "./_seq12.js";
@@ -210,7 +211,7 @@ export function dealPairs({ x = false, y = false, n = 5 }) {
 export const swapped = (pairs) => pairs.map(([x, y]) => [y, x]);
 export const sorted = (vals) => [...new Set(vals)].sort((a, b) => a - b);
 
-const PAIR_ORDER = hintLines("In an ordered pair, the x-value comes first and the y-value comes second:", nw("(x ; y)"));
+export const PAIR_ORDER = hintLines("In an ordered pair, the x-value comes first and the y-value comes second:", nw("(x ; y)"));
 /* does an x-value (k = 0) or a y-value (k = 1) repeat, and which one?
    The best wrong option is the value that repeats on the OTHER side. */
 export function repeatPart(s, k) {
@@ -671,3 +672,10 @@ export const swapLineHints = (fn, of) => [
   `${fn} is the inverse of ${of}. So we swap x and y, and the asymptote swaps too.`,
   hintLines("The letter changes, and the number stays the same. Its sign stays the same too:", "a line y = … becomes a line x = …"),
 ];
+
+/* ---------- a retry is never the same question again (moved here from inv10 with round inv11) ----------
+   A retry gets other numbers than the try before it (foreman review, 31 Dec). Where a neighbour leaves only one graph, it gets at least
+   other signs. Never under a seed: the same seed must always give the same question. */
+const numbersOf = (g) => JSON.stringify(Object.entries(g).filter(([, v]) => typeof v === "number" || Array.isArray(v)));
+const allOf = (g) => JSON.stringify({ ...g, spec: 0 });
+export const freshDeal = (deal) => { let last = null; return () => { let g = deal(); if (isSeeded()) return g; for (let i = 0; last && i < 24 && (i < 12 ? numbersOf(g) === numbersOf(last) : allOf(g) === allOf(last)); i++) g = deal(); last = g; return g; }; };

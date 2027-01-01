@@ -31,6 +31,7 @@
    dashed asymptotes, and the numbers on them. See the fourth part of this file.
    kind "exponentials" (round inv7, 29 Dec 2026) = exponential graphs and log graphs in one sketch, with
    y = x, names and points, since round inv8 with shifts and dashed asymptotes, and since round inv10 with dashed lines y = h. See the end of this file. (kind "exponential" above draws one graph, without names.)
+   kind "sidecubics" (round inv11, 1 Jan 2027) = one cubic on its side, x = ±a(y − r₁)(y − r₂)(y − r₃), with the points A, B and C on the y-axis. The last part of this file.
    ============================================================ */
 const N = (v) => Math.round(v * 100) / 100;
 const PAD = 7;                 // the drawing stays this far inside the frame
@@ -172,6 +173,7 @@ export function renderRelation(spec) {
   if (spec.kind === "curves") return renderCurves(spec);
   if (spec.kind === "hyperbolas") return renderHyperbolas(spec);
   if (spec.kind === "exponentials") return renderExponentials(spec);
+  if (spec.kind === "sidecubics") return renderSideCubic(spec);
   const g = computeRelation(spec), { W, H, x0, y0 } = g, L = 6, R = W - 6, T = 6, B = H - 6;
   const line = (cls, xa, ya, xb, yb, more = "") => `<line class="${cls}" x1="${N(xa)}" y1="${N(ya)}" x2="${N(xb)}" y2="${N(yb)}"${more}/>`;
   const tri = (cls, pts, more = "") => `<path class="${cls}" d="M ${pts.map(([x, y]) => `${N(x)} ${N(y)}`).join(" L ")} Z"${more}/>`;
@@ -648,5 +650,63 @@ export function verifyExponentials(spec, inverse = null, of = "f") {
     }
   }
   if (!issues.length) computeExponentials(spec).texts.forEach((t) => { if (!t.clear) bad(`no clear place for "${t.text}"`); });
+  return { ok: issues.length === 0, issues };
+}
+
+/* ============================================================
+   A CUBIC ON ITS SIDE THAT CUTS THE y-AXIS 3 TIMES  (Grade 12, round inv11, 1 Jan 2027)
+   ------------------------------------------------------------
+   spec: { type: "relation", kind: "sidecubics", ox, oy, w?, h?, unit?, say,
+           roots: [r1, r2, r3],      // the y-values of the three cuts, none of them 0
+           sign: 1 or -1,            // x = sign · (y − r1)(y − r2)(y − r3)
+           reach?: 70 }              // px: how far the widest bulge stands away from the y-axis
+   `unit` is the scale of y. The x-direction has its OWN scale (from reach): there are no numbers on the sketch, so nobody can
+   read an x-value off it. The dots and the letters A (the highest), B and C (the lowest) come from the roots.
+   verifySideCubic() reads the drawing back: both bulges whole, clear of the y-axis and on the side that the equation says.
+   ============================================================ */
+const cubicAt = (spec, y) => spec.sign * spec.roots.reduce((p, r) => p * (y - r), 1);
+export function computeSideCubic(spec, bare = false) {
+  const f = relationFrame(spec), x0 = f.X(0), y0 = f.Y(0), R = [...spec.roots].sort((a, b) => b - a);
+  const peak = (lo, hi) => { let best = lo; for (let i = 1; i < 400; i++) { const y = lo + ((hi - lo) * i) / 400; if (Math.abs(cubicAt(spec, y)) > Math.abs(cubicAt(spec, best))) best = y; } return best; };
+  const peaks = [peak(R[1], R[0]), peak(R[2], R[1])], k = (spec.reach || 70) / Math.max(...peaks.map((y) => Math.abs(cubicAt(spec, y)))), at = (y) => [x0 + k * cubicAt(spec, y), f.Y(y)];
+  const lo = f.yOf(f.H) - 1, hi = f.yOf(0) + 1, px = { ...f, X: (v) => v, Y: (v) => v };
+  const got = clip({ pts: Array.from({ length: 1601 }, (_, i) => at(lo + ((hi - lo) * i) / 1600)) }, px), one = got.reduce((a, b) => (b.pts.length > a.pts.length ? b : a), got[0]);
+  const dots = R.map((r, i) => ({ x: 0, y: r, px: x0, py: f.Y(r), text: "ABC"[i] })), bulges = peaks.map((y) => ({ y, px: at(y) }));
+  const thin = [one.pts[0]]; for (const p of one.pts) { const l = thin[thin.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 1.5) thin.push(p); }
+  thin[thin.length - 1] = one.pts[one.pts.length - 1];
+  const end = arrowAt(thin), start = arrowAt([...end.keep].reverse()), segs = thin.slice(1).map((b, i) => [thin[i], b]);
+  const lines = [{ role: "f", pts: start.keep.reverse(), full: thin, segs, tips: [end.corners, start.corners], pieces: got.length }];
+  if (bare) return { ...f, x0, y0, lines, dots, bulges, texts: [] };
+  const heads = lines[0].tips.flatMap(([p, q, r]) => [[p, q], [q, r], [r, p]].map((seg) => ({ role: "tip", seg })));
+  const { texts, putDots, putLetters } = placer(f, [...lines, ...heads], dots);
+  putDots(); putLetters();
+  return { ...f, x0, y0, lines, dots, bulges, texts };
+}
+export function renderSideCubic(spec) {
+  const g = computeSideCubic(spec);
+  return sheet(spec, g, drawn(g.lines, (l) => l.pts));
+}
+/* The dealer throws away every spec with an issue. */
+export function verifySideCubic(spec) {
+  const g = computeSideCubic(spec, true), issues = [], bad = (m) => issues.push(m), l = g.lines[0];
+  if (spec.roots.length !== 3 || new Set(spec.roots).size !== 3 || spec.roots.includes(0)) bad("want three different y-values, and none of them 0");
+  if (l.pieces !== 1) bad("the curve is not one whole piece inside the frame");
+  g.bulges.forEach(({ y, px: [x, py] }) => {
+    if (x < 16 || x > g.W - 16 || py < 12 || py > g.H - 12) bad("a turning point lies outside the frame, or on its edge");
+    if (Math.abs(x - g.x0) < 14) bad("a bulge lies too close to the y-axis");
+    // the side is read from the drawn curve at the height of the turning point, and compared with the equation
+    const near = l.full.reduce((a, b) => (Math.abs(b[1] - py) < Math.abs(a[1] - py) ? b : a)); if (Math.sign(near[0] - g.x0) !== Math.sign(cubicAt(spec, y))) bad("a bulge goes to the wrong side");
+  });
+  const cuts = drawnCuts({ pieces: l.full.length ? [{ full: l.full }] : [] }, "v", g.x0 + 0.01);
+  if (cuts.length !== 3 || cuts.some((c, i) => Math.abs(c - g.dots[i].py) > 1)) bad("the curve does not cut the y-axis at the three dots");
+  g.dots.forEach((d, i) => { if (d.py < 12 || d.py > g.H - 12) bad("a dot lies outside the frame, or on its edge"); if (Math.abs(d.py - g.y0) < 12) bad("a dot lies too close to the x-axis"); if (i && d.py - g.dots[i - 1].py < 22) bad("two dots lie too close to each other"); });
+  const tips = l.tips.map((c) => c[0]), ends = [[g.W - 6, g.y0], [6, g.y0], [g.x0, 6], [g.x0, g.H - 6]];
+  if (tips.some((a) => ends.some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 15))) bad("the curve ends on the arrow of an axis");
+  if (g.x0 < 20 || g.x0 > g.W - 20 || g.y0 < 16 || g.y0 > g.H - 16) bad("an axis lies too close to the edge");
+  if (!issues.length) computeSideCubic(spec).texts.forEach((t) => {
+    if (!t.clear) bad(`no clear place for "${t.text}"`);
+    const own = g.dots.find((d) => d.text === t.text), far = (d) => Math.hypot(t.x - d.px, t.y - d.py);      // a letter stands clearly closer to its own dot than to any other dot
+    if (own && g.dots.some((d) => d !== own && far(d) < far(own) + 4)) bad(`the letter ${t.text} stands at the wrong dot`);
+  });
   return { ok: issues.length === 0, issues };
 }

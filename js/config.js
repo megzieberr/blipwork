@@ -276,6 +276,7 @@ export const CHAPTERS = [
       { id: "inv8", n: 8, title: "Harder exponential inverses", blurb: "Find the inverse of an exponential function with shifts or a number in front, and swap its asymptote, domain, range and intercepts.", built: true },
       { id: "inv9", n: 9, title: "Log graph questions", blurb: "Find the base of a log or an exponential graph from one point, and write down the domain of a log function.", built: true },
       { id: "inv10", n: 10, title: "Inequalities from the graphs", blurb: "Read f(x) > 0, a log inequality and f⁻¹(x) ≤ g(x) from a sketch, and know when an answer needs the 0 < in front.", built: true },
+      { id: "inv11", n: 11, title: "IEB mix", blurb: "Use f⁻¹(a) = b without finding the inverse, work out f[f⁻¹(a)], and find the inverse of a relation that starts with x = and not with y =.", built: true },
     ],
   },
   {
