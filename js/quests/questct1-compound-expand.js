@@ -38,6 +38,8 @@ const sumWord = (s) => (s > 0 ? "sum" : "difference");
    EXPAND (problems 1 and 2).  g = { a, b: angles, s: the sign inside the bracket }
    ============================================================ */
 const sentence = (same, alternate) => `The signs are ${same ? "the same" : "opposite"}, and sin and cos ${alternate ? "alternate" : "are separate"}`;
+/* two hints, or the same lines as one hint (a step has at most 4 hints) */
+const oneOrTwo = (one, x, y) => (one ? [hintLines(...x, ...y)] : [hintLines(...x), hintLines(...y)]);
 const expandParts = (fn, { a, b, s }) => {
   const isSin = fn === "sin", bs = betweenSign(fn, s), one = termOne(fn, a, b), right = expanded(fn, a, s, b), two = termTwo(fn, a, b);
   // slips in the first term. The second term of a cos formula may never stand here: it is not wrong, it only comes later
@@ -46,9 +48,10 @@ const expandParts = (fn, { a, b, s }) => {
   return [
     tapPart(`Compare the sign inside the bracket with the sign between the two terms. Which sentence is true for the ${fn} formula?`, sentence(isSin, isSin), [[true, true], [true, false], [false, true], [false, false]].map((o) => sentence(...o)).filter((o) => o !== sentence(isSin, isSin)), [
       `The bracket holds two angles, ${a.t} and ${b.t}, with a ${sg(s)} between them. Two angles that are added or subtracted inside one sin or cos are called a compound angle.`,
+      "Compound angles with sin keep the same sign as the sign inside the bracket. Compound angles with cos use the opposite sign of the sign inside the bracket.",
       ...(isSin ? [hintLines(`sin is not a number, so it does not multiply into the bracket. ${inOne(fn, a, s, b).t} is not the same as:`, both(trig("sin", a), s, trig("sin", b)).t, "So we need a formula.")] : []),
-      hintLines("Here is the formula. One sign stands inside the bracket on the left hand side. The other sign stands between the two terms on the right hand side:", formula(fn, s)),
-      hintLines("Now compare the two terms with each other. Alternate means that sin and cos change places in the second term:", ALTERNATE, "Separate means that cos stands with cos, and sin stands with sin:", SEPARATE)]),
+      ...oneOrTwo(isSin, ["Here is the formula. One sign stands inside the bracket on the left hand side. The other sign stands between the two terms on the right hand side:", formula(fn, s)],
+        ["Now compare the two terms with each other. Alternate means that sin and cos change places in the second term:", ALTERNATE, "Separate means that cos stands with cos, and sin stands with sin:", SEPARATE])]),
     trigPart(`Now use the ${fn} formula to expand. What is the first term?`, one, firsts, [
       hintLines(`The first term of the formula is ${isSin ? "sin of the first angle times cos of the second angle" : "cos of the first angle times cos of the second angle"}:`, eqn(termOne(fn, LA, LB).t)),
       hintLines("A is the first angle in the bracket, and B is the second angle. In our question:", ...isAB(a, b)),
@@ -144,14 +147,20 @@ const longFoldCos = longFold(CON_FOLD, showCos, foldCosParts, (g) => [line(showC
    form 1: cos B · sin A first   2: sin B · cos A in the second term   3: both. The term with the minus keeps its minus */
 const dealSinMixed = () => ({ ...abDeg("sin")(dealAngles(coin())), form: randInt(1, 3) });
 const showSinMixed = ({ a, b, s, form }) => both(form === 2 ? termOne("sin", a, b) : times(trig("cos", b), trig("sin", a)), s, form === 1 ? termTwo("sin", a, b) : times(trig("sin", b), trig("cos", a)));
+/* what stands in the wrong order in the question (Janko, 1 Jan 2027: say it, and say what to do) */
+const SWAPPED = {
+  1: "In our given expression, the second term is already in this order. But in the first term we see that cos and sin are swapped around. Swap cos and sin around in the first term (while keeping each angle with its own trig function).",
+  2: "In our given expression, we see that cos and sin are swapped around in the second term. Swap cos and sin around in the second term (while keeping each angle with its own trig function).",
+  3: "In our given expression, we see that cos and sin are swapped around in both terms. Swap cos and sin around in both terms (while keeping each angle with its own trig function).",
+};
 const sinMixedParts = (g) => { const { a, b, s } = g, S = (x) => trig("sin", x), K = (x) => trig("cos", x); return [
   trigPart("Write the same expression in the order of the formula, first A and then B. Which line is right?", expanded("sin", a, s, b), [
     s < 0 ? both(times(S(b), K(a)), -1, times(K(b), S(a))) : both(times(S(a), S(b)), 1, times(K(a), K(b))),
     both(termOne("sin", a, b), -s, termTwo("sin", a, b)), both(times(S(a), K(a)), s, times(S(b), K(b)))], [
     hintLines(`${eqn(trig("sin", a).t)} and ${eqn(trig("cos", b).t)} are two numbers that multiply. Two numbers that multiply may change places, just like:`, eqn("2 · 3 = 3 · 2"), "So sin and cos may change places inside a term, each with its own angle. The sign in front of the term does not change."),
-    hintLines("Each term has one sin and one cos. So sin and cos alternate, and this is a sin formula:", formula("sin", s)),
+    hintLines("Each term has one sin and one cos. So sin and cos alternate, and this is a sin formula:", formula("sin", s), "We need to manipulate the given expression into this formula's format (focus on the ordering of sin and cos)."),
     hintLines("Look at the first term of the question. A is the angle after sin, and B is the angle after cos. So in our question:", ...isAB(a, b)),
-    hintLines("In the second term of the formula, cos stands first and then sin:", eqn(termTwo("sin", LA, LB).t), "Each angle stays with its own sin or its own cos.")]),
+    hintLines("In the second term <b>of the formula</b>, cos stands first and then sin:", eqn(termTwo("sin", LA, LB).t), SWAPPED[g.form])]),
   trigPart("Write the two angles inside one bracket. Which line is right?", inOne("sin", a, s, b), [s < 0 ? inOne("sin", b, -1, a) : apart("sin", a, s, b), inOne("sin", a, -s, b), inOne("cos", a, s, b)], [
     signWhy("sin", s),
     putA("sin", a, s, b),
@@ -170,8 +179,8 @@ const cosMixedParts = (g) => { const { a, b, s } = g, bs = -s, S = (x) => trig("
     both(termOne("cos", a, b), -bs, termTwo("cos", a, b)), both(times(K(a), S(b)), bs, times(S(a), K(b))), bs < 0 ? both(termOne("cos", a, b), 1, termTwo("cos", a, b), -1) : both(times(K(a), S(a)), 1, times(K(b), S(b)))], [
     hintLines("Two terms may change places if each term keeps its own sign. For example:", eqn(bs < 0 ? "−2 + 3 = 3 − 2" : "2 + 3 = 3 + 2")),
     hintLines(`sin stands with sin, and cos stands with cos. So this is a cos formula. In a cos formula, the ${eqn("cos · cos")} term stands first:`, SEPARATE),
-    bs < 0 ? hintLines("The sin · sin term has a − in front of it. So the − moves together with this term:", ss, "The other term has a +. At the beginning of a line we do not write the +.")
-      : hintLines("The sin · sin term stands at the beginning of the line, so its + is not written. Write the + when this term moves to the back:", ss)]),
+    bs < 0 ? hintLines("In the given expression, the sin · sin term stands at the beginning of the line, and it has a − in front of it:", eqn(`−${termTwo("cos", a, b).t}`), "So we can see that this term is negative. Thus, when we swap the 2 terms (sin · sin and cos · cos), we should use a − sign between the 2 terms.")
+      : hintLines("In the given expression, the sin · sin term stands at the beginning of the line:", ss, "There is no sign in front of it, but we can see that the term is positive. Thus, when we swap the 2 terms (sin · sin and cos · cos), we should use a + sign between the 2 terms.")]),
   trigPart("Write the two angles inside one bracket. Which line is right?", inOne("cos", a, s, b), [inOne("cos", a, -s, b), inOne("sin", a, s, b), apart("cos", a, s, b)], [
     signWhy("cos", bs, "Your line from Step 1"),
     hintLines(`${whereAB("cos")} So in your line from Step 1:`, ...isAB(a, b)),

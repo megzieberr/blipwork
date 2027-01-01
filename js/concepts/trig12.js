@@ -21,14 +21,16 @@ const ln = (...parts) => parts.map(nw).join(" ");
 
 const SIN = (s, x = A, y = B) => ln(`sin(${x} ${s} ${y})`, `= sin ${x} · cos ${y}`, `${s} cos ${x} · sin ${y}`);
 const COS = (s, t, x = A, y = B) => ln(`cos(${x} ${s} ${y})`, `= cos ${x} · cos ${y}`, `${t} sin ${x} · sin ${y}`);
-const COMPOUND = (fn) => `<p><b>What is a compound angle?</b> It is two angles that are added or subtracted inside one ${fn}, like ${nw(`${fn}(${A} + ${B})`)}.</p>`;
+/* Janko, 1 Jan 2027: write it out in full. Never a short "To expand means: ..." line: clear beats short */
+const SPLIT = `<p>Compound angles give us the ability to split a single trig function (which adds or subtracts 2 angles) into 2 terms. This works for sin and for cos, with slightly different rules.</p>`;
+const COMPOUND = (fn) => `<p><b>What is a compound angle?</b> It is two angles that are added or subtracted inside one ${fn}, like ${nw(`${fn}(${A} + ${B})`)}.</p>${SPLIT}`;
 
 export const CONCEPTS_TRIG12 = {
   trigSinAB: {
     title: "sin(A + B) and sin(A − B)",
     body: `
       ${COMPOUND("sin")}
-      <p>To expand means: write it without that bracket. For sin there are two formulas:</p>
+      <p>When a question says "Expand", it asks us to split the trig function into its 2 terms. On this card we look at the rules for sin. For sin there are two formulas, one for a + inside the bracket and one for a − inside the bracket:</p>
       ${box(SIN("+"), SIN("−"))}
       <p><b>The signs stay the same.</b> If there is a + inside the bracket, then there is also a + between the two terms. If there is a − inside the bracket, then there is also a − between the two terms.</p>
       <p><b>sin and cos alternate.</b> The first term is ${nw("sin · cos")}. In the second term they change places: ${nw("cos · sin")}.</p>
@@ -53,7 +55,7 @@ export const CONCEPTS_TRIG12 = {
     title: "cos(A + B) and cos(A − B)",
     body: `
       ${COMPOUND("cos")}
-      <p>To expand means: write it without that bracket. For cos there are two formulas:</p>
+      <p>When a question says "Expand", it asks us to split the trig function into its 2 terms. On this card we look at the rules for cos. For cos there are two formulas, one for a + inside the bracket and one for a − inside the bracket:</p>
       ${box(COS(hi("+"), hi("−")), COS(hi("−"), hi("+")))}
       <p><b>The signs are opposite.</b> Look at the two blue signs in each formula. If there is a + inside the bracket, then there is a − between the two terms. If there is a − inside the bracket, then there is a + between the two terms.</p>
       <p><b>sin and cos are separate.</b> The first term is ${nw("cos · cos")}, and the second term is ${nw("sin · sin")}.</p>
@@ -77,8 +79,10 @@ export const CONCEPTS_TRIG12 = {
   trigFold: {
     title: "Write as one trig ratio",
     body: `
-      <p>A trig ratio is a sin, a cos or a tan of one angle. Here we start with two terms, and we end with only one sin or one cos.</p>
-      <p>We use the four compound angle formulas, but we read them from right to left:</p>
+      <p><b>What is a compound angle?</b> It is two angles that are added or subtracted inside one sin or one cos, like ${nw(`sin(${A} + ${B})`)} or ${nw(`cos(${A} + ${B})`)}.</p>
+      ${SPLIT}
+      <p>When a question says "Write as one trig ratio", it asks us to work in the opposite direction. We start with the 2 terms, and we write them as a single trig function again. So our answer has only one sin or only one cos, with one angle.</p>
+      <p>We use the same four compound angle formulas, but now we read them from right to left:</p>
       ${box(ln(`sin ${A} · cos ${B}`, `+ cos ${A} · sin ${B}`, `= sin(${A} + ${B})`), ln(`sin ${A} · cos ${B}`, `− cos ${A} · sin ${B}`, `= sin(${A} − ${B})`))}
       ${box(ln(`cos ${A} · cos ${B}`, `${hi("−")} sin ${A} · sin ${B}`, `= cos(${A} ${hi("+")} ${B})`), ln(`cos ${A} · cos ${B}`, `${hi("+")} sin ${A} · sin ${B}`, `= cos(${A} ${hi("−")} ${B})`))}
       <p><b>Let's, for example,</b> write this as one trig ratio:</p>
@@ -90,7 +94,7 @@ export const CONCEPTS_TRIG12 = {
       ${box(nw(`${A} = ${a("8x")}`), nw(`${B} = ${b("5x")}`))}
       <p><b>4. Write the bracket.</b> Put 8x in the place of ${A}, and 5x in the place of ${B}:</p>
       ${box(nw(`sin(${a("8x")} − ${b("5x")})`))}
-      <p><b>5. Work out the angle:</b></p>
+      <p><b>5. Work out the angle inside the bracket.</b> 8x and 5x are like terms, so 8x − 5x gives 3x:</p>
       ${box(nw("sin 3x"))}
       <p><b>What if the order is different?</b> Two terms may change places if each term keeps its own sign. Let's, for example, take this one:</p>
       ${box(ln("−sin 66° · sin 24°", "+ cos 66° · cos 24°"))}
