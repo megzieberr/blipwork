@@ -118,11 +118,11 @@ const pairOf = (b, s, n) => ({ b, s, n: s * n, e: b ** n });
 const edgeHints = (g, n, pt) => { const { b, s } = g, m = Math.abs(n), B = numT(g); return [
   hintLines(`${pt} lies on the graph and also on the line ${yLine(n)}. So at ${pt}, the log is equal to ${C(n)}:`, eqn(`${logT(g)} = ${C(n)}`)),
   hintLines("To get x out of the log, turn this line round with BAP. Label the parts, and write them as a power:", `B = ${B}`, "A = x", eqn(`P = ${C(n)}`), BAP_RULE),
-  ...(s > 0 ? [m === 1 ? "The power is 1. So the base stands there only once. Which number is that?" : hintLines("So work out this power:", eqn(`x = ${powT(g, C(m))}`))] : [
+  ...(s > 0 ? [m === 1 ? hintLines("The power is 1. So that leaves only:", eqn(`x = ${C(b)}`)) : hintLines("So work out this power:", eqn(`x = ${powT(g, C(m))}`))] : [
     hintLines("A negative exponent means: one over the power.", eqn(`${pow("a", "−n")} = ${wideFrac("1", pow("a", "n"))}`), eqn(`${powT(g, C(n))} = 1 ÷ ${m === 1 ? B : powT(g, C(m))}`)),
     m === 1 ? `One divided by a fraction turns the fraction upside down. What do you get if you turn ${B} upside down?` : hintLines(`One divided by a fraction turns the fraction upside down. So the ${b} comes to the top, and the power is now ${m}:`, eqn(`x = ${pow(C(b), C(m))}`))])]; };
 const edgePart = (g, n, pt, ask = `The graph meets the line ${yLine(n)} at ${pt}. What is the x-value of ${pt}?`, hints = edgeHints(g, n, pt)) => { const e = g.b ** Math.abs(n), is = (t) => eqn(`x = ${t}`); return Math.abs(n) === 1
-  ? { layout: "grid2", ...tapPart(ask, is(C(e)), [is("1"), is(frac("1", C(e))), is(C(-e))], hints) } : calcPart(ask, "x", e, hints); };
+  ? { layout: "grid2", ...tapPart(ask, is(C(e)), [is("1"), is(frac("1", C(e))), is(C(-e))], hints), ...(g.s > 0 ? { showsOwn: true } : {}) } : calcPart(ask, "x", e, hints); };
 const edgeWhy = (g, n) => `turn ${eqn(`${logT(g)} = ${C(n)}`)} round with BAP`;
 const edgeLine = (g, n) => eqn(`x = ${powT(g, C(n))} = ${C(g.b ** Math.abs(n))}`);
 /* which side of C. up = we look for the part above the line */
@@ -244,7 +244,7 @@ function dealBoth() {
 const bothParts = (g) => { const { b, n, m, V, e, w1, w2, w3 } = g, a1 = eqn(`f(x) ${w1} ${V}`), a2 = eqn(`${FINV} ${w2} ${m}`), a3 = eqn(`${FINV} ${w3} 0`), Y = yLine(V); return [
   { layout: "grid2", ...tapPart(`For which x-values is ${a1}?`, x(w1, n), [within(0, LT, w1, n), x(TURN[w1], n), x(w1, V)], [
     `Use the graph of f. ${a1} asks: where does the graph of f lie ${above(w1)} the line ${Y}? This line is not on the sketch, so think of a flat line at that height.`,
-    hintLines(`Where does the graph of f reach the line ${Y}? There the two sides are equal. Which power of ${b} gives ${V}?`, eqn(`${pow(C(b), "x")} = ${V}`)),
+    hintLines(`We want to know at what x-value the graph of f cuts the line ${Y}. So we set them equal and get x:`, eqn(`${pow(C(b), "x")} = ${V}`)),
     `The graph of f rises, because the base ${b} is bigger than 1. So its lower part lies on the left side of that point. ${withEq(w1) ? "The sign is ≤, so the point itself counts too." : "The sign is &lt;, so the point itself does not count."}`,
     `Does the answer stop at 0? Any number may stand in the exponent of ${eqn(pow(C(b), "x"))}, also a negative number. So the graph of f goes on to the left of the y-axis, and there is no 0 in front of this answer.`]) },
   edgePart(g, m, "", `Now ${INV}. For which x-value is ${eqn(`${FINV} = ${m}`)}?`, [
@@ -256,7 +256,7 @@ const bothParts = (g) => { const { b, n, m, V, e, w1, w2, w3 } = g, a1 = eqn(`f(
     `The sign is ${w2}. ${withEq(w2) ? "So the number that you found counts too." : "So the number that you found does not count."} But 0 never counts, because the graph of ${INV} has no point there.`]) },
   { layout: "grid2", ...tapPart(`For which x-values is ${a3}?`, within(0, LT, w3, 1), [x(w3, 1), x(w3, 0), x(TURN[w3], 1)], [
     `${a3} asks: where does the graph of ${INV} lie ${above(w3)} the x-axis?`,
-    hintLines(`Where does the graph of ${INV} cut the x-axis? There the y-value is 0. Any base to the power 0 gives 1:`, eqn(`${pow(C(b), "0")} = 1`)),
+    hintLines(`We want to know at what x-value the graph of ${INV} cuts the x-axis. There the y-value is 0. Any base to the power 0 gives 1:`, eqn(`${pow(C(b), "0")} = 1`)),
     `The graph of ${INV} rises. So the part below the x-axis lies on the left side of that point. But that part stops at the y-axis: a log graph has no point at x = 0, or to the left of 0.`,
     `The sign is ${w3}. ${withEq(w3) ? "So the point on the x-axis counts too." : "So the point on the x-axis does not count."}`]) },
 ]; };
@@ -281,11 +281,12 @@ const FX = FINV, GX = "g(x)";
 const twoParts = (g) => { const { a, t, k, m, w } = g, v = OTHER[w], ask = eqn(`${FX} ${w} ${GX}`), ask2 = eqn(`${FX} ${v} ${GX}`), rel = `${above(w)} the graph of g`; return [
   { layout: "grid2", ...tapPart(`${ask} is a question about two graphs. Where must the graph of ${INV} lie?`, rel, [`${above(TURN[w])} the graph of g`, "below the x-axis", "to the left of the y-axis"], [
     `${eqn(FX)} is the y-value on the graph of ${INV}, and ${eqn(GX)} is the y-value on the graph of g. We compare these two y-values at the same x-value.`,
-    `Read the inequality in words: the y-value on the graph of ${INV} must be ${withEq(w) ? "smaller than the y-value on the graph of g, or equal to it" : "smaller than the y-value on the graph of g"}. So which of the two graphs must be the lower one?`]) },
+    `Read the inequality in words: the y-value on the graph of ${INV} must be ${withEq(w) ? "smaller than the y-value on the graph of g, or equal to it" : "smaller than the y-value on the graph of g"}. So which of the two graphs must be below the other one?`]) },
   { layout: "grid2", ...tapPart(`On which side of A does the graph of ${INV} lie below the graph of g?`, "to the left of A", ["to the right of A", "on both sides of A", "on neither side of A"], [
     "At A the two graphs meet. So at A, the two y-values are equal.",
-    `Put your finger between the y-axis and A. Which graph is lower there, the graph of ${INV} or the graph of g?`,
-    "Now put your finger on the other side of A, and look again which graph is lower."]) },
+    "Cover the right hand side of both graphs at point A. Which graph is below the other one?",
+    "Now cover the left hand side of both graphs at point A. Which graph is below the other one?",
+    `We want to know on which side of A the graph of ${INV} is below the graph of g. Which side is that?`]) },
   tapPart("Does x = 0 count as an answer?", `No, because ${eqn(`g(0)`)} means ${m} divided by 0`, [`Yes, because ${eqn(`${INV}(0) = 0`)}`, `Yes, because the graph of ${INV} starts at x = 0`, `No, because ${eqn(`${INV}(0)`)} does not exist`], [
     `The inequality compares two y-values. So at x = 0, both graphs must have a y-value. Test the two graphs one at a time.`,
     hintLines(`First ${INV}. Put 0 in the place of x:`, eqn(`${INV}(0) = ${sqOver(k, pow("0", "2"))} = 0`)),
@@ -294,7 +295,7 @@ const twoParts = (g) => { const { a, t, k, m, w } = g, v = OTHER[w], ask = eqn(`
     `The answer is about x-values. In ${eqn(`A${pointT(a, t)}`)}, the first number is the x-value. On the left side of A, the x-values are smaller than that number.`,
     "How far do they go on to the left? Only up to the y-axis. The question gives g only for positive x-values, and you have just seen why x = 0 does not count.",
     TWO_NUMBERS,
-    equalHint(w, "A")]) },
+    `The sign for the bigger number is ${w}, because both graphs have a y-value at point A, and there the two y-values are equal. In the question the sign is ${w}, so equal ${withEq(w) ? "counts" : "does not count"}.`]) },
   { layout: "grid2", ...tapPart(`And for which x-values is ${ask2}?`, x(v, a), [x(LOOSE[v], a), within(0, LT, w, a), x(v, t)], [
     `Now the graph of ${INV} must lie ${above(v)} the graph of g. That happens on the other side of A.`,
     "Use the x-value of A, and not its y-value, because the answer is about x-values. To the right, both graphs go on without end.",

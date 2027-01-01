@@ -546,7 +546,7 @@ const CARDS = {
       <p>Let's, for example, take ${nw(`f(x) = ${pw("2", "x")}`)}. For which x-values is ${nw("f(x) &gt; 2")}?</p>
       <div style="margin:0 0 14px">${renderRelation(INEQ_UP)}</div>
       <p><b>1. What does the inequality ask?</b> Where does the graph of f lie above the line ${nw("y = 2")}?</p>
-      <p><b>2. Where are the two sides equal?</b> The graph of f and the line meet at A:</p>
+      <p><b>2. Where do they meet?</b> The graph of f and the line meet at A. To calculate at what x-value the graph of f meets the line ${nw("y = 2")}, we set the two equations equal to each other:</p>
       <div class="formula">${nw(`${pw("2", "x")} = 2`)}<br>${nw("x = 1")}</div>
       <p><b>3. On which side of A is it true?</b> Follow the graph of f from A. To the right of A, the graph lies above the line. There the x-values are bigger than 1:</p>
       <div class="formula">${nw("x &gt; 1")}</div>
@@ -557,17 +557,17 @@ const CARDS = {
   invLogIneq: {
     title: "Inequalities with a log graph",
     body: `
-      <p>Use the same three moves: what does the inequality ask, where are the two sides equal, and on which side is it true?</p>
+      <p>Use the same three moves: what does the inequality ask, where do the graph and the line meet, and on which side is it true?</p>
       <p>A log graph needs one more move: <b>the graph lives only where x is bigger than 0.</b></p>
       <p><b>Why?</b> Which power of 2 gives −4? A power of 2 is always positive, so no power works. No power of 2 gives 0 either.</p>
       <p>So an answer that goes to the left stops at 0.</p>
       ${row(piece(logIneq(1), `${nw(`${lg("2", "x")} &lt; 1`)}<br>the graph rises`), piece(logIneq(-1), `${nw(`${lg("1/2", "x")} &gt; −1`)}<br>the graph falls`))}
-      <p><b>1. The graph rises</b> (the base is bigger than 1). Let's, for example, take ${nw(`${lg("2", "x")} &lt; 1`)}. Where are the two sides equal?</p>
+      <p><b>1. The graph rises</b> (the base is bigger than 1). Let's, for example, take ${nw(`${lg("2", "x")} &lt; 1`)}. To calculate at what x-value the graph meets the line ${nw("y = 1")}, we set the two equations equal to each other:</p>
       <div class="formula">${nw(`${lg("2", "x")} = 1`)}<br>${nw(`x = ${pw("2", "1")} = 2`)}</div>
       <p>The part below the line ${nw("y = 1")} lies to the left of C. But the graph stops at the y-axis:</p>
       <div class="formula">${nw("0 &lt; x &lt; 2")}</div>
       <p><b>Without the 0 &lt;</b> the answer would be wrong: then −4 would also be an answer, and there is no graph at −4.</p>
-      <p><b>2. The graph falls</b> (the base is between 0 and 1). Let's, for example, take ${nw(`${lg("1/2", "x")} &gt; −1`)}. Where are the two sides equal?</p>
+      <p><b>2. The graph falls</b> (the base is between 0 and 1). Let's, for example, take ${nw(`${lg("1/2", "x")} &gt; −1`)}. Again, we set the two equations equal to each other, to get the x-value where the graph meets the line ${nw("y = −1")}:</p>
       <div class="formula">${nw(`${lg("1/2", "x")} = −1`)}<br>${nw(`x = ${fpw("2", "−1")} = 2`)}</div>
       <p>Look at the sketch. The graph falls, so the higher part comes first. The part above the line ${nw("y = −1")} lies to the left of C:</p>
       <div class="formula">${nw("0 &lt; x &lt; 2")}</div>
