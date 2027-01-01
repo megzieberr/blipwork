@@ -10,8 +10,10 @@
    and 68° with 52°: never dealt (NEVER_VALUE there).
    ct3: trigSplit, trigSplitReduce, trigFoldSplit, trigTwoExact. Their examples are cos 75° and cos 165° (her eg.4), 47° with 28°, and cos 15° + cos 75°:
    never dealt (NEVER_SPLIT there, and the lists of questions in questct3-split-angle.js).
+   ct4: trigDouble, trigDoubleCos, trigDoubleValue. Here 2A is green and A is blue, as on her page of double angles. Their examples are her own: sin 50°, 2 sin 3θ · cos 3θ, 4 sin x · cos x,
+   cos 80°, 1 − 2sin² 30°, and 2 sin 15° · cos 15°, cos² 22,5° − sin² 22,5°, 1 − 2sin² 75°: never dealt (NEVER_DOUBLE there).
    A box here is class="formula tf" on purpose: ui.js breaks every " · " in a plain class="formula" box into a new line. */
-import { PINK, GREEN, hi, OATS_TABLE } from "../quests/_trig12.js";
+import { PINK, GREEN, hi, OATS_TABLE, blueT, doubleF } from "../quests/_trig12.js";
 import { frac } from "../quests/_seq12.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
@@ -78,6 +80,14 @@ const ROOT = (m, s, head) => `      <p><b>${head} Take away the root at the bott
       <p>So the exact value is:</p>
       ${box(nw(`${m}${frac(`√6 ${s} √2`, "4")}`))}
       <p>√6 and √2 are different roots, so they are not like terms. ${s === "+" ? `${nw("√6 + √2")} is not √8` : `${nw("√6 − √2")} is not √4`}. They stay two terms.</p>`;
+
+/* ---------- ct4 ---------- */
+const X = blueT("A"), XX = b("2A"), c2 = `cos²${X}`, s2 = `sin²${X}`;
+const inBlue = (html) => html.split(A).join(X);
+const DOUBLES = `<p>A double angle formula gives us the ability to write a trig ratio of a double angle, such as ${nw(`sin ${XX}`)}, in terms of the single angle ${X}. This works for sin and for cos. sin has one formula. cos has three forms that are all equal.</p>
+      <p><b>What is a double angle?</b> It is an angle that we write as 2 times another angle. That other angle is called the single angle. For example, 50° is 2 times 25°. So here 50° is the double angle, and 25° is the single angle.</p>`;
+const ADDS = (fn) => `In a double angle, we add the same angle two times. So ${nw(`${fn} ${XX}`)} is the same as:</p>
+      ${box(nw(`${fn} ${XX} = ${fn}(${X} + ${X})`))}`;
 
 export const CONCEPTS_TRIG12 = {
   trigSinAB: {
@@ -358,5 +368,107 @@ ${FOUR}
       <p>√6 and √2 are different roots. If both of them are left on top, they stay two terms.</p>
       <p><b>5. Simplify.</b> Divide the 2 in front of the root and the 4 at the bottom by 2:</p>
       ${box(nw(`${frac("2√6", "4")} = ${frac("√6", "2")}`))}`,
+  },
+  trigDouble: {
+    title: "Double angles: what they do for us",
+    body: `
+      ${DOUBLES}
+      <p>On this card we look at the formula for sin. The double angle is green, and the single angle is blue:</p>
+      ${box(doubleF("sin2"))}
+      <p><b>Where does this formula come from?</b> ${ADDS("sin")}
+      <p>Two angles that are added inside one sin are called a compound angle. The compound angle formula of sin splits this into two terms. In the first term sin stands first, and in the second term cos stands first:</p>
+      ${box(ln(`sin(${X} + ${X})`, `= sin ${X} · cos ${X}`, `+ cos ${X} · sin ${X}`))}
+      <p>The order of a multiplication does not matter. So both terms are equal to ${nw(`sin ${X} · cos ${X}`)}, and we have it two times:</p>
+      ${box(ln(`sin ${X} · cos ${X}`, `+ cos ${X} · sin ${X}`, `= 2 sin ${X} · cos ${X}`))}
+      <p><b>How do we expand a double angle?</b> When a question says "Expand", it asks us to write one trig ratio of a double angle in terms of the single angle. Let's, for example, expand ${nw("sin 50°")}.</p>
+      <p>First write the angle as 2 × (something). Half of 50° is 25°:</p>
+      ${box(nw(`sin 50° = sin(2 × ${blueT("25°")})`))}
+      <p>Then use the formula. 25° stands in the place of every ${X}:</p>
+      ${box(ln(`sin(2 × ${blueT("25°")})`, `= 2 sin ${blueT("25°")} · cos ${blueT("25°")}`))}
+      <p>We are finished. On the right hand side we use the single angle 25°, and not 50°.</p>
+      <p><b>How do we go back to one trig ratio?</b> When a question says "Write as one trig ratio", it asks us to work in the opposite direction. We read the formula from right to left. Let's, for example, write this as one trig ratio:</p>
+      ${box(nw("2 sin 3θ · cos 3θ"))}
+      <p>There is a 2 in front, and then sin and cos of the same angle are multiplied. So it looks exactly like the right hand side of the formula, and 3θ stands in the place of ${X}. The left hand side of the formula is ${nw(`sin ${XX}`)}. So our answer is one sin, and its angle is 2 times 3θ:</p>
+      ${box(nw(`2 sin ${blueT("3θ")} · cos ${blueT("3θ")} = sin ${b("6θ")}`))}
+      <p>If cos stands first and then sin, the answer is the same, because the order of a multiplication does not matter.</p>
+      <p><b>What if the number in front is not 2?</b> The formula needs exactly a 2 in front of sin and cos. Let's, for example, write this as one trig ratio:</p>
+      ${box(nw("4 sin x · cos x"))}
+      <p>We write 4 as 2 times 2. One 2 stays with sin and cos inside a bracket, and the other 2 comes out in front of the bracket:</p>
+      ${box(nw("4 sin x · cos x = 2 · (2 sin x · cos x)"))}
+      <p>Now the bracket is the right hand side of the formula, with x in the place of ${X}. So the bracket is equal to ${nw("sin 2x")}. The 2 in front of the bracket stays in front:</p>
+      ${box(nw("2 · (2 sin x · cos x) = 2 sin 2x"))}
+      <p><b>Watch out:</b> ${nw("sin 2A")} is not the same as ${nw("2 sin A")}. We can test it with an angle that we know. If the single angle is 30°, then the double angle is 60°:</p>
+      ${box(nw("sin 60° = 0,87 (rounded)"), nw("2 sin 30° = 1"))}
+      <p>0,87 is not equal to 1. So we may never move the 2 from the angle to the front of sin. We must use the formula.</p>`,
+  },
+  trigDoubleCos: {
+    title: "The three forms of cos 2A, and which one fits",
+    body: `
+      ${DOUBLES}
+      <p>On this card we look at cos. These are the three forms of ${nw(`cos ${XX}`)}. The double angle is green, and the single angle is blue:</p>
+      ${box(doubleF("both"), doubleF("cos"), doubleF("sin"))}
+      <p>${nw(c2)} is a short way to write cos ${X} multiplied by cos ${X}. In the same way, ${nw(s2)} is sin ${X} multiplied by sin ${X}.</p>
+      <p><b>Where does the first form come from, the one with both cos² and sin² in it?</b> ${ADDS("cos")}
+      <p>Two angles that are added inside one cos are called a compound angle. The compound angle formula of cos splits this into two terms:</p>
+      ${box(ln(`cos(${X} + ${X})`, `= cos ${X} · cos ${X}`, `− sin ${X} · sin ${X}`), ln(`= ${c2} − ${s2}`))}
+      <p><b>Where do the other two forms come from?</b> For any angle, sin² and cos² of that angle add up to 1:</p>
+      ${box(nw(`${s2} + ${c2} = 1`))}
+      <p>With this rule we can write sin² in terms of cos², or cos² in terms of sin². Using the rule in this way is called "masked identities".</p>
+      <p><b>The form with only cos in it.</b> The rule tells us that ${nw(s2)} is equal to ${nw(`1 − ${c2}`)}. We write that in the first form, in the place of ${nw(s2)}. It goes in a bracket, because the − in front belongs to all of it:</p>
+      ${box(ln(`${c2} − ${s2}`, `= ${c2} − (1 − ${c2})`), nw(`= ${c2} − 1 + ${c2}`), nw(`= 2${c2} − 1`))}
+      <p><b>The form with only sin in it.</b> The rule also tells us that ${nw(c2)} is equal to ${nw(`1 − ${s2}`)}. We write that in the first form, in the place of ${nw(c2)}:</p>
+      ${box(ln(`${c2} − ${s2}`, `= 1 − ${s2} − ${s2}`), nw(`= 1 − 2${s2}`))}
+      <p><b>Which form do we use?</b> All three forms are equal, so each of them gives the right value. The question tells us which one it wants:</p>
+      <p>If the question says "in terms of cos only", then there may be no sin in our answer. So we use ${nw(`2${c2} − 1`)}.</p>
+      <p>If the question says "in terms of sin only", then there may be no cos in our answer. So we use ${nw(`1 − 2${s2}`)}.</p>
+      <p>If the question says "all three forms", then we write all three of them.</p>
+      <p><b>Let's, for example,</b> write ${nw("cos 80°")} in all three forms. First write the angle as 2 × (something). Half of 80° is 40°:</p>
+      ${box(nw(`cos 80° = cos(2 × ${blueT("40°")})`))}
+      <p>Then write 40° in the place of every ${X}, in each form:</p>
+      ${box(nw(`cos 80° = cos² ${blueT("40°")} − sin² ${blueT("40°")}`), nw(`cos 80° = 2cos² ${blueT("40°")} − 1`), nw(`cos 80° = 1 − 2sin² ${blueT("40°")}`))}
+      <p><b>How do we go back to one trig ratio?</b> When a question says "Write as one trig ratio", we read the formulas from right to left. First we look at which form our expression looks like:</p>
+      <p>If it starts with cos², and then comes a − with sin² of the same angle, then it is the first form.</p>
+      <p>If it starts with 2cos², and then comes ${nw("− 1")}, then it is the form with only cos in it.</p>
+      <p>If it starts with 1, and then comes ${nw("− 2sin²")}, then it is the form with only sin in it.</p>
+      <p>The left hand side of all three forms is ${nw(`cos ${XX}`)}. So the answer is always one cos, and its angle is 2 times the angle in our expression. Let's, for example, write this as one trig ratio:</p>
+      ${box(nw("1 − 2sin² 30°"))}
+      <p>It starts with 1, and then comes ${nw("− 2sin²")}. So it is the form with only sin in it, and 30° stands in the place of ${X}. 2 times 30° gives 60°:</p>
+      ${box(nw(`1 − 2sin² ${blueT("30°")} = cos ${b("60°")}`))}`,
+  },
+  trigDoubleValue: {
+    title: "A double angle that gives a special angle",
+    body: `
+      <p>A double angle formula gives us the ability to write a trig ratio of a double angle, such as ${nw(`sin ${XX}`)}, in terms of the single angle ${X}. In this kind of question we work in the opposite direction. We start with an expression that looks like the right hand side of a double angle formula, and we write it as one trig ratio. Then we give the value of that one trig ratio.</p>
+      <p>These are the double angle formulas. sin has one formula, and cos has three forms that are all equal. The double angle is green. The single angle is blue, and it is half of the double angle:</p>
+      ${box(doubleF("sin2"))}
+      ${box(doubleF("both"), doubleF("cos"), doubleF("sin"))}
+      <p><b>Why does this help us?</b> The angle in the question is not special, so we do not know the exact value of its sin and cos. But 2 times that angle is an angle that we can work with, without a calculator.</p>
+      <p><b>What is a special angle?</b> ${SPECIAL.slice(3)}
+${inBlue(WHERE)}
+      <p><b>Let's, for example,</b> write this as one trig ratio, and give its value:</p>
+      ${box(nw("2 sin 15° · cos 15°"))}
+      <p><b>1. Write one trig ratio.</b> There is a 2 in front, and then sin and cos of the same angle are multiplied. So this is the right hand side of the formula of ${nw(`sin ${XX}`)}, and 15° stands in the place of ${X}. 2 times 15° gives 30°:</p>
+      ${box(nw(`2 sin ${blueT("15°")} · cos ${blueT("15°")} = sin ${b("30°")}`))}
+      <p><b>2. Get the value from the table.</b> sin is O over H. In the column of 30°, the number next to O is 1, and the number next to H is 2:</p>
+      ${box(nw(`sin 30° = ${h1}`))}
+      <p><b>Let's do the same with a cos:</b></p>
+      ${box(nw("cos² 22,5° − sin² 22,5°"))}
+      <p>It starts with cos², and then comes a − with sin² of the same angle. So this is a form of ${nw(`cos ${XX}`)}. The angle after cos² and after sin² stands in the place of ${X}. We need 2 times that angle, so we add it to itself:</p>
+      ${box(nw("22,5° + 22,5° = 45°"))}
+      <p>So our one trig ratio is:</p>
+      ${box(nw(`cos² ${blueT("22,5°")} − sin² ${blueT("22,5°")} = cos ${b("45°")}`))}
+      <p>cos is A over H. In the column of 45°, the number next to A is 1, and the number next to H is √2:</p>
+      ${box(nw(`cos 45° = ${v2}`))}
+      <p><b>What if the double angle is bigger than 90°?</b> Then it is not in the table. So we first write the trig ratio with an angle that is smaller than 90°, and its value stays the same. We call that reducing. Let's, for example, take this expression:</p>
+      ${box(nw("1 − 2sin² 75°"))}
+      <p>It starts with 1, and then comes ${nw("− 2sin²")}. So this is the form of ${nw(`cos ${XX}`)} with only sin in it, and 75° stands in the place of ${X}. 2 times 75° gives 150°:</p>
+      ${box(nw(`1 − 2sin² ${blueT("75°")} = cos ${b("150°")}`))}
+      <p><b>First the quadrant, and then the sign.</b> The quadrant of an angle tells us which trig ratios are positive. The ratios that are not positive there are negative, and then we write a − in front of our answer:</p>
+      ${QUADRANTS}
+      <p>150° lies between 90° and 180°. So it is in quadrant 2, and cos is negative there. We write a − in front.</p>
+      <p><b>Then the smaller angle.</b> In quadrant 2, we work out how far the angle is from 180°. 180° − 150° gives 30°. The name of the ratio stays the same, so cos stays cos:</p>
+      ${box(nw(`cos 150° = ${hi("−")}cos 30°`))}
+      <p>cos is A over H. In the column of 30°, the number next to A is √3, and the number next to H is 2. The − stays in front:</p>
+      ${box(nw(`−cos 30° = −${h3}`))}`,
   },
 };

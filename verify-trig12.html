@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Trigonometry · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. ct1, ct2 and ct3 are built (1 Jan 2027). Every round has its own ROUNDS entry below, with its own independent recomputation.</p>
+<p class="muted small">One section per round. ct1, ct2, ct3 and ct4 are built (1 Jan 2027). Every round has its own ROUNDS entry below, with its own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -48,7 +48,7 @@ import { getConcept } from "./js/concepts.js";
 import { withSeed } from "./js/dice.js";
 import { answerCorrect } from "./js/check.js";
 import { mountQuestion } from "./js/questions.js";
-import { NEVER, NEVER_VALUE, PINK, GREEN, sameTrig, inOne, deg, trigPart, specialT, valuePart, exact, pairsFor, reduced, isNeverPair, NEVER_SPLIT } from "./js/quests/_trig12.js";
+import { NEVER, NEVER_VALUE, PINK, GREEN, sameTrig, inOne, deg, trigPart, specialT, valuePart, exact, pairsFor, reduced, isNeverPair, NEVER_SPLIT, NEVER_DOUBLE, DOUBLE, BLUE } from "./js/quests/_trig12.js";
 
 let total = 0, passed = 0; const fails = [];
 const tick = (cond, label) => { total++; if (cond) passed++; else if (fails.length < 300) fails.push(label); return !!cond; };
@@ -371,6 +371,27 @@ const ROUNDS = {
       },
     },
     more: ct3More,
+  },
+  ct4: {
+    chapter: "trig12", skillCount: 7, runs: 400,
+    steps: {
+      expandSin(q, issue) { const g = big4(q, /^Write the angle as 2 × \(something\), then expand: (sin) (\S+)$/, issue); return g ? [two4(g, issue), form4(g, "sin2", issue)] : []; },
+      expandCosAll(q, issue) { const g = big4(q, /^Write the angle as 2 × \(something\), then expand \(all three forms\): (cos) (\S+)$/, issue); return g ? [two4(g, issue), ...["both", "cos", "sin"].map((k) => form4(g, k, issue))] : []; },
+      expandCosFit(q, issue) {
+        const g = big4(q, /^Write (cos) (\S+) in terms of (sin|cos) (\S+) only\.$/, issue); if (!g) return []; const only = g.m[3]; if (g.m[4] !== g.h) issue(`the question names ${g.m[4]}, and half the angle is ${g.h}`);
+        if (q.type === "steps" && !strip(stepAsk(q.steps[1])).includes(`Which formula of cos 2A has only ${only} in it?`)) issue("the question of step 2 does not say what is wanted");
+        return [two4(g, issue), (l) => { const P = formulaOf4(l, issue); return !!P && P[0] === "cos 2A" && P[1].includes(only) && !P[1].includes(only === "sin" ? "cos" : "sin"); }, form4(g, only, issue)];
+      },
+      foldSin(q, issue) { const g = back4(q, issue); return g ? [half4(g, issue), ratio4(q, g, "sin", 1, issue)] : []; },
+      foldCos(q, issue) { const g = back4(q, issue); return g ? [(l) => { const P = formulaOf4(l, issue); return !!P && P[1] === g.shape && same4(val4(P[0].replace("2A", `(2 · ${g.h})`)), g.E); }, half4(g, issue), ratio4(q, g, "cos", 1, issue)] : []; },
+      takeOut(q, issue) {
+        const g = back4(q, issue); if (!g) return []; const k = +g.t.match(/^\d+/)[0], j = k / 2; if (q.type === "steps" && !/exactly the right hand side of the formula of sin 2A/.test(strip(stepAsk(q.steps[0])))) issue("the question of step 1 does not say what the bracket must be");
+        return [(l) => { const m = l.match(/^\d+ · \((.*)\)$/); if (!m) { issue(`option not readable: ${l}`); return false; } return same4(get4(l, issue), g.E) && m[1] === `2 sin ${g.h} · cos ${g.h}`; }, ratio4(q, g, "sin", j, issue)];
+      },
+      valueEnd(q, issue) { const g = back4(q, issue, VAL4); if (!g) return []; const fn = g.shape.startsWith("2 sin") ? "sin" : "cos", d = 2 * num(g.h.replace("°", "")), v = valueTruth(q, g.E, issue); return d > 90 ? [ratio4(q, g, fn, 1, issue), equalTruth(q, 1, [fn, d], issue), v] : [ratio4(q, g, fn, 1, issue), v]; },
+    },
+    long: { expandCosAll(q, issue) { const g = big4(q, /^Write the angle as 2 × \(something\), then expand \(all three forms\): (cos) (\S+)$/, issue); return (l) => { const P = l.split(" = "); return P.length === 3 && ["both", "cos", "sin"].every((k, i) => P[i] === shape4(k, g.h) && same4(val4(P[i]), g.E)); }; } },
+    more: ct4More,
   },
 };
 const twoBrackets = (l) => (l.match(/\(/g) || []).length === 2;
@@ -714,6 +735,131 @@ async function ct3More(def) {
 }
 /* the one angle that comes out of two terms */
 const acuteEnd = (x) => { const p = partsOf(x), a = num0(p.one[1]), b = num0(p.one[3]), fn = p.one[0] === p.one[2] ? "cos" : "sin"; return [a + b, a - b].find((d) => Math.abs(Math[fn](d * D) - val3(x)) < 1e-9); };
+
+/* ---------- ct4: double angles, read from the words only ---------- */
+const VAL4 = "Write as one trig ratio, and give the value. Do not use a calculator.", FOLD4 = "Write as one trig ratio:";
+/* typed here again on purpose, from the table "never deal" of the digest */
+const HERS4 = ["sin 2θ", "cos 2θ", "sin 4A", "sin 50°", "cos 6A", "cos 80°", "sin 40°", "cos 2y", "sin 6x", "sin x", "cos x", "cos 8x", "cos 36°", "cos 38°", "cos 40°", "cos 46°", "cos 50°", "cos 88°", "sin 36°", "sin 70°", "sin 80°", "sin 34°", "sin 42°",
+  "cos² θ − sin² θ", "2 sin 3θ · cos 3θ", "2 sin 3x · cos 3x", "4 sin x · cos x", "6 sin θ · cos θ", "6 sin x · cos x", "sin x · cos x", "1 − 2sin² 2A", "cos² 4x − sin² 4x", "2 sin 25° · cos 25°", "2 sin 27° · cos 27°", "2 sin 32° · cos 32°", "2cos² 20° − 1", "cos² 20° − sin² 20°", "1 − 2sin² 39°", "1 − 2sin² 318°",
+  "1 − 2sin² 30°", "2 sin 15° · cos 15°", "cos² 15° − sin² 15°", "2cos² 15° − 1", "1 − 2cos² 15°", "sin 15° · cos 15°", "1 − 2sin² 75°", "2 sin 22,5° · cos 22,5°", "cos² 22,5° − sin² 22,5°", "1 − 2sin² 112,5°", "2cos² 157,5° − 1"];
+/* the eight value questions that are free, and the half angles that are free */
+const FREE4 = ["1 − 2sin² 15°", "2cos² 22,5° − 1", "1 − 2sin² 22,5°", "2 sin 75° · cos 75°", "cos² 75° − sin² 75°", "2cos² 75° − 1", "2 sin 67,5° · cos 67,5°", "cos² 67,5° − sin² 67,5°"], HALF4 = [11, 13, 14, 26, 28, 31, 33, 34, 37, 41];
+/* any line of this round: 2 sin 5x · cos 5x, 2cos²A − 1, sin(2 × 13°), 4 · (2 sin x · cos x), (√3)÷(2), 22,5° + 22,5°. Gives a function of the letters */
+function val4(text) {
+  const s = strip(text).replace(/\s+/g, " ").trim(); let i = 0;
+  const ws = () => { while (s[i] === " ") i++; }, eat = (c) => { ws(); if (s.startsWith(c, i)) { i += c.length; return true; } return false; }, need = (c) => { if (!eat(c)) throw new Error(`want "${c}" at ${i} in "${s}"`); };
+  const number = () => { ws(); const m = /^\d+(,\d+)?/.exec(s.slice(i)); if (!m) return null; i += m[0].length; return num(m[0]); };
+  const mulAll = (L) => (e) => L.reduce((t, f) => t * f(e), 1), squared = (f) => (s[i] === "²" ? (i++, (e) => f(e) ** 2) : f);
+  const sum = () => { const L = [[eat("−") ? -1 : 1, prod()]]; for (;;) { if (eat("+")) L.push([1, prod()]); else if (eat("−")) L.push([-1, prod()]); else return (e) => L.reduce((t, [k, f]) => t + k * f(e), 0); } };
+  const prod = () => { const L = [fact()]; while (eat("·") || eat("×")) L.push(fact()); return mulAll(L); };
+  const letter = () => { const v = s[i]; if (!/[Axyθ]/.test(v || "")) return null; i++; return (e) => e[v]; };
+  const angle4 = () => { ws(); if (eat("(")) { const a = sum(); need(")"); return a; } const n = number(); if (n != null && s[i] === "°") { i++; return () => n; } const v = letter(); if (!v) throw new Error(`no angle at ${i} in "${s}"`); return (e) => (n == null ? 1 : n) * v(e); };
+  const ratio = () => { ws(); const fn = s.slice(i, i + 3); if (fn !== "sin" && fn !== "cos") return null; i += 3; const p = s[i] === "²" ? (i++, 2) : 1, a = angle4(); return (e) => Math[fn](a(e) * D) ** p; };
+  const fact = () => {
+    const r = ratio(); if (r) return r; if (eat("√")) { const n = number(); if (n == null) throw new Error(`no number under the root in "${s}"`); return () => Math.sqrt(n); }
+    if (eat("(")) { const a = sum(); need(")"); if (eat("÷")) { need("("); const b = sum(); need(")"); return (e) => a(e) / b(e); } return squared(a); }
+    const n = number(); if (n == null) { const v = letter(); if (!v) throw new Error(`not readable at ${i}: "${s}"`); return v; } if (s[i] === "°") { i++; return () => n; } const v = letter(); if (v) return (e) => n * v(e); const after = ratio(); return after ? (e) => n * after(e) : () => n; };
+  const f = sum(); ws(); if (i !== s.length) throw new Error(`"${s.slice(i)}" is left over in "${s}"`); return f;
+}
+const get4 = (l, issue) => { try { return val4(l); } catch (e) { issue(`not readable: ${e.message}`); return () => NaN; } };
+const ENV4 = [{ A: 17.3, x: 41.9, θ: 23.7, y: 11.1 }, { A: 52.6, x: 8.21, θ: 71.3, y: 64.2 }, { A: 103.9, x: 131.7, θ: 155.2, y: 37.7 }, { A: 7.7, x: 77.1, θ: 34.9, y: 95.3 }];
+const same4 = (f, g) => ENV4.every((e) => Math.abs(f(e) - g(e)) < 1e-9);
+const shape4 = (kind, h) => ({ sin2: `2 sin ${h} · cos ${h}`, both: `cos² ${h} − sin² ${h}`, cos: `2cos² ${h} − 1`, sin: `1 − 2sin² ${h}` }[kind]);
+/* an option is right when it has the value of the question AND the form that the step asks for. One that is equal but has another form may not stand there */
+const strict4 = (E, form, name, issue) => (l) => { const v = same4(get4(l, issue), E), f = form(l); if (v && !f) issue(`an option is equal to the right one, but has another form (want ${name}): ${l}`); return v && f; };
+/* the question "expand": the ratio, the angle and half of it */
+function big4(q, re, issue) {
+  const t = strip(q.prompt).replace(/\s+/g, " ").trim(), m = t.match(re); if (!m) { issue(`prompt not readable: ${t}`); return null; }
+  const face = `${m[1]} ${m[2]}`; if (HERS4.includes(face)) issue(`a banned question: ${face}`); const a = m[2].match(/^(\d+)(°|[Axθ])$/); if (!a) { issue(`an angle that is not allowed: ${m[2]}`); return null; }
+  const n = +a[1]; if (n % 2 || (a[2] === "°" ? !HALF4.includes(n / 2) : n < 8 || n > 14)) issue(`a number that is not allowed: ${m[2]}`); return { m, face, h: `${n / 2}${a[2]}`, E: val4(face) };
+}
+const two4 = (g, issue) => strict4(g.E, (l) => l === `${g.m[1]}(2 × ${g.h})`, "2 × half the angle", issue), form4 = (g, kind, issue) => strict4(g.E, (l) => l === shape4(kind, g.h), kind, issue);
+/* an option that is a whole formula in A. Every one of them must be a true formula */
+const formulaOf4 = (l, issue) => { const P = l.split(" = "); if (P.length !== 2 || !/^(sin|cos) 2A$/.test(P[0])) { issue(`not a formula: ${l}`); return null; } if (!same4(get4(P[0], issue), get4(P[1], issue))) issue(`a formula that is not true: ${l}`); return P; };
+/* the question "write as one trig ratio": the one angle in it, and its shape with A */
+function back4(q, issue, head = FOLD4) {
+  const t = asks(q, head, issue).replace(/\s+/g, " "), angles = [...t.matchAll(/(?:sin|cos)²? (\S+)/g)].map((m) => m[1]); if (HERS4.includes(t)) issue(`a banned question: ${t}`); if (!angles.length || new Set(angles).size !== 1) { issue(`not one angle in the question: ${t}`); return null; }
+  const h = angles[0], E = get4(t, issue), shape = t.replace(/² \S+/g, "²A").replace(/(sin|cos) \S+/g, "$1 A"); if (head === VAL4 ? !FREE4.includes(t) : !/^[2-7]?[Axθ]$/.test(h)) issue(`an angle or a question that is not allowed: ${t}`); return { t, h, E, shape };
+}
+const half4 = (g, issue) => (l) => { if (!/^\d*[Axθ]$/.test(l)) issue(`not an angle: ${l}`); return same4(val4(l), val4(g.h)); };
+/* the one trig ratio, with the number in front that it must have. The right option is named with 2 times the angle */
+const ratio4 = (q, g, fn, k, issue) => { const m = g.h.match(/^([\d,]*)(.)$/), want = `${k === 1 ? "" : `${k} `}${fn} ${show(2 * (m[1] === "" ? 1 : num(m[1])))}${m[2]}`; return strict4(g.E, (l) => l === want, want, issue); };
+
+async function ct4More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), N = 300, S = ROUNDS.ct4.steps, ids = def.skills.map((s) => s.id);
+  const T = [], ok = (c, m) => T.push(tick(c, `ct4 reader, ${m}`)), EX = "Write the angle as 2 × (something), then expand", fake = (id, x) => ({ type: "long", prompt: id === "expandSin" ? `${EX}:<br>${x}` : id === "expandCosAll" ? `${EX} (all three forms):<br>${x}` : id === "valueEnd" ? `${VAL4}<br>${x}` : id === "expandCosFit" ? x : `${FOLD4}<br>${x}` });
+  const log = (id, x) => { const L = []; try { S[id](fake(id, x), (m) => L.push(m)); } catch (e) { L.push(e.message); } return L; }, is = (t, good, bad, m) => { ok(t(good) === true, `${m}: refuses ${good}`); bad.forEach((l) => ok(t(l) === false, `${m}: accepts ${l}`)); }, eq = (x, y) => same4(val4(x), val4(y)), quiet = () => {};
+  // 0. her eg.1 a to d and eg.2 a to d, line for line (booklet p.24 and 25): every line has the value of the question, and the question is recognised as banned
+  for (const L of [["sin 4A", "sin(2 × 2A)", "2 sin 2A · cos 2A"], ["sin 50°", "sin(2 × 25°)", "2 sin 25° · cos 25°"], ["cos 6A", "cos(2 × 3A)", "cos² 3A − sin² 3A"], ["cos 80°", "cos(2 × 40°)", "2cos² 40° − 1"], ["2 sin 3θ · cos 3θ", "sin(6θ)"], ["1 − 2sin² 30°", "cos 60°"], ["4 sin x · cos x", "2 · (2 sin x · cos x)", "2 sin 2x"], ["(cos 15° − sin 15°)²", "cos² 15° − 2 sin 15° · cos 15° + sin² 15°", "1 − sin 30°", "1 − (1)÷(2)", "(1)÷(2)"]]) L.slice(1).forEach((l) => ok(eq(L[0], l), `her ${L[0]}: ${l}`));
+  { const t = S.expandSin(fake("expandSin", "sin 4A"), quiet); is(t[0], "sin(2 × 2A)", ["sin(2 × 4A)", "2 sin 2A", "sin(2 × A)"], "her 1a"); is(t[1], "2 sin 2A · cos 2A", ["2 sin 4A · cos 4A", "sin 2A · cos 2A", "2 sin 2A", "cos² 2A − sin² 2A"], "her 1a"); }
+  { const t = S.expandSin(fake("expandSin", "sin 50°"), quiet); is(t[0], "sin(2 × 25°)", ["sin(2 × 50°)", "sin(2 × 48°)", "2 sin 25°"], "her 1b"); is(t[1], "2 sin 25° · cos 25°", ["2 sin 50° · cos 50°", "sin 25° · cos 25°"], "her 1b"); }
+  { const t = S.expandCosAll(fake("expandCosAll", "cos 6A"), quiet); is(t[1], "cos² 3A − sin² 3A", ["sin² 3A − cos² 3A", "cos² 6A − sin² 6A", "cos² 3A + sin² 3A"], "her 1c"); }
+  { const t = S.expandCosAll(fake("expandCosAll", "cos 80°"), quiet); is(t[2], "2cos² 40° − 1", ["2cos² 80° − 1", "1 − 2cos² 40°", "2 cos 40° − 1", "1 − 2sin² 40°"], "her 1d, and another right form is refused"); is(t[3], "1 − 2sin² 40°", ["2sin² 40° − 1", "1 − 2 sin 40°", "1 + 2sin² 40°", "2cos² 40° − 1"], "her 1d"); }
+  { const t = S.foldSin(fake("foldSin", "2 sin 3θ · cos 3θ"), quiet); is(t[0], "3θ", ["6θ", "θ", "2θ"], "her 2a"); is(t[1], "sin 6θ", ["sin 3θ", "2 sin 6θ", "cos 6θ", "sin² 3θ"], "her 2a"); }
+  { const t = S.valueEnd(fake("valueEnd", "1 − 2sin² 30°"), quiet); is(t[0], "cos 60°", ["sin 60°", "cos 30°", "2 cos 60°"], "her 2b"); is(t[1], "(1)÷(2)", ["(√3)÷(2)", "−(1)÷(2)"], "her 2b"); }
+  { const t = S.takeOut(fake("takeOut", "4 sin x · cos x"), quiet); is(t[0], "2 · (2 sin x · cos x)", ["4 · (2 sin x · cos x)", "4 · (sin x · cos x)", "2 · (4 sin x · cos x)"], "her 2c"); is(t[1], "2 sin 2x", ["4 sin 2x", "sin 4x", "2 sin x"], "her 2c"); }
+  { const t = S.valueEnd(fake("valueEnd", "cos² 67,5° − sin² 67,5°"), quiet); is(t[0], "cos 135°", ["sin 135°", "cos 67,5°", "2 cos 135°"], "67,5° with its comma"); is(t[1], "−cos 45°", ["cos 45°", "sin 45°", "−cos 30°"], "cos 135°"); is(t[2], "−(1)÷(√2)", ["(1)÷(√2)", "−(1)÷(2)"], "cos 135°"); ok(Math.abs(val4("sin 22,5°")({}) - Math.sin(22.5 * D)) < 1e-12 && Math.abs(val4("22,5° + 22,5°")({}) - 45) < 1e-12, "22,5° with its comma"); }
+  { const t = S.foldCos(fake("foldCos", "2cos² 5θ − 1"), quiet); is(t[0], "cos 2A = 2cos²A − 1", ["cos 2A = 1 − 2sin²A", "cos 2A = cos²A − sin²A", "sin 2A = 2 sin A · cos A"], "which form"); }
+  { const t = S.expandCosFit(fake("expandCosFit", "Write cos 56° in terms of sin 28° only."), quiet); is(t[1], "cos 2A = 1 − 2sin²A", ["cos 2A = 2cos²A − 1", "cos 2A = cos²A − sin²A", "sin 2A = 2 sin A · cos A"], "only sin"); is(t[2], "1 − 2sin² 28°", ["2cos² 28° − 1", "1 − 2sin² 56°"], "only sin"); ok(log("expandCosFit", "Write cos 56° in terms of sin 56° only.").some((m) => /names/.test(m)), "a question that names the wrong half"); }
+  // an equal option with another form is reported, also in a real question
+  { const q = gen("expandCosAll", 5), h = S.expandCosAll(q, quiet) && strip(rightLabel(q.steps[2])).match(/² (\S+)/)[1], L = [], bad = { ...q, steps: q.steps.map((st, k) => (k === 2 ? { ...st, options: st.options.map((o, j) => (j === st.options.findIndex((z) => !z.correct) ? { ...o, label: `1 − 2sin² ${h}` } : o)) } : st)) }; stepRules(bad, S.expandCosAll(bad, (m) => L.push(m)), (m) => L.push(m)); ok(L.some((m) => /equal to the right one/.test(m)), "another right form as a wrong option is not seen"); }
+  { const a = deg(28), p = trigPart("?", DOUBLE.cos(a), [DOUBLE.sin(a), DOUBLE.both(a), DOUBLE.cos(deg(56)), DOUBLE.sin(deg(56))], ["h"]); ok(p.options.length === 3, "trigPart keeps another right form of cos 2A"); for (const k of ["sin2", "both", "cos", "sin"]) ok(same4(val4(DOUBLE[k](a).t), DOUBLE[k](a).f) && strip(DOUBLE[k](a).t) === shape4(k, "28°"), `DOUBLE.${k}`); }
+  // every banned question
+  ok([...NEVER_DOUBLE].sort().join("|") === [...HERS4].sort().join("|"), "the dealer's list is not this list");
+  for (const x of HERS4) { const list = /^(sin|cos) \S+$/.test(x) ? (x.startsWith("sin") ? ["expandSin"] : ["expandCosAll"]) : ["foldSin", "foldCos", "takeOut", "valueEnd"]; for (const id of list) ok(log(id, x).some((m) => /banned/.test(m)), `${x} is not banned in ${id}`); ok(Number.isFinite(val4(x)(ENV4[0])), `${x} is not readable`); }
+  ok(log("expandCosFit", "Write cos 80° in terms of cos 40° only.").some((m) => /banned/.test(m)), "cos 80° in terms of cos 40°");
+  for (const [id, x] of [["expandSin", "sin 30°"], ["expandSin", "sin 7x"], ["expandCosAll", "cos 60°"], ["expandCosAll", "cos 16x"], ["foldSin", "2 sin 9x · cos 9x"], ["valueEnd", "2cos² 30° − 1"]]) ok(log(id, x).some((m) => /not allowed/.test(m)), `${x} is not refused`);
+  for (const bad of ["sin", "2cos² − 1", "tan 2A", "1 − 2sin² 3", "(1)÷(2", "2 sin x ·"]) { let threw = false; try { val4(bad); } catch (e) { threw = true; } ok(threw, `reads "${bad}"`); }
+  for (const id of ids) { const q = gen(id, 3); q.steps.forEach((st, i) => { const L = [], w = st.options.findIndex((z) => !z.correct), bad = { ...q, steps: q.steps.map((x, k) => (k === i ? { ...x, options: st.options.map((o, j) => ({ ...o, correct: j === w })) } : x)) }; stepRules(bad, S[id](bad, (m) => L.push(m)), (m) => L.push(m)); ok(L.some((m) => /option marked/.test(m)), `${id} step ${i + 1} with a wrong option marked right is not seen`); }); }
+  wl.push(`${T.every(Boolean) ? "✓" : "✗"} ct4 readers: her eg.1 a to d and eg.2 a to d read line for line, every banned question recognised, every named slip refused, another right form of cos 2A refused as an option, 22,5° read with its comma (${T.length} tests)`);
+
+  // 1. whole rounds: the words, the lines, the deal
+  let good = true, seen = 0; const say = (c, m) => { seen++; if (!tick(c, `ct4 rounds: ${m}`)) good = false; }, bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; }, faces = {}, e0 = ENV4[0], same0 = (x, y) => Math.abs(x - y) < 1e-9;
+  for (let i = 1; i <= N; i++) for (const s of def.skills) {
+    const q = gen(s.id, i), at = `${s.id} ${i}`, x = strip(q.prompt).replace(/\s+/g, " ").trim(), hints = q.steps.flatMap((st) => st.hints), text = [q.prompt, ...q.steps.flatMap((st) => [st.prompt, ...st.hints, ...st.options.map((o) => o.label)]), ...q.solution.flatMap((l) => [l.s, l.r])]; (faces[s.id] = faces[s.id] || new Set()).add(x);
+    say(!text.some((t) => /co-?function|identit|compress|\bfold|rationali|distribut|equation|behind|CAST|this time|[±∓→½]|radian|\ba 8\b/i.test(strip(t))), `${at}: a word that is not allowed`); say(!hints.some((h) => /\?/.test(strip(h))), `${at}: a hint asks a question`); say(!text.some((t) => strip(t).includes("(√2)÷(2)")), `${at}: √2/2`);
+    const big = s.id === "valueEnd" && /67|75/.test(x); say(q.steps.length === { expandSin: 2, expandCosAll: 4, expandCosFit: 3, foldSin: 2, foldCos: 3, takeOut: 2, valueEnd: big ? 3 : 2 }[s.id], `${at}: ${q.steps.length} steps`); say(q.steps.every((st) => st.options && st.options.length === 4), `${at}: not four options`);
+    say(![q.prompt, ...q.steps.flatMap((st) => [st.prompt, ...st.options.map((o) => o.label)])].some((t) => /color:|background/.test(t)), `${at}: a colour in a question or an option`);
+    for (const t of text) for (const m of strip(t).matchAll(/\b(?:sin|cos)²? \d+(?![\d°,Axθ])/g)) say(false, `${at}: no ° after ${m[0]}`);
+    for (const h of hints) for (const m of h.matchAll(/<span style="color:(#\w+)">(.*?)<\/span>/g)) say(m[2] === "2A" ? m[1] === GREEN : m[1] === BLUE, `${at}: the colour of ${m[2]}`);
+    say(hints.some((h) => /To expand means that we write one trig ratio of a double angle in terms of the single angle/.test(strip(h))) || !hints.some((h) => /expand/i.test(strip(h))), `${at}: expand without its meaning`);
+    // in a cos step that names a form, the three forms are explained first
+    if (/Cos(All|Fit)/.test(s.id)) say(/can be written in three ways.*All three are equal/.test(strip(q.steps[1].hints[0])), `${at}: not said that the three forms are equal`);
+    for (const h of hints) for (const ln of String(h).replace(/<table.*?<\/table>/g, "").split(/<br\s*\/?>/i).slice(1)) { const t = strip(ln).trim(); if (!/ = /.test(t) || /\((O|A)\)÷/.test(t)) continue; let fine = false; try { const V = t.split(" = ").map(val4); fine = V.every((v) => same4(v, V[0])); } catch (e) { fine = false; } say(fine, `${at}: not true, or not readable: ${t}`); }
+    if (s.id === "expandCosAll") for (const k of [2, 3]) for (const ln of q.steps[k].hints[1].split("<br>").slice(1)) { const t = strip(ln); if (/The/.test(t)) continue; say(same4(val4(t), val4("cos 2A")), `${at}: the line ${t} is not cos 2A`); }
+    for (const m of hints.map(strip).join(" ").matchAll(/(\d+)° lies between (\d+)° and (\d+)°\. So it is in quadrant (\d)/g)) say(+m[1] > +m[2] && +m[1] < +m[3] && +m[3] === 90 * +m[4], `${at}: ${m[0]}`);
+    // the slip that matters most is always there: the angle not halved, or not doubled
+    if (/^expand/.test(s.id)) { const b = x.match(/(?:expand[^:]*: |Write )(sin|cos) (\S+)/); say(q.steps[0].options.some((o) => strip(o.label) === `${b[1]}(2 × ${b[2]})`), `${at}: the option with the angle not halved is not there`); }
+    { let cur = null; q.solution.forEach((l, k) => { const t = strip(l.s).replace(/\s+/g, " ").trim(); let fine = false; try { if (t.startsWith("= ")) fine = same0(val4(t.slice(2))(e0), cur); else { const V = t.split(" = ").map((z) => val4(z)(e0)); fine = V.every((v) => same0(v, V[0])); cur = V[0]; } } catch (e) { fine = false; } say(fine, `${at}: line ${k + 1} of the solution is not true: ${t}`); });
+      const E = val4(/^Write (cos \S+)/.test(x) ? x.match(/^Write (cos \S+)/)[1] : x.replace(/^.*(?:: |calculator\. )/, ""))(e0); say(same0(cur, E), `${at}: the solution ends somewhere else`); }
+    put(`${s.id} question`, s.id === "valueEnd" ? x.split("calculator. ")[1] : s.id === "foldCos" ? strip(rightLabel(q.steps[0])) : s.id === "foldSin" ? (/: 2 sin/.test(x) ? "sin first" : "cos first") : s.id === "takeOut" ? `${x.match(/: (\d+)/)[1]} in front` : `${/°/.test(x) ? "number" : "letter"}${s.id === "expandCosFit" ? `, only ${x.match(/terms of (\w+)/)[1]}` : ""}`);
+    q.steps.forEach((st, k) => put(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)));
+  }
+  // dealt the way the app deals, with no seed: no two problems of a round share an expression or an angle, and a retry is never the same
+  { let twice = 0, fold = 0, again = 0; for (let i = 0; i < N; i++) { const F = [], last = []; def.skills.forEach((s) => { let q = s.gen(); for (let r = 0; r < i % 3; r++) { const z = s.gen(); if (z.prompt === q.prompt) again++; q = z; } const x = strip(q.prompt).replace(/\s+/g, " "); F.push((x.match(/^Write (cos \S+)/) || x.match(/(?:: |calculator\. )(.*)$/))[1]); last.push((F[F.length - 1].match(/(\d*[Axθ]|[\d,]+°)/) || [])[1]); }); if (new Set(F).size !== F.length) twice++; if (new Set(last.slice(0, 3)).size !== 3 || new Set(last.slice(3, 6)).size !== 3) fold++; }
+    say(twice === 0, `${twice} of ${N} rounds show an expression twice`); say(fold === 0, `${fold} of ${N} rounds use an angle twice`); say(again === 0, `${again} retries were the same question`); }
+  const MIN = { expandSin: 20, expandCosAll: 18, expandCosFit: 36, foldSin: 22, foldCos: 38, takeOut: 38, valueEnd: 8 }; say(Object.entries(faces).every(([k, f]) => f.size >= MIN[k]), `too few different questions: ${Object.entries(faces).map(([k, f]) => `${k} ${f.size}`)}`);
+  wl.push(`${good ? "✓" : "✗"} ct4 whole rounds: ${seen} checks over ${N} rounds. Every line of every worked solution and every formula in the hints worked out again, no expression or angle twice in a round, no retry the same`);
+  const WANT = { "expandSin question": 2, "expandCosAll question": 2, "expandCosFit question": 4, "foldSin question": 2, "foldCos question": 3, "takeOut question": 4, "valueEnd question": 8 }, okD = Object.entries(bag).map(([k, v]) => { const V = Object.values(v), n = WANT[k] || 4; return tick(V.length === n && Math.min(...V) >= (.45 / n) * V.reduce((a, b) => a + b, 0), `ct4 deal, ${k}: ${JSON.stringify(v)}`); }).every(Boolean);
+  wl.push(`${okD ? "✓" : "✗"} ct4 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")} · different questions: ${Object.entries(faces).map(([k, v]) => `${k} ${v.size}`).join(", ")}`);
+
+  // 2. the phone, and the cards
+  good = true; seen = 0; const say3 = (c, m) => { seen++; if (!tick(c, `ct4 phone: ${m}`)) good = false; }, tools = phoneTools(say3), { contrast, measure } = tools; phoneWalk(def, gen, box, say3, tools);
+  /* an option stands on one line, and so does every formula of a hint */
+  for (const px of [328, 343]) { box.style.width = `${px}px`; for (const s of def.skills) for (let i = 1; i <= 12; i++) { const q = gen(s.id, i); q.steps.forEach((st, k) => { box.innerHTML = ""; mountQuestion(box, { ...q, steps: [st] }, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} }); for (const o of box.querySelectorAll(".q-options .opt")) if (!o.parentNode.querySelector(".sfrac")) say3(o.getBoundingClientRect().height < 64, `${s.id} step ${k + 1} at ${px + 32}: an option of ${Math.round(o.getBoundingClientRect().height)} px: ${o.textContent}`); }); } }
+  const { xbarHtml, fracHtml, formulaHtml } = await import("./js/ui.js");
+  for (const c of new Set(def.skills.map((s) => s.concept))) for (const px of [318, 333]) {
+    box.style.width = `${px}px`; box.innerHTML = `<div class="concept" style="width:${px}px">${formulaHtml(fracHtml(xbarHtml(getConcept(c).body)))}</div>`; const edge = box.getBoundingClientRect().left + px + 1; measure(box, edge, `card ${c}`); say3(!/style=|color:|</.test(box.textContent), `card ${c}: code on the screen`);
+    for (const e of box.querySelectorAll("table, svg")) say3(e.getBoundingClientRect().right <= edge && e.scrollWidth <= e.clientWidth + 1, `card ${c}: a table or picture is too wide`);
+    say3(!/co-?function|compress|\bfold|rationali|distribut|equation|this time|[±∓→½]/i.test(box.textContent) && !/identit/i.test(box.textContent.replace('Using the rule in this way is called "masked identities".', "")), `card ${c}: a word that is not allowed`); say3(!/reduc/i.test(box.textContent) || /We call that reducing/.test(box.textContent), `card ${c}: reduce without its meaning`); say3(/A double angle formula gives us the ability to write a trig ratio of a double angle/.test(box.querySelector("p").textContent), `card ${c}: does not begin with what the formula does for us`);
+    let lines = 0; for (const f of box.querySelectorAll(".formula")) { let cur = null; for (const h of f.innerHTML.split(/<br\s*\/?>/i)) { const t = strip(h).replace(/\s+/g, " ").trim(); if (/\([OA]\)÷/.test(t)) continue; let fine = false; try { const P = t.split(/(?:^| )= /).map((z) => z.trim()), tol = /rounded/.test(t) ? .005 : 1e-9, V = P.filter(Boolean).map((z) => val4(z.replace(" (rounded)", ""))(e0)); if (P[0]) cur = V[0]; if (P.length > 1) lines++; fine = cur != null && V.every((z) => Math.abs(z - cur) < tol); } catch (e) { fine = false; } say3(fine, `card ${c}: not true, or not readable: ${t}`); } }
+    say3(lines >= 8, `card ${c}: only ${lines} lines tested`); for (const m of box.textContent.matchAll(/(\d+)° − (\d+)° gives (\d+)°/g)) say3(m[1] - m[2] === +m[3], `card ${c}: ${m[0]}`); for (const m of box.textContent.matchAll(/2 times (\d+)° gives (\d+)°/g)) say3(2 * m[1] === +m[2], `card ${c}: ${m[0]}`);
+    for (const e of box.querySelectorAll('span[style*="color:#"]')) { say3(contrast(getComputedStyle(e).color, "rgb(30, 50, 80)") >= 4.5, `card ${c}: a colour that is hard to read: ${getComputedStyle(e).color}`); if (e.textContent === "A" || e.textContent === "2A") say3(getComputedStyle(e).color === (e.textContent === "A" ? "rgb(124, 196, 255)" : "rgb(74, 222, 128)"), `card ${c}: the colour of ${e.textContent}`); }
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} ct4 at 360 and 375 px: ${seen} pieces measured, every hint open, the worked solutions and the cards too. No term is broken, every option stands on one line, every line on a card is true`);
+}
 
 /* ---------- ?only=ct1: check only that round ---------- */
 const onlyParam = new URLSearchParams(location.search).get("only");

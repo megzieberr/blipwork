@@ -23,7 +23,7 @@ import { bold, eqn, longTap, freshDeal } from "./_inv12.js";
 import { deg, degLetter, pinkA, LA, LB, sg, trig, times, both, inOne, ratioT, other, betweenSign, termOne, termTwo, expanded, formula, trigPart,
   ALTERNATE, SEPARATE, isAB, whereAB, putA, signWhy, apart, showSinMixed, SWAPPED, bigBracketPart, openPart,
   hi, specialT, valuePart, valueWhy, anglePart2, reduced, quadLies, quadSign, SIGN_WHY, howFar, staySame, mismatch, dealSpecial,
-  sumWord, small, r1, KIND, kindHint, signHint, abHint, SIGNS, equalPart, ratioK, quadWhy } from "./_trig12.js";
+  sumWord, small, r1, KIND, kindHint, signHint, abHint, SIGNS, equalPart, ratioK, quadWhy, reduceBigPart, bigValuePart } from "./_trig12.js";
 
 /* concept ids (js/concepts/trig12.js) */
 const CON = { value: "trigValue", match: "trigMatch", big: "trigBigAngle" };
@@ -156,14 +156,10 @@ const longTurn = long(CON.match, showBig, turnParts, (g) => { const [r, t, u] = 
    6. THE ANGLE THAT COMES OUT IS BIGGER THAN 90°
    ============================================================ */
 const dealBig = () => ({ fn: pick(["sin", "cos"]), ...dealSpecial("bigAngle", [120, 135, 150], [1]) });
-const bigParts = (g) => { const { fn, a, b, s, end } = g, r = reduced(fn, end), k = r.k, o = other(fn), others = [30, 45, 60].filter((d) => d !== r.end); return [
+const bigParts = (g) => { const { fn, a, b, s, end } = g, r = reduced(fn, end); return [
   bracketPart(BRACKET, g, [kindHint(fn), signHint(fn, s, "The given expression"), abHint(fn, a, b), putA(fn, a, s, b)]),
   { ...anglePart2(fn, a, s, b, end), hints: [hintLines("Work out the sum inside the bracket:", eqn(`${a.t} + ${b.t}`)), `Only the angle changes. ${fn} stays in front of it. This angle is bigger than 90°. So in the next step we write it with an angle that is smaller than 90°.`] },
-  { layout: "grid2", ...trigPart(`${end}° is bigger than 90°. What is ${r1(fn, end)} equal to, written with an angle that is smaller than 90°?`, r, [ratioK(fn, r.end, -k), ratioK(o, r.end, k), ratioK(o, r.end, -k), ...others.map((d) => ratioK(fn, d, k))], [
-    `We know the exact values for 30°, 45° and 60° without a calculator. We call them special angles. ${end}° is not one of them. So we first write ${r1(fn, end)} with an angle that is smaller than 90°.`,
-    quadLies(end), quadSign(end), howFar(r, staySame(fn))]) },
-  valuePart("So what is the exact value of the expression?", fn, r.end, { k, wrongs: k > 0 ? [specialT(fn, r.end, -1), specialT(o, r.end), specialT(o, r.end, -1), specialT(fn, 60), specialT(fn, 30)] : undefined,
-    after: k < 0 ? [`In Step 3 there is a − in front of ${r1(fn, r.end)}. So we also write a − in front of the fraction.`] : [] }),
+  reduceBigPart(fn, end), bigValuePart(fn, r, 3),
 ]; };
 const longBig = long(CON.big, small, bigParts, (g) => { const r = reduced(g.fn, g.end); return [
   line(small(g).t, `${KIND[g.fn]}, so this is a ${g.fn} formula`), ...toValue({ ...g, end: r.end }).slice(0, 1),

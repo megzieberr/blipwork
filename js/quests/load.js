@@ -167,6 +167,7 @@ export const QUEST_MODULES = {
   ct1: ["./questct1-compound-expand.js", "questCt1"],
   ct2: ["./questct2-compound-values.js", "questCt2"],
   ct3: ["./questct3-split-angle.js", "questCt3"],
+  ct4: ["./questct4-double-angles.js", "questCt4"],
 };
 
 /* ---------------- the sync flags ----------------

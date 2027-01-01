@@ -23,7 +23,7 @@
    ============================================================ */
 import { randInt, pick } from "../ui.js";
 import { isSeeded } from "../rng.js";
-import { tapPart, calcPart, hintLines, frac, MINUS } from "./_seq12.js";
+import { tapPart, calcPart, hintLines, frac, plainMath, MINUS } from "./_seq12.js";
 import { eqn } from "./_inv12.js";
 
 /* ---------- colours: only in the formula lines of hints and on cards, never in a question or an option ---------- */
@@ -236,3 +236,47 @@ export const SIGNS = { sin: "in a sin formula the signs are the same", cos: "in 
 export const equalPart = (ask, r, hints) => ({ layout: "grid2", ...trigPart(ask, r, [ratioK(r.fn, r.end, -r.k), ratioK(other(r.fn), r.end, r.k), ratioK(r.fn, 90 - r.end, r.k), ratioK(other(r.fn), r.end, -r.k)], hints) });
 export function ratioK(fn, n, k) { const x = ratioT(fn, deg(n)); return { t: eqn(`${k < 0 ? "−" : ""}${fn} ${n}°`), f: (e) => k * x.f(e) }; }
 export const quadWhy = (r) => `${r.n}° is in quadrant ${r.q}, where ${r.fn} is ${r.k > 0 ? "positive" : "negative"}, and ${r.sum} = ${r.end}°`;
+
+/* ============================================================
+   MOVED HERE FROM ct2 WITH ROUND ct4 (1 Jan 2027, word for word): the one trig ratio has an angle bigger than 90°
+   ============================================================ */
+export const reduceBigPart = (fn, end) => { const r = reduced(fn, end), { k } = r, o = other(fn), others = [30, 45, 60].filter((d) => d !== r.end); return { layout: "grid2", ...trigPart(`${end}° is bigger than 90°. What is ${r1(fn, end)} equal to, written with an angle that is smaller than 90°?`, r, [ratioK(fn, r.end, -k), ratioK(o, r.end, k), ratioK(o, r.end, -k), ...others.map((d) => ratioK(fn, d, k))], [
+  `We know the exact values for 30°, 45° and 60° without a calculator. We call them special angles. ${end}° is not one of them. So we first write ${r1(fn, end)} with an angle that is smaller than 90°.`,
+  quadLies(end), quadSign(end), howFar(r, staySame(fn))]) }; };
+/* the value after it. step = the number of the step where the sign came in front */
+export const bigValuePart = (fn, r, step) => { const { k } = r, o = other(fn); return valuePart("So what is the exact value of the expression?", fn, r.end, { k, wrongs: k > 0 ? [specialT(fn, r.end, -1), specialT(o, r.end), specialT(o, r.end, -1), specialT(fn, 60), specialT(fn, 30)] : undefined,
+  after: k < 0 ? [`In Step ${step} there is a − in front of ${r1(fn, r.end)}. So we also write a − in front of the fraction.`] : [] }); };
+
+/* ============================================================
+   DOUBLE ANGLES (round ct4, 1 Jan 2027)
+   ------------------------------------------------------------
+   Her page (booklet p.24): sin 2A = 2 sin A · cos A, and cos 2A = cos²A − sin²A = 2cos²A − 1 = 1 − 2sin²A.
+   The 2A is green and every A on the right is blue: in hints and on cards only, never in a question or an option.
+   The four right hand sides have a name here: sin2, both (cos² and sin²), cos (only cos), sin (only sin).
+   ============================================================ */
+export const BLUE = "#7cc4ff";
+export const blueT = paint(BLUE);
+/* tight: she writes cos²A, but cos² 3A */
+export const DA = { t: blueT("A"), f: (e) => e.A, tight: true }, PLAIN_A = { t: "A", f: (e) => e.A, tight: true }, D2A = { t: greenT("2A"), f: (e) => 2 * e.A };
+const num = (k, f = () => k) => ({ t: String(k), f });
+export const sqr = (fn, a) => ({ t: `${fn}²${a.tight ? "" : " "}${a.t}`, f: (e) => VALUE[fn](a.f(e)) ** 2 });
+/* k in front of a piece: "2 sin x", but "2cos² x" */
+export const front = (k, x) => ({ t: `${k}${/^(sin|cos)²/.test(x.t) ? "" : " "}${x.t}`, f: (e) => k * x.f(e) });
+/* "x − y" on one line that never breaks */
+export const two = (x, s, y) => ({ t: eqn(`${x.t} ${sg(s)} ${y.t}`), f: (e) => x.f(e) + s * y.f(e) });
+export const sinCos = (k, a, swap) => { const x = swap ? times(trig("cos", a), trig("sin", a)) : times(trig("sin", a), trig("cos", a)); return { ...(k === 1 ? x : front(k, x)), t: eqn(k === 1 ? x.t : `${k} ${x.t}`) }; };
+export const ONE = num(1);
+export const DOUBLE = { sin2: (a) => sinCos(2, a), both: (a) => two(sqr("cos", a), -1, sqr("sin", a)), cos: (a) => two(front(2, sqr("cos", a)), -1, ONE), sin: (a) => two(ONE, -1, front(2, sqr("sin", a))) };
+export const LEFT = { sin2: "sin", both: "cos", cos: "cos", sin: "cos" };
+/* the whole formula: coloured for a hint or a card, plain for an option */
+export const doubleF = (kind) => eqn(`${LEFT[kind]} ${D2A.t} = ${DOUBLE[kind](DA).t}`);
+export const doublePlain = (kind) => eqn(`${LEFT[kind]} 2A = ${DOUBLE[kind](PLAIN_A).t}`);
+/* NEVER DEAL THESE: GR12-CT4-DIGEST.md, her pages and the exam papers, as the learner would read them. The examples on our own cards are all in this list.
+   verify-trig12.html has the same list, typed again */
+export const NEVER_DOUBLE = ["sin 2θ", "cos 2θ", "sin 4A", "sin 50°", "cos 6A", "cos 80°", "sin 40°", "cos 2y", "sin 6x", "sin x", "cos x", "cos 8x",
+  "cos 36°", "cos 38°", "cos 40°", "cos 46°", "cos 50°", "cos 88°", "sin 36°", "sin 70°", "sin 80°", "sin 34°", "sin 42°",
+  "cos² θ − sin² θ", "2 sin 3θ · cos 3θ", "2 sin 3x · cos 3x", "4 sin x · cos x", "6 sin θ · cos θ", "6 sin x · cos x", "1 − 2sin² 2A", "cos² 4x − sin² 4x", "sin x · cos x",
+  "2 sin 25° · cos 25°", "2 sin 27° · cos 27°", "2 sin 32° · cos 32°", "2cos² 20° − 1", "cos² 20° − sin² 20°", "1 − 2sin² 39°", "1 − 2sin² 318°",
+  "1 − 2sin² 30°", "2 sin 15° · cos 15°", "cos² 15° − sin² 15°", "2cos² 15° − 1", "1 − 2cos² 15°", "sin 15° · cos 15°", "1 − 2sin² 75°",
+  "2 sin 22,5° · cos 22,5°", "cos² 22,5° − sin² 22,5°", "1 − 2sin² 112,5°", "2cos² 157,5° − 1"];
+export const isNeverDouble = (x) => NEVER_DOUBLE.includes(plainMath(x.t));
