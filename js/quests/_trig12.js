@@ -21,8 +21,9 @@
    right for sin(A + B), cos(B − A) is also right for cos(A − B), and cos 40° = sin 50°.
    English only: plain strings, no L() twins.
    ============================================================ */
-import { randInt } from "../ui.js";
-import { tapPart, hintLines, MINUS } from "./_seq12.js";
+import { randInt, pick } from "../ui.js";
+import { isSeeded } from "../rng.js";
+import { tapPart, calcPart, hintLines, frac, MINUS } from "./_seq12.js";
 import { eqn } from "./_inv12.js";
 
 /* ---------- colours: only in the formula lines of hints and on cards, never in a question or an option ---------- */
@@ -86,6 +87,10 @@ export const NEVER = {
   foldMult: [[2, 1], [3, 1], [4, 1], [7, 5], [65, 63], [8, 5]],            // card: 8 and 5
   foldDeg: [[50, 10], [31, 22], [75, 22], [73, 31], [85, 25], [80, 20], [20, 40], [160, 40], [73, 43], [79, 311], [101, 49], [320, 20], [140, 200], [66, 24]],   // card: 66 and 24
 };
+/* ct2, after reducing. First row: her 3b with its small angles, and her own pairs again with both ratios swapped (sin 10° for cos 80°, and so on). Second row: the examples on our ct2 cards.
+   A list of its own: verify-trig12.html checks the lists above word for word */
+export const NEVER_VALUE = [[79, 49], [70, 10], [47, 17], [70, 50], [41, 11], [65, 5],
+  [58, 13], [52, 22], [37, 23], [83, 52], [68, 52]];
 export const isNever = (list, a, b) => NEVER[list].some((n) => (Array.isArray(n) ? (n[0] === a && n[1] === b) || (n[0] === b && n[1] === a) : n === a));
 /* two angles in degrees, a > b, for sin or cos of (a + b) or (a − b). ok = one more rule of the round itself */
 export function dealAngles(s, ok = () => true) {
@@ -109,3 +114,105 @@ export const whereAB = (fn) => (fn === "sin" ? "In the first term of the formula
 export const putA = (fn, a, s, b, more = "") => hintLines(`Write ${a.t} in the place of ${LA.t}:`, inOne(fn, pinkA(a), s, LB).t, `Now write ${b.t} in the place of ${LB.t}.${more}`);
 /* the two signs of the formula, in words. has = what we look at: "The question", "Your line from Step 1" */
 export const signWhy = (fn, between, has = "The question") => `${has} has a ${sg(between)} between the two terms. ${fn === "sin" ? "In a sin formula the signs are the same. So the sign inside the bracket is the same as the sign between the two terms." : "In a cos formula the signs are opposite. So the sign inside the bracket is not the same as the sign between the two terms."}`;
+
+/* ============================================================
+   MOVED HERE FROM ct1 WITH ROUND ct2 (1 Jan 2027, word for word): what both rounds deal and say
+   ============================================================ */
+/* the slip "cos 70° + cos 12°" */
+export const apart = (fn, a, s, b) => both(trig(fn, a), s, trig(fn, b));
+/* a sin formula with its factors in a changed order. form 1: cos B · sin A first   2: sin B · cos A in the second term   3: both */
+export const showSinMixed = ({ a, b, s, form }) => both(form === 2 ? termOne("sin", a, b) : times(trig("cos", b), trig("sin", a)), s, form === 1 ? termTwo("sin", a, b) : times(trig("sin", b), trig("cos", a)));
+/* what stands in the wrong order in the question (Janko, 1 Jan 2027: say it, and say what to do) */
+export const SWAPPED = {
+  1: "In our given expression, the second term is already in this order. But in the first term we see that cos and sin are swapped around. Swap cos and sin around in the first term (while keeping each angle with its own trig function).",
+  2: "In our given expression, we see that cos and sin are swapped around in the second term. Swap cos and sin around in the second term (while keeping each angle with its own trig function).",
+  3: "In our given expression, we see that cos and sin are swapped around in both terms. Swap cos and sin around in both terms (while keeping each angle with its own trig function).",
+};
+export const factorsSwap = (a, b) => hintLines(`${eqn(trig("sin", a).t)} and ${eqn(trig("cos", b).t)} are two numbers that multiply. Two numbers that multiply may change places, just like:`, eqn("2 · 3 = 3 · 2"), "So sin and cos may change places inside a term, each with its own angle. The sign in front of the term does not change.");
+
+/* ---------- the angles are brackets: g = { fn, m, n, v, ua, ub, a, b, s }. ua, ub = the signs of the letter ---------- */
+/* the last wrong one is a spare: for 45° the other ratio has the same value, and then trigPart throws it out (ct2) */
+export const bigBracketPart = (ask, { fn, a, b, s }, hints) => trigPart(ask, inOne(fn, a, s, b), [inOne(fn, a, -s, b), inOne(other(fn), a, s, b), fn === "sin" && s < 0 ? inOne(fn, b, s, a) : apart(fn, a, s, b), inOne(other(fn), a, -s, b)], hints);
+/* take away the two inner brackets */
+export const openPart = ({ fn, m, n, v, ua, ub, a, s }) => {
+  // u1, t, u2 = the signs of the first letter, of the second number and of the second letter
+  const open = (u1, t, u2) => ({ t: eqn(`${fn}(${m}° ${sg(u1)} ${v} ${sg(t)} ${n}° ${sg(u2)} ${v})`), f: (e) => trig(fn, { f: () => m + t * n + (u1 + u2) * e[v] }).f(e) });
+  return trigPart("Now take away the two inner brackets. Which line is right?", open(ua, s, s * ub), s < 0 ? [open(1, -1, 1), open(-1, -1, -1), open(1, 1, 1)] : [open(ua, 1, -ub), open(ua, -1, ub), open(ua, -1, -ub)], [
+      s < 0 ? hintLines("There is a − in front of the second inner bracket. So every sign inside that bracket changes. For example:", eqn("−(2° + y) = −2° − y"))
+        : hintLines("There is a + in front of the second inner bracket. So the signs inside that bracket stay the same. For example:", eqn("+(2° − y) = +2° − y")),
+      `There is no sign in front of the first inner bracket. So ${eqn(a.t)} stays the same.`]);
+};
+
+/* ============================================================
+   SPECIAL ANGLES AND REDUCTIONS (round ct2, 1 Jan 2027)
+   ------------------------------------------------------------
+   Her way: special angles out of the OATS table ("Oats Are Healthy": O, A, H), never the grid of nine values.
+   Values stay as they come out of the table: 1/√2, never √2/2. Reductions: quadrant first, then the sign, then
+   how far the angle is from 180° or 360°.
+   ============================================================ */
+/* her blue highlight on a sign: in hints and on cards only */
+export const hi = (s) => `<span style="background:rgba(58,160,255,.38);border-radius:4px;padding:0 .3em;color:#fff">${s}</span>`;
+
+export const OATS = { 30: { O: "1", A: "√3", H: "2" }, 45: { O: "1", A: "1", H: "√2" }, 60: { O: "√3", A: "1", H: "2" } };
+export const OATS_TABLE = `<table class="q-table" style="margin:6px 0 8px"><tr><th></th>${[30, 45, 60].map((d) => `<th>${d}°</th>`).join("")}</tr>${["O", "A", "H"].map((k) => `<tr>${[k, ...[30, 45, 60].map((d) => OATS[d][k])].map((c) => `<td style="color:var(--ink);font-weight:500">${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const numOf = (t) => (t[0] === "√" ? Math.sqrt(+t.slice(1)) : +t);
+/* a fraction as it stands, k = −1 puts a − in front. Over 1 it is the number itself */
+export const exact = (top, bottom, k = 1) => ({ t: eqn(`${k < 0 ? MINUS : ""}${bottom === "1" ? top : frac(top, bottom)}`), f: () => k * numOf(top) / numOf(bottom) });
+/* the side that stands on top: sin = O/H, cos = A/H */
+export const SIDE = { sin: "O", cos: "A" };
+export const specialT = (fn, d, k = 1) => exact(OATS[d][SIDE[fn]], OATS[d].H, k);
+/* the believable wrong ones: O and A changed places, the wrong sign, the wrong column, upside down, or O over A */
+const valueWrongs = (fn, d, k) => {
+  const swap = (j) => specialT(fn === "sin" ? "cos" : "sin", d, j), sign = specialT(fn, d, -k);
+  if (d === 45) return k < 0 ? [sign, exact("1", "2", -1), exact("√3", "2", -1)] : [exact("1", "2"), exact("√3", "2"), exact("√2", "1")];
+  return k < 0 ? [sign, swap(-1), swap(1)] : [swap(1), exact("1", "√2"), specialT(fn, d).f() < .6 ? exact("1", "√3") : exact("2", "√3")];
+};
+const SIDES = { sin: "sin is the opposite side over the hypotenuse (SOH):", cos: "cos is the adjacent side over the hypotenuse (CAH):" };
+/* the hints that read a value out of the table */
+export const valueHints = (fn, d) => [
+  hintLines(`${d}° is a special angle. So we can get the exact value of ${eqn(`${fn} ${d}°`)} from a small table, without a calculator. ${SIDES[fn]}`, eqn(`${fn} ${d}° = ${frac(SIDE[fn], "H")}`)),
+  `This is the table of the special angles. Remember its rows with "Oats Are Healthy": ${eqn("O, A, H")}. O is the opposite side, A is the adjacent side and H is the hypotenuse of a triangle. (This A is a side. It is not the angle ${LA.t} of the formula.)${OATS_TABLE}`,
+  `Go to the column of ${d}°. Read the number next to ${SIDE[fn]}, and the number next to H. Write the ${SIDE[fn]} number on top and the H number at the bottom.`];
+/* the tap step for a value. k = the sign in front of the ratio, before = hints that come first, after = hints that come last */
+export const valuePart = (ask, fn, d, { k = 1, before = [], after = [], wrongs } = {}) => ({ layout: "grid2", ...trigPart(ask, specialT(fn, d, k), wrongs || valueWrongs(fn, d, k), [...before, ...valueHints(fn, d), ...after]) });
+export const valueWhy = (fn, d) => `${eqn(`${fn} ${d}°`)} is ${SIDE[fn]} over H, and in the column of ${d}° the table gives ${SIDE[fn]} = ${OATS[d][SIDE[fn]]} and H = ${OATS[d].H}`;
+
+/* ---------- the angle on the keypad, when another step comes after it ---------- */
+export const anglePart2 = (fn, a, s, b, end, before = []) => ({ ...calcPart(`So the expression is equal to ${fn} of how many degrees?`, "angle", end, [
+  ...before,
+  hintLines(before.length ? "Work out what is left inside the bracket:" : `Work out the ${s > 0 ? "sum" : "difference"} inside the bracket:`, eqn(`${a.t} ${sg(s)} ${b.t}`)),
+  `Only the angle changes. ${fn} stays in front of it. In the next step we use this angle to get the exact value.`], { allowNeg: false }), took: `angle = ${end}°` });
+
+/* ---------- reductions: an angle from 91° to 359° ---------- */
+export const quadOf = (n) => Math.ceil(n / 90);
+const ONLY = { 2: "sin", 3: "tan", 4: "cos" };
+/* { q, end: the angle smaller than 90°, k: the sign, sum: "180° − 160°", t: "−sin 20°", f } */
+export function reduced(fn, n) {
+  const q = quadOf(n), from = q === 4 ? 360 : 180, end = Math.abs(from - n), k = ONLY[q] === fn ? 1 : -1;
+  return { fn, n, q, from, end, k, sum: eqn(q === 3 ? `${n}° − 180°` : `${from}° − ${n}°`), t: eqn(`${k < 0 ? MINUS : ""}${fn} ${end}°`), f: () => k * VALUE[fn](end) };
+}
+export const quadLies = (n) => `${n}° lies between ${90 * (quadOf(n) - 1)}° and ${90 * quadOf(n)}°. So it is in quadrant ${quadOf(n)}.`;
+/* which ratio is positive there, and why we want to know it */
+export const QUAD_SIGN = { 2: "In quadrant 2, only sin is positive. cos and tan are negative there.", 3: "In quadrant 3, only tan is positive. sin and cos are negative there.", 4: "In quadrant 4, only cos is positive. sin and tan are negative there." };
+export const SIGN_WHY = "That gives us the sign in front of our answer. If our ratio is positive, we write no sign. If our ratio is negative, we write a − in front of it.";
+export const quadSign = (n) => `${QUAD_SIGN[quadOf(n)]} ${SIGN_WHY}`;
+export const howFar = (r, ...more) => hintLines(`Now work out how far ${r.n}° is from ${r.from}°. That gives us the angle that is smaller than 90°:`, r.sum, ...more);
+export const staySame = (...fns) => `When we work from 180° or from 360°, the name of the trig ratio stays the same. So ${fns.map((f) => `${f} stays ${f}`).join(", and ")}.`;
+/* why we do it. nums = every angle in the expression: only different numbers count */
+const COUNT = { 2: "two", 3: "three", 4: "four" };
+export const mismatch = (nums) => { const d = [...new Set(nums)]; return `We want to use a compound angle formula to write the two terms as one trig ratio. That formula needs the same two angles in both terms. At the moment the expression has ${COUNT[d.length]} different angles: ${d.slice(0, -1).map((n) => `${n}°`).join(", ")} and ${d[d.length - 1]}°.`; };
+
+/* ---------- the deal: two small angles that give a special angle ----------
+   a > b always. The other one of a + b and a − b is never special too */
+export const isNeverPair = (a, b) => isNever("foldDeg", a, b) || NEVER_VALUE.some((p) => p.includes(a) && p.includes(b) && a !== b);
+const ENDS = [0, ...SPECIAL, 105, 120, 135, 150, 165, 180];
+const PAIRS = {};
+export const pairsFor = (end, s) => PAIRS[`${end},${s}`] || (PAIRS[`${end},${s}`] = Array.from({ length: 85 }, (_, i) => i + 5).map((b) => [end - s * b, b])
+  .filter(([a, b]) => a > b + 1 && plainDeg(a) && plainDeg(b) && !ENDS.includes(a - s * b) && !isNeverPair(a, b)));
+/* Two problems of one round never share a pair: `taken` holds what every problem dealt last (never under a seed: the same seed must give the same question) */
+const taken = {};
+export function dealSpecial(id, ends = [30, 45, 60], signs = [1, -1]) {
+  const s = pick(signs), end = pick(ends), free = pairsFor(end, s).filter((p) => isSeeded() || !Object.entries(taken).some(([k, v]) => k !== id && v === p.join()));
+  const [a, b] = pick(free); taken[id] = [a, b].join();
+  return { m: a, n: b, a: deg(a), b: deg(b), s, end };
+}

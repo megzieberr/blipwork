@@ -165,6 +165,7 @@ export const QUEST_MODULES = {
   inv10: ["./questinv10-graph-inequalities.js", "questInv10"],
   inv11: ["./questinv11-ieb-mix.js", "questInv11"],
   ct1: ["./questct1-compound-expand.js", "questCt1"],
+  ct2: ["./questct2-compound-values.js", "questCt2"],
 };
 
 /* ---------------- the sync flags ----------------

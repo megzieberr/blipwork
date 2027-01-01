@@ -21,7 +21,7 @@ import { pick, randInt } from "../ui.js";
 import { guarded, inSteps, hintLines, tapPart, calcPart } from "./_seq12.js";
 import { bold, eqn, longTap, freshDeal } from "./_inv12.js";
 import { deg, mult, degLetter, pinkA, LA, LB, sg, trig, times, both, inOne, ratioT, other, betweenSign, termOne, termTwo, expanded, formula, trigPart,
-  plainDeg, isNever, dealAngles, ALTERNATE, SEPARATE, isAB, whereAB, putA, signWhy } from "./_trig12.js";
+  plainDeg, isNever, dealAngles, ALTERNATE, SEPARATE, isAB, whereAB, putA, signWhy, apart, showSinMixed, SWAPPED, factorsSwap, bigBracketPart, openPart } from "./_trig12.js";
 
 /* concept ids (js/concepts/trig12.js) */
 const CON = { sin: "trigSinAB", cos: "trigCosAB" };
@@ -122,7 +122,6 @@ const longFoldSin = (g) => { const { a, b, s, end, v } = g, q = expanded("sin", 
 /* ---------- 4. cos, with numbers ---------- */
 const abDeg = (fn) => ({ a, b, s, end }) => ({ fn, m: a, n: b, a: deg(a), b: deg(b), s, end });
 const dealFoldCos = () => abDeg("cos")(dealAngles(coin(), (a, b) => (a + b) % 2 === 0));
-const apart = (fn, a, s, b) => both(trig(fn, a), s, trig(fn, b));
 const foldCosParts = (g) => { const { a, b, s } = g, bs = -s; return [
   tapPart("Is the one trig ratio a sin or a cos, and why?", "cos, because cos stands with cos, and sin stands with sin", ["sin, because cos stands with cos, and sin stands with sin", "cos, because sin and cos alternate", "sin, because sin and cos alternate"], [
     "Look at the two sides of the dot in each term. That shows which two ratios stand together.",
@@ -146,18 +145,11 @@ const longFoldCos = longFold(CON_FOLD, showCos, foldCosParts, (g) => [line(showC
 /* ---------- 5. sin, with its factors in a changed order ----------
    form 1: cos B · sin A first   2: sin B · cos A in the second term   3: both. The term with the minus keeps its minus */
 const dealSinMixed = () => ({ ...abDeg("sin")(dealAngles(coin())), form: randInt(1, 3) });
-const showSinMixed = ({ a, b, s, form }) => both(form === 2 ? termOne("sin", a, b) : times(trig("cos", b), trig("sin", a)), s, form === 1 ? termTwo("sin", a, b) : times(trig("sin", b), trig("cos", a)));
-/* what stands in the wrong order in the question (Janko, 1 Jan 2027: say it, and say what to do) */
-const SWAPPED = {
-  1: "In our given expression, the second term is already in this order. But in the first term we see that cos and sin are swapped around. Swap cos and sin around in the first term (while keeping each angle with its own trig function).",
-  2: "In our given expression, we see that cos and sin are swapped around in the second term. Swap cos and sin around in the second term (while keeping each angle with its own trig function).",
-  3: "In our given expression, we see that cos and sin are swapped around in both terms. Swap cos and sin around in both terms (while keeping each angle with its own trig function).",
-};
 const sinMixedParts = (g) => { const { a, b, s } = g, S = (x) => trig("sin", x), K = (x) => trig("cos", x); return [
   trigPart("Write the same expression in the order of the formula, first A and then B. Which line is right?", expanded("sin", a, s, b), [
     s < 0 ? both(times(S(b), K(a)), -1, times(K(b), S(a))) : both(times(S(a), S(b)), 1, times(K(a), K(b))),
     both(termOne("sin", a, b), -s, termTwo("sin", a, b)), both(times(S(a), K(a)), s, times(S(b), K(b)))], [
-    hintLines(`${eqn(trig("sin", a).t)} and ${eqn(trig("cos", b).t)} are two numbers that multiply. Two numbers that multiply may change places, just like:`, eqn("2 · 3 = 3 · 2"), "So sin and cos may change places inside a term, each with its own angle. The sign in front of the term does not change."),
+    factorsSwap(a, b),
     hintLines("Each term has one sin and one cos. So sin and cos alternate, and this is a sin formula:", formula("sin", s), "We need to manipulate the given expression into this formula's format (focus on the ordering of sin and cos)."),
     hintLines("Look at the first term of the question. A is the angle after sin, and B is the angle after cos. So in our question:", ...isAB(a, b)),
     hintLines("In the second term <b>of the formula</b>, cos stands first and then sin:", eqn(termTwo("sin", LA, LB).t), SWAPPED[g.form])]),
@@ -199,22 +191,17 @@ function dealBrackets() {
 }
 const showBrackets = ({ fn, a, b, s }) => expanded(fn, a, s, b);
 const bracketParts = (g) => { const { fn, m, n, v, ua, ub, a, b, s, end } = g, isSin = fn === "sin", names = (x, y) => `${eqn(`A = ${x}`)} and ${eqn(`B = ${y}`)}`;
-  // without the inner brackets. u1, t, u2 = the signs of the first letter, of the second number and of the second letter
-  const open = (u1, t, u2) => ({ t: eqn(`${fn}(${m}° ${sg(u1)} ${v} ${sg(t)} ${n}° ${sg(u2)} ${v})`), f: (e) => trig(fn, { f: () => m + t * n + (u1 + u2) * e[v] }).f(e) });
   const swapped = isSin && s < 0 ? [names(b.t, a.t)] : [];        // in the other kinds B may also be called A, so that is not wrong
   return [
     tapPart("What are A and B?", names(a.t, b.t), [...swapped, names(`${m}°`, `${n}°`), names(`${m}°`, v), names(`${m}° ${sg(s)} ${n}°`, v)], [
       "Each angle in this question is a whole bracket. Everything inside that bracket belongs to the angle.",
       hintLines(isSin ? "sin and cos alternate, so this is a sin formula. Its first term is:" : "cos stands with cos, and sin stands with sin, so this is a cos formula. Its first term is:", eqn(termOne(fn, LA, LB).t)),
       `${isSin ? "So A is the whole bracket after sin in the first term, and B is the whole bracket after cos in the first term." : "So A is the whole bracket after the first cos, and B is the whole bracket after the second cos."} The letter ${v} is a part of the angle, so it comes along.`]),
-    trigPart("Write A and B inside one big bracket. Which line is right?", inOne(fn, a, s, b), [inOne(fn, a, -s, b), inOne(other(fn), a, s, b), isSin && s < 0 ? inOne(fn, b, s, a) : apart(fn, a, s, b)], [
+    bigBracketPart("Write A and B inside one big bracket. Which line is right?", g, [
       hintLines(`${signWhy(fn, betweenSign(fn, s))} This is the formula:`, formula(fn, s)),
       hintLines(`Write the whole angle ${eqn(a.t)}, in its own bracket, in the place of ${LA.t}:`, inOne(fn, pinkA(a), s, LB).t),
       `Now write the whole angle ${eqn(b.t)} in the place of ${LB.t}. It also keeps its own bracket, because the sign in front of ${LB.t} belongs to the whole angle.`]),
-    trigPart("Now take away the two inner brackets. Which line is right?", open(ua, s, s * ub), s < 0 ? [open(1, -1, 1), open(-1, -1, -1), open(1, 1, 1)] : [open(ua, 1, -ub), open(ua, -1, ub), open(ua, -1, -ub)], [
-      s < 0 ? hintLines("There is a − in front of the second inner bracket. So every sign inside that bracket changes. For example:", eqn("−(2° + y) = −2° − y"))
-        : hintLines("There is a + in front of the second inner bracket. So the signs inside that bracket stay the same. For example:", eqn("+(2° − y) = +2° − y")),
-      `There is no sign in front of the first inner bracket. So ${eqn(a.t)} stays the same.`]),
+    openPart(g),
     anglePart(fn, { a: deg(m), b: deg(n), s, end }, [
       hintLines(`The letter ${v} stands in the bracket two times, once with a + and once with a −. Together they give 0, so ${v} cancels:`, eqn(`${ua < 0 ? "−" : ""}${v} ${sg(-ua)} ${v} = 0`))]),
   ]; };

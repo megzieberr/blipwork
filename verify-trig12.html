@@ -18,7 +18,7 @@
 <h1 style="font-family:'Space Grotesk',sans-serif">Grade 12 Trigonometry · verification</h1>
 <p id="partial" hidden style="font-weight:700"></p>
 <div id="banner">running…</div>
-<p class="muted small">One section per round. ct1 is built (1 Jan 2027). Every round has its own ROUNDS entry below, with its own independent recomputation.</p>
+<p class="muted small">One section per round. ct1 and ct2 are built (1 Jan 2027). Every round has its own ROUNDS entry below, with its own independent recomputation.</p>
 
 <h2>Wiring (config, registry, loader, concept cards, local mode)</h2>
 <pre id="wiring">…</pre>
@@ -48,7 +48,7 @@ import { getConcept } from "./js/concepts.js";
 import { withSeed } from "./js/dice.js";
 import { answerCorrect } from "./js/check.js";
 import { mountQuestion } from "./js/questions.js";
-import { NEVER, PINK, GREEN, sameTrig, inOne, deg, trigPart } from "./js/quests/_trig12.js";
+import { NEVER, NEVER_VALUE, PINK, GREEN, sameTrig, inOne, deg, trigPart, specialT, valuePart, exact, pairsFor, reduced, isNeverPair } from "./js/quests/_trig12.js";
 
 let total = 0, passed = 0; const fails = [];
 const tick = (cond, label) => { total++; if (cond) passed++; else if (fails.length < 300) fails.push(label); return !!cond; };
@@ -335,6 +335,26 @@ const ROUNDS = {
     long: { foldCos: ratioTruth, foldSinMixed: ratioTruth, foldCosMixed: ratioTruth, foldBrackets: ratioTruth },
     more: ct1More,
   },
+  ct2: {
+    chapter: "trig12", skillCount: 7, runs: 400,
+    steps: {
+      valueCos(q, issue) { const g = valueOf2(q, "cos", 0, issue); return g ? [bracketTruth(g, issue), typed2(q, g, issue), valueTruth(q, g.E, issue)] : []; },
+      valueSin(q, issue) { const g = valueOf2(q, "sin", 0, issue); return g ? [bracketTruth(g, issue), typed2(q, g, issue), valueTruth(q, g.E, issue)] : []; },
+      oneReduce(q, issue) { const g = valueOf2(q, null, 1, issue); return g ? [quadTruth(q, g, issue), equalTruth(q, 1, g.big[0], issue), bracketTruth(g, issue), valueTruth(q, g.E, issue)] : []; },
+      twoReduce(q, issue) { const g = valueOf2(q, null, 2, issue); return g ? [equalTruth(q, 0, g.big[0], issue), equalTruth(q, 1, g.big[1], issue), bracketTruth(g, issue), valueTruth(q, g.E, issue)] : []; },
+      signTurns(q, issue) { const g = valueOf2(q, null, 3, issue); return g ? [pairTruth(q, g, issue), equalTruth(q, 1, g.big[2], issue), turnTruth(q, g, issue), bracketTruth(g, issue), valueTruth(q, g.E, issue)] : []; },
+      bigAngle(q, issue) { const g = valueOf2(q, null, 0, issue, [120, 135, 150]); return g ? [bracketTruth(g, issue), typed2(q, g, issue), equalTruth(q, 2, [g.fn, g.end], issue), valueTruth(q, g.E, issue)] : []; },
+      bracketValue(q, issue) {
+        const t = asks(q, VAL, issue), p = partsOf(t); if (!p) { issue(`prompt not readable: ${t}`); return []; } const fn = p.one[0], E = expr(t); if (!inOrder(t, fn, p.one[1], p.one[3])) issue(`not in the order of the formula: ${t}`);
+        const x = bareAng(p.one[1]).match(/^(\d+)° ([+−]) ([xθ])$/), y = bareAng(p.one[3]).match(/^(\d+)° ([+−]) ([xθ])$/); if (!x || !y || x[3] !== y[3]) { issue(`brackets not readable: ${t}`); return []; }
+        const kind = x[2] === y[2] ? -1 : 1, g = { fn, E, end: +x[1] + kind * +y[1] }; pairRules(+x[1], +y[1], g.end, [30, 45, 60], issue); if (!same(E, expr(`${fn} ${g.end}°`))) issue("the letter does not cancel the way it should");
+        if (q.type === "steps" && kind < 0 && !q.steps[1].options.some((o) => !o.correct && strip(o.label) === `${fn}(${x[1]}° + ${x[3]} − ${y[1]}° + ${x[3]})`)) issue("the option with the sign slip is not there");
+        return [(l) => { if (!twoBrackets(l)) issue(`no two brackets: ${l}`); return same(read(l, issue), E); }, (l) => { if (/[([].*[([]/.test(l)) issue(`still an inner bracket: ${l}`); return same(read(l, issue), E); }, typed2(q, g, issue), valueTruth(q, E, issue)];
+      },
+    },
+    long: Object.fromEntries(["valueCos", "valueSin", "oneReduce", "twoReduce", "signTurns", "bigAngle", "bracketValue"].map((id) => [id, (q, issue) => valueTruth(q, expr(asks(q, VAL, issue)), issue)])),
+    more: ct2More,
+  },
 };
 const twoBrackets = (l) => (l.match(/\(/g) || []).length === 2;
 /* the typed angle: the question must name the right ratio, and the whole expression equals that ratio of the angle */
@@ -342,6 +362,30 @@ function typedTruth(q, E, fn, issue) {
   if (q.type !== "steps") return NaN;
   const st = q.steps[q.steps.length - 1]; if (st.kind !== "calc") return (l) => same(read(l, issue), E);
   const v = typedStep(q, E, issue); if (!Number.isFinite(v)) { issue(`no typed angle for ${strip(q.prompt)}: ${strip(stepAsk(st))}`); return NaN; } if (typedFn(q) !== fn) issue("the typed question names the wrong ratio"); if (!same(expr(`${fn} ${v}°`), E)) issue(`${fn} ${v}° is not the value of the question`); if (st.allowNeg) issue("a minus key for an angle that is never negative"); return v;
+}
+
+/* ---------- the phone look, for every round ---------- */
+function phoneTools(say3) {
+  const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  const TERM = /(?:sin|cos)(?: \S+|\([^()]*\)) · (?:sin|cos)(?: [^\s,.;:]+|\([^()]*\))/g;
+  /* the letters of one term must all stand on one line */
+  const whole = (root, id) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), at = []; let all = ""; while (w.nextNode()) { const n = w.currentNode; if (n.nodeType !== 3) { if (n.nodeName === "BR") { at.push([n, 0]); all += "\n"; } continue; } for (let k = 0; k < n.data.length; k++) { at.push([n, k]); all += n.data[k]; } }
+    for (const m of all.matchAll(TERM)) { const r = document.createRange(), [n0, k0] = at[m.index], [n1, k1] = at[m.index + m[0].length - 1]; r.setStart(n0, k0); r.setEnd(n1, k1 + 1); const ys = [...r.getClientRects()].filter((z) => z.width > 1).map((z) => z.top + z.height / 2); if (ys.length) say3(Math.max(...ys) - Math.min(...ys) < 9, `${id}: a term is broken over two lines: "${m[0]}"`); } };
+  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, .sol-step, .q-step-ans, .formula, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right && (getComputedStyle(e).display === "inline" || e.scrollWidth <= e.clientWidth + 1), `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); } for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .sol-step .s, .formula, .concept p")) whole(e, id); };
+  return { contrast, measure };
+}
+function phoneWalk(def, gen, box, say3, { contrast, measure }, runs = 25) {
+  for (const px of [328, 343]) { box.style.width = `${px}px`; for (const s of def.skills) for (let i = 1; i <= runs; i++) {
+    const q = gen(s.id, i), id = `${s.id} at ${px + 32}`; box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
+    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)); say3(p.getBoundingClientRect().height < 130, `${id}: the question is ${Math.round(p.getBoundingClientRect().height)} px high`);
+    q.steps.forEach((st, k) => {
+      while (!hb.disabled) hb.click(); measure(box, right, id); const all = box.querySelectorAll(".q-step"), w = all[all.length - 1]; say3(!/style=|color:|</.test(w.textContent), `${id}: code on the screen`);
+      if (i === 1) for (const e of w.querySelectorAll('.hint-steps span[style*="color"]')) say3(contrast(getComputedStyle(e).color, "rgb(40, 40, 30)") >= 4.5, `${id}: a colour that is hard to read`);
+      const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click(); if (st.options) { if (k === (q.steps[1].options ? 1 : 0)) tap(false); tap(true); } else typeOnKeypad(w, st.expected);
+    });
+    say3(box.querySelectorAll(".sol-step").length >= 3, `${id}: no worked solution`); measure(box, right, id);
+  } }
 }
 
 /* ---------- ct1: compound angles ---------- */
@@ -392,23 +436,7 @@ async function ct1More(def) {
 
   // 2. at 360 and 375 px, every hint open, and the worked solutions. A term is never broken over two lines
   good = true; seen = 0; const say3 = (c, m) => { seen++; if (!tick(c, `ct1 phone: ${m}`)) good = false; };
-  const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
-  const TERM = /(?:sin|cos)(?: \S+|\([^()]*\)) · (?:sin|cos)(?: [^\s,.;:]+|\([^()]*\))/g;
-  /* the letters of one term must all stand on one line */
-  const whole = (root, id) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), at = []; let all = ""; while (w.nextNode()) { const n = w.currentNode; if (n.nodeType !== 3) { if (n.nodeName === "BR") { at.push([n, 0]); all += "\n"; } continue; } for (let k = 0; k < n.data.length; k++) { at.push([n, k]); all += n.data[k]; } }
-    for (const m of all.matchAll(TERM)) { const r = document.createRange(), [n0, k0] = at[m.index], [n1, k1] = at[m.index + m[0].length - 1]; r.setStart(n0, k0); r.setEnd(n1, k1 + 1); const ys = [...r.getClientRects()].filter((z) => z.width > 1).map((z) => z.top + z.height / 2); if (ys.length) say3(Math.max(...ys) - Math.min(...ys) < 9, `${id}: a term is broken over two lines: "${m[0]}"`); } };
-  const measure = (root, right, id) => { for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .nowrap, .sol-step, .q-step-ans, .formula, p")) { const r = e.getBoundingClientRect(); if (!r.width) continue; say3(r.right <= right && (getComputedStyle(e).display === "inline" || e.scrollWidth <= e.clientWidth + 1), `${id}: too wide: "${strip(e.innerHTML).slice(0, 60)}"`); } for (const e of root.querySelectorAll(".q-prompt, .opt, .hint-steps li, .sol-step .s, .formula, .concept p")) whole(e, id); };
-  for (const px of [328, 343]) { box.style.width = `${px}px`; for (const s of def.skills) for (let i = 1; i <= 25; i++) {
-    const q = gen(s.id, i), id = `${s.id} at ${px + 32}`; box.innerHTML = ""; mountQuestion(box, q, { onResult() {}, onContinue() {}, onSibling() {}, onLost() {} });
-    const p = box.querySelector(".q-prompt"), right = p.getBoundingClientRect().right + 1, hb = [...box.querySelectorAll(".help-row .btn")].find((b) => /Hint/.test(b.textContent)); say3(p.getBoundingClientRect().height < 130, `${id}: the question is ${Math.round(p.getBoundingClientRect().height)} px high`);
-    q.steps.forEach((st, k) => {
-      while (!hb.disabled) hb.click(); measure(box, right, id); const all = box.querySelectorAll(".q-step"), w = all[all.length - 1]; say3(!/style=|color:|</.test(w.textContent), `${id}: code on the screen`);
-      if (i === 1) for (const e of w.querySelectorAll('.hint-steps span[style*="color"]')) say3(contrast(getComputedStyle(e).color, "rgb(40, 40, 30)") >= 4.5, `${id}: a colour that is hard to read`);
-      const tap = (yes) => w.querySelectorAll(".q-options .opt")[st.options.findIndex((o) => !!o.correct === yes)].click(); if (st.options) { if (k === 1) tap(false); tap(true); } else typeOnKeypad(w, st.expected);
-    });
-    say3(box.querySelectorAll(".sol-step").length >= 3, `${id}: no worked solution`); measure(box, right, id);
-  } }
+  const { contrast, measure } = phoneTools(say3); phoneWalk(def, gen, box, say3, { contrast, measure });
   // 3. the cards: fit, right, and with an example that nobody can be dealt
   const { xbarHtml, fracHtml, formulaHtml } = await import("./js/ui.js");
   for (const c of new Set(def.skills.map((s) => s.concept))) for (const px of [318, 333]) {
@@ -424,6 +452,128 @@ async function ct1More(def) {
   for (let i = 1; i <= N; i++) { const t = ["expandSin", "expandCos", "foldSin", "foldCos", "foldSinMixed", "foldCosMixed"].map((id) => strip(gen(id, i).prompt)).join(" "); say3(!/\(. [+−] 40°\)|sin 8[xyθ] · cos 5[xyθ]|sin 5[xyθ] · cos 8[xyθ]|\b66° · \w+ 24°/.test(t), `the example of a card can be dealt: ${t}`); }
   box.innerHTML = ""; box.style.cssText = old;
   wl.push(`${good ? "✓" : "✗"} ct1 at 360 and 375 px: ${seen} pieces measured, every hint open, the worked solutions and the cards too. No term is broken, every line on a card is true`);
+}
+
+/* ---------- ct2: the values, read from the words only ---------- */
+const VAL = "Work out without a calculator:";
+/* "−(1)÷(√2)", "√2" or "2" as a number */
+const root = (t) => (t[0] === "√" ? Math.sqrt(+t.slice(1)) : +t);
+const valOf = (l) => { const m = String(l).trim().match(/^(−?)(?:\((√?\d+)\)÷\((√?\d+)\)|(√?\d+))$/); return m ? (m[1] ? -1 : 1) * (m[4] ? root(m[4]) : root(m[2]) / root(m[3])) : NaN; };
+const D = Math.PI / 180, SPEC = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180];
+/* how far an angle is from 0°, 180° or 360°, out of the value of its sin */
+const acute = (n) => Math.round(Math.asin(Math.abs(Math.sin(n * D))) / D);
+/* typed here again on purpose: her 3b with its small angles, her pairs with both ratios swapped, and the examples on the ct2 cards */
+const HERS2 = ["49,79", "10,70", "17,47", "50,70", "11,41", "5,65", "13,58", "22,52", "23,37", "52,83", "52,68"];
+function pairRules(a, b, end, ends, issue) {
+  if (![a, b].every(fineDeg)) issue(`a special angle, or an angle outside 5 to 89: ${a}, ${b}`); if (a <= b) issue(`A is not bigger than B: ${a}, ${b}`);
+  if (HERS.deg.includes(key2(a, b)) || HERS2.includes(key2(a, b))) issue(`a banned question: ${a} and ${b}`);
+  if (!ends.includes(end) || (end !== a + b && end !== a - b)) issue(`${end} is not an answer that is allowed for ${a} and ${b}`); if (SPEC.includes(end === a + b ? a - b : a + b)) issue(`the sum and the difference of ${a} and ${b} are both special`);
+}
+/* the question: which formula, the two small angles, the angles over 90° in their order, and the angle that comes out. bigs = how many have to be reduced */
+function valueOf2(q, want, bigs, issue, ends = [30, 45, 60]) {
+  const t = asks(q, VAL, issue), p = partsOf(t); if (!p || p.lead !== 1) { issue(`prompt not readable: ${t}`); return null; }
+  const fn = p.one[0] === p.one[2] ? "cos" : "sin", F = [[p.one[0], num0(p.one[1])], [p.one[2], num0(p.one[3])], [p.two[0], num0(p.two[1])], [p.two[2], num0(p.two[3])]], E = expr(t); if (want && want !== fn) issue(`a ${fn} formula: ${t}`);
+  const first = fn === "cos" || F[0][0] === "sin" ? [F[0][1], F[1][1]] : [F[1][1], F[0][1]], [a, b] = first.map(acute), big = F.filter(([, n]) => n > 90), nums = F.map(([, n]) => n);
+  if (nums.some((n) => !Number.isInteger(n) || n < 5 || n > 359 || SPEC.includes(n))) issue(`an angle that is not allowed: ${t}`); if (big.length !== bigs) issue(`${big.length} angles to reduce, want ${bigs}`);
+  for (const [f] of F.slice(2)) if (!["sin", "cos"].includes(f)) issue("no ratio"); { const A2 = F.slice(2).find(([, n]) => acute(n) === a), B2 = F.slice(2).find(([, n]) => acute(n) === b); if (!A2 || !B2 || A2[0] === (fn === "cos" ? "cos" : "sin") || B2[0] !== "sin") issue(`the second term does not fit the formula: ${t}`); }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) if (HERS.deg.includes(key2(nums[i], nums[j]))) issue(`a banned question: ${nums[i]} and ${nums[j]}`);
+  const fits = [a + b, a - b].filter((d) => ends.includes(d) && Math.abs(Math[fn](d * D) - E({})) < 1e-9); if (fits.length !== 1) { issue(`no single special angle comes out of ${t}`); return null; } pairRules(a, b, fits[0], ends, issue);
+  return { t, p, fn, a, b, E, F, big, end: fits[0] };
+}
+const bracketTruth = (g, issue) => (l) => { if (!/^(sin|cos)\(\d+° [+−] \d+°\)$/.test(l) && !/^(sin|cos) \d+° [+−] (sin|cos) \d+°$/.test(l)) issue(`not one bracket: ${l}`); return same(read(l, issue), g.E); };
+/* the typed angle: the question names the right ratio, and that ratio of the angle is the value of the whole question */
+function typed2(q, g, issue) {
+  const st = q.type === "steps" && q.steps.find((x) => x.kind === "calc"); if (!st) return NaN; const m = strip(stepAsk(st)).trim().match(/^So the expression is equal to (sin|cos) of how many degrees\?$/); if (!m || m[1] !== g.fn) issue("the typed question does not name the right ratio"); if (st.allowNeg) issue("a minus key for an angle that is never negative");
+  return same(expr(`${g.fn} ${g.end}°`), g.E) ? g.end : NaN;
+}
+const valueTruth = (q, E, issue) => { const e = env(), v = E(e); if (Math.abs(v - E(env())) > 1e-9) issue("the value is not the same for every letter value"); return (l) => { const x = valOf(l); if (!Number.isFinite(x)) issue(`not a value: ${l}`); if (/\(√2\)÷\(2\)/.test(l)) issue("√2/2 is an option"); return Math.abs(x - v) < 1e-9; }; };
+const quadTruth = (q, g, issue) => { const [f, n] = g.big[0]; if (q.type === "steps" && !strip(stepAsk(q.steps[0])).includes(`In which quadrant is ${n}°, and is ${f} positive or negative there?`)) issue("the quadrant question is about another angle"); return (l) => { const m = l.match(/^(\d+)° is in quadrant (\d), where (sin|cos) is (positive|negative)$/); if (!m || +m[1] !== n || m[3] !== f) { issue(`option not readable: ${l}`); return false; } const k = +m[2]; return n > 90 * (k - 1) && n < 90 * k && (Math[f](n * D) > 0) === (m[4] === "positive"); }; };
+/* "What is sin 160° equal to": one ratio of an angle under 90°, equal by value. Exactly one of them may be right */
+const equalTruth = (q, i, [f, n], issue) => { if (q.type === "steps") { if (!strip(stepAsk(q.steps[i])).includes(`What is ${f} ${n}° equal to`)) issue(`step ${i + 1} asks about another angle`); const r = rightLabel(q.steps[i]), m = strip(r).match(/^(−?)(sin|cos) (\d+)°$/); if (!m || m[2] !== f || +m[3] !== acute(n) || !!m[1] !== Math[f](n * D) < 0) issue(`the right option is not her way: ${strip(r)}`); } return (l) => { const m = l.match(/^−?(sin|cos) (\d+)°$/); if (!m || +m[2] >= 90) issue(`not a smaller angle: ${l}`); return Math.abs(read(l, issue)({}) - Math[f](n * D)) < 1e-9; }; };
+const pairTruth = (q, g, issue) => (l) => { const m = l.match(/^(.+?) = (.+?) and (.+?) = (.+)$/), L = (i) => `${g.big[i][0]} ${g.big[i][1]}°`; if (!m || m[1] !== L(0) || m[3] !== L(1)) { issue(`option not readable: ${l}`); return false; } return same(read(m[1], issue), read(m[2], issue)) && same(read(m[3], issue), read(m[4], issue)); };
+const turnTruth = (q, g, issue) => { if (q.type === "steps") { const ops = q.steps[2].options, r = strip(rightLabel(q.steps[2])), p = partsOf(r); if (!p || !inOrder(r, g.fn, `${g.a}°`, `${g.b}°`)) issue(`the right option is not in the order of the formula: ${r}`); if (p && p.s === g.p.s) issue("the sign did not turn"); if (!ops.some((o) => !o.correct && strip(o.label) === r.replace(/ ([+−]) /, (_, s) => (s === "+" ? " − " : " + ")))) issue("the option with the sign not turned is not there"); } return (l) => { const p = partsOf(l); if (!p || [...p.one, ...p.two].some((x) => /°/.test(x) && num0(x) > 89)) issue(`not a line with small angles: ${l}`); return same(read(l, issue), g.E); }; };
+
+async function ct2More(def) {
+  const box = document.getElementById("stage"), old = box.style.cssText; await document.fonts.ready;
+  const gen = (id, seed) => withSeed(seed * 7919 + 13, () => def.skills.find((s) => s.id === id).gen()), N = 300, S = ROUNDS.ct2.steps, ids = def.skills.map((s) => s.id), frac2 = (a, b) => `(${a})÷(${b})`;
+  const T = [], ok = (c, m) => T.push(tick(c, `ct2 reader, ${m}`)), none = (m) => { throw new Error(m); };
+  const fake = (x) => ({ type: "long", prompt: `Work out without a calculator:<br>${x}` }), is = (t, good, bad, m) => { ok(t(good) === true, `${m}: refuses ${good}`); bad.forEach((l) => ok(t(l) === false, `${m}: accepts ${l}`)); };
+  const log = (id, x) => { const L = []; try { S[id](fake(x), (m) => L.push(m)); } catch (e) { L.push(e.message); } return L; };
+  // 0. her own three examples (booklet p.19, 3a to c): read right, and recognised as banned
+  const HER = [["valueCos", "cos 80° · cos 20° + sin 80° · sin 20°", frac2("1", "2"), 2], ["twoReduce", "cos 79° · cos 311° + sin 101° · sin 49°", frac2("√3", "2"), 3], ["signTurns", "cos 320° · cos 20° + sin 140° · sin 200°", frac2("1", "2"), 4]];
+  for (const [id, x, v, i] of HER) { const t = S[id](fake(x), () => {}); is(t[i], v, [frac2("1", "√2"), v === frac2("1", "2") ? frac2("√3", "2") : frac2("1", "2"), `−${v}`], `her ${x}`); const L = log(id, x); ok(L.length > 0 && L.every((m) => /banned/.test(m)), `her ${x}: want only "banned", got ${L}`); }
+  { const t = S.twoReduce(fake(HER[1][1]), () => {}); is(t[0], "cos 49°", ["−cos 49°", "sin 49°", "cos 41°"], "her 3b"); is(t[1], "sin 79°", ["−sin 79°", "cos 79°", "sin 11°"], "her 3b"); is(t[2], "cos(79° − 49°)", ["cos(79° + 49°)", "sin(79° − 49°)", "cos 79° − cos 49°"], "her 3b"); }
+  { const t = S.signTurns(fake(HER[2][1]), () => {}); is(t[0], "cos 320° = cos 40° and sin 140° = sin 40°", ["cos 320° = −cos 40° and sin 140° = sin 40°", "cos 320° = cos 40° and sin 140° = −sin 40°", "cos 320° = cos 50° and sin 140° = sin 50°"], "her 3c"); is(t[1], "−sin 20°", ["sin 20°", "−cos 20°", "−sin 70°"], "her 3c"); is(t[2], "cos 40° · cos 20° − sin 40° · sin 20°", ["cos 40° · cos 20° + sin 40° · sin 20°", "−cos 40° · cos 20° + sin 40° · sin 20°"], "her 3c, the sign that did not turn"); is(t[3], "cos(40° + 20°)", ["cos(40° − 20°)", "sin(40° + 20°)"], "her 3c"); }
+  { const t = S.oneReduce(fake("cos 20° · cos 40° − sin 160° · sin 40°"), () => {}); is(t[0], "160° is in quadrant 2, where sin is positive", ["160° is in quadrant 2, where sin is negative", "160° is in quadrant 3, where sin is negative", "160° is in quadrant 1, where sin is positive"], "her homework 7"); is(t[1], "sin 20°", ["−sin 20°", "cos 20°", "sin 70°"], "her homework 7"); ok(t[1]("cos 70°"), "cos 70° has the value of sin 160°, and it is seen"); }
+  { const t = S.bracketValue(fake("sin(85° + θ) · cos(25° + θ) − cos(85° + θ) · sin(25° + θ)"), () => {}); is(t[3], frac2("√3", "2"), [frac2("1", "2"), frac2("2", "√3")], "May 2023"); is(t[1], "sin(85° + θ − 25° − θ)", ["sin(85° + θ − 25° + θ)"], "May 2023"); }
+  { const t = S.bigAngle(fake("cos 77° · cos 58° − sin 77° · sin 58°"), none); is(t[2], "−cos 45°", ["cos 45°", "sin 45°", "−cos 30°"], "cos 135°"); is(t[3], `−${frac2("1", "√2")}`, [frac2("1", "√2"), `−${frac2("1", "2")}`], "cos 135°"); }
+  // banned pairs, also in their reduced form, and with another ratio or sign; and the number rules
+  for (const [id, x] of [["valueSin", "sin 80° · cos 20° − cos 80° · sin 20°"], ["valueSin", "sin 73° · cos 43° − cos 73° · sin 43°"], ["valueSin", "sin 40° · cos 20° + cos 40° · sin 20°"], ["oneReduce", "sin 107° · cos 43° − cos 73° · sin 43°"], ["oneReduce", "cos 280° · cos 20° + sin 80° · sin 20°"], ["twoReduce", "sin 95° · cos 25° − cos 275° · sin 25°"], ["signTurns", "sin 101° · cos 49° + cos 281° · sin 229°"], ["valueSin", "sin 79° · cos 49° − cos 79° · sin 49°"], ["bracketValue", "cos(40° + θ) · cos(20° − θ) − sin(40° + θ) · sin(20° − θ)"], ["bracketValue", "sin(85° + θ) · cos(25° + θ) − cos(85° + θ) · sin(25° + θ)"], ["valueCos", "cos 37° · cos 23° − sin 37° · sin 23°"], ["bigAngle", "sin 68° · cos 52° + cos 68° · sin 52°"]]) { const L = log(id, x); ok(L.some((m) => /banned/.test(m)), `${x} is not recognised as banned (${L})`); }
+  for (const [id, x, re] of [["valueCos", "cos 75° · cos 15° + sin 75° · sin 15°", /special angle/], ["valueCos", "cos 62° · cos 11° + sin 62° · sin 11°", /no single/], ["valueCos", "cos 160° · cos 40° − sin 160° · sin 40°", /to reduce|no single/], ["oneReduce", "sin 47° · cos 13° + cos 47° · sin 13°", /to reduce/], ["valueSin", "cos 62° · cos 2° + sin 62° · sin 2°", /cos formula/]]) { const L = log(id, x); ok(L.some((m) => re.test(m)), `${x} is not refused (${L})`); }
+  ok(NEVER_VALUE.map((p) => key2(...p)).join("|") === HERS2.join("|"), "the dealer's second list is not this list"); ok([...HERS2, ...HERS.deg].every((k) => { const [x, y] = k.split(",").map(Number); return isNeverPair(x, y) && isNeverPair(y, x); }) && !isNeverPair(47, 13), "isNeverPair");
+  for (const s of [1, -1]) for (const e of s > 0 ? [30, 45, 60, 120, 135, 150] : [30, 45, 60]) { const L = []; for (const [a, b] of pairsFor(e, s)) pairRules(a, b, e, [e], (m) => L.push(m)); ok(L.length === 0 && pairsFor(e, s).length >= 9 && pairsFor(e, s).every(([a, b]) => a + s * b === e), `the pairs for ${e}: ${L[0] || pairsFor(e, s).length}`); }
+  // the quest's own values and reductions
+  for (const f of ["sin", "cos"]) { for (const d of [30, 45, 60]) for (const k of [1, -1]) { ok(Math.abs(valOf(strip(specialT(f, d, k).t)) - k * Math[f](d * D)) < 1e-12 && Math.abs(specialT(f, d, k).f() - k * Math[f](d * D)) < 1e-12, `${f} ${d}°`); const p = valuePart("?", f, d, { k }); ok(p.options.length === 4 && p.options.filter((o) => Math.abs(valOf(strip(o.label)) - k * Math[f](d * D)) < 1e-9).length === 1, `the options of ${k} ${f} ${d}°`); } for (let n = 91; n < 360; n++) if (n % 90) { const r = reduced(f, n); ok(Math.abs(r.f() - Math[f](n * D)) < 1e-12 && Math.abs(expr(r.t)({}) - Math[f](n * D)) < 1e-12 && r.end < 90, `reduced ${f} ${n}°`); } }
+  { const p = trigPart("?", exact("1", "√2"), [exact("√2", "2"), exact("1", "2"), exact("√3", "2"), exact("√2", "1")], ["h"]); ok(p.options.length === 4 && !p.options.some((o) => strip(o.label) === frac2("√2", "2")), "√2/2 was not thrown out next to 1/√2"); }
+  for (const id of ids) { const q = gen(id, 3); q.steps.forEach((st, i) => { if (!st.options) return; const L = [], w = st.options.findIndex((z) => !z.correct), bad = { ...q, steps: q.steps.map((x, k) => (k === i ? { ...x, options: st.options.map((o, j) => ({ ...o, correct: j === w })) } : x)) }; stepRules(bad, S[id](bad, (m) => L.push(m)), (m) => L.push(m)); ok(L.some((m) => /option marked/.test(m)), `${id} step ${i + 1} with a wrong option marked right is not seen`); }); }
+  wl.push(`${T.every(Boolean) ? "✓" : "✗"} ct2 readers: her 3a, 3b and 3c read right (1/2, √3/2, 1/2), every named slip refused, banned pairs recognised also in their reduced form, √2/2 never next to 1/√2 (${T.length} tests)`);
+
+  // 1. whole rounds: the words, the deal
+  let good = true, seen = 0; const say = (c, m) => { seen++; if (!tick(c, `ct2 rounds: ${m}`)) good = false; }, bag = {}, put = (k, v) => { (bag[k] = bag[k] || {})[v] = (bag[k][v] || 0) + 1; }, faces = {};
+  const posOf = (k) => ["sin", "cos", "tan"].filter((f) => Math[f]((90 * k - 40) * D) > 0), NUM = { two: 2, three: 3, four: 4 };
+  const smalls = (p) => [...p.matchAll(/(\d+)°/g)].slice(0, 2).map((m) => acute(+m[1])).sort((x, y) => x - y).join();
+  for (let i = 1; i <= N; i++) { const pairs = []; for (const s of def.skills) {
+    const q = i <= N ? gen(s.id, i) : 0, at = `${s.id} ${i}`, p = strip(q.prompt).replace(/\s+/g, " "), x = p.replace(/^.*?: /, ""), hints = q.steps.flatMap((st) => st.hints), text = [q.prompt, ...q.steps.flatMap((st) => [st.prompt, ...st.hints, ...(st.options || []).map((o) => o.label)]), ...q.solution.flatMap((l) => [l.s, l.r])]; (faces[s.id] = faces[s.id] || new Set()).add(p);
+    say(!text.some((t) => /co-?function|identit|compress|\bfold|distribut|double|equation|behind|CAST|[±∓→]|radian/i.test(strip(t))), `${at}: a word that is not allowed`); say(!hints.some((h) => /\?/.test(strip(h))), `${at}: a hint asks a question`); say(!text.some((t) => strip(t).includes("(√2)÷(2)")), `${at}: √2/2`);
+    say(q.steps.every((st) => !st.options || st.options.length === 4), `${at}: not four options`); say(!/180° −|360° −|180° \+/.test(p), `${at}: a reduction written in the question`);
+    say(![q.prompt, ...q.steps.flatMap((st) => [st.prompt, ...(st.options || []).map((o) => o.label)])].some((t) => /color:|background/.test(t)), `${at}: a colour in a question or an option`);
+    const red = hints.filter((h) => /reduc/i.test(strip(h))); say(red.every((h) => /smaller than 90°.*We call that reducing/.test(strip(h))) && red.length === (/Reduce|Turns/.test(s.id) ? 1 : 0), `${at}: the word reduce without its meaning`);
+    // the sentences in the hints, each one worked out again
+    const nums = [...new Set([...x.matchAll(/(\d+)°/g)].map((m) => +m[1]))];
+    for (const h of [...hints, ...q.solution.flatMap((l) => [l.s, l.r])]) { const t = strip(h);
+      for (const m of t.matchAll(/the expression has (\w+) different angles: ([\d°, and]+)/g)) { const l = m[2].match(/\d+/g).map(Number); say(NUM[m[1]] === nums.length && l.join() === nums.join(), `${at}: counts the angles wrong: ${m[0]}`); }
+      for (const m of t.matchAll(/(\d+)° lies between (\d+)° and (\d+)°\. So it is in quadrant (\d)/g)) say(+m[1] > +m[2] && +m[1] < +m[3] && +m[3] === 90 * +m[4] && +m[2] === 90 * m[4] - 90, `${at}: ${m[0]}`);
+      for (const m of t.matchAll(/[qQ]uadrant (\d)(?:,|:) only (\w+) is positive/g)) say(posOf(+m[1]).join() === m[2], `${at}: ${m[0]}`);
+      for (const m of t.matchAll(/(\d+)° is in quadrant (\d), where (sin|cos) is (positive|negative), and (\d+)° − (\d+)° = (\d+)°/g)) say(Math.ceil(m[1] / 90) === +m[2] && (Math[m[3]](m[1] * D) > 0) === (m[4] === "positive") && m[5] - m[6] === +m[7] && acute(+m[1]) === +m[7], `${at}: ${m[0]}`);
+      for (const m of t.matchAll(/how far (\d+)° is from (\d+)°/g)) say((+m[2] === 180 || +m[2] === 360) && Math.abs(m[2] - m[1]) < 90 && t.includes(m[1] < +m[2] ? `${m[2]}° − ${m[1]}°` : `${m[1]}° − ${m[2]}°`), `${at}: ${m[0]}`);
+      for (const ln of String(h).split(/<br\s*\/?>/i)) { const m = strip(ln).trim().match(/^((?:sin|cos) \d+°) = (−?(?:sin|cos) \d+°)$/); if (m) say(same(expr(m[1]), expr(m[2])), `${at}: not true: ${m[0]}`); } }
+    // a value step: the side, the table, how to read it, in this order
+    { const st = q.steps[q.steps.length - 1], hs = st.hints.map(strip), k = hs.findIndex((h) => /is a special angle\. So we can get the exact value/.test(h)), m = (hs[k] || "").match(/exact value of (sin|cos) (\d+)°.*(SOH|CAH)\): (sin|cos) (\d+)° = \((O|A)\)÷\(H\)/); say(!!m && m[1] === m[4] && m[2] === m[5] && (m[1] === "sin" ? m[3] === "SOH" && m[6] === "O" : m[3] === "CAH" && m[6] === "A") && /<table/.test(st.hints[k + 1]) && /Oats Are Healthy/.test(hs[k + 1]) && hs[k + 2].startsWith(`Go to the column of ${m[2]}°. Read the number next to ${m[6]}, and the number next to H.`), `${at}: the hints of the value step`);
+      if (m) { const rows = [...st.hints[k + 1].matchAll(/<tr><td[^>]*>(.)<\/td><td[^>]*>(.*?)<\/td><td[^>]*>(.*?)<\/td><td[^>]*>(.*?)<\/td><\/tr>/g)].map((r) => [r[1], ...r.slice(2, 5).map(root)]), R = Object.fromEntries(rows); say(rows.map((r) => r[0]).join("") === "OAH" && [30, 45, 60].every((d, c) => Math.abs(rows[0][c + 1] / rows[2][c + 1] - Math.sin(d * D)) < 1e-12 && Math.abs(rows[1][c + 1] / rows[2][c + 1] - Math.cos(d * D)) < 1e-12) && !!R, `${at}: the OATS table`); }
+      if (!/45°/.test(hs[k] || "")) { const e = Math[m[1]](m[2] * D), sw = Math[m[1] === "sin" ? "cos" : "sin"](m[2] * D), neg = valOf(strip(rightLabel(st))) < 0 ? -1 : 1; say(st.options.some((o) => !o.correct && Math.abs(valOf(strip(o.label)) - neg * sw) < 1e-9) && e !== sw, `${at}: O and A changed places is not an option`); } }
+    const w = partsOf(x), fn = s.id === "bracketValue" ? w.one[0] : w.one[0] === w.one[2] ? "cos" : "sin", g = s.id === "bracketValue" ? null : valueOf2({ prompt: q.prompt }, null, (x.match(/\d+/g).filter((n) => +n > 90)).length, () => {}, s.id === "bigAngle" ? [120, 135, 150] : undefined), end = g ? g.end : typed2(q, { fn, E: expr(x), end: q.steps[2].expected }, () => {});
+    put(`${s.id} angle`, end); if (!/^valueCos$|^valueSin$/.test(s.id)) put(`${s.id} ratio`, fn); if (s.id !== "bigAngle") put(`${s.id} sign`, w.s < 0 ? "−" : "+");
+    if (s.id === "valueSin") put("valueSin order", w.one[0] === "sin" && w.two[0] === "cos" ? "formula" : `changed ${w.one[0]},${w.two[0]}`); if (s.id === "oneReduce") put("oneReduce kind", `${fn} formula, reduce ${g.big[0][0]}`); if (s.id === "twoReduce") put("twoReduce kind", g.big.map((z) => z[0]).sort().join()); if (s.id === "bracketValue") put("bracketValue kind", `${/^\w+\(\d+° \+/.test(x) ? "+" : "−"}${/· \w+\(\d+° \+/.test(x) ? "+" : "−"}`);
+    q.steps.forEach((st, k) => { if (st.options) put(`${s.id} ${k + 1} place`, st.options.findIndex((o) => o.correct)); });
+  } void pairs; }
+  // no two problems of one round share their two small angles: dealt the way the app deals, one after the other, with no seed
+  { let twice = 0; for (let i = 0; i < N; i++) { const L = def.skills.map((s) => smalls(strip(s.gen().prompt))); if (new Set(L).size !== L.length) twice++; } say(twice === 0, `${twice} of ${N} rounds share a pair`); }
+  say(Object.values(faces).every((f) => f.size >= 60), `too few different questions: ${Object.values(faces).map((f) => f.size)}`);
+  wl.push(`${good ? "✓" : "✗"} ct2 whole rounds: ${seen} checks over ${N} rounds. Every quadrant, sign, count and sum in the hints worked out again, no round uses a pair of angles twice, no colour in a question or an option`);
+  const LOW = { angle: [3, .24], ratio: [2, .4], sign: [2, .38], place: [4, .15], order: [4, .1] }, okD = Object.entries(bag).map(([k, v]) => { const V = Object.values(v), [n, low] = k === "oneReduce kind" ? [4, .17] : k === "twoReduce kind" ? [3, .15] : k === "bracketValue kind" ? [3, .15] : LOW[k.split(" ").pop()]; return tick(V.length === n && Math.min(...V) >= low * N, `ct2 deal, ${k}: ${JSON.stringify(v)}`); }).every(Boolean) && tick(bag["valueSin order"].formula > .4 * N && bag["valueSin order"].formula < .6 * N, "ct2 deal: about half of problem 2 stands in a changed order");
+  wl.push(`${okD ? "✓" : "✗"} ct2 deal over ${N} rounds · ${Object.entries(bag).filter(([k]) => !/place/.test(k)).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" · ")} · different questions: ${Object.entries(faces).map(([k, v]) => `${k} ${v.size}`).join(", ")}`);
+  { let twice = 0; for (const s of def.skills) for (let i = 0; i < 60; i++) if (s.gen().prompt === s.gen().prompt) twice++; wl.push(`${tick(twice === 0, `ct2: ${twice} retries were the same question again`) ? "✓" : "✗"} ct2: 420 retries, ${twice} the same`); }
+
+  // 2. the phone, and the cards
+  good = true; seen = 0; const say3 = (c, m) => { seen++; if (!tick(c, `ct2 phone: ${m}`)) good = false; }, tools = phoneTools(say3), { contrast, measure } = tools; phoneWalk(def, gen, box, say3, tools);
+  const { xbarHtml, fracHtml, formulaHtml } = await import("./js/ui.js");
+  for (const c of new Set(def.skills.map((s) => s.concept))) for (const px of [318, 333]) {
+    box.style.width = `${px}px`; box.innerHTML = `<div class="concept" style="width:${px}px">${formulaHtml(fracHtml(xbarHtml(getConcept(c).body)))}</div>`; const edge = box.getBoundingClientRect().left + px + 1; measure(box, edge, `card ${c}`); say3(!/style=|color:|</.test(box.textContent), `card ${c}: code on the screen`);
+    for (const e of box.querySelectorAll("table, svg")) say3(e.getBoundingClientRect().right <= edge && e.scrollWidth <= e.clientWidth + 1, `card ${c}: a table or picture is too wide`);
+    say3(!/co-?function|identit|compress|\bfold|distribut|equation|[±∓→]/i.test(box.textContent), `card ${c}: a word that is not allowed`); say3(/Oats Are Healthy/.test(box.textContent) && box.querySelectorAll("table").length >= 1, `card ${c}: no OATS table`);
+    // every line of working is true: "left = right", and "= right" has the value of the line above it
+    let lines = 0; for (const f of box.querySelectorAll(".formula")) { let cur = null; for (const h of f.innerHTML.split(/<br\s*\/?>/i)) { const t = strip(h).replace(/\s+/g, " ").trim(); if (/\([OA]\)÷/.test(t)) continue; const val = (z) => { const neg = /^−\(/.test(z) || !/sin|cos/.test(z); return neg ? () => valOf(z) : expr(z); }, m = t.match(/^(.*?) ?= (.*)$/); let fine = false;
+      try { const e = () => ({ ...env({ A: Math.random() * 170, B: Math.random() * 170, y: Math.random() * 170 }) }); if (!m) { cur = val(t); cur(e()); fine = true; } else { lines++; const L = m[1] ? val(m[1]) : cur, R = val(m[2]); fine = Array.from({ length: 8 }, e).every((v) => Math.abs(L(v) - R(v)) < 1e-9); } } catch (err) { fine = false; } say3(fine, `card ${c}: not true, or not readable: ${t}`); } }
+    say3(lines >= 5, `card ${c}: only ${lines} lines tested`);
+    for (const m of box.textContent.matchAll(/(\d+)° − (\d+)° gives (\d+)°/g)) say3(m[1] - m[2] === +m[3], `card ${c}: ${m[0]}`);
+    for (const e of box.querySelectorAll('span[style*="color:#"]')) say3(contrast(getComputedStyle(e).color, "rgb(30, 50, 80)") >= 4.5, `card ${c}: a colour that is hard to read: ${getComputedStyle(e).color}`);
+    // the picture: letters at least 11 px, no letter on a line, sides to scale
+    const svg = box.querySelector("svg"); if (c === "trigValue") { say3(!!svg, "no triangles"); const k = svg.getBoundingClientRect().width / 300, pts = [...svg.querySelectorAll("path")].map((p) => p.getAttribute("d").slice(1).split("L").map((z) => z.split(" ").map(Number))), seg = pts.flatMap((P) => P.slice(1).map((z, i) => [P[i], z])), len = ([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+      for (const t of svg.querySelectorAll("text")) { say3(12.5 * k >= 11, `letters of ${12.5 * k} px`); const b = t.getBBox(), hit = seg.some(([p, q]) => Array.from({ length: 41 }, (_, i) => [p[0] + (q[0] - p[0]) * i / 40, p[1] + (q[1] - p[1]) * i / 40]).some(([X, Y]) => X > b.x - 1 && X < b.x + b.width + 1 && Y > b.y + 2 && Y < b.y + b.height - 2)); say3(!hit, `the label ${t.textContent} touches a line`); }
+      const full = pts.filter((P) => P.length === 4).map((P) => P.slice(1).map((z, i) => len([P[i], z])).sort((a, b) => a - b)); say3(full.length === 2 && Math.abs(full[0][1] / full[0][0] - Math.sqrt(3)) < .02 && Math.abs(full[0][2] / full[0][0] - 2) < .02 && Math.abs(full[1][2] / full[1][0] - Math.SQRT2) < .02, `the triangles are not to scale: ${full}`); }
+  }
+  box.innerHTML = ""; box.style.cssText = old;
+  wl.push(`${good ? "✓" : "✗"} ct2 at 360 and 375 px: ${seen} pieces measured, every hint open, the worked solutions and the cards too. No term is broken, every line on a card is true, the triangles are to scale`);
 }
 
 /* ---------- ?only=ct1: check only that round ---------- */
