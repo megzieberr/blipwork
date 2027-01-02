@@ -23,7 +23,7 @@ import { isSeeded } from "../rng.js";
 import { guarded, inSteps, hintLines, tapPart } from "./_seq12.js";
 import { bold, eqn, longTap, freshDeal } from "./_inv12.js";
 import { angle, times2, trig, times, ratioT, other, trigPart, exact, specialT, valuePart, valueWhy, reduced, quadWhy, reduceBigPart, r1,
-  D2A, blueT, sqr, front, two, sinCos, ONE, DOUBLE, LEFT, doubleF, doublePlain, inTwo, LOOK, AT, ANY, TWO_ASK, twoPart, twoInside, expandMeans, placeA, fillA, rightSide, EXPAND, doubleLine,
+  D2A, blueT, sqr, front, two, sinCos, ONE, DOUBLE, LEFT, doubleF, doublePlain, inTwo, AT, ANY, TWO_ASK, twoPart, twoInside, expandMeans, placeA, fillA, rightSide, EXPAND, doubleLine,
   formSteps, chain3, allOptions, formPart, LEFT_SIDE, swapWhy, blueA, NO_TWO, ALL_COS, WHICH, SQUARE, halfOf, quarterOf, overTwo, overT, TWO_TWO, isNeverHalf } from "./_trig12.js";
 
 /* concept ids (js/concepts/trig12.js) */
@@ -100,7 +100,8 @@ const WHOLE_ANGLE = "The angle is everything that stands after the trig ratio: t
 const foldParts = ({ kind, h, swap }) => { const b = times2(h), fn = LEFT[kind]; return [
   formPart(WHICH, kind, [
     "Every double angle formula has its own pieces on the right hand side. So we look at the pieces of our expression: the trig ratios, the squares, and the numbers.",
-    kind === "sin2" ? `The expression has a 2 in front, and then ${order(swap)} of the same angle are multiplied. There are no squares in it.` : `There are squares in our expression. ${LOOK[kind]}`,
+    /* Janko, 2 Jan 2027: this hint recaps the formulas of sin and of cos; it no longer describes the expression */
+    "Here is a recap of the double angle formulas. The formula of sin has a 2 in front of sin and cos of the same angle, which are multiplied, and it has no squares. The formula of cos has three forms, and each form has a square in it: both cos² and sin², or only cos², or only sin².",
     ...(swap ? [swapWhy] : []),
     `Now look for the formula with the same pieces on its right hand side${kind === "sin2" ? "" : ", in the same order and with the same signs"}. Only the angle is different, because the formula is written with the letter A.`]),
   grid(tapPart("What stands in the place of the A in the formula from Step 1?", eqn(h.t), [b.t, times2(b).t, eqn(quarterOf(h.v).t)], [
