@@ -77,7 +77,8 @@ const AT = { sin2: "after sin and after cos", both: "after cos² and after sin²
 /* ---------- the number comes out ---------- */
 const OUT_ASK = "Look at the top. First take a number out, so that the bracket is exactly the right hand side of a double angle formula. Which line is right?";
 const OUT_TURN = "Look at the top. First take a number out, so that the numbers in the bracket are the same as the numbers in a double angle formula. Do not change the order or the signs yet. Which line is right?";
-const SIN_START = "We start with the top. In the top, sin and cos of the same angle are multiplied. So it looks almost like the right hand side of the double angle formula of sin. The formula needs exactly a 2 in front, so we take a number out.";
+/* only what this step needs (Janko, 2 Jan 2027): the plan for the later steps does not belong in this hint */
+const SIN_START = "The double angle formula of sin needs exactly a 2 in front, so we take a number out.";
 const COS_START = "We start with the top. It looks almost like the right hand side of a double angle formula of cos, but the numbers in it are too big. So we take a number out.";
 const half = (j, h) => [
   hintLines(`This is the double angle formula of sin:`, doubleF("sin2"), `It has a 2 in front of sin and cos. In our top, the number in front is ${2 * j}. So we write ${2 * j} as a number multiplied by 2.`),
@@ -95,7 +96,7 @@ const outSlips = ({ kind, j, h, turn, d }) => { const c = sqr("cos", h), s = sqr
   if (kind === "sin2") return [bracketT(2 * j, sinCos(2, h)), bracketT(j, sinCos(1, h)), bracketT(j, sinCos(2, d))];
   const one = kind === "both" ? two(c, -1, front(j, s)) : kind === "cos" ? (turn ? two(ONE, -1, front(2 * j, c)) : two(front(2, c), -1, n)) : turn ? two(front(2, s), -1, n) : two(ONE, -1, front(2 * j, s));
   return [bracketT(j, one), bracketT(2 * j, inside(kind, h, turn)), kind === "both" ? bracketT(j, two(c, 1, s)) : bracketT(j, inside(kind, h, !turn))]; };
-const outPart = (g) => trigPart(g.turn ? OUT_TURN : OUT_ASK, bracketT(g.j, inside(g.kind, g.h, g.turn)), outSlips(g), g.kind === "sin2" ? [`${PLAN} ${SIN_START}`, ...half(g.j, g.h)]
+const outPart = (g) => trigPart(g.turn ? OUT_TURN : OUT_ASK, bracketT(g.j, inside(g.kind, g.h, g.turn)), outSlips(g), g.kind === "sin2" ? [SIN_START, ...half(g.j, g.h)]
   : [`${PLAN} ${COS_START}`, hintLines(LOOKS[g.kind], doubleF(g.kind)), `${g.turn ? "In our top, the order and the signs are not the same as in the formula. That is fine for now, because we work on that in Step 2. In this step we only look at the numbers. " : ""}${chooseJ(g.kind, g.j, g.turn)}`, divideBoth(g)]);
 
 /* ---------- the bracket is turned round ---------- */
@@ -158,7 +159,7 @@ const longOne = long(CON.one, showQ, fourParts, fourLines, numberEnd(fourParts))
 const dealTwo = () => dealFraction("sinOver90", { kinds: ["sin2"], bottoms: B90, hs: ONES });
 const twoStep = (g) => { const { j, h, d, low } = g, top = signed(j, trig("sin", d)), red = reducePart(g, overT(top, low)); return [
   grid(trigPart("Look at the top. Write it as a number multiplied by one trig ratio. What is the top equal to?", top, [signed(2 * j, trig("sin", d)), signed(j, trig("sin", h)), signed(j, trig("cos", d))], [
-    `${PLAN} ${SIN_START}`, ...half(j, h),
+    SIN_START, ...half(j, h),
     hintLines(`Now the bracket is exactly the right hand side of the formula. So it is equal to the left hand side, ${eqn(`sin ${D2A.t}`)}. In our bracket, ${eqn(blueT(h.t))} stands in the place of A. So the angle of our one trig ratio is:`, eqn(`2 × ${h.t}`), "The number in front of the bracket stays in front of our one trig ratio.")])),
   /* sin 4θ already stands in the top */
   low.k > 0 ? given(red) : red, numberPart(g)]; };
