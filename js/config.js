@@ -294,6 +294,7 @@ export const CHAPTERS = [
       { id: "ct2", n: 2, title: "Compound angles: values", blurb: "Write two terms as one trig ratio, and give its exact value with a special angle, without a calculator.", built: true },
       { id: "ct3", n: 3, title: "Split an angle", blurb: "Split an angle such as 75° into two special angles, and give the exact value of its sin or cos, without a calculator.", built: true },
       { id: "ct4", n: 4, title: "Double angles: expand and simplify", blurb: "Write sin and cos of a double angle in terms of the single angle, choose the form of cos 2A that fits, and go back to one trig ratio.", built: true },
+      { id: "ct5", n: 5, title: "Double angles in fractions", blurb: "Simplify fractions with trig ratios: take a number out, reduce, and use the double angle formulas so that equal factors cancel.", built: true },
     ],
   },
 ];

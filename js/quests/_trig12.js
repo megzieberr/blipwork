@@ -23,7 +23,7 @@
    ============================================================ */
 import { randInt, pick } from "../ui.js";
 import { isSeeded } from "../rng.js";
-import { tapPart, calcPart, hintLines, frac, plainMath, MINUS } from "./_seq12.js";
+import { tapPart, calcPart, hintLines, frac, wideFrac, plainMath, MINUS } from "./_seq12.js";
 import { eqn } from "./_inv12.js";
 
 /* ---------- colours: only in the formula lines of hints and on cards, never in a question or an option ---------- */
@@ -280,3 +280,45 @@ export const NEVER_DOUBLE = ["sin 2θ", "cos 2θ", "sin 4A", "sin 50°", "cos 6A
   "1 − 2sin² 30°", "2 sin 15° · cos 15°", "cos² 15° − sin² 15°", "2cos² 15° − 1", "1 − 2cos² 15°", "sin 15° · cos 15°", "1 − 2sin² 75°",
   "2 sin 22,5° · cos 22,5°", "cos² 22,5° − sin² 22,5°", "1 − 2sin² 112,5°", "2cos² 157,5° − 1"];
 export const isNeverDouble = (x) => NEVER_DOUBLE.includes(plainMath(x.t));
+
+/* ============================================================
+   MOVED HERE FROM ct4 WITH ROUND ct5 (2 Jan 2027): an angle of a double angle round
+   ============================================================ */
+const comma = (n) => String(n).replace(".", ",");
+/* a number of degrees (v empty) or a multiple of a letter. times2(a) = the double angle. A letter on its own is tight: cos²x, but cos² 3x */
+export const angle = (n, v = "") => ({ ...(v ? mult(n, v) : { t: `${comma(n)}°`, f: () => n }), n, v, ...(v && n === 1 ? { tight: true } : {}) });
+export const times2 = (a) => angle(2 * a.n, a.v);
+
+/* ============================================================
+   FRACTIONS WITH DOUBLE ANGLES (round ct5, 2 Jan 2027)
+   ------------------------------------------------------------
+   Her way (GR12-CT5-DIGEST.md, her eg.3 to eg.5): a number out on top, the reduction at the bottom, one trig ratio, cancel. The number comes out
+   so that the bracket is exactly a formula. A − of a reduction stands in front, at the bottom.
+   ============================================================ */
+/* a fraction line that never breaks, its bar as wide as the widest of the two */
+export const overT = (x, y) => ({ t: eqn(wideFrac(x.t, y.t)), f: (e) => x.f(e) / y.f(e) });
+/* any number in front, also a minus one: −5 cos 2θ, and for a product −2 sin 2θ · cos 2θ. k = 1 and −1 show no number */
+export const signed = (k, x) => ({ t: eqn(`${k < 0 ? MINUS : ""}${Math.abs(k) === 1 ? x.t : front(Math.abs(k), x).t}`), f: (e) => k * x.f(e) });
+/* 3(2cos²θ − 1) */
+export const bracketT = (k, x) => ({ t: eqn(`${k < 0 ? MINUS : ""}${Math.abs(k)}(${x.t})`), f: (e) => k * x.f(e) });
+export const plainN = (k) => ({ t: eqn(`${k < 0 ? MINUS : ""}${Math.abs(k)}`), f: () => k });
+/* sin(180° + 4θ): from = 90, 180 or 360, s = the sign inside the bracket, a = the whole multiple, which we treat as an angle smaller than 90°.
+   q = the quadrant, k = the sign, to = the ratio that comes out, out = the reduced piece */
+export function withLetter(fn, from, s, a) {
+  const q = { "90,-1": 1, "90,1": 2, "180,-1": 2, "180,1": 3, "360,-1": 4 }[`${from},${s}`], k = q === 1 || ONLY[q] === fn ? 1 : -1, to = from === 90 ? other(fn) : fn;
+  return { fn, from, s, a, q, k, to, sum: eqn(`${from}° ${sg(s)} ${a.t}`), t: eqn(`${fn}(${from}° ${sg(s)} ${a.t})`), f: (e) => VALUE[fn](from + s * a.f(e)), out: signed(k, trig(to, a)) };
+}
+const ALL_POS = "In quadrant 1, all the trig ratios are positive.";
+/* the three hints after the reason: the quadrant, its sign, the name */
+export const letterHints = ({ fn, from, s, a, q, to, sum }) => [
+  hintLines(`We treat ${a.t} as if it is an angle that is smaller than 90°. Then this angle lies between ${90 * (q - 1)}° and ${90 * q}°:`, sum, `So it is in quadrant ${q}.`),
+  `${q === 1 ? ALL_POS : QUAD_SIGN[q]} ${SIGN_WHY} At the bottom of our fraction, our ratio is ${fn}.`,
+  from === 90 ? `When we work from 90°, the name of the trig ratio changes. sin becomes cos, and cos becomes sin. So here ${fn} becomes ${to}. The angle after it is ${a.t}, without the 90°.`
+    : `${staySame(fn)} The angle after it is ${a.t}, without the ${from}°.`];
+export const letterWhy = ({ fn, from, s, a, q, k, to }) => `${eqn(`${from}° ${sg(s)} ${a.t}`)} is in quadrant ${q}, where ${fn} is ${k > 0 ? "positive" : "negative"}, and from ${from}° ${from === 90 ? `${fn} becomes ${to}` : `${fn} stays ${fn}`}`;
+/* NEVER DEAL THESE: GR12-CT5-DIGEST.md section 5, every row with the shape of a question of ct5, and the examples on our own cards. The letter does not matter: every letter reads x here.
+   verify-trig12.html has the same list, typed again */
+export const NEVER_FRACTION = ["(3 − 6cos²x)÷(sin(180° + 4x))", "(6 sin x · cos x)÷(cos(90° + 2x))", "(4 sin x · cos x)÷(sin(180° + 2x))", "(4cos²x − 2)÷(sin(180° − 4x))", "(6 sin x · cos x)÷(cos(90° − 2x))",
+  "(sin 36°)÷(sin 12°) − (cos 36°)÷(cos 12°)", "(sin 60°)÷(sin 20°) − (cos 60°)÷(cos 20°)", "(sin 90°)÷(sin 30°) − (cos 90°)÷(cos 30°)", "(sin 3x)÷(sin x) − (cos 3x)÷(cos x)", "(sin 2x)÷(sin x) − (cos 2x)÷(cos x)",
+  "(3 − 6sin²x)÷(cos(180° + 2x))", "(sin 3x)÷(sin x) + (cos 3x)÷(cos x)"];
+export const isNeverFraction = (x) => NEVER_FRACTION.includes(plainMath(x.t).replace(/[θA]/g, "x"));

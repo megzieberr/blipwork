@@ -23,7 +23,7 @@ import { pick } from "../ui.js";
 import { isSeeded } from "../rng.js";
 import { guarded, inSteps, hintLines, tapPart } from "./_seq12.js";
 import { bold, eqn, longTap, freshDeal } from "./_inv12.js";
-import { mult, LA, trig, ratioT, other, trigPart, specialT, valuePart, valueWhy, reduced, quadWhy, reduceBigPart, bigValuePart,
+import { angle, times2, LA, trig, ratioT, other, trigPart, specialT, valuePart, valueWhy, reduced, quadWhy, reduceBigPart, bigValuePart,
   DA, D2A, blueT, sqr, front, two, sinCos, ONE, DOUBLE, LEFT, doubleF, doublePlain, isNeverDouble } from "./_trig12.js";
 
 /* concept ids (js/concepts/trig12.js) */
@@ -31,10 +31,6 @@ const CON = { sin: "trigDouble", cos: "trigDoubleCos", value: "trigDoubleValue" 
 
 const line = (s, r) => ({ s, r });
 const grid = (p) => ({ layout: "grid2", ...p });
-const comma = (n) => String(n).replace(".", ",");
-/* an angle of this round: a number of degrees (v empty) or a multiple of a letter. times2(a) = the double angle */
-const angle = (n, v = "") => ({ ...(v ? mult(n, v) : { t: `${comma(n)}°`, f: () => n }), n, v });
-const times2 = (a) => angle(2 * a.n, a.v);
 const inTwo = (fn, a) => ({ t: eqn(`${fn}(2 × ${a.t})`), f: (e) => trig(fn, { f: (z) => 2 * a.f(z) }).f(e) });
 const R = (fn, a, k = 1) => ratioT(fn, a, k);
 const sq = (fn, a) => { const x = sqr(fn, a); return { ...x, t: eqn(x.t) }; };

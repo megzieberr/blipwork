@@ -12,9 +12,11 @@
    never dealt (NEVER_SPLIT there, and the lists of questions in questct3-split-angle.js).
    ct4: trigDouble, trigDoubleCos, trigDoubleValue. Here 2A is green and A is blue, as on her page of double angles. Their examples are her own: sin 50°, 2 sin 3θ · cos 3θ, 4 sin x · cos x,
    cos 80°, 1 − 2sin² 30°, and 2 sin 15° · cos 15°, cos² 22,5° − sin² 22,5°, 1 − 2sin² 75°: never dealt (NEVER_DOUBLE there).
+   ct5: trigFraction, trigFractionDouble, trigFractionTwo. Their examples are her own eg.3, eg.4 and eg.5, her homework fraction with 4cos²x − 2, and two of ours:
+   3 − 6sin²x over cos(180° + 2x), and sin 3x over sin x + cos 3x over cos x: never dealt (NEVER_FRACTION there).
    A box here is class="formula tf" on purpose: ui.js breaks every " · " in a plain class="formula" box into a new line. */
 import { PINK, GREEN, hi, OATS_TABLE, blueT, doubleF } from "../quests/_trig12.js";
-import { frac } from "../quests/_seq12.js";
+import { frac, wideFrac } from "../quests/_seq12.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
 const a = (t) => `<span style="color:${PINK}">${t}</span>`, b = (t) => `<span style="color:${GREEN}">${t}</span>`;
@@ -88,6 +90,11 @@ const DOUBLES = `<p>A double angle formula gives us the ability to write a trig 
       <p><b>What is a double angle?</b> It is an angle that we write as 2 times another angle. That other angle is called the single angle. For example, 50° is 2 times 25°. So here 50° is the double angle, and 25° is the single angle.</p>`;
 const ADDS = (fn) => `In a double angle, we add the same angle two times. So ${nw(`${fn} ${XX}`)} is the same as:</p>
       ${box(nw(`${fn} ${XX} = ${fn}(${X} + ${X})`))}`;
+
+/* ---------- ct5 ---------- */
+/* a fraction whose bar is as wide as its widest line */
+const W = (x, y) => nw(wideFrac(x, y));
+const WHY_PRODUCT = `<p><b>What do we want?</b> We want to make a fraction with trig ratios in it as simple as we can. A fraction becomes simple when its top and its bottom are products of trig ratios with the same angle. A product is made of pieces that are multiplied, and we call those pieces factors. If the same factor stands on top and at the bottom, then it cancels, because anything divided by itself is 1.</p>`;
 
 export const CONCEPTS_TRIG12 = {
   trigSinAB: {
@@ -470,5 +477,133 @@ ${inBlue(WHERE)}
       ${box(nw(`cos 150° = ${hi("−")}cos 30°`))}
       <p>cos is A over H. In the column of 30°, the number next to A is √3, and the number next to H is 2. The − stays in front:</p>
       ${box(nw(`−cos 30° = −${h3}`))}`,
+  },
+  trigFraction: {
+    title: "Double angles in a fraction: what we do and why",
+    body: `
+      ${WHY_PRODUCT}
+      <p><b>Why must it be a product?</b> Let's test it with numbers. In this fraction, 2 and 3 are multiplied on top. So 2 is a factor, and it cancels with the 2 at the bottom:</p>
+      ${box(nw(`${W("2 · 3", "2")} = 3`))}
+      <p>In the next fraction, 2 and 3 are added on top. So 2 is not a factor, and it may not cancel. If we work it out, the answer is not 3:</p>
+      ${box(nw(`${W("2 + 3", "2")} = ${W("5", "2")} = 2,5`))}
+      <p>So we may only cancel pieces that are multiplied. We may never cancel pieces that are added or subtracted.</p>
+      <p><b>How do we get products?</b> We use the double angle formulas. A double angle formula gives us the ability to write a trig ratio of a double angle, such as ${nw(`sin ${XX}`)}, in terms of the single angle ${X}. The double angle is green, and the single angle is blue. sin has one formula:</p>
+      ${box(doubleF("sin2"))}
+      <p>cos has three forms, and all three are equal:</p>
+      ${box(doubleF("both"), doubleF("cos"), doubleF("sin"))}
+      <p>In a fraction, we often read these formulas from right to left. Then a longer expression becomes only one trig ratio.</p>
+      <p><b>This is our plan:</b></p>
+      <p><b>1. Take a number out on top.</b> The top looks almost like the right hand side of a formula, but its numbers are too big. We take a number out in front of a bracket, so that the bracket is exactly the formula.</p>
+      <p><b>2. Reduce the bottom.</b> The bottom has 90°, 180° or 360° in its angle. To reduce means that we write the trig ratio without the 90°, 180° or 360°.</p>
+      <p><b>3. Write the bracket on top as one trig ratio.</b> The bracket is equal to the left hand side of the formula. The number in front of the bracket stays in front.</p>
+      <p><b>4. Cancel.</b> Now the same trig ratio is a factor of the top and of the bottom. So it cancels, and only numbers are left.</p>
+      <p><b>How do we reduce an angle with a letter in it?</b> We treat the part with the letter, such as 2x, as if it is an angle that is smaller than 90°. Then we can see in which quadrant the whole angle is. The quadrant tells us the sign. If our ratio is positive there, we write no sign. If our ratio is negative there, we write a − in front:</p>
+      ${QUADRANTS}
+      <p>After that, we look at the name of the ratio. When we work from 180° or from 360°, the name stays the same. When we work from 90°, the name changes: sin becomes cos, and cos becomes sin.</p>
+      <p>${nw("180° − 2x")} is in quadrant 2, where only sin is positive. We work from 180°, so the name stays the same:</p>
+      ${box(nw("sin(180° − 2x) = sin 2x"), nw("cos(180° − 2x) = −cos 2x"))}
+      <p>${nw("180° + 2x")} is in quadrant 3, where only tan is positive. So sin and cos are both negative. We work from 180°, so the name stays the same:</p>
+      ${box(nw("sin(180° + 2x) = −sin 2x"), nw("cos(180° + 2x) = −cos 2x"))}
+      <p>${nw("360° − 2x")} is in quadrant 4, where only cos is positive. We work from 360°, so the name stays the same:</p>
+      ${box(nw("sin(360° − 2x) = −sin 2x"), nw("cos(360° − 2x) = cos 2x"))}
+      <p>${nw("90° − 2x")} is in quadrant 1, where all the ratios are positive. We work from 90°, so the name changes:</p>
+      ${box(nw("sin(90° − 2x) = cos 2x"), nw("cos(90° − 2x) = sin 2x"))}
+      <p>${nw("90° + 2x")} is in quadrant 2, where only sin is positive. So ${nw("sin(90° + 2x)")} is positive and ${nw("cos(90° + 2x)")} is negative. We look at the sign first, and then the name changes:</p>
+      ${box(nw("sin(90° + 2x) = cos 2x"), nw("cos(90° + 2x) = −sin 2x"))}
+      <p><b>Let's, for example, simplify this fraction:</b></p>
+      ${box(W("6 sin θ · cos θ", "cos(90° + 2θ)"))}
+      <p>In the top, sin and cos of the same angle are multiplied. So it looks like the formula of ${nw(`sin ${XX}`)}. That formula has a 2 in front, and our top has a 6 in front. 6 is 3 times 2. So 3 comes out, and the 2 stays in the bracket.</p>
+      <p>At the bottom, ${nw("90° + 2θ")} is in quadrant 2, where cos is negative. From 90°, cos becomes sin. So the bottom is ${nw("−sin 2θ")}:</p>
+      ${box(nw(`${W("6 sin θ · cos θ", "cos(90° + 2θ)")} = ${W("3(2 sin θ · cos θ)", "−sin 2θ")}`))}
+      <p>Now the bracket is exactly the right hand side of the formula, with θ in the place of ${X}. So the bracket is equal to ${nw("sin 2θ")}:</p>
+      ${box(nw(`${W("3(2 sin θ · cos θ)", "−sin 2θ")} = ${W("3 sin 2θ", "−sin 2θ")}`))}
+      <p>${nw("sin 2θ")} is a factor of the top and of the bottom, so it cancels. 3 is left on top, and −1 is left at the bottom. A plus divided by a minus gives a minus:</p>
+      ${box(nw(`${W("3 sin 2θ", "−sin 2θ")} = −3`))}
+      <p><b>Let's do the same with a cos formula:</b></p>
+      ${box(W("3 − 6sin²x", "cos(180° + 2x)"))}
+      <p>The top has sin² in it and a plain number, and there is no cos. So it looks like the form ${nw(`1 − 2${s2}`)}. The form starts with 1, and our top starts with 3. So we take out 3, and we divide both terms by 3. 3 ÷ 3 gives 1, and ${nw("6sin²x ÷ 3")} gives ${nw("2sin²x")}.</p>
+      <p>At the bottom, ${nw("180° + 2x")} is in quadrant 3, where cos is negative. From 180°, cos stays cos. So the bottom is ${nw("−cos 2x")}:</p>
+      ${box(nw(`${W("3 − 6sin²x", "cos(180° + 2x)")} = ${W("3(1 − 2sin²x)", "−cos 2x")}`))}
+      <p>The bracket is exactly the form of ${nw(`cos ${XX}`)} with only sin in it, and x stands in the place of ${X}. So the bracket is equal to ${nw("cos 2x")}:</p>
+      ${box(nw(`${W("3(1 − 2sin²x)", "−cos 2x")} = ${W("3 cos 2x", "−cos 2x")}`))}
+      <p>${nw("cos 2x")} is a factor of the top and of the bottom, so it cancels. A plus divided by a minus gives a minus:</p>
+      ${box(nw(`${W("3 cos 2x", "−cos 2x")} = −3`))}`,
+  },
+  trigFractionDouble: {
+    title: "When the bottom has double the angle of the top",
+    body: `
+      ${WHY_PRODUCT}
+      <p>We use these double angle formulas on this card. They write a trig ratio of a double angle in terms of the single angle. The double angle is green, and the single angle is blue:</p>
+      ${box(doubleF("sin2"), doubleF("cos"), doubleF("sin"))}
+      <p><b>What is different in this kind of fraction?</b> After we have taken a number out and reduced the bottom, the top has an angle such as 2θ in it, and the bottom has double that angle, 4θ. For example, there is a ${nw("cos 2θ")} on top and a ${nw("sin 4θ")} at the bottom.</p>
+      <p>Different angles cannot cancel. But 4θ is 2 times 2θ. So 4θ is a double angle, and 2θ is its single angle. The double angle formula of sin writes ${nw("sin 4θ")} with the angle 2θ. We write 2θ in the place of every ${X}:</p>
+      ${box(nw(`sin ${b("4θ")} = 2 sin ${blueT("2θ")} · cos ${blueT("2θ")}`))}
+      <p>Now the bottom is a product with ${nw("cos 2θ")} in it. So it can cancel with the ${nw("cos 2θ")} on top.</p>
+      <p><b>Let's, for example, simplify this fraction:</b></p>
+      ${box(W("4cos²x − 2", "sin(180° − 4x)"))}
+      <p><b>1. Take a number out, and reduce the bottom.</b> The top has cos² in it and a plain number, and there is no sin. So it looks like the form ${nw(`2${c2} − 1`)}. The form ends on ${nw("− 1")}, and our top ends on ${nw("− 2")}. So we take out 2, and we divide both terms by 2.</p>
+      <p>At the bottom, we treat 4x as if it is smaller than 90°. Then ${nw("180° − 4x")} is in quadrant 2, where sin is positive. From 180°, sin stays sin. So the bottom is ${nw("sin 4x")}:</p>
+      ${box(nw(`${W("4cos²x − 2", "sin(180° − 4x)")} = ${W("2(2cos²x − 1)", "sin 4x")}`))}
+      <p><b>2. Write the top as one trig ratio, and expand the bottom.</b> The bracket is exactly the form of ${nw(`cos ${XX}`)} with only cos in it, and x stands in the place of ${X}. So the bracket is equal to ${nw("cos 2x")}. At the bottom, we write ${nw("sin 4x")} with the angle 2x:</p>
+      ${box(nw(`${W("2(2cos²x − 1)", "sin 4x")} = ${W("2 cos 2x", "2 sin 2x · cos 2x")}`))}
+      <p><b>3. Cancel.</b> ${nw("cos 2x")} is a factor of the top and of the bottom, so it cancels. The 2 is also a factor of the top and of the bottom, so it cancels too. On top, 1 is left:</p>
+      ${box(nw(`${W("2 cos 2x", "2 sin 2x · cos 2x")} = ${W("1", "sin 2x")}`))}
+      <p><b>What if the bracket is the wrong way round?</b> Sometimes the signs in our bracket are the opposite of the signs in the formula. Let's, for example, simplify this fraction:</p>
+      ${box(W("3 − 6cos²θ", "sin(180° + 4θ)"))}
+      <p><b>1. Take a number out, and reduce the bottom.</b> The plain number on top is 3, and the plain number in the formula is 1. So we take out 3. At the bottom, ${nw("180° + 4θ")} is in quadrant 3, where sin is negative. So the bottom gets a − in front:</p>
+      ${box(nw(`${W("3 − 6cos²θ", "sin(180° + 4θ)")} = ${W("3(1 − 2cos²θ)", "−sin 4θ")}`))}
+      <p><b>2. Turn the bracket round.</b> The formula is ${nw(`2${c2} − 1`)}. There, the term with cos² is positive and the 1 is negative. In our bracket, the 1 is positive and the term with cos² is negative. So both signs are the opposite of what we need.</p>
+      <p>We take −1 out of the bracket. That means that we divide both terms in the bracket by −1, so both signs change. The −1 comes in front, and it is multiplied by the 3. So the 3 becomes −3:</p>
+      ${box(nw("3(1 − 2cos²θ) = −3(2cos²θ − 1)"))}
+      <p>We also write ${nw("sin 4θ")} with the angle 2θ. The − in front of ${nw("sin 4θ")} is not a part of the formula, so it stays in front. This is the whole fraction now:</p>
+      ${box(W("−3(2cos²θ − 1)", "−2 sin 2θ · cos 2θ"))}
+      <p><b>3. Write the top as one trig ratio.</b> The bracket is now exactly the form of ${nw(`cos ${XX}`)} with only cos in it, and θ stands in the place of ${X}. So the bracket is equal to ${nw("cos 2θ")}. The −3 stays in front:</p>
+      ${box(W("−3 cos 2θ", "−2 sin 2θ · cos 2θ"))}
+      <p><b>4. Cancel.</b> ${nw("cos 2θ")} is a factor of the top and of the bottom, so it cancels. There is a − on top and a − at the bottom. A minus divided by a minus gives a plus, so our answer is positive. 3 is odd, so we cannot divide both 3 and 2 by 2. They stay as they are:</p>
+      ${box(nw(`${W("−3 cos 2θ", "−2 sin 2θ · cos 2θ")} = ${W("3", "2 sin 2θ")}`))}
+      <p><b>What if the bracket has sin² in it?</b> We work in the same way. The formula is ${nw(`1 − 2${s2}`)}. If our bracket is ${nw("2sin²θ − 1")}, then both signs are the opposite of what we need. So we take −1 out of the bracket:</p>
+      ${box(nw("2sin²θ − 1 = −(1 − 2sin²θ)"))}`,
+  },
+  trigFractionTwo: {
+    title: "Two fractions with sin and cos at the bottom",
+    body: `
+      ${WHY_PRODUCT}
+      <p>In this kind of question there are two fractions, with a − or a + between them. One fraction has sin at the bottom, and the other one has cos at the bottom. So we first write them as one fraction. Then we use two kinds of formulas.</p>
+      <p><b>The first kind: the compound angle formulas of sin.</b> A compound angle is two angles that are added or subtracted inside one trig ratio. These formulas write two terms as one sin. In a sin formula the signs are the same:</p>
+      ${box(ln(`sin ${A} · cos ${B}`, `− cos ${A} · sin ${B}`, `= sin(${A} − ${B})`), ln(`sin ${A} · cos ${B}`, `+ cos ${A} · sin ${B}`, `= sin(${A} + ${B})`))}
+      <p><b>The second kind: the double angle formula of sin.</b> It writes a product of sin and cos of the same angle as one sin. The double angle is green, and the single angle is blue:</p>
+      ${box(doubleF("sin2"))}
+      <p><b>Let's, for example, calculate this without a calculator:</b></p>
+      ${box(nw(`${W("sin 36°", "sin 12°")} − ${W("cos 36°", "cos 12°")}`))}
+      <p><b>1. Write one fraction.</b> To subtract two fractions, they need the same bottom. We multiply the two bottoms with each other, and that gives ${nw("sin 12° · cos 12°")}.</p>
+      <p>The first fraction still needs ${nw("cos 12°")} at the bottom. So we multiply it by ${nw("cos 12°")} on top and at the bottom. The second fraction still needs ${nw("sin 12°")}. So we multiply it by ${nw("sin 12°")} on top and at the bottom. That does not change the values, because a number divided by itself is 1. Now we can write the two tops over the one bottom:</p>
+      ${box(W("sin 36° · cos 12° − cos 36° · sin 12°", "sin 12° · cos 12°"))}
+      <p><b>2. Write the top as one trig ratio.</b> In the top, sin and cos alternate. So it is a compound angle formula of sin, with 36° in the place of ${A} and 12° in the place of ${B}. There is a − between the two terms, so there is also a − inside the bracket:</p>
+      ${box(W("sin(36° − 12°)", "sin 12° · cos 12°"))}
+      <p>Work out the difference inside the bracket. 36° − 12° gives 24°:</p>
+      ${box(W("sin 24°", "sin 12° · cos 12°"))}
+      <p><b>3. Give the bottom its 2.</b> The bottom looks almost like the right hand side of the double angle formula of sin. But that formula has a 2 in front, and our bottom has no 2. So we multiply the fraction by ${W("2", "2")}. This is equal to 1, so the value of the fraction does not change:</p>
+      ${box(nw(`${W("sin 24°", "sin 12° · cos 12°")} × ${W("2", "2")} = ${W("2 sin 24°", "2 sin 12° · cos 12°")}`))}
+      <p><b>4. Write the bottom as one trig ratio.</b> Now the bottom is exactly the right hand side of the formula, with 12° in the place of ${X}. 2 times 12° gives 24°. So the bottom is equal to ${nw("sin 24°")}:</p>
+      ${box(W("2 sin 24°", "sin 24°"))}
+      <p><b>5. Cancel.</b> ${nw("sin 24°")} is a factor of the top, and the bottom is also ${nw("sin 24°")}. So it cancels, and only the 2 is left:</p>
+      ${box(nw(`${W("2 sin 24°", "sin 24°")} = 2`))}
+      <p><b>Watch out:</b> we may never cancel the numbers inside the angles. ${W("sin 36°", "sin 12°")} is not 3. The 36° belongs to its sin and the 12° belongs to its sin, so these numbers are not factors.</p>
+      <p><b>What changes if there is a + between the two fractions?</b> The top becomes the compound angle formula of sin with a +. So we add the two angles. Let's, for example, simplify this:</p>
+      ${box(nw(`${W("sin 3x", "sin x")} + ${W("cos 3x", "cos x")}`))}
+      <p><b>1. Write one fraction.</b> The bottom is ${nw("sin x · cos x")}. We multiply the first fraction by ${nw("cos x")} on top and at the bottom, and the second fraction by ${nw("sin x")} on top and at the bottom:</p>
+      ${box(W("sin 3x · cos x + cos 3x · sin x", "sin x · cos x"))}
+      <p><b>2. Write the top as one trig ratio.</b> 3x stands in the place of ${A}, and x stands in the place of ${B}. There is a + between the two terms, so there is also a + inside the bracket:</p>
+      ${box(nw(`${W("sin(3x + x)", "sin x · cos x")} = ${W("sin 4x", "sin x · cos x")}`))}
+      <p><b>3. Give the bottom its 2.</b> We multiply the fraction by ${W("2", "2")}:</p>
+      ${box(nw(`${W("sin 4x", "sin x · cos x")} × ${W("2", "2")} = ${W("2 sin 4x", "2 sin x · cos x")}`))}
+      <p><b>4. Write the bottom as one trig ratio.</b> The bottom is the right hand side of the double angle formula of sin, with x in the place of ${X}. So it is equal to ${nw("sin 2x")}:</p>
+      ${box(W("2 sin 4x", "sin 2x"))}
+      <p><b>5. Write the top with the angle of the bottom.</b> The top has the angle 4x and the bottom has the angle 2x. Different angles cannot cancel. But 4x is 2 times 2x. So we use the double angle formula of sin again, with 2x in the place of ${X}:</p>
+      ${box(nw(`sin ${b("4x")} = 2 sin ${blueT("2x")} · cos ${blueT("2x")}`))}
+      <p>We write that in the place of ${nw("sin 4x")}. The 2 in front of it stays in front:</p>
+      ${box(W("2(2 sin 2x · cos 2x)", "sin 2x"))}
+      <p><b>6. Cancel.</b> ${nw("sin 2x")} is a factor of the top, and the bottom is also ${nw("sin 2x")}. So it cancels. The numbers that are left on top are multiplied, and 2 times 2 gives 4. ${nw("cos 2x")} is also left:</p>
+      ${box(nw(`${W("2(2 sin 2x · cos 2x)", "sin 2x")} = 4 cos 2x`))}`,
   },
 };
