@@ -97,6 +97,7 @@ import { questCt2 } from "./questct2-compound-values.js";
 import { questCt3 } from "./questct3-split-angle.js";
 import { questCt4 } from "./questct4-double-angles.js";
 import { questCt5 } from "./questct5-double-fractions.js";
+import { questCt6 } from "./questct6-special-cases.js";
 import { questEs1 } from "./queses1-laws.js";
 import { questEs2 } from "./queses2-traps.js";
 import { questEs3 } from "./queses3-method.js";
@@ -184,5 +185,6 @@ export const QUEST_DEFS = {
   ct3: questCt3,
   ct4: questCt4,
   ct5: questCt5,
+  ct6: questCt6,
 };
 export function questDef(id) { return QUEST_DEFS[id] || null; }

@@ -295,6 +295,7 @@ export const CHAPTERS = [
       { id: "ct3", n: 3, title: "Split an angle", blurb: "Split an angle such as 75° into two special angles, and give the exact value of its sin or cos, without a calculator.", built: true },
       { id: "ct4", n: 4, title: "Double angles: expand and simplify", blurb: "Write sin and cos of a double angle in terms of the single angle, choose the form of cos 2A that fits, and go back to one trig ratio.", built: true },
       { id: "ct5", n: 5, title: "Double angles in fractions", blurb: "Simplify fractions with trig ratios: take a number out, reduce, and use the double angle formulas so that equal factors cancel.", built: true },
+      { id: "ct6", n: 6, title: "Special cases", blurb: "Write any angle as 2 times its half to use the double angle formulas, also for sin x and cos x, and put in a missing 2 with 2/2.", built: true },
     ],
   },
 ];

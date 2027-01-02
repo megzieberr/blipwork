@@ -169,6 +169,7 @@ export const QUEST_MODULES = {
   ct3: ["./questct3-split-angle.js", "questCt3"],
   ct4: ["./questct4-double-angles.js", "questCt4"],
   ct5: ["./questct5-double-fractions.js", "questCt5"],
+  ct6: ["./questct6-special-cases.js", "questCt6"],
 };
 
 /* ---------------- the sync flags ----------------

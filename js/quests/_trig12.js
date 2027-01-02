@@ -24,7 +24,7 @@
 import { randInt, pick } from "../ui.js";
 import { isSeeded } from "../rng.js";
 import { tapPart, calcPart, hintLines, frac, wideFrac, plainMath, MINUS } from "./_seq12.js";
-import { eqn } from "./_inv12.js";
+import { bold, eqn } from "./_inv12.js";
 
 /* ---------- colours: only in the formula lines of hints and on cards, never in a question or an option ---------- */
 export const PINK = "#f472b6", GREEN = "#4ade80";
@@ -66,7 +66,7 @@ export const formula = (fn, s) => `${inOne(fn, LA, s, LB).t} ${eqn(`= ${termOne(
 
 /* ---------- the same value? ----------
    Tried at fixed, crooked numbers of degrees, another one for every letter: a seed must always give the same question. */
-const LETTERS = ["x", "y", "p", "q", "θ", "A", "B"];
+const LETTERS = ["x", "y", "p", "q", "θ", "A", "B", "α", "β"];
 const ENVS = Array.from({ length: 6 }, (_, k) => Object.fromEntries(LETTERS.map((v, i) => [v, 3.37 + ((k + 1) * 53.713 + (i + 1) * 97.129 + k * i * 11.91) % 171])));
 export const sameTrig = (x, y) => ENVS.every((e) => Math.abs(x.f(e) - y.f(e)) < 1e-9);
 /* a tap step on pieces of maths. A wrong option with the same value as the right one is thrown out, however different it looks.
@@ -322,3 +322,97 @@ export const NEVER_FRACTION = ["(3 − 6cos²x)÷(sin(180° + 4x))", "(6 sin x �
   "(sin 36°)÷(sin 12°) − (cos 36°)÷(cos 12°)", "(sin 60°)÷(sin 20°) − (cos 60°)÷(cos 20°)", "(sin 90°)÷(sin 30°) − (cos 90°)÷(cos 30°)", "(sin 3x)÷(sin x) − (cos 3x)÷(cos x)", "(sin 2x)÷(sin x) − (cos 2x)÷(cos x)",
   "(3 − 6sin²x)÷(cos(180° + 2x))", "(sin 3x)÷(sin x) + (cos 3x)÷(cos x)"];
 export const isNeverFraction = (x) => NEVER_FRACTION.includes(plainMath(x.t).replace(/[θA]/g, "x"));
+
+/* ============================================================
+   MOVED HERE FROM ct4 WITH ROUND ct6 (2 Jan 2027, word for word): expand, and back to one trig ratio
+   ============================================================ */
+export const inTwo = (fn, a) => ({ t: eqn(`${fn}(2 × ${a.t})`), f: (e) => trig(fn, { f: (z) => 2 * a.f(z) }).f(e) });
+export const sq = (fn, a) => { const x = sqr(fn, a); return { ...x, t: eqn(x.t) }; };
+/* what we see in each right hand side, and where A stands in it */
+export const LOOK = {
+  sin2: "The expression has a 2 in front, and then sin and cos of the same angle are multiplied.",
+  both: "The expression starts with cos², and then comes a − with sin² of the same angle. There is no 1 in it.",
+  cos: `The expression starts with 2cos², and then comes ${eqn("− 1")}. There is no sin in it.`,
+  sin: `The expression starts with 1, and then comes ${eqn("− 2sin²")}. There is no cos in it.`,
+};
+export const AT = { sin2: "after sin and after cos", both: "after cos² and after sin²", cos: "after cos²", sin: "after sin²" };
+export const STAYS = { sin2: "The 2 in front of sin stays where it is.", both: "The two squares (²) and the − between the two terms stay where they are.", cos: "The 2, the square (²) and the − 1 stay where they are.", sin: "The 1, the −, the 2 and the square (²) stay where they are." };
+export const ANY = "The A in the formula stands for any angle.";
+/* ---------- the line with 2 × (something) ---------- */
+export const TWO_ASK = "First write the angle as 2 × (something). Which line is right?";
+export const twoInside = (fn) => hintLines(`Write 2 × and then your angle inside a bracket. ${fn} stays in front of the bracket:`, eqn(`${fn}(2 × …)`), `The 2 belongs to the angle, so it stays inside the bracket. It does not go in front of ${fn}.`);
+export const twoPart = (fn, h, more = "") => { const b = times2(h), less = angle(b.n - 2, b.v); return ({ layout: "grid2", ...trigPart(TWO_ASK, inTwo(fn, h), [inTwo(fn, b), ratioT(fn, h, 2), inTwo(fn, less)], [
+  `The double angle formulas work on an angle that is written as 2 times another angle. So we first write ${b.t} as 2 times an angle. The angle stays the same size. We only write it in another way.`,
+  hintLines(b.v ? `To get that other angle, we need half of ${b.t}. Divide the number in front of ${b.v} by 2, and keep the ${b.v}:` : `To get that other angle, we need half of ${b.t}. So divide ${b.t} by 2:`, eqn(b.v ? `${b.n} ÷ 2` : `${b.t} ÷ 2`), ...(more ? [more] : [])),
+  twoInside(fn)]) }); };
+/* ---------- from 2A to A ---------- */
+export const expandMeans = (b) => `To expand means that we write one trig ratio of a double angle in terms of the single angle. Here the double angle is ${b.t}. The single angle is half of it, and you found it in Step 1.`;
+export const placeA = (h) => hintLines(`${ANY} In our question, the single angle stands in the place of A. It is half of ${times2(h).t}:`, eqn(blueT(h.t)));
+export const fillA = (kind, h) => `On the right hand side of the formula, A stands in ${/sin2|both/.test(kind) ? `two places: ${AT[kind]}. Both of them become` : `one place: ${AT[kind]}. That A becomes`} ${h.t}. This is the single angle, and not ${times2(h).t}, the angle in the question. ${STAYS[kind]}`;
+/* the slips of every right hand side. The first two always stand there, and one of the others */
+export const slips = (kind, h) => { const b = times2(h), S = (a) => sqr("sin", a), K = (a) => sqr("cos", a), rest = {
+  sin2: [[sinCos(2, b), sinCos(1, h)], [ratioT("sin", h, 2), two(K(h), 1, S(h)), DOUBLE.both(h)]],
+  both: [[two(S(h), -1, K(h)), DOUBLE.both(b)], [two(K(h), 1, S(h)), two(trig("cos", h), -1, trig("sin", h))]],
+  cos: [[two(ONE, -1, front(2, K(h))), two(front(2, trig("cos", h)), -1, ONE)], [DOUBLE.cos(b), two(K(h), -1, ONE)]],
+  sin: [[two(front(2, S(h)), -1, ONE), two(ONE, -1, front(2, trig("sin", h)))], [DOUBLE.sin(b), two(ONE, 1, front(2, S(h)))]],
+}[kind]; return [...rest[0], pick(rest[1]), ...rest[1]]; };
+/* the long right hand sides do not fit two next to each other on a phone. wrongs = the slips of the round itself (ct6) */
+export const rightSide = (ask, kind, h, hints, wrongs = slips(kind, h)) => ({ ...trigPart(ask, DOUBLE[kind](h), wrongs, hints), ...(/sin2|both/.test(kind) ? {} : { layout: "grid2" }) });
+export const EXPAND = (x, all = "") => `Write the angle as 2 × (something), then expand${all}:<br>${bold(x.t)}`;
+export const doubleLine = (fn, h) => [{ s: ratioT(fn, times2(h)).t, r: `the angle is ${times2(h).t}, and half of it is ${h.t}` }, { s: eqn(`= ${inTwo(fn, h).t}`), r: `${times2(h).t} is 2 times ${h.t}` }];
+export const THREE = "sin 2A has only one formula, but cos 2A can be written in three ways. We call them the three forms of cos 2A. All three are equal.";
+export const ONE_SUM = "For any angle A, sin² and cos² of that angle add up to 1:";
+/* the three forms of cos 2A, one step each. place = the hint that says what stands in the place of A, wrongs(kind) = the slips of the round itself (ct6) */
+export const formSteps = (h, { place = placeA, wrongs = () => undefined } = {}) => [
+  rightSide("Now expand. First write the form with both cos² and sin² in it. Which line is right?", "both", h, [
+    `${expandMeans(times2(h))} ${THREE}`,
+    hintLines("In this step we want the form with both cos² and sin² in it. This is the formula:", doubleF("both"), `${eqn(`cos²${DA.t}`)} is a short way to write cos ${DA.t} multiplied by cos ${DA.t}.`),
+    place(h), fillA("both", h)], wrongs("both")),
+  rightSide("Now write the form with only cos in it. Which line is right?", "cos", h, [
+    hintLines(`Now we want the form with only cos in it. So there may be no sin in our answer. ${ONE_SUM}`, eqn(`sin²${DA.t} + cos²${DA.t} = 1`), `So sin²${DA.t} is equal to:`, eqn(`1 − cos²${DA.t}`)),
+    hintLines(`Take the formula with both cos² and sin² in it, and write ${eqn(`1 − cos²${DA.t}`)} in the place of sin²${DA.t}. It goes in a bracket, because the − in front of it belongs to all of it:`, eqn(`cos²${DA.t} − (1 − cos²${DA.t})`), "The − changes both signs in the bracket:", eqn(`cos²${DA.t} − 1 + cos²${DA.t}`)),
+    hintLines(`Now cos²${DA.t} stands there two times. Together they give 2cos²${DA.t}. So this is the form with only cos in it:`, doubleF("cos")),
+    fillA("cos", h)], wrongs("cos")),
+  rightSide("Now write the form with only sin in it. Which line is right?", "sin", h, [
+    hintLines(`Now we want the form with only sin in it. So there may be no cos in our answer. ${ONE_SUM}`, eqn(`sin²${DA.t} + cos²${DA.t} = 1`), `So cos²${DA.t} is equal to:`, eqn(`1 − sin²${DA.t}`)),
+    hintLines(`Take the formula with both cos² and sin² in it, and write ${eqn(`1 − sin²${DA.t}`)} in the place of cos²${DA.t}:`, eqn(`1 − sin²${DA.t} − sin²${DA.t}`)),
+    hintLines(`Now − sin²${DA.t} stands there two times. Together they give − 2sin²${DA.t}. So this is the form with only sin in it:`, doubleF("sin")),
+    fillA("sin", h)], wrongs("sin"))];
+export const chain3 = (...x) => x.map((z, i) => (i ? eqn(`= ${z.t}`) : z.t)).join(" ");
+/* the one-answer version asks for the whole line */
+export const allOptions = (h) => { const b = times2(h), K = sqr("cos", h), S = sqr("sin", h), D = DOUBLE, right = chain3(D.both(h), D.cos(h), D.sin(h));
+  return [right, chain3(D.both(b), D.cos(b), D.sin(b)), chain3(D.both(h), two(ONE, -1, front(2, K)), two(front(2, S), -1, ONE)), chain3(two(S, -1, K), D.cos(h), D.sin(h))].map((label, i) => ({ label, correct: !i })); };
+export const KINDS = ["both", "cos", "sin", "sin2"];
+export const formPart = (ask, right, hints) => tapPart(ask, doublePlain(right), KINDS.filter((k) => k !== right).map(doublePlain), hints);
+/* ---------- back to one trig ratio ---------- */
+export const LEFT_SIDE = (fn) => hintLines("Our expression is the right hand side of the formula. So it is equal to the left hand side of the formula. The left hand side is only one trig ratio:", eqn(`${fn} ${D2A.t}`));
+export const swapWhy = hintLines("In our expression, cos stands first and then sin. In the formula, sin stands first and then cos. That does not matter, because the order of a multiplication does not change the answer. For example:", eqn("2 · 3 = 3 · 2"));
+/* the value hints say "this A is a side": here the A of the formula is blue */
+export const blueA = (p) => ({ ...p, hints: p.hints.map((x) => x.split(LA.t).join(DA.t)) });
+export const NO_TWO = "The 2 in front of our expression belongs to the right hand side of the formula. The left hand side, sin 2A, has no number in front of sin. So our answer also has no number in front of sin.";
+export const ALL_COS = (kind) => `cos 2A has three forms, and the left hand side of all three is cos 2A. So our one trig ratio is a cos${kind === "sin" ? `, even though only sin stands in the expression` : ""}. There is no number in front of it, and there is no square.`;
+export const WHICH = "This expression looks like the right hand side of a double angle formula. Which formula is it?";
+export const WHY_FORM = "We want to write this expression as one trig ratio. If we find the formula with a right hand side that looks like our expression, then we can write the left hand side of that formula. The left hand side is only one trig ratio.";
+export const SAME_PIECES = "Now look for the formula with the same pieces on its right hand side, in the same order and with the same signs. Only the angle is different, because the formula is written with the letter A.";
+export const SQUARE = { both: "The squares belong to cos and to sin. They are not a part of the angle.", cos: "The square belongs to cos, and the 2 stands in front of cos². They are not a part of the angle.", sin: "The square belongs to sin, and the 2 stands in front of sin². They are not a part of the angle." };
+
+/* ============================================================
+   SPECIAL CASES (round ct6, 2 Jan 2027): the half angle and the missing 2
+   ------------------------------------------------------------
+   Her page (booklet p.32, 2027 page 30): sin x = sin(2 × ½x) = 2 sin ½x · cos ½x, and sin x · cos x × 2/2 = (2 sin x · cos x)/2 = (sin 2x)/2.
+   The half is a small stacked fraction IN FRONT of the letter, never x/2. times2(halfOf("θ")) = θ.
+   ============================================================ */
+/* close to its letter, and only the normal space before it: sin ½x reads as one angle */
+const part = (q) => (v) => ({ t: `${frac("1", String(q)).replace("margin:.2em .18em", "margin:.2em .03em .2em 0")}${v}`, f: (e) => e[v] / q, n: 1 / q, v });
+export const halfOf = part(2), quarterOf = part(4);
+/* a wide fraction with a half inside it. wideFrac on its own would give the space of the big bottom to the first small fraction on top */
+export const wideOver = (top, bottom) => wideFrac("◦", bottom).replace("◦", () => top);
+/* one trig ratio, or a product, over 2. k = −1 puts a − in front of the whole fraction */
+export const overTwo = (x, k = 1) => ({ t: eqn(`${k < 0 ? MINUS : ""}${wideOver(x.t, "2")}`), f: (e) => k * x.f(e) / 2 });
+export const TWO_TWO = frac("2", "2");
+/* NEVER DEAL THESE: GR12-CT6-DIGEST.md section 5, and the examples on our own cards. A product is written here with sin first: the other order is the same question.
+   verify-trig12.html has the same list, typed again */
+export const NEVER_HALF = ["sin 6x", "sin x", "cos 8x", "cos x", "sin 4A", "sin 50°", "cos 6A", "cos 80°", "sin 40°", "cos 2y", "sin A", "cos A",
+  "1 − 2sin² (1)÷(2)x", "sin (1)÷(2)x · cos (1)÷(2)x", "sin x · cos x", "sin θ · cos θ", "sin A · cos A", "sin 2x · cos 2x",
+  ...[9, 12, 15, 16, 17, 20, 21, 22, 24, 27, 32, 35, 42, 45, 120].map((n) => `sin ${n}° · cos ${n}°`)];
+export const isNeverHalf = (x) => NEVER_HALF.includes(plainMath(x.t));

@@ -14,9 +14,11 @@
    cos 80°, 1 − 2sin² 30°, and 2 sin 15° · cos 15°, cos² 22,5° − sin² 22,5°, 1 − 2sin² 75°: never dealt (NEVER_DOUBLE there).
    ct5: trigFraction, trigFractionDouble, trigFractionTwo. Their examples are her own eg.3, eg.4 and eg.5, her homework fraction with 4cos²x − 2, and two of ours:
    3 − 6sin²x over cos(180° + 2x), and sin 3x over sin x + cos 3x over cos x: never dealt (NEVER_FRACTION there).
+   ct6: trigSpecial, trigMissingTwo, trigMissingTwoValue. Their examples are her own special cases (sin 6x, sin x, cos 8x, cos x, sin x · cos x), her homework 5c (1 − 2sin² ½x), and sin ½x · cos ½x,
+   sin 15° · cos 15° and sin 120° · cos 120°: never dealt (NEVER_HALF there).
    A box here is class="formula tf" on purpose: ui.js breaks every " · " in a plain class="formula" box into a new line. */
-import { PINK, GREEN, hi, OATS_TABLE, blueT, doubleF } from "../quests/_trig12.js";
-import { frac, wideFrac } from "../quests/_seq12.js";
+import { PINK, GREEN, hi, OATS_TABLE, blueT, doubleF, halfOf, wideOver } from "../quests/_trig12.js";
+import { frac } from "../quests/_seq12.js";
 
 const nw = (t) => `<span class="nowrap">${t}</span>`;
 const a = (t) => `<span style="color:${PINK}">${t}</span>`, b = (t) => `<span style="color:${GREEN}">${t}</span>`;
@@ -93,8 +95,23 @@ const ADDS = (fn) => `In a double angle, we add the same angle two times. So ${n
 
 /* ---------- ct5 ---------- */
 /* a fraction whose bar is as wide as its widest line */
-const W = (x, y) => nw(wideFrac(x, y));
+const W = (x, y) => nw(wideOver(x, y));
 const WHY_PRODUCT = `<p><b>What do we want?</b> We want to make a fraction with trig ratios in it as simple as we can. A fraction becomes simple when its top and its bottom are products of trig ratios with the same angle. A product is made of pieces that are multiplied, and we call those pieces factors. If the same factor stands on top and at the bottom, then it cancels, because anything divided by itself is 1.</p>`;
+
+/* ---------- ct6 ---------- */
+/* her half: a small stacked fraction in front of the letter */
+const HX = halfOf("x").t, hx = blueT(HX), t22 = blueT(frac("2", "2")), t2 = blueT("2");
+const EVERY_ANGLE = `<p>A double angle formula gives us the ability to write a trig ratio of any angle in terms of half of that angle. This works for sin and for cos. sin has one formula. cos has three forms that are all equal. The double angle is green, and the single angle is blue:</p>
+      ${box(doubleF("sin2"))}
+      ${box(doubleF("both"), doubleF("cos"), doubleF("sin"))}`;
+const THREE_FORMS = (x, h) => box(nw(`cos ${x} = cos² ${h} − sin² ${h}`), nw(`cos ${x} = 2cos² ${h} − 1`), nw(`cos ${x} = 1 − 2sin² ${h}`));
+/* what the formula needs, and what is missing */
+const NEEDS_TWO = `<p>The double angle formula of sin gives us the ability to write sin and cos of the same angle, multiplied with each other, as only one trig ratio. The double angle is green, and the single angle is blue:</p>
+      ${box(doubleF("sin2"))}
+      <p>The right hand side of this formula has a 2 in front. So we may only use the formula if our expression also has a 2 in front. In this kind of question, that 2 is missing.</p>
+      <p><b>How do we put in the missing 2?</b> We may not just write a 2 in front. That would make the expression 2 times as big. So we multiply the expression by this fraction:</p>
+      ${box(t22)}
+      <p>It is equal to 1, because 2 divided by 2 is 1. A number that is multiplied by 1 stays the same. So the value of the expression does not change.</p>`;
 
 export const CONCEPTS_TRIG12 = {
   trigSinAB: {
@@ -605,5 +622,104 @@ ${inBlue(WHERE)}
       ${box(W("2(2 sin 2x · cos 2x)", "sin 2x"))}
       <p><b>6. Cancel.</b> ${nw("sin 2x")} is a factor of the top, and the bottom is also ${nw("sin 2x")}. So it cancels. The numbers that are left on top are multiplied, and 2 times 2 gives 4. ${nw("cos 2x")} is also left:</p>
       ${box(nw(`${W("2(2 sin 2x · cos 2x)", "sin 2x")} = 4 cos 2x`))}`,
+  },
+  trigSpecial: {
+    title: "Special cases: every angle is 2 times its half",
+    body: `
+      ${EVERY_ANGLE}
+      <p><b>Why does this work for every angle?</b> Every angle is 2 times its own half. For example, 6x is 2 times 3x. So we can always call the angle in the question the double angle. Half of it is then the single angle, and the single angle stands in the place of ${X}.</p>
+      <p>There are always two moves. First we write the angle as 2 × (half of the angle). Then we use the formula.</p>
+      <p><b>Let's, for example,</b> expand ${nw("sin 6x")}. Half of 6x is 3x:</p>
+      ${box(nw(`sin 6x = sin(2 × ${blueT("3x")})`))}
+      <p>Now use the formula of sin. The formula has the same angle ${X} after sin and after cos. So 3x stands after sin and also after cos:</p>
+      ${box(nw(`sin(2 × ${blueT("3x")}) = 2 sin ${blueT("3x")} · cos ${blueT("3x")}`))}
+      <p><b>What if there is only a letter after sin?</b> Let's, for example, expand ${nw("sin x")}. The angle is x, and x is also 2 times its own half. We write half of x like this:</p>
+      ${box(nw(hx))}
+      <p>We can check it. If we multiply half of x by 2, we get x again:</p>
+      ${box(nw(`2 × ${hx} = ${b("x")}`))}
+      <p>So here x is the double angle, and ${nw(HX)} is the single angle. First write the angle as 2 times its half:</p>
+      ${box(nw(`sin x = sin(2 × ${hx})`))}
+      <p>Then use the formula of sin, with ${nw(HX)} in the place of every ${X}:</p>
+      ${box(nw(`sin(2 × ${hx}) = 2 sin ${hx} · cos ${hx}`))}
+      <p><b>Why would we want to do this?</b> ${nw("sin x")} looks finished. But if it is written with ${nw(HX)}, then it can cancel or combine with other trig ratios that also have ${nw(HX)} in them.</p>
+      <p><b>The same with cos.</b> Let's, for example, expand ${nw("cos 8x")}. Half of 8x is 4x:</p>
+      ${box(nw(`cos 8x = cos(2 × ${blueT("4x")})`))}
+      <p>cos has three forms. We can choose any one of them, because all three are equal. The first one has both cos² and sin² in it, the second one has only cos in it, and the third one has only sin in it:</p>
+      ${THREE_FORMS("8x", blueT("4x"))}
+      <p><b>And for only a letter after cos,</b> let's expand ${nw("cos x")}. The single angle is again half of x:</p>
+      ${box(nw(`cos x = cos(2 × ${hx})`))}
+      <p>These are its three forms:</p>
+      ${THREE_FORMS("x", hx)}
+      <p><b>How do we go back to one trig ratio?</b> When a question says "Write as one trig ratio", we read a formula from right to left. First we look at which formula our expression looks like:</p>
+      <p>If there is a 2 in front, and sin and cos of the same angle are multiplied, then it is the formula of sin.</p>
+      <p>If it starts with cos², and then comes a − with sin² of the same angle, then it is the first form of cos.</p>
+      <p>If it starts with 2cos², and then comes ${nw("− 1")}, then it is the form of cos with only cos in it.</p>
+      <p>If it starts with 1, and then comes ${nw("− 2sin²")}, then it is the form of cos with only sin in it.</p>
+      <p>Let's, for example, write this as one trig ratio:</p>
+      ${box(nw(`1 − 2sin² ${HX}`))}
+      <p>It starts with 1, and then comes ${nw("− 2sin²")}. So it is the form of cos with only sin in it, and ${nw(HX)} stands in the place of ${X}. The left hand side of that form is ${nw(`cos ${XX}`)}. So our answer is one cos, and its angle is 2 times ${nw(HX)}. That is x:</p>
+      ${box(nw(`1 − 2sin² ${hx} = cos ${b("x")}`))}
+      <p><b>Watch out:</b> when we expand, the angle becomes half as big. When we go back to one trig ratio, the angle becomes 2 times as big.</p>`,
+  },
+  trigMissingTwo: {
+    title: "When the 2 in front is missing",
+    body: `
+      ${NEEDS_TWO}
+      <p><b>Let's, for example,</b> write this with only one trig ratio:</p>
+      ${box(nw("sin x · cos x"))}
+      <p><b>1. Multiply by the fraction that is equal to 1.</b> There is no 2 in front, so we put it in:</p>
+      ${box(nw(`sin x · cos x × ${t22}`))}
+      <p>The 2 on top goes in front of sin and cos. The 2 at the bottom goes under the whole expression:</p>
+      ${box(nw(`sin x · cos x × ${t22} = ${W(`${t2} sin x · cos x`, t2)}`))}
+      <p><b>2. Write the top as one trig ratio.</b> The top is now exactly the right hand side of the formula, with x in the place of ${X}. So the top is equal to one sin, and its angle is 2 times x. The 2 at the bottom is not a part of the formula, so it stays at the bottom:</p>
+      ${box(nw(`${W("2 sin x · cos x", "2")} = ${W("sin 2x", "2")}`))}
+      <p>We are finished. The answer is one fraction, with ${nw("sin 2x")} on top and 2 at the bottom. We may not cancel these two 2s. The 2 on top is a part of the angle, and the angle belongs to its sin.</p>
+      <p><b>What if the angle is half of a letter?</b> Then we do the same. Let's, for example, write this with only one trig ratio:</p>
+      ${box(nw(`sin ${HX} · cos ${HX}`))}
+      <p>There is no 2 in front. So we multiply by the same fraction:</p>
+      ${box(nw(`sin ${HX} · cos ${HX} × ${t22} = ${W(`${t2} sin ${HX} · cos ${HX}`, t2)}`))}
+      <p>The top is now the right hand side of the formula. Here ${nw(HX)} stands in the place of ${X}. So ${nw(HX)} is the single angle. The double angle is 2 times the single angle:</p>
+      ${box(nw(`2 × ${hx} = ${b("x")}`))}
+      <p>So the top is equal to ${nw("sin x")}. The 2 at the bottom stays at the bottom:</p>
+      ${box(nw(`${W(`2 sin ${HX} · cos ${HX}`, "2")} = ${W("sin x", "2")}`))}
+      <p>If cos stands first and then sin, the answer is the same, because the order of a multiplication does not matter.</p>`,
+  },
+  trigMissingTwoValue: {
+    title: "A missing 2, and then a value",
+    body: `
+      ${NEEDS_TWO}
+      <p><b>Why does this help us to get a value?</b> The angle in the question is not special, so we do not know the exact value of its sin and cos. But 2 times that angle is an angle that we can work with, without a calculator.</p>
+      <p><b>What is a special angle?</b> ${SPECIAL.slice(3)}
+${inBlue(WHERE)}
+      <p><b>Let's, for example, calculate this without a calculator:</b></p>
+      ${box(nw("sin 15° · cos 15°"))}
+      <p><b>1. Put in the missing 2.</b> The 2 on top goes in front of sin and cos, and the 2 at the bottom goes under the whole expression:</p>
+      ${box(nw(`sin 15° · cos 15° × ${t22} = ${W(`${t2} sin 15° · cos 15°`, t2)}`))}
+      <p><b>2. Write the top as one trig ratio.</b> The top is now exactly the right hand side of the formula, with 15° in the place of ${X}. 2 times 15° gives 30°. The 2 at the bottom stays at the bottom:</p>
+      ${box(nw(`${W("2 sin 15° · cos 15°", "2")} = ${W("sin 30°", "2")}`))}
+      <p><b>3. Get the value from the table.</b> sin is O over H. In the column of 30°, the number next to O is 1, and the number next to H is 2:</p>
+      ${box(nw(`sin 30° = ${h1}`))}
+      <p><b>4. Divide that value by 2.</b> The 2 at the bottom of our fraction divides the value of ${nw("sin 30°")}:</p>
+      ${box(nw(`${W("sin 30°", "2")} = ${h1} ÷ 2`))}
+      <p>Dividing by 2 is the same as multiplying by ${nw(h1)}. Then multiply top with top, and bottom with bottom:</p>
+      ${box(nw(`${h1} ÷ 2 = ${h1} · ${h1}`), nw(`${h1} · ${h1} = ${frac("1", "4")}`))}
+      <p>So ${nw("sin 15° · cos 15°")} is equal to ${nw(frac("1", "4"))}.</p>
+      <p><b>What if the double angle is bigger than 90°?</b> Then it is not in the table. So we first write the trig ratio with an angle that is smaller than 90°, and its value stays the same. We call that reducing. Let's, for example, take this expression:</p>
+      ${box(nw("sin 120° · cos 120°"))}
+      <p>Put in the missing 2, and write the top as one trig ratio. 2 times 120° gives 240°:</p>
+      ${box(nw(`sin 120° · cos 120° × ${t22} = ${W(`${t2} sin 120° · cos 120°`, t2)}`), nw(`${W("2 sin 120° · cos 120°", "2")} = ${W("sin 240°", "2")}`))}
+      <p><b>First the quadrant, and then the sign.</b> The quadrant of an angle tells us which trig ratios are positive. The ratios that are not positive there are negative, and then we write a − in front of our answer:</p>
+      ${QUADRANTS}
+      <p>240° lies between 180° and 270°. So it is in quadrant 3, and sin is negative there. We write a − in front.</p>
+      <p><b>Then the smaller angle.</b> In quadrant 3, we work out how far the angle is past 180°. 240° − 180° gives 60°. The name of the ratio stays the same, so sin stays sin:</p>
+      ${box(nw(`sin 240° = ${hi("−")}sin 60°`))}
+      <p>We write that on top of our fraction. The − goes in front of the whole fraction:</p>
+      ${box(nw(`${W("sin 240°", "2")} = −${W("sin 60°", "2")}`))}
+      <p>sin is O over H. In the column of 60°, the number next to O is √3, and the number next to H is 2:</p>
+      ${box(nw(`sin 60° = ${h3}`))}
+      <p>Divide that value by 2, and keep the − in front. Dividing by 2 is the same as multiplying by ${nw(h1)}:</p>
+      ${box(nw(`−${W("sin 60°", "2")} = −${h3} · ${h1}`), nw(`−${h3} · ${h1} = −${frac("√3", "4")}`))}
+      <p><b>What if the special angle is 45°?</b> The value of ${nw("sin 45°")} is ${nw(v2)}. If we divide it by 2, then √2 and 2 are multiplied at the bottom. We write the 2 in front of the root:</p>
+      ${box(nw(`${v2} ÷ 2 = ${v2} · ${h1}`), nw(`${v2} · ${h1} = ${over22("1")}`))}`,
   },
 };
